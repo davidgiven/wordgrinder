@@ -8,6 +8,7 @@ javalibrary(
         for f in ["MenuDefinitions.java", "Navigation.java", "RedrawScreenAction.java", "WordProcessor.java"]
     },
     deps=GUAVA_DEPS + [
+        "java/com/cowlark/wordgrinder+build-info",
         "java/com/cowlark/wordgrinder/document",
         "java/com/cowlark/wordgrinder/nativeinterface",
         "java/com/cowlark/wordgrinder/eventbus",

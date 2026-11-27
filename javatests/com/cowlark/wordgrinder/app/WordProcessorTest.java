@@ -31,6 +31,21 @@ import java.util.Queue;
 
 public class WordProcessorTest
 {
+    /* Open the About box from the current menu and dismiss it with Space. */
+    @Test
+    public void opensAboutFromTheMenu()
+    {
+        Fixture fixture = new Fixture();
+        fixture.keys("KEY_ESCAPE", "a", " ");
+        fixture.run();
+        var text = fixture.writes.stream().map(ScreenWrite::text).toList();
+        assertTrue(text.contains("About WordGrinder"));
+        assertTrue(text.stream().anyMatch(line -> line.startsWith("WordGrinder ")));
+        assertTrue(text.contains("(c) 2007-2022 David Given"));
+        assertTrue(text.stream().anyMatch(line -> line.startsWith("File format version ")));
+        assertTrue(text.contains("<press SPACE to continue>"));
+    }
+
     /* The second half of a heading begins in its configured next style. */
     @Test
     public void splitsParagraphIntoItsNextStyle()

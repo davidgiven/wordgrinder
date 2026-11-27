@@ -1,21 +1,33 @@
 package com.cowlark.wordgrinder.app;
 
+import com.cowlark.wordgrinder.app.Navigation.AboutWordGrinderAction;
 import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.Menu.Item;
+import org.jspecify.annotations.Nullable;
 
 public class MenuDefinitions
 {
-    public static Menu SUBMENU = new Menu("submenu",
-            Item.builder("S1", "1", "submenu item 1").build());
+    /* Build the menus on first use, once the editor and its actions can be injected. */
+    private @Nullable Menu topLevel;
 
-    public static Menu TOPLEVEL = new Menu("Toplevel menu",
-            Item.builder("M1", "1", "menu item 1").build(),
-            Item.SEPARATOR,
-            Item.builder("M2", "2", "menu item 2").build(),
-            Item.builder("M3", "3", "Open submenu >").setSubmenu(SUBMENU).build(),
-            Item.builder("Q", "X", "Quit").setAction(
-                    Action.of(
-                            TerminateProgramAction.class)).build());
+    public Menu getTopLevel()
+    {
+        if (topLevel == null)
+        {
+            Menu submenu = new Menu("submenu",
+                    Item.builder("S1", "1", "submenu item 1").build());
+            topLevel = new Menu("Toplevel menu",
+                    Item.builder("M1", "1", "menu item 1").build(),
+                    Item.SEPARATOR,
+                    Item.builder("M2", "2", "menu item 2").build(),
+                    Item.builder("M3", "3", "Open submenu >").setSubmenu(submenu).build(),
+                    Item.builder("ABOUT", "A", "About WordGrinder")
+                            .setAction(Action.of(AboutWordGrinderAction.class)).build(),
+                    Item.builder("Q", "X", "Quit")
+                            .setAction(Action.of(TerminateProgramAction.class)).build());
+        }
+        return topLevel;
+    }
 }

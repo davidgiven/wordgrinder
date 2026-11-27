@@ -4,6 +4,7 @@
  */
 package com.cowlark.wordgrinder.app;
 
+import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
@@ -13,10 +14,14 @@ import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.RedrawEvent;
+import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.MenuTree;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
+import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.ArrayList;
 import java.util.List;
@@ -1244,6 +1249,8 @@ public class Navigation
     /* Open the top-level menu from a key binding or activate a supplied menu. */
     public static class ActivateMenuAction extends NavigationAction implements VoidAction
     {
+        /* Keep the lazily constructed menus with this editor action. */
+        private final MenuDefinitions menus = new MenuDefinitions();
         private final MenuTree menuTree;
         private final EventBus eventBus;
 
@@ -1258,7 +1265,7 @@ public class Navigation
         @Override
         public ActionResult execute()
         {
-            return execute(MenuDefinitions.TOPLEVEL);
+            return execute(menus.getTopLevel());
         }
 
         public ActionResult execute(Menu menu)
@@ -1656,19 +1663,50 @@ public class Navigation
     }
 
     /* Represent Cmd.AboutWordGrinder from navigate.lua. */
-    public static class AboutWordGrinderAction extends NavigationAction implements VoidAction
+    public static class AboutWordGrinderAction implements VoidAction
     {
-        /* Pass the injected processor to the shared navigation action. */
+        /* Use the display services and event bus for the dialogue. */
+        private final Screen screen;
+        private final Ui ui;
+        private final EventBus eventBus;
+
         @Inject
-        public AboutWordGrinderAction(WordProcessor wordProcessor)
+        public AboutWordGrinderAction(Screen screen, Ui ui, EventBus eventBus)
         {
-            super(wordProcessor);
+            this.screen = screen;
+            this.ui = ui;
+            this.eventBus = eventBus;
         }
 
         @Override
         public ActionResult execute()
         {
-            throw new UnsupportedOperationException("AboutWordGrinder is not implemented");
+            /* Lay out the Lua About dialogue using the default large form width. */
+            String copyright = screen.useUnicode() ? "©" : "(c)";
+            ui.newForm()
+                    .setTitle("About WordGrinder")
+                    .setHeight(12)
+                    .setHelpText("press SPACE to continue")
+                    .setRedraw(() -> Action.of(RedrawScreenAction.class).execute())
+                    .on("KEY_RETURN", Widget.Action.CONFIRM)
+                    .on("KEY_ENTER", Widget.Action.CONFIRM)
+                    .on(" ", Widget.Action.CONFIRM)
+                    .add(label(1, "WordGrinder " + BuildInfo.VERSION))
+                    .add(label(2, copyright + " 2007-2022 David Given"))
+                    .add(label(4, "File format version " + BuildInfo.FILE_FORMAT))
+                    .add(label(6, "Cat vacuuming (n): pointless or otherwise inefficient"))
+                    .add(label(7, "    displacement activity to avoid having to settle  "))
+                    .add(label(8, "    down and do some real writing.                   "))
+                    .add(label(10, "For more information, see http://cowlark.com/wordgrinder."))
+                    .run();
+            eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
+            return SUCCEEDED;
+        }
+
+        /* Centre each label across the interior of the form. */
+        private static LabelWidget label(int row, String text)
+        {
+            return new LabelWidget().setBounds(1, row, -1, row).setValue(text);
         }
     }
 }

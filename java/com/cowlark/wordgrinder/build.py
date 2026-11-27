@@ -1,4 +1,4 @@
-from config import VERSION
+from config import FILEFORMAT, VERSION
 from shlex import quote
 from build.ab import simplerule
 from build.c import clibrary, cxxprogram
@@ -11,7 +11,7 @@ GUAVA_DEPS = [
     "third_party+com_google_j2objc_j2objc_annotations",
 ]
 
-# Expose the shared application version to Java command-line help.
+# Expose the shared build information to command-line help and the About box.
 simplerule(
     name="build-info-source",
     outs=["=BuildInfo.java"],
@@ -20,8 +20,9 @@ simplerule(
         + quote(
             "package com.cowlark.wordgrinder;\n"
             "/* Application version supplied by the shared build configuration. */\n"
-            "final class BuildInfo {\n"
-            f'    static final String VERSION = "{VERSION}";\n'
+            "public final class BuildInfo {\n"
+            f'    public static final String VERSION = "{VERSION}";\n'
+            f"    public static final int FILE_FORMAT = {FILEFORMAT};\n"
             "    /* TODO: Supply a debug flag when Java debug builds are supported. */\n"
             "    static final boolean DEBUG = false;\n"
             "}\n"
