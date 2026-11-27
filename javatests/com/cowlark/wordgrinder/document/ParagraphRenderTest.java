@@ -230,7 +230,7 @@ public class ParagraphRenderTest
         Paragraph paragraph(String style, String... words)
         {
             DocumentStyle documentStyle =
-                    new DocumentStyle(style, style, 0, 0, 0, null, false, null, false, null);
+                    DocumentStyle.builder(style, style).build();
             Injector.bindInstance(Screen.class, screen);
             Injector.bindInstance(Word.class, new Word(display));
             Injector.bindInstance(EventBus.class, events);

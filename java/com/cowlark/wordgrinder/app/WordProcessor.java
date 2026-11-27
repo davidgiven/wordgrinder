@@ -5,7 +5,9 @@ import com.cowlark.wordgrinder.addons.undo.CheckpointAction;
 import com.cowlark.wordgrinder.app.Navigation.*;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.GlobalSettings;
+import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.app.RedrawScreenAction.LinePosition;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
@@ -43,9 +45,11 @@ public class WordProcessor
     private final Ui ui;
     private final Screen screen;
     private final Navigation navigation;
+    private final GlobalSettings globalSettings;
 
     /* Own the active document set and its per-set preferences. */
     private final DocumentSet documentSet;
+    private ImmutableMap<String, DocumentStyle> documentStyles = ImmutableMap.of();
 
     /* Notify listeners only when the cursor or active document changes. */
     private final StatusbarCharStyleAddon charStyleAddon;
@@ -68,15 +72,17 @@ public class WordProcessor
 
     /* Receive the editor services and create the initial document set. */
     @Inject
-    public WordProcessor(Ui ui, Screen screen, EventBus eventBus, Navigation navigation)
+    public WordProcessor(Ui ui, Screen screen, EventBus eventBus, Navigation navigation, GlobalSettings globalSettings)
     {
         this.ui = ui;
         this.screen = screen;
         this.eventBus = eventBus;
         this.navigation = navigation;
+        this.globalSettings = globalSettings;
 
         /* Create the initial document with the editor's rendering collaborators. */
         this.documentSet = new DocumentSet();
+        updateDocumentStyles();
 
         /* Attach the character style add-on to this editor's events. */
         lastCursorDocument = documentSet.current;
@@ -97,6 +103,88 @@ public class WordProcessor
     public Document getCurrentDocument()
     {
         return getDocumentSet().current;
+    }
+
+    /**
+     * Returns the document styles by name in their display order.
+     */
+    public Map<String, DocumentStyle> getDocumentStyles()
+    {
+        return documentStyles;
+    }
+
+    /**
+     * Rebuilds the style registry using the current look-and-feel settings.
+     */
+    public final void updateDocumentStyles()
+    {
+        /* Dense paragraphs trade blank lines for a first-line indent. */
+        boolean dense = globalSettings.lookandfeel.denseparagraphs;
+        int spacing = dense ? 0 : 1;
+        var plainText = DocumentStyle.builder("Plain text", "P")
+                .setAbove(spacing)
+                .setBelow(spacing)
+                .setFirstIndent(dense ? 4 : 0)
+                .build();
+
+        /* Keep the order and names used by the Lua paragraph styles menu. */
+        var styles = ImmutableMap.<String, DocumentStyle>builder();
+        for (DocumentStyle style : List.of(plainText,
+                DocumentStyle.builder("Heading #1", "H1").setAbove(3).setBelow(1).setNextStyle("P").build(),
+                DocumentStyle.builder("Heading #2", "H2").setAbove(2).setBelow(1).setNextStyle("P").build(),
+                DocumentStyle.builder("Heading #3", "H3").setAbove(1).setBelow(1).setNextStyle("P").build(),
+                DocumentStyle.builder("Heading #4", "H4").setAbove(1).setBelow(1).setNextStyle("P").build(),
+                DocumentStyle.builder("Indented text", "Q").setAbove(1).setBelow(1).setIndent(4).build(),
+                DocumentStyle.builder("List item with bullet", "LB")
+                        .setAbove(1)
+                        .setBelow(1)
+                        .setIndent(4)
+                        .setBullet("-")
+                        .setList(true)
+                        .build(),
+                DocumentStyle.builder("List item with number", "LN")
+                        .setAbove(1)
+                        .setBelow(1)
+                        .setIndent(4)
+                        .setNumbered(true)
+                        .setList(true)
+                        .build(),
+                DocumentStyle.builder("List item without bullet", "L")
+                        .setAbove(1)
+                        .setBelow(1)
+                        .setIndent(4)
+                        .setList(true)
+                        .build(),
+                DocumentStyle.builder("Indented text, run together", "V").setIndent(4).build(),
+                DocumentStyle.builder("Preformatted text", "PRE").setIndent(4).build(),
+                DocumentStyle.builder("Raw data exported to output file", "RAW").build()))
+            styles.put(style.name(), style);
+        documentStyles = styles.buildOrThrow();
+
+        /* Apply changed styles to existing paragraphs so their layout uses the new settings. */
+        for (Document document : documentSet.documents)
+            refreshParagraphStyles(document);
+        if (documentSet.clipboard != null)
+            refreshParagraphStyles(documentSet.clipboard);
+    }
+
+    private void refreshParagraphStyles(Document document)
+    {
+        /* Copy the paragraph list only if any style has actually changed. */
+        List<Paragraph> original = document.paragraphs;
+        List<Paragraph> replacement = original;
+        for (int index = 0; index < original.size(); index++)
+        {
+            Paragraph paragraph = original.get(index);
+            DocumentStyle style = documentStyles.get(paragraph.style().name());
+            if (style != null && !style.equals(paragraph.style()))
+            {
+                if (replacement == original)
+                    replacement = new ArrayList<>(original);
+                replacement.set(index, paragraph.withStyle(style));
+            }
+        }
+        document.paragraphs = replacement;
     }
 
     /**

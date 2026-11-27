@@ -31,6 +31,32 @@ import java.util.Queue;
 
 public class WordProcessorTest
 {
+    /* Keep the Lua style order and apply dense layout to existing plain text. */
+    @Test
+    public void updatesDocumentStylesFromLookAndFeel()
+    {
+        Fixture fixture = new Fixture();
+        var processor = fixture.processor;
+        var styles = processor.getDocumentStyles();
+        assertEquals(List.of("P", "H1", "H2", "H3", "H4", "Q", "LB", "LN", "L", "V", "PRE", "RAW"),
+                List.copyOf(styles.keySet()));
+        assertEquals("P", styles.get("H1").nextStyle());
+        assertEquals("-", styles.get("LB").bullet());
+        assertTrue(styles.get("LN").numbered());
+
+        /* Change the layout setting and verify that the already open document uses it. */
+        var document = processor.getCurrentDocument();
+        assertEquals(1, document.spaceAbove(0));
+        fixture.settings.lookandfeel.denseparagraphs = true;
+        processor.updateDocumentStyles();
+        var paragraph = document.paragraphs.getFirst();
+        assertEquals(processor.getDocumentStyles().get("P"), paragraph.style());
+        assertEquals(List.of(""), paragraph.words());
+        assertEquals(0, document.spaceAbove(0));
+        assertEquals(0, document.spaceBelow(0));
+        assertEquals(4, paragraph.getIndentOfLine(0));
+    }
+
     /* Whitespace separates inserted words while the surrounding text stays in place. */
     @Test
     public void insertsWhitespaceSeparatedTextIntoAParagraph()
@@ -618,10 +644,10 @@ public class WordProcessorTest
         private final EventBus bus;
 
         /* Register the recording subclass under the type used by injected actions. */
-        RecordingProcessor(Ui ui, Screen screen, EventBus bus)
+        RecordingProcessor(Ui ui, Screen screen, EventBus bus, GlobalSettings settings)
         {
             /* Navigation is unused by the input-loop scenarios in this fixture. */
-            super(ui, screen, bus, null);
+            super(ui, screen, bus, null, settings);
             this.bus = bus;
 
             /* Let actions resolve this fixture's editor. */
@@ -748,7 +774,7 @@ public class WordProcessorTest
                         return null;
                     }));
             /* Substitute the editing actions that are still awaiting implementation. */
-            RecordingProcessor processor = new RecordingProcessor(ui, screen, bus);
+            RecordingProcessor processor = new RecordingProcessor(ui, screen, bus, settings);
             Injector.bindInstance(Navigation.SplitCurrentParagraphAction.class,
                     new Navigation.SplitCurrentParagraphAction(processor)
                     {
@@ -772,8 +798,7 @@ public class WordProcessorTest
         Paragraph paragraph(String... words)
         {
             return Paragraph.builder()
-                    .setDocumentStyle(new DocumentStyle("Paragraph", "P", 0, 0, 0, null,
-                            false, null, false, null))
+                    .setDocumentStyle(DocumentStyle.builder("Paragraph", "P").build())
                     .setWords(words)
                     .build();
         }

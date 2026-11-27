@@ -34,6 +34,14 @@ public record DocumentStyle(String desc, String name, int above, int below,
                             boolean list, @Nullable Integer firstIndent,
                             boolean numbered, @Nullable String nextStyle, int cstyle)
 {
+    /** Starts a style with its mandatory description and name. */
+    public static Builder builder(String description, String name)
+    {
+        if (description == null || name == null)
+            throw new IllegalArgumentException("A document style requires a description and name");
+        return new Builder(description, name);
+    }
+
     /* Precompute the Lua heading markup once when constructing a named style. */
     public DocumentStyle(
             String desc,
@@ -66,5 +74,90 @@ public record DocumentStyle(String desc, String name, int above, int below,
                     case "H4" -> DPY_BRIGHT | DPY_BOLD;
                     default -> 0;
                 });
+    }
+
+    /** Collects optional paragraph layout and list settings. */
+    public static final class Builder
+    {
+        /* Unspecified spacing and indentation default to zero. */
+        private final String description;
+        private final String name;
+        private int above;
+        private int below;
+        private int indent;
+        private @Nullable String bullet;
+        private boolean list;
+        private @Nullable Integer firstIndent;
+        private boolean numbered;
+        private @Nullable String nextStyle;
+
+        private Builder(String description, String name)
+        {
+            this.description = description;
+            this.name = name;
+        }
+
+        /** Sets the spacing above the paragraph. */
+        public Builder setAbove(int above)
+        {
+            this.above = above;
+            return this;
+        }
+
+        /** Sets the spacing below the paragraph. */
+        public Builder setBelow(int below)
+        {
+            this.below = below;
+            return this;
+        }
+
+        /** Sets the ordinary indent. */
+        public Builder setIndent(int indent)
+        {
+            this.indent = indent;
+            return this;
+        }
+
+        /** Sets the list bullet. */
+        public Builder setBullet(String bullet)
+        {
+            this.bullet = bullet;
+            return this;
+        }
+
+        /** Sets the list flag. */
+        public Builder setList(boolean list)
+        {
+            this.list = list;
+            return this;
+        }
+
+        /** Sets the first-line indent override. */
+        public Builder setFirstIndent(@Nullable Integer firstIndent)
+        {
+            this.firstIndent = firstIndent;
+            return this;
+        }
+
+        /** Sets the numbered list flag. */
+        public Builder setNumbered(boolean numbered)
+        {
+            this.numbered = numbered;
+            return this;
+        }
+
+        /** Sets the style for a following paragraph. */
+        public Builder setNextStyle(String nextStyle)
+        {
+            this.nextStyle = nextStyle;
+            return this;
+        }
+
+        /** Creates the immutable style and computes its display attributes. */
+        public DocumentStyle build()
+        {
+            return new DocumentStyle(description, name, above, below, indent, bullet, list, firstIndent,
+                    numbered, nextStyle);
+        }
     }
 }

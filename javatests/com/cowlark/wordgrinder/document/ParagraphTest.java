@@ -25,8 +25,8 @@ public final class ParagraphTest
     {
         var builder = builder();
         var document = new Document();
-        var numbered = new DocumentStyle("Numbered", "N", 0, 0, 0, null, true, null, true, null);
-        var bulleted = new DocumentStyle("Bulleted", "B", 0, 0, 0, "*", true, null, false, null);
+        var numbered = DocumentStyle.builder("Numbered", "N").setList(true).setNumbered(true).build();
+        var bulleted = DocumentStyle.builder("Bulleted", "B").setList(true).setBullet("*").build();
         var first = builder.setDocumentStyle(numbered).setWords("one", "two").build();
         var bullet = builder.setDocumentStyle(bulleted).setWords("three").build();
         var second = builder.setDocumentStyle(numbered).setWords("four").build();
@@ -89,17 +89,7 @@ public final class ParagraphTest
     private static DocumentStyle style(int indent, @Nullable Integer firstIndent)
     {
         /* Only indentation fields matter for these paragraph queries. */
-        return new DocumentStyle(
-                "Paragraph",
-                "P",
-                0,
-                0,
-                indent,
-                null,
-                false,
-                firstIndent,
-                false,
-                null);
+        return DocumentStyle.builder("Paragraph", "P").setIndent(indent).setFirstIndent(firstIndent).build();
     }
 
     @Test

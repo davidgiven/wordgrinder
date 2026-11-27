@@ -9,7 +9,7 @@ public class Document
 {
     /* Share the normal paragraph style among newly created documents. */
     private static final DocumentStyle DEFAULT_STYLE =
-            new DocumentStyle("Plain text", "P", 1, 1, 0, null, false, 0, false, null);
+            DocumentStyle.builder("Plain text", "P").setAbove(1).setBelow(1).setFirstIndent(0).build();
 
     /* Store the document's paragraphs and view settings. */
     @Dumpable public List<Paragraph> paragraphs = new ArrayList<>();

@@ -101,6 +101,15 @@ public final class Paragraph implements Iterable<String>
         return paragraph;
     }
 
+    /** Changes the style while retaining the words and invalidating the cached layout. */
+    public Paragraph withStyle(DocumentStyle replacement)
+    {
+        Paragraph paragraph = new Paragraph(screen, wordRenderer, eventBus);
+        paragraph.setContent(replacement, words);
+        paragraph.number = number;
+        return paragraph;
+    }
+
     /**
      * Returns the indentation in character cells for a zero-based line index.
      * Uses this paragraph's style: its first-line override for line zero, then its
