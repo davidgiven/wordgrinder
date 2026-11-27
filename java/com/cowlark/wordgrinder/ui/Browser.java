@@ -46,6 +46,13 @@ public final class Browser
     public @Nullable String run(String title, String topMessage, String bottomMessage, List<Item> items,
             @Nullable Runnable redraw)
     {
+        return runInDirectory(title, topMessage, bottomMessage, items, new File("."), null, redraw);
+    }
+
+    /* Resolve completion relative to the directory presented by the caller. */
+    @Nullable String runInDirectory(String title, String topMessage, String bottomMessage, List<Item> items,
+            File directory, @Nullable String initialValue, @Nullable Runnable redraw)
+    {
         /* Keep typing focus in the text field while the browser tracks the selected item. */
         var browser = new BrowserWidget().setBounds(1, 2, -1, -5).setFocusable(false).setData(items);
         int promptWidth = screen.getStringWidth(bottomMessage);
@@ -69,7 +76,8 @@ public final class Browser
                 return Action.NOP;
             }
         }.setBounds(promptWidth + 3, -3, -1, -2);
-        text.setValue(items.isEmpty() ? "" : items.getFirst().data()).setTransientValue(true);
+        String initialText = initialValue != null ? initialValue : items.isEmpty() ? "" : items.getFirst().data();
+        text.setValue(initialText).setTransientValue(true);
 
         /* Build the large browser form and bind confirmation and parent navigation. */
         var form = ui.newForm()
@@ -108,7 +116,7 @@ public final class Browser
         for (String key : List.of("KEY_TAB", "KEY_^I"))
         {
             form.on(key, (dialogue, pressed) -> {
-                String value = autocomplete(text.value, text.realx1 - 1, text.realx2 - 1, text.realy1);
+                String value = autocomplete(directory, text.value, text.realx1 - 1, text.realx2 - 1, text.realy1);
                 text.setValue(value).setCursor(value.length()).setOffset(0).setTransientValue(false).draw();
                 dialogue.invalidate();
                 return Action.NOP;
@@ -122,14 +130,16 @@ public final class Browser
     }
 
     /* Complete a filename relative to its typed directory, or to the current directory. */
-    private String autocomplete(String filename, int x1, int x2, int y)
+    private String autocomplete(File base, String filename, int x1, int x2, int y)
     {
         int separator = filename.lastIndexOf('/');
         if (WINDOWS)
             separator = Math.max(separator, filename.lastIndexOf('\\'));
         String directory = filename.substring(0, separator + 1);
         String leaf = filename.substring(separator + 1);
-        File parent = new File(directory.isEmpty() ? "." : directory);
+        File parent = new File(directory);
+        if (!parent.isAbsolute())
+            parent = new File(base, directory);
         String[] names = parent.list();
         if (names == null)
             return filename;

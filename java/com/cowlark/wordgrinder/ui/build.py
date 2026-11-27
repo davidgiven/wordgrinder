@@ -22,6 +22,7 @@ javalibrary(
             "ClassicPalette.java",
             "DarkPalette.java",
             "DividerWidget.java",
+            "FileBrowser.java",
             "Browser.java",
             "Form.java",
             "LabelWidget.java",

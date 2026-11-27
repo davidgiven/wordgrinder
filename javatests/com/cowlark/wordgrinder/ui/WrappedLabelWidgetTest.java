@@ -2,6 +2,8 @@ package com.cowlark.wordgrinder.ui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import com.cowlark.wordgrinder.document.Word;
@@ -12,6 +14,10 @@ import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Test;
+import org.junit.Rule;
+import org.junit.rules.TemporaryFolder;
+import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +27,45 @@ import java.util.List;
  */
 public class WrappedLabelWidgetTest
 {
+    @Rule public final TemporaryFolder files = new TemporaryFolder();
+
+    /* The file browser completes relative to the directory it is displaying. */
+    @Test
+    public void browsesDirectoriesAndCompletesRelativeFilenames() throws IOException
+    {
+        Drawing drawing = new Drawing();
+        Ui ui = new Ui(drawing.screen);
+        FileBrowser browser = new FileBrowser(ui, new Browser(ui));
+        File directory = files.newFolder("documents");
+        File document = new File(directory, "draft.wg");
+        assertTrue(document.createNewFile());
+        assertTrue(new File(directory, ".hidden").createNewFile());
+        for (String key : List.of("KEY_RETURN", "d", "KEY_TAB", "KEY_RETURN"))
+            drawing.screen.events.add(new KeyInputEvent(key));
+
+        assertEquals(document.getCanonicalPath(), browser.run("Open", "File:", false,
+                directory.getAbsolutePath(), null));
+        assertFalse(drawing.screen.writes.stream().anyMatch(write -> write.endsWith(".hidden")));
+    }
+
+    /* An affirmative answer permits overwrite, and Escape cancels the whole save. */
+    @Test
+    public void asksBeforeOverwritingAnExistingFile() throws IOException
+    {
+        Drawing drawing = new Drawing();
+        Ui ui = new Ui(drawing.screen);
+        FileBrowser browser = new FileBrowser(ui, new Browser(ui));
+        String document = files.newFile("existing.wg").getCanonicalPath();
+
+        drawing.screen.events.add(new KeyInputEvent("KEY_RETURN"));
+        drawing.screen.events.add(new KeyInputEvent("y"));
+        assertEquals(document, browser.run("Save", "File:", true, document, null));
+
+        drawing.screen.events.add(new KeyInputEvent("KEY_RETURN"));
+        drawing.screen.events.add(new KeyInputEvent("KEY_ESCAPE"));
+        assertNull(browser.run("Save", "File:", true, document, null));
+    }
+
     /* Split the same four whitespace characters as Lua and draw at the assigned origin. */
     @Test
     public void wrapsWhitespaceAndRendersEachLineWithoutEvents()
