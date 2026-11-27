@@ -31,6 +31,54 @@ import java.util.Queue;
 
 public class WordProcessorTest
 {
+    /* Whitespace separates inserted words while the surrounding text stays in place. */
+    @Test
+    public void insertsWhitespaceSeparatedTextIntoAParagraph()
+    {
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("ab"));
+        document.cursorOffset = 1;
+        var insert = Action.of(Navigation.InsertStringIntoParagraphAction.class);
+
+        assertSame(ActionResult.SUCCEEDED, insert.execute(" \t\n"));
+        assertFalse(fixture.processor.getDocumentSet().changed);
+        assertSame(ActionResult.SUCCEEDED, insert.execute(" \tfirst\n second  "));
+        assertEquals(List.of("afirst", "secondb"), document.paragraphs.getFirst().words());
+        assertEquals(1, document.cursorWord);
+        assertEquals(6, document.cursorOffset);
+    }
+
+    /* Both delete directions consume the selection before falling back to character deletion. */
+    @Test
+    public void deletesSelectionBeforeDeletingACharacterInEitherDirection()
+    {
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+        var previous = Action.of(Navigation.DeleteSelectionOrPreviousCharAction.class);
+        var next = Action.of(Navigation.DeleteSelectionOrNextCharAction.class);
+        document.paragraphs.set(0, fixture.paragraph("abc"));
+        document.markParagraph = 0;
+        document.markWord = 0;
+        document.markOffset = 1;
+        document.cursorOffset = 2;
+
+        assertSame(ActionResult.SUCCEEDED, previous.execute());
+        assertEquals(List.of("ac"), document.paragraphs.getFirst().words());
+        assertSame(ActionResult.SUCCEEDED, previous.execute());
+        assertEquals(List.of("c"), document.paragraphs.getFirst().words());
+
+        document.paragraphs.set(0, fixture.paragraph("abc"));
+        document.markParagraph = 0;
+        document.markWord = 0;
+        document.markOffset = 2;
+        document.cursorOffset = 1;
+        assertSame(ActionResult.SUCCEEDED, next.execute());
+        assertEquals(List.of("ac"), document.paragraphs.getFirst().words());
+        assertSame(ActionResult.SUCCEEDED, next.execute());
+        assertEquals(List.of("a"), document.paragraphs.getFirst().words());
+    }
+
     /* Delete a backward selection across paragraphs while preserving the surviving styles. */
     @Test
     public void deletesAcrossParagraphs()

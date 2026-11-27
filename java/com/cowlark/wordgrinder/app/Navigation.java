@@ -18,6 +18,7 @@ import com.cowlark.wordgrinder.ui.MenuTree;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.ArrayList;
+import java.util.regex.Pattern;
 
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
@@ -615,6 +616,9 @@ public class Navigation
     /* Represent Cmd.InsertStringIntoParagraph from navigate.lua. */
     public static class InsertStringIntoParagraphAction extends NavigationAction
     {
+        /* Match runs of non-whitespace characters as Lua's [^%s]+ does. */
+        private static final Pattern WORDS = Pattern.compile("\\S+");
+
         /* Pass the injected processor to the shared navigation action. */
         @Inject
         public InsertStringIntoParagraphAction(WordProcessor wordProcessor)
@@ -624,7 +628,19 @@ public class Navigation
 
         public ActionResult execute(String text)
         {
-            throw new UnsupportedOperationException("InsertStringIntoParagraph is not implemented");
+            /* Insert the first word at the cursor, then split before each subsequent word. */
+            var words = WORDS.matcher(text);
+            var insert = new InsertStringIntoWordAction(wordProcessor);
+            var split = new SplitCurrentWordAction(wordProcessor);
+            boolean first = true;
+            while (words.find())
+            {
+                if (!first)
+                    split.execute();
+                insert.execute(words.group());
+                first = false;
+            }
+            return SUCCEEDED;
         }
     }
 
@@ -742,7 +758,9 @@ public class Navigation
         @Override
         public ActionResult execute()
         {
-            throw new UnsupportedOperationException("DeleteSelectionOrPreviousChar is not implemented");
+            if (getCurrentDocument().markParagraph >= 0)
+                return new DeleteAction(wordProcessor).execute();
+            return new DeletePreviousCharAction(wordProcessor).execute();
         }
     }
 
@@ -777,7 +795,9 @@ public class Navigation
         @Override
         public ActionResult execute()
         {
-            throw new UnsupportedOperationException("DeleteSelectionOrNextChar is not implemented");
+            if (getCurrentDocument().markParagraph >= 0)
+                return new DeleteAction(wordProcessor).execute();
+            return new DeleteNextCharAction(wordProcessor).execute();
         }
     }
 
