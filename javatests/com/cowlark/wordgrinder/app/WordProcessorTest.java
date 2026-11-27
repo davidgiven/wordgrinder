@@ -7,6 +7,7 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
@@ -31,6 +32,47 @@ import java.util.Queue;
 
 public class WordProcessorTest
 {
+    /* Install the selected document and complete the lifecycle before the deferred redraw. */
+    @Test
+    public void changesDocumentSetAndRefreshesEditorState()
+    {
+        Fixture fixture = new Fixture();
+        var processor = fixture.processor;
+        var previous = processor.getDocumentSet();
+        var replacement = new DocumentSet();
+        var selected = new Document();
+        selected.name = "notes";
+        selected.margin = 5;
+        replacement.documents.add(selected);
+        replacement.current = selected;
+        fixture.settings.lookandfeel.denseparagraphs = true;
+        processor.charStyle().setCurrentStyleHint(Word.BOLD, Word.STYLE_ALL);
+
+        /* Observe the new set during registration and the prepared layout during load notification. */
+        List<String> events = new ArrayList<>();
+        fixture.bus.addEventListener(RegisterAddonsEvent.class, event -> {
+            assertSame(replacement, processor.getDocumentSet());
+            assertSame(selected, processor.getCurrentDocument());
+            events.add("register");
+        });
+        fixture.bus.addEventListener(DocumentLoadedEvent.class, event -> {
+            assertEquals(66, selected.wrapWidth);
+            assertEquals(4, selected.paragraphs.getFirst().getIndentOfLine(0));
+            events.add("loaded");
+        });
+        fixture.bus.addEventListener(RedrawEvent.class, event -> events.add("redraw"));
+
+        processor.changeDocumentSet(replacement);
+        assertSame(selected, replacement.documentIndex.get("notes"));
+        assertEquals(1, selected.wordCount);
+        assertEquals(0, processor.charStyle().getCurrentStyleHint());
+        assertFalse(replacement.changed);
+        assertSame(previous.documents.getFirst(), previous.current);
+        assertEquals(List.of("register", "loaded"), events);
+        fixture.bus.flushAsyncEvents();
+        assertEquals(List.of("register", "loaded", "redraw"), events);
+    }
+
     /* Open the About box from the current menu and dismiss it with Space. */
     @Test
     public void opensAboutFromTheMenu()

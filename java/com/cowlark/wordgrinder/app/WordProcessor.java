@@ -11,11 +11,13 @@ import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.app.RedrawScreenAction.LinePosition;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
+import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.IdleEvent;
 import com.cowlark.wordgrinder.eventbus.KeyTypedEvent;
 import com.cowlark.wordgrinder.eventbus.MovedEvent;
 import com.cowlark.wordgrinder.eventbus.RedrawEvent;
+import com.cowlark.wordgrinder.eventbus.RegisterAddonsEvent;
 import com.cowlark.wordgrinder.eventbus.WaitingForUserEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
@@ -48,7 +50,7 @@ public class WordProcessor
     private final GlobalSettings globalSettings;
 
     /* Own the active document set and its per-set preferences. */
-    private final DocumentSet documentSet;
+    private DocumentSet documentSet;
     private ImmutableMap<String, DocumentStyle> documentStyles = ImmutableMap.of();
 
     /* Notify listeners only when the cursor or active document changes. */
@@ -103,6 +105,28 @@ public class WordProcessor
     public Document getCurrentDocument()
     {
         return getDocumentSet().current;
+    }
+
+    /** Installs a prepared document set and refreshes its editor state. */
+    public void changeDocumentSet(DocumentSet set)
+    {
+        /* Install the set before notifying listeners so they see its selected document. */
+        documentSet = set;
+        set.documentIndex.clear();
+        for (Document document : set.documents)
+            set.documentIndex.put(document.name, document);
+        lineIndex = new LinePosition[0];
+
+        /* Register add-ons against the new set and prepare the current document for display. */
+        eventBus.fireEvent(new RegisterAddonsEvent());
+        updateDocumentStyles();
+        getCurrentDocument().renumber();
+        resize(screen.getScreenSize()[0], globalSettings);
+
+        /* Reset the old typing override and let the normal redraw path track the new cursor. */
+        charStyleAddon.setCurrentStyleHint(0, 0);
+        eventBus.fireEvent(new DocumentLoadedEvent());
+        queueRedraw();
     }
 
     /**
@@ -414,16 +438,15 @@ public class WordProcessor
      */
     public void run()
     {
-        /* Establish the initial paper width before the editor's first redraw. */
-        ResizeScreenAction resize = Action.of(ResizeScreenAction.class);
-        resize.execute();
-
         /* Update word counts and numbered paragraph styles when the document changes. */
-        getCurrentDocument().renumber();
         eventBus.addEventListener(ChangedEvent.class, e -> getCurrentDocument().renumber());
         eventBus.addEventListener(RedrawEvent.class, e -> Action.of(RedrawScreenAction.class).execute());
 
+        /* Prepare the initial document set once the screen is active. */
+        changeDocumentSet(getDocumentSet());
+
         /* Resolve master bindings through the injector when their keys are pressed. */
+        ResizeScreenAction resize = Action.of(ResizeScreenAction.class);
         ImmutableMap<String, VoidAction> masterKeymap = ImmutableMap.<String, VoidAction>builder()
                 .put("KEY_RESIZE", resize.then(RedrawScreenAction.class))
                 .put("KEY_REDRAW", Action.of(RedrawScreenAction.class))
