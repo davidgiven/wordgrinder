@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder.ui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -10,6 +11,9 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.ui.Widget.Action;
 import org.junit.Test;
+import org.junit.Rule;
+import org.junit.rules.TemporaryFolder;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,6 +22,50 @@ import java.util.List;
  */
 public class FormTest
 {
+    @Rule public final TemporaryFolder files = new TemporaryFolder();
+
+    /* Typing changes the highlighted item, and list navigation updates the filename. */
+    @Test
+    public void browserSynchronisesTheListAndFilename()
+    {
+        TestScreen screen = new TestScreen();
+        var browser = new Browser(new Ui(screen));
+        var items = List.of(new BrowserWidget.Item("apple", "apple", "apple"),
+                new BrowserWidget.Item("banana", "banana", "banana"),
+                new BrowserWidget.Item("cherry", "cherry", "cherry"));
+        for (String key : List.of("b", "KEY_DOWN", "KEY_RETURN"))
+            screen.events.add(new KeyInputEvent(key));
+        assertEquals("cherry", browser.run("Browse", "Directory", "File:", items));
+
+        /* Parent navigation confirms immediately, while Escape cancels. */
+        screen.events.add(new KeyInputEvent("KEY_^P"));
+        assertEquals("..", browser.run("Browse", "Directory", "File:", items));
+        screen.events.add(new KeyInputEvent("KEY_ESCAPE"));
+        assertNull(browser.run("Browse", "Directory", "File:", items));
+    }
+
+    /* Tab extends the common prefix and completes a unique directory with a slash. */
+    @Test
+    public void browserCompletesPaths() throws IOException
+    {
+        files.newFile("apple");
+        files.newFile("apricot");
+        files.newFolder("banana");
+        TestScreen screen = new TestScreen();
+        var browser = new Browser(new Ui(screen));
+        String path = files.getRoot().getAbsolutePath() + "/";
+
+        screen.events.add(new KeyInputEvent("KEY_TAB"));
+        screen.events.add(new KeyInputEvent("KEY_RETURN"));
+        assertEquals(path + "ap", browser.run("Browse", "Directory", "File:",
+                List.of(new BrowserWidget.Item(path + "a", "a", null))));
+
+        screen.events.add(new KeyInputEvent("KEY_^I"));
+        screen.events.add(new KeyInputEvent("KEY_ENTER"));
+        assertEquals(path + "banana/", browser.run("Browse", "Directory", "File:",
+                List.of(new BrowserWidget.Item(path + "ban", "ban", null))));
+    }
+
     /* Builder configuration controls fixed geometry, captions, backdrop and colours. */
     @Test
     public void buildsAndConfirmsForm()

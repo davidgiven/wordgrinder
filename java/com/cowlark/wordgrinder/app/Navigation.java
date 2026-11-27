@@ -23,6 +23,7 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
