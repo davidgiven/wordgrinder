@@ -31,6 +31,51 @@ import java.util.Queue;
 
 public class WordProcessorTest
 {
+    /* The second half of a heading begins in its configured next style. */
+    @Test
+    public void splitsParagraphIntoItsNextStyle()
+    {
+        Fixture fixture = new Fixture();
+        var styles = fixture.processor.getDocumentStyles();
+        Document document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("heading", "body").withStyle(styles.get("H1")));
+        document.cursorWord = 1;
+
+        assertSame(ActionResult.SUCCEEDED, Action.of(Navigation.SplitCurrentParagraphAction.class).execute());
+        assertEquals(List.of("heading"), document.paragraphs.getFirst().words());
+        assertSame(styles.get("H1"), document.paragraphs.getFirst().style());
+        assertEquals(List.of("body"), document.paragraphs.getLast().words());
+        assertSame(styles.get("P"), document.paragraphs.getLast().style());
+        assertEquals(1, document.cursorParagraph);
+        assertEquals(0, document.cursorWord);
+        assertEquals(0, document.cursorOffset);
+    }
+
+    /* A backward selection includes both endpoint paragraphs in a style change. */
+    @Test
+    public void changesStylesAcrossASelection()
+    {
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("first"));
+        document.paragraphs.add(fixture.paragraph("second"));
+        document.paragraphs.add(fixture.paragraph("third"));
+        document.markParagraph = 1;
+        document.markWord = 0;
+        document.markOffset = 0;
+        var action = Action.of(Navigation.ChangeParagraphStyleAction.class);
+
+        assertSame(ActionResult.FAILED, action.execute("missing"));
+        assertTrue(fixture.processor.dialogues.getFirst().startsWith("Unknown paragraph style"));
+        assertEquals(1, document.markParagraph);
+        assertSame(ActionResult.SUCCEEDED, action.execute("LN"));
+        assertEquals(List.of("LN", "LN", "P"),
+                document.paragraphs.stream().map(paragraph -> paragraph.style().name()).toList());
+        assertEquals(1, document.paragraphs.get(0).number);
+        assertEquals(2, document.paragraphs.get(1).number);
+        assertEquals(-1, document.markParagraph);
+    }
+
     /* Keep the Lua style order and apply dense layout to existing plain text. */
     @Test
     public void updatesDocumentStylesFromLookAndFeel()
@@ -487,11 +532,13 @@ public class WordProcessorTest
                 "KEY_REDRAW");
         fixture.run();
         assertTrue(typed.isEmpty());
-        assertEquals(List.of("", Word.createStyleByte(0)),
-                fixture.processor.getCurrentDocument().paragraphs.getFirst().words());
-        assertEquals(1, fixture.paragraphSplits);
+        var document = fixture.processor.getCurrentDocument();
+        assertEquals(2, document.paragraphs.size());
+        assertEquals(List.of("", ""), document.paragraphs.getFirst().words());
+        assertEquals(List.of(Word.createStyleByte(0)), document.paragraphs.getLast().words());
+        assertEquals(1, document.cursorParagraph);
         assertTrue(fixture.processor.dialogues.isEmpty());
-        assertEquals(6, fixture.redraws);
+        assertEquals(7, fixture.redraws);
     }
 
     /* Check default, centred and visible document margins on an 80-column screen. */
@@ -749,7 +796,6 @@ public class WordProcessorTest
                     };
                 });
         final List<Integer> exitStatuses = new ArrayList<>();
-        int paragraphSplits;
         final GlobalSettings settings = new GlobalSettings();
         final RecordingProcessor processor = createProcessor();
 
@@ -773,19 +819,7 @@ public class WordProcessorTest
                         exitStatuses.add((Integer) args[0]);
                         return null;
                     }));
-            /* Substitute the editing actions that are still awaiting implementation. */
-            RecordingProcessor processor = new RecordingProcessor(ui, screen, bus, settings);
-            Injector.bindInstance(Navigation.SplitCurrentParagraphAction.class,
-                    new Navigation.SplitCurrentParagraphAction(processor)
-                    {
-                        @Override
-                        public ActionResult execute()
-                        {
-                            paragraphSplits++;
-                            return ActionResult.SUCCEEDED;
-                        }
-                    });
-            return processor;
+            return new RecordingProcessor(ui, screen, bus, settings);
         }
 
         /* Message-only assertions exclude the visible status bar's bottom row. */

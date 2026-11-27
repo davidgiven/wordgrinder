@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.document.Word;
@@ -18,6 +19,7 @@ import com.cowlark.wordgrinder.ui.MenuTree;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Pattern;
 
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
@@ -864,7 +866,35 @@ public class Navigation
         @Override
         public ActionResult execute()
         {
-            throw new UnsupportedOperationException("SplitCurrentParagraph is not implemented");
+            Document document = getCurrentDocument();
+            Paragraph paragraph = paragraph(document);
+            if (!paragraph.words().isEmpty() && (document.cursorWord == 0 || document.cursorOffset > 0))
+            {
+                /* At the beginning of a paragraph, split to give the new empty paragraph a word.
+                 * Otherwise, only split if we're not at the beginning of a word. */
+                new SplitCurrentWordAction(wordProcessor).execute();
+                paragraph = paragraph(document);
+            }
+
+            /* Keep the first paragraph's style and use its next style for the second. */
+            int index = document.cursorParagraph;
+            int word = document.cursorWord;
+            DocumentStyle style = paragraph.style();
+            if (style.nextStyle() != null)
+                style = wordProcessor.getDocumentStyles().getOrDefault(style.nextStyle(), style);
+            var left = paragraph.sub(0, word);
+            var right = paragraph.sub(word);
+            Paragraph first = paragraph.withWords(left.isEmpty() ? List.of("") : left);
+            Paragraph second = paragraph.withWords(right.isEmpty() ? List.of("") : right).withStyle(style);
+
+            /* Insert the split and move the cursor to the beginning of the second paragraph. */
+            document.paragraphs.set(index, first);
+            document.paragraphs.add(index + 1, second);
+            document.cursorParagraph = index + 1;
+            document.cursorWord = 0;
+            document.cursorOffset = 0;
+            textChanged();
+            return SUCCEEDED;
         }
     }
 
@@ -1251,7 +1281,30 @@ public class Navigation
 
         public ActionResult execute(String style)
         {
-            throw new UnsupportedOperationException("ChangeParagraphStyle is not implemented");
+            DocumentStyle replacement = wordProcessor.getDocumentStyles().get(style);
+            if (replacement == null)
+            {
+                wordProcessor.modalMessage("Unknown paragraph style",
+                        "Sorry! I don't recognise that style. (This user interface will be improved.)");
+                return FAILED;
+            }
+
+            /* Include every paragraph touched by the selection, in either direction. */
+            Document document = getCurrentDocument();
+            int first = document.cursorParagraph;
+            int last = document.cursorParagraph;
+            if (document.markParagraph >= 0)
+            {
+                first = Math.min(first, document.markParagraph);
+                last = Math.max(last, document.markParagraph);
+            }
+            for (int index = first; index <= last; index++)
+                document.paragraphs.set(index, document.paragraphs.get(index).withStyle(replacement));
+
+            /* Mark the document set dirty and clear the selection. */
+            textChanged();
+            unsetMark(document);
+            return SUCCEEDED;
         }
     }
 
