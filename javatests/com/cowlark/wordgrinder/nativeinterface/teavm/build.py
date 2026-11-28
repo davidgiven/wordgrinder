@@ -1,4 +1,4 @@
-from build.ab import filenameof, simplerule
+from build.ab import simplerule
 from build.c import cprogram, cxxfile
 from build.java import javalibrary, javaprogram
 from build.junit4 import junit4
@@ -65,27 +65,11 @@ probe = cprogram(
     ldflags=["-lm"],
 )
 
-# Put the executable on the JUnit classpath as a resource, independent of sandbox paths.
-resource = simplerule(
-    name="cstring-probe-resource",
-    ins=[probe],
-    outs=["=cstring-probe.jar"],
-    commands=[
-        "mkdir -p $[dir]/resources",
-        "cp $[ins[0]] $[dir]/resources/cstring-probe",
-        "$(JAR) --create --file=$[outs[0]] -C $[dir]/resources cstring-probe",
-    ],
-    label="JAR",
-)
-resource.traits.add("externaljar")
-resource.materialise()
-resource.args["jar"] = filenameof(resource.outs[0])
-
 junit4(
     name="cstring-test",
     srcitems={
         f"com/cowlark/wordgrinder/nativeinterface/teavm/{f}": f"./{f}"
         for f in ["CStringTest.java"]
     },
-    deps=[resource],
+    dataitems={"cstring-probe": probe},
 )

@@ -5,7 +5,7 @@ javalibrary(
     name="app",
     srcitems={
         f"com/cowlark/wordgrinder/app/{f}": f"./{f}"
-        for f in ["MenuDefinitions.java", "Navigation.java", "RedrawScreenAction.java", "WordProcessor.java"]
+        for f in ["DocumentSetLoader.java", "MenuDefinitions.java", "Navigation.java", "RedrawScreenAction.java", "WordProcessor.java"]
     },
     deps=GUAVA_DEPS + [
         "java/com/cowlark/wordgrinder+build-info",

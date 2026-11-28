@@ -431,8 +431,11 @@ public final class Paragraph implements Iterable<String>
         public int lineOfWord(int word)
         {
             for (int line = 0; line < lines.size(); line++)
-                if (lines.get(line).words().contains(word))
-                    return line;
+            {
+                for (int index : lines.get(line).words())
+                    if (index == word)
+                        return line;
+            }
             return -1;
         }
     }

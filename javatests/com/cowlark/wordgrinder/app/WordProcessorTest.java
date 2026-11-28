@@ -24,14 +24,79 @@ import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Action.ActionResult;
 import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Test;
+import org.junit.Rule;
+import org.junit.rules.TemporaryFolder;
 import java.lang.reflect.Proxy;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 
 public class WordProcessorTest
 {
+    @Rule public final TemporaryFolder files = new TemporaryFolder();
+
+    /* Restore the selected document, styled words and Lua's UTF-8 cursor and mark offsets. */
+    @Test
+    public void loadsAStreamtDocumentSetFromTheMenu() throws IOException
+    {
+        Fixture fixture = new Fixture();
+        var file = files.newFile("documents.wg").toPath();
+        Files.writeString(file, """
+                WordGrinder dumpfile v3: this is a text file; diff me!
+                .fileformat: 8
+                .current: 2
+                .documents.1.name: "First"
+                .documents.2.name: "Second"
+                .documents.2.co: 6
+                .documents.2.mp: 1
+                .documents.2.mw: 1
+                .documents.2.mo: 2
+                .menu.accelerators.F1: "^O"
+                .menu.accelerators.^O: "F1"
+                #1
+                H1 First  heading
+                .
+                #2
+                P a😀b
+                .
+                """.replace("\n", "\r\n"));
+
+        fixture.keys("KEY_ESCAPE", "l", file.toString(), "KEY_RETURN");
+        fixture.run();
+        assertTrue(fixture.processor.dialogues.isEmpty());
+        DocumentSet set = fixture.processor.getDocumentSet();
+        assertEquals(file.toString(), set.name);
+        assertSame(set.documents.get(1), set.current);
+        assertSame(set.current, set.documentIndex.get("Second"));
+        assertEquals(List.of("First", "", "heading"), set.documents.getFirst().paragraphs.getFirst().words());
+        assertEquals("H1", set.documents.getFirst().paragraphs.getFirst().style().name());
+        assertEquals(3, set.current.cursorOffset);
+        assertEquals(1, set.current.markOffset);
+        assertEquals(Map.of("F1", "^O", "^O", "F1"), set.menu.accelerators);
+        assertFalse(set.changed);
+    }
+
+    /* Recognise both legacy encodings without replacing the active set. */
+    @Test
+    public void rejectsLegacyDocumentSetEncodings() throws IOException
+    {
+        Fixture fixture = new Fixture();
+        DocumentSet previous = fixture.processor.getDocumentSet();
+        var file = files.newFile("legacy.wg").toPath();
+        var action = Action.of(Navigation.LoadDocumentSetAction.class);
+        for (int version : List.of(1, 2))
+        {
+            Files.writeString(file, "WordGrinder dumpfile v" + version + ": this is not a text file!\n");
+            assertSame(ActionResult.FAILED, action.execute(file.toString()));
+            assertSame(previous, fixture.processor.getDocumentSet());
+            assertTrue(fixture.processor.dialogues.getLast().contains("legacy WordGrinder dump format"));
+        }
+    }
+
     /* Install the selected document and complete the lifecycle before the deferred redraw. */
     @Test
     public void changesDocumentSetAndRefreshesEditorState()

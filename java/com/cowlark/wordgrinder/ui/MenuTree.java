@@ -73,7 +73,7 @@ public final class MenuTree
     {
         /* Resolve the current menu contents so dynamic replacements are visible. */
         initialiseBindings(root, settings);
-        String id = settings.itemIdsByAccelerator.get(acceleratorKey(key));
+        String id = settings.accelerators.get(acceleratorKey(key));
         if (id == null)
             return null;
 
@@ -103,7 +103,7 @@ public final class MenuTree
     {
         if (settings.initialised)
             return;
-        if (settings.itemIdsByAccelerator.isEmpty() && settings.acceleratorsByItemId.isEmpty())
+        if (settings.accelerators.isEmpty())
             installDefaults(root, settings);
         settings.initialised = true;
     }
@@ -112,8 +112,7 @@ public final class MenuTree
     private static void installDefaults(Menu root, MenuSettings settings)
     {
         var items = indexItems(root);
-        settings.itemIdsByAccelerator.clear();
-        settings.acceleratorsByItemId.clear();
+        settings.accelerators.clear();
         for (Item item : items.values())
         {
             if (item.accelerator() != null)
@@ -146,16 +145,19 @@ public final class MenuTree
     private static void bind(MenuSettings settings, String id, String accelerator)
     {
         unbind(settings, id);
-        String previous = settings.itemIdsByAccelerator.put(accelerator, id);
+        String previous = settings.accelerators.put(accelerator, id);
         if (previous != null)
-            settings.acceleratorsByItemId.remove(previous);
-        settings.acceleratorsByItemId.put(id, accelerator);
+            settings.accelerators.remove(previous, accelerator);
+        settings.accelerators.put(id, accelerator);
     }
 
     private static boolean unbind(MenuSettings settings, String id)
     {
-        String accelerator = settings.acceleratorsByItemId.remove(id);
-        return accelerator != null && settings.itemIdsByAccelerator.remove(accelerator, id);
+        String accelerator = settings.accelerators.remove(id);
+        if (accelerator == null)
+            return false;
+        settings.accelerators.remove(accelerator, id);
+        return true;
     }
 
     /* Store the position and visible rows of each open menu independently. */
@@ -334,7 +336,7 @@ public final class MenuTree
                     String accelerator = acceleratorKey(key);
                     if (accelerator.equals("ESCAPE") || accelerator.equals("RESIZE"))
                         message.accept("You can't bind that key.");
-                    else if (settings.itemIdsByAccelerator.containsKey(accelerator))
+                    else if (settings.accelerators.containsKey(accelerator))
                         message.accept("Sorry, " + accelerator + " is already bound elsewhere.");
                     else
                     {
@@ -402,7 +404,7 @@ public final class MenuTree
             int acceleratorWidth = 0;
             for (Item item : items)
             {
-                String key = settings.acceleratorsByItemId.get(item.id());
+                String key = settings.accelerators.get(item.id());
                 if (key != null)
                     acceleratorWidth = max(acceleratorWidth, screen.getStringWidth(key) + 1);
             }
@@ -448,7 +450,7 @@ public final class MenuTree
                         max(0, frame.width - 3 - acceleratorWidth)));
                 screen.setBold();
                 screen.setBright();
-                String key = settings.acceleratorsByItemId.get(item.id());
+                String key = settings.accelerators.get(item.id());
                 if (key != null && screen.getStringWidth(key) < frame.width - 2)
                     screen.write(frame.x + frame.width - screen.getStringWidth(key), y, key);
                 if (item.menuKey() != null)

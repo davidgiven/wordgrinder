@@ -51,8 +51,7 @@ public class MenuTreeTest
         /* Bind a new key and verify the old key no longer resolves. */
         fixture.keys("KEY_^V", "KEY_^B", "KEY_ESCAPE");
         fixture.activate(root);
-        assertEquals(Map.of("^B", "run"), fixture.settings.itemIdsByAccelerator);
-        assertEquals(Map.of("run", "^B"), fixture.settings.acceleratorsByItemId);
+        assertEquals(Map.of("^B", "run", "run", "^B"), fixture.settings.accelerators);
         assertEquals(1, fixture.changes);
         assertSame(action, fixture.tree.lookupAccelerator(root, fixture.settings, "KEY_^B",
                 fixture::repaint, fixture.messages::add));
@@ -60,8 +59,7 @@ public class MenuTreeTest
         /* Remove the final binding and verify that neither key is active. */
         fixture.keys("KEY_^X", "KEY_ESCAPE");
         fixture.activate(root);
-        assertTrue(fixture.settings.itemIdsByAccelerator.isEmpty());
-        assertTrue(fixture.settings.acceleratorsByItemId.isEmpty());
+        assertTrue(fixture.settings.accelerators.isEmpty());
         assertNull(fixture.tree.lookupAccelerator(root, fixture.settings, "KEY_^R",
                 fixture::repaint, fixture.messages::add));
         assertEquals(2, fixture.redraws);

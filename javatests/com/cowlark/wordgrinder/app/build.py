@@ -16,3 +16,19 @@ junit4(
         "java/com/cowlark/wordgrinder/ui",
     ],
 )
+
+junit4(
+    name="document-set-loader-test",
+    srcitems={
+        f"com/cowlark/wordgrinder/app/{f}": f"./{f}"
+        for f in ["DocumentSetLoaderTest.java"]
+    },
+    dataitems={"README-v0.8.wg": "testdocs/README-v0.8.wg"},
+    deps=[
+        "java/com/cowlark/wordgrinder/app",
+        "java/com/cowlark/wordgrinder/document",
+        "java/com/cowlark/wordgrinder/eventbus",
+        "java/com/cowlark/wordgrinder/nativeinterface",
+        "java/com/cowlark/wordgrinder/utils",
+    ],
+)

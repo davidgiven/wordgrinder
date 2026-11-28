@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.Navigation.AboutWordGrinderAction;
+import com.cowlark.wordgrinder.app.Navigation.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Menu;
@@ -25,6 +26,8 @@ public class MenuDefinitions
                     Item.builder("M3", "3", "Open submenu >").setSubmenu(submenu).build(),
                     Item.builder("ABOUT", "A", "About WordGrinder")
                             .setAction(Action.of(AboutWordGrinderAction.class)).build(),
+                    Item.builder("FO", "L", "Load Document Set")
+                            .setAction(Action.of(LoadDocumentSetAction.class)).build(),
                     Item.builder("Q", "X", "Quit")
                             .setAction(Action.of(TerminateProgramAction.class)).build());
         }

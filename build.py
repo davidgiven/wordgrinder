@@ -14,6 +14,7 @@ export(
     deps=[
         "javatests/com/cowlark/wordgrinder+main-test",
         "javatests/com/cowlark/wordgrinder/app+word-processor-test",
+        "javatests/com/cowlark/wordgrinder/app+document-set-loader-test",
         "javatests/com/cowlark/wordgrinder/utils+argument-parser-test",
         "javatests/com/cowlark/wordgrinder/utils+injector-test",
         "javatests/com/cowlark/wordgrinder/nativeinterface/teavm+cstring-test",

@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.document;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
+import com.cowlark.wordgrinder.fileio.RemainingDumpables;
 import com.cowlark.wordgrinder.ui.MenuSettings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -24,6 +25,9 @@ public class DocumentSet
     @Dumpable("addons") public Map<String, Object> addOns = new LinkedHashMap<>();
     @Dumpable("findtext") public String findText;
     @Dumpable("replacetext") public String replaceText;
+
+    /* Retain legacy and add-on metadata for which Java has no named fields. */
+    @RemainingDumpables public Map<String, String> remaining = new LinkedHashMap<>();
 
     /* Keep lookup, change tracking and compiled search patterns in memory. */
     public Map<String, Document> documentIndex = new LinkedHashMap<>();

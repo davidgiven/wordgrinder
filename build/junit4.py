@@ -6,6 +6,7 @@ import re
 from build.ab import Rule, Targets, TargetsMap, error
 from build.java import javalibrary, mavenjar
 from build.utils import collectattrs, filenamesmatchingof, test
+from build.zip import zip
 
 
 JUNIT = mavenjar(name="junit4", artifact="junit:junit:4.13.2", cwd="build")
@@ -13,12 +14,16 @@ HAMCREST = mavenjar(name="hamcrest", artifact="org.hamcrest:hamcrest-core:1.3", 
 
 
 @Rule
-def junit4(self, name, srcitems: TargetsMap = {}, deps: Targets = [], testclasses=None):
+def junit4(
+    self, name, srcitems: TargetsMap = {}, deps: Targets = [], testclasses=None,
+    dataitems: TargetsMap = {},
+):
     """Compile srcitems and run exactly one test class through JUnitCore.
 
     Helpers can be included in srcitems without being run. Set testclasses explicitly
     for other class names or generated sources. Runtime dependencies, including
     transitive Java libraries and Maven artifacts, are taken from javalibrary.
+    Data items map classpath resource names to files or single-output targets.
     """
     if testclasses is None:
         testclasses = []
@@ -37,6 +42,15 @@ def junit4(self, name, srcitems: TargetsMap = {}, deps: Targets = [], testclasse
     )
     classes.materialise()
     classpath = collectattrs(targets=[classes], name="caller_deps", initial=[classes])
+
+    # Add test resources to the runtime classpath under their declared names.
+    if dataitems:
+        resources = zip(
+            name=self.localname + "_resources",
+            items=dataitems,
+            extension="jar",
+        )
+        classpath = [*classpath, resources]
 
     # Capture both output streams, replaying them only when the runner fails.
     test(
