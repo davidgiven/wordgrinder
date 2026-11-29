@@ -66,6 +66,7 @@
     <orderEntry type="module-library" scope="TEST">
       <library name="Java test dependencies">
         <CLASSES>
+          <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_assertj_assertj_core/assertj-core-3.27.6.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/build/+hamcrest/hamcrest-core-1.3.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/build/+junit4/junit-4.13.2.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_mockito_mockito_core/mockito-core-5.20.0.jar!/" />

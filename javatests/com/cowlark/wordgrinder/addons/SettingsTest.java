@@ -1,7 +1,6 @@
 package com.cowlark.wordgrinder.addons;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import com.cowlark.wordgrinder.addons.autosave.AutosaveDocumentSetSettings;
 import com.cowlark.wordgrinder.addons.scrapbook.ScrapbookDocumentSetSettings;
@@ -51,18 +50,18 @@ public final class SettingsTest
                         ".systemdictionary.filename: \"/dictionary\"\n.future.option: true\n");
 
         /* Check the values were assigned to typed fields rather than unknown metadata. */
-        assertTrue(settings.debug.memory);
-        assertEquals("/templates", settings.directories.templates);
-        assertEquals(24, settings.gui.font_size);
-        assertEquals("Dark", settings.lookandfeel.palette);
-        assertEquals(List.of("first.wg", "second.wg"), settings.recents);
-        assertEquals("/dictionary", settings.systemdictionary.filename);
-        assertEquals(1, settings.remaining.size());
+        assertThat(settings.debug.memory).isTrue();
+        assertThat(settings.directories.templates).isEqualTo("/templates");
+        assertThat(settings.gui.font_size).isEqualTo(24);
+        assertThat(settings.lookandfeel.palette).isEqualTo("Dark");
+        assertThat(settings.recents).containsExactly("first.wg", "second.wg");
+        assertThat(settings.systemdictionary.filename).isEqualTo("/dictionary");
+        assertThat(settings.remaining).hasSize(1);
 
         /* Repeated loading preserves both typed fields and unknown metadata. */
         GlobalSettings restored = new GlobalSettings();
         read(restored, dump(settings));
-        assertEquals(dump(settings), dump(restored));
+        assertThat(dump(restored)).isEqualTo(dump(settings));
     }
 
     /* Each document addon uses its original key, even when its filename differs. */
@@ -78,22 +77,22 @@ public final class SettingsTest
                         ".pagecount.wordsperpage: 300\n");
 
         /* Missing properties retain the addon registration defaults. */
-        assertTrue(settings.autosave.enabled);
-        assertEquals(2, settings.autosave.period);
-        assertEquals(Long.valueOf(1700000000L), settings.autosave.lastsaved);
-        assertEquals("%F.autosave.%T.wg", settings.autosave.pattern);
-        assertEquals("Clippings", settings.scrapbook.document);
-        assertTrue(settings.scrapbook.timestamp);
-        assertTrue(settings.smartquotes.doublequotes);
-        assertEquals("“", settings.smartquotes.leftdouble);
-        assertTrue(settings.spellchecker.enabled);
-        assertTrue(settings.spellchecker.usesystemdictionary);
-        assertEquals(300, settings.pagecount.wordsperpage);
+        assertThat(settings.autosave.enabled).isTrue();
+        assertThat(settings.autosave.period).isEqualTo(2);
+        assertThat(settings.autosave.lastsaved).isEqualTo(Long.valueOf(1700000000L));
+        assertThat(settings.autosave.pattern).isEqualTo("%F.autosave.%T.wg");
+        assertThat(settings.scrapbook.document).isEqualTo("Clippings");
+        assertThat(settings.scrapbook.timestamp).isTrue();
+        assertThat(settings.smartquotes.doublequotes).isTrue();
+        assertThat(settings.smartquotes.leftdouble).isEqualTo("“");
+        assertThat(settings.spellchecker.enabled).isTrue();
+        assertThat(settings.spellchecker.usesystemdictionary).isTrue();
+        assertThat(settings.pagecount.wordsperpage).isEqualTo(300);
 
         /* Serialisation preserves every defined document setting. */
         Addons restored = new Addons();
         read(restored, dump(settings));
-        assertEquals(dump(settings), dump(restored));
+        assertThat(dump(restored)).isEqualTo(dump(settings));
     }
 
     /* Model only the document addon container needed to check saved field paths. */

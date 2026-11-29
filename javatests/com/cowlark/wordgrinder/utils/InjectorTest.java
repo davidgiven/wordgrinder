@@ -1,11 +1,8 @@
 package com.cowlark.wordgrinder.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.cowlark.wordgrinder.utils.Injector.Provider;
@@ -32,19 +29,19 @@ public class InjectorTest
         LazySecond second = first.second.get();
 
         /* Both directions use the same instances as ordinary injection. */
-        assertSame(first, second.first);
-        assertSame(second, first.second.get());
-        assertSame(second, Injector.create(LazySecond.class));
+        assertThat(second.first).isSameAs(first);
+        assertThat(first.second.get()).isSameAs(second);
+        assertThat(Injector.create(LazySecond.class)).isSameAs(second);
     }
 
     /* A provider called inside the constructor still participates in cycle detection. */
     @Test
     public void providerCalledTooEarlyReportsCycle()
     {
-        RuntimeException failure =
-                assertThrows(RuntimeException.class, () -> Injector.create(EagerProvider.class));
-        assertTrue(failure.getCause() instanceof InvocationTargetException);
-        assertTrue(failure.getCause().getCause() instanceof IllegalStateException);
+        assertThatThrownBy(() -> Injector.create(EagerProvider.class))
+                .isInstanceOf(RuntimeException.class)
+                .cause().isInstanceOf(InvocationTargetException.class)
+                .cause().isInstanceOf(IllegalStateException.class);
     }
 
     /* Hold a lazy reference to a type that has a direct dependency on this one. */
@@ -91,12 +88,12 @@ public class InjectorTest
         String second = Second.class.getName();
 
         /* Include the repeated type at the end of each chain. */
-        assertEquals(prefix + self + " -> " + self,
-                assertThrows(IllegalStateException.class,
-                        () -> Injector.create(SelfDependent.class)).getMessage());
-        assertEquals(prefix + first + " -> " + second + " -> " + first,
-                assertThrows(IllegalStateException.class,
-                        () -> Injector.create(First.class)).getMessage());
+        assertThatExceptionOfType(IllegalStateException.class)
+                .isThrownBy(() -> Injector.create(SelfDependent.class))
+                .withMessage(prefix + self + " -> " + self);
+        assertThatExceptionOfType(IllegalStateException.class)
+                .isThrownBy(() -> Injector.create(First.class))
+                .withMessage(prefix + first + " -> " + second + " -> " + first);
     }
 
     /* Select the annotated constructor and resolve both direct and transitive dependencies. */
@@ -106,9 +103,9 @@ public class InjectorTest
         Service service = Injector.create(Service.class);
 
         /* The dependency reached by both paths is shared. */
-        assertSame(service.dependency, service.intermediate.dependency);
-        assertSame(service.dependency, Injector.create(Dependency.class));
-        assertSame(service.intermediate, Injector.create(Intermediate.class));
+        assertThat(service.intermediate.dependency).isSameAs(service.dependency);
+        assertThat(Injector.create(Dependency.class)).isSameAs(service.dependency);
+        assertThat(Injector.create(Intermediate.class)).isSameAs(service.intermediate);
     }
 
     /* Repeated requests reuse an instance until the cache is reset. */
@@ -116,35 +113,35 @@ public class InjectorTest
     public void cachesInstancesUntilReset() throws NoSuchMethodException
     {
         Dependency dependency = Injector.create(Dependency.class);
-        assertSame(dependency, Injector.create(Dependency.class));
+        assertThat(Injector.create(Dependency.class)).isSameAs(dependency);
         Injector.resetForTesting();
-        assertNotSame(dependency, Injector.create(Dependency.class));
+        assertThat(Injector.create(Dependency.class)).isNotSameAs(dependency);
     }
 
     /* A public no-argument constructor can be used without an annotation. */
     @Test
     public void fallsBackToNoArgumentConstructor() throws NoSuchMethodException
     {
-        assertNotNull(Injector.create(Unannotated.class));
+        assertThat(Injector.create(Unannotated.class)).isNotNull();
     }
 
     /* An unannotated constructor with parameters is ineligible. */
     @Test
     public void rejectsUnannotatedConstructorWithParameters()
     {
-        RuntimeException failure =
-                assertThrows(RuntimeException.class, () -> Injector.create(RequiresAnnotation.class));
-        assertTrue(failure.getCause() instanceof NoSuchMethodException);
+        assertThatThrownBy(() -> Injector.create(RequiresAnnotation.class))
+                .isInstanceOf(RuntimeException.class)
+                .hasCauseInstanceOf(NoSuchMethodException.class);
     }
 
     /* Report constructor failures with their original cause. */
     @Test
     public void preservesConstructorFailure()
     {
-        RuntimeException failure =
-                assertThrows(RuntimeException.class, () -> Injector.create(Failing.class));
-        assertTrue(failure.getCause() instanceof InvocationTargetException);
-        assertSame(Failing.FAILURE, failure.getCause().getCause());
+        assertThatThrownBy(() -> Injector.create(Failing.class))
+                .isInstanceOf(RuntimeException.class)
+                .cause().isInstanceOf(InvocationTargetException.class)
+                .cause().isSameAs(Failing.FAILURE);
     }
 
     /* Supply a shared dependency with no constructor parameters. */

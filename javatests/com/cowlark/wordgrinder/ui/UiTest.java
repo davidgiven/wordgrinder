@@ -1,9 +1,8 @@
 package com.cowlark.wordgrinder.ui;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.Mockito.doReturn;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
 
 import com.cowlark.wordgrinder.nativeinterface.Colour;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
@@ -24,12 +23,12 @@ public class UiTest
         Ui ui = new Ui(screen);
         ui.setTheme("Light");
         ui.setColour("ControlFG", "ControlBG");
-        assertEquals(new Colour(0.2f, 0.2f, 0.2f), screen.foreground);
-        assertEquals(new Colour(0.85f, 0.85f, 0.85f), screen.background);
+        assertThat(screen.foreground).isEqualTo(new Colour(0.2f, 0.2f, 0.2f));
+        assertThat(screen.background).isEqualTo(new Colour(0.85f, 0.85f, 0.85f));
         ui.setTheme("Dark");
         ui.setColour("ControlFG", "ControlBG");
-        assertEquals(new Colour(1, 1, 0), screen.foreground);
-        assertEquals(new Colour(0.14f, 0.22f, 0.4f), screen.background);
+        assertThat(screen.foreground).isEqualTo(new Colour(1, 1, 0));
+        assertThat(screen.background).isEqualTo(new Colour(0.14f, 0.22f, 0.4f));
     }
 
     /* Missing colours preserve the Lua white foreground and black background defaults. */
@@ -40,8 +39,8 @@ public class UiTest
         Ui ui = new Ui(screen);
         ui.setTheme("Light");
         ui.setColour(null, "missing");
-        assertEquals(new Colour(1, 1, 1), screen.foreground);
-        assertEquals(new Colour(0, 0, 0), screen.background);
+        assertThat(screen.foreground).isEqualTo(new Colour(1, 1, 1));
+        assertThat(screen.background).isEqualTo(new Colour(0, 0, 0));
     }
 
     /* Timeouts alternate cursor phases and truncate the final wait. */
@@ -51,14 +50,12 @@ public class UiTest
         TestScreen screen = TestScreen.create();
         for (int i = 0; i < 3; i++)
             screen.events.add(new KeyInputEvent("KEY_TIMEOUT"));
-        assertEquals(
-                new KeyInputEvent("KEY_TIMEOUT"),
-                new Ui(screen).getCharWithBlinkingCursor(1.5));
-        assertEquals(3, screen.periods.size());
-        assertEquals(0.8, screen.periods.get(0), 0.000001);
-        assertEquals(0.53, screen.periods.get(1), 0.000001);
-        assertEquals(0.17, screen.periods.get(2), 0.000001);
-        assertEquals(List.of(true, false, true, false), screen.visibility);
+        assertThat(new Ui(screen).getCharWithBlinkingCursor(1.5)).isEqualTo(new KeyInputEvent("KEY_TIMEOUT"));
+        assertThat(screen.periods).hasSize(3);
+        assertThat(screen.periods.get(0)).isCloseTo(0.8, within(0.000001));
+        assertThat(screen.periods.get(1)).isCloseTo(0.53, within(0.000001));
+        assertThat(screen.periods.get(2)).isCloseTo(0.17, within(0.000001));
+        assertThat(screen.visibility).containsExactly(true, false, true, false);
     }
 
     /* Input received while hidden is returned unchanged and restores the cursor. */
@@ -69,8 +66,8 @@ public class UiTest
         MouseInputEvent event = new MouseInputEvent(4, 5, true, true);
         screen.events.add(new KeyInputEvent("KEY_TIMEOUT"));
         screen.events.add(event);
-        assertSame(event, new Ui(screen).getCharWithBlinkingCursor());
-        assertEquals(List.of(true, false, true), screen.visibility);
+        assertThat(new Ui(screen).getCharWithBlinkingCursor()).isSameAs(event);
+        assertThat(screen.visibility).containsExactly(true, false, true);
     }
 
     /* Expired waits show the cursor without polling for input. */
@@ -78,9 +75,9 @@ public class UiTest
     public void expiredWaitDoesNotRead()
     {
         TestScreen screen = TestScreen.create();
-        assertEquals(new KeyInputEvent("KEY_TIMEOUT"), new Ui(screen).getCharWithBlinkingCursor(0));
-        assertTrue(screen.periods.isEmpty());
-        assertEquals(List.of(true), screen.visibility);
+        assertThat(new Ui(screen).getCharWithBlinkingCursor(0)).isEqualTo(new KeyInputEvent("KEY_TIMEOUT"));
+        assertThat(screen.periods).isEmpty();
+        assertThat(screen.visibility).containsExactly(true);
     }
 
     /* Text alignment measures clipped Unicode text in terminal cells. */
@@ -92,7 +89,7 @@ public class UiTest
         ui.centreInField(10, 2, 5, "界a");
         ui.lAlignInField(10, 3, 2, "界a");
         ui.rAlignInField(10, 4, 5, "界a");
-        assertEquals(List.of("11,2:界a", "10,3:界", "12,4:界a"), screen.writes);
+        assertThat(screen.writes).containsExactly("11,2:界a", "10,3:界", "12,4:界a");
     }
 
     /* Box coordinates retain the Lua interior dimensions and outside padding. */
@@ -101,8 +98,8 @@ public class UiTest
     {
         TestScreen screen = TestScreen.create();
         new Ui(screen).drawTitledBox(10, 2, 4, 1, "Hi", "Bye");
-        assertEquals(
-                List.of(
+        assertThat(screen.writes)
+                .containsExactly(
                         "9,2: ┌",
                         "15,2:┐ ",
                         "9,4: └",
@@ -113,7 +110,7 @@ public class UiTest
                         "15,3:│ ",
                         "11,3:    ",
                         "12,2:Hi",
-                        "11,4:Bye"), screen.writes);
+                        "11,4:Bye");
     }
 
     /* The same drawing helper supports the ASCII character set. */
@@ -123,8 +120,6 @@ public class UiTest
         TestScreen screen = TestScreen.create();
         doReturn(false).when(screen).useUnicode();
         new Ui(screen).drawBox(0, 0, 1, 0);
-        assertEquals(
-                List.of("-1,0: +", "2,0:+ ", "-1,1: +", "2,1:+ ", "1,0:-", "1,1:-"),
-                screen.writes);
+        assertThat(screen.writes).containsExactly("-1,0: +", "2,0:+ ", "-1,1: +", "2,1:+ ", "1,0:-", "1,1:-");
     }
 }

@@ -1,9 +1,7 @@
 package com.cowlark.wordgrinder.ui;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import org.junit.Test;
@@ -28,22 +26,22 @@ public class WidgetTest
         field.value = "a😀b";
         field.init();
         press(field, "KEY_LEFT");
-        assertEquals(3, field.cursor);
+        assertThat(field.cursor).isEqualTo(3);
         press(field, "KEY_LEFT");
-        assertEquals(1, field.cursor);
+        assertThat(field.cursor).isEqualTo(1);
         press(field, "KEY_RIGHT");
-        assertEquals(3, field.cursor);
+        assertThat(field.cursor).isEqualTo(3);
         press(field, "KEY_BACKSPACE");
-        assertEquals("ab", field.value);
-        assertEquals(1, field.cursor);
+        assertThat(field.value).isEqualTo("ab");
+        assertThat(field.cursor).isEqualTo(1);
         field.key(new Screen.KeyInputEvent("😀"));
-        assertEquals("a😀b", field.value);
-        assertEquals(3, field.cursor);
+        assertThat(field.value).isEqualTo("a😀b");
+        assertThat(field.cursor).isEqualTo(3);
         press(field, "KEY_LEFT");
         press(field, "KEY_DELETE");
-        assertEquals("ab", field.value);
-        assertEquals(1, field.cursor);
-        assertEquals(3, field.changes);
+        assertThat(field.value).isEqualTo("ab");
+        assertThat(field.cursor).isEqualTo(1);
+        assertThat(field.changes).isEqualTo(3);
     }
 
     /* Editing replaces transient text, whereas navigation keeps it. */
@@ -55,24 +53,24 @@ public class WidgetTest
         field.transientValue = true;
         field.init();
         field.init();
-        assertEquals(7, field.cursor);
+        assertThat(field.cursor).isEqualTo(7);
         field.key(new Screen.KeyInputEvent("KEY_UNKNOWN"));
-        assertTrue(field.transientValue);
+        assertThat(field.transientValue).isTrue();
         field.key(new Screen.KeyInputEvent("😀"));
-        assertEquals("😀", field.value);
-        assertEquals(2, field.cursor);
-        assertFalse(field.transientValue);
+        assertThat(field.value).isEqualTo("😀");
+        assertThat(field.cursor).isEqualTo(2);
+        assertThat(field.transientValue).isFalse();
         field.transientValue = true;
         press(field, "KEY_HOME");
-        assertFalse(field.transientValue);
-        assertEquals("😀", field.value);
+        assertThat(field.transientValue).isFalse();
+        assertThat(field.value).isEqualTo("😀");
         press(field, "KEY_END");
-        assertEquals(2, field.cursor);
+        assertThat(field.cursor).isEqualTo(2);
         press(field, "KEY_^U");
-        assertEquals("", field.value);
-        assertEquals(0, field.offset);
-        assertEquals(0, field.cursor);
-        assertEquals(2, field.changes);
+        assertThat(field.value).isEqualTo("");
+        assertThat(field.offset).isEqualTo(0);
+        assertThat(field.cursor).isEqualTo(0);
+        assertThat(field.changes).isEqualTo(2);
     }
 
     /* Each checkbox owns its bindings and emits a change on space. */
@@ -97,12 +95,12 @@ public class WidgetTest
         }
         Checkbox first = new Checkbox();
         Checkbox second = new Checkbox();
-        assertEquals(Widget.Action.NOP, press(first, " "));
-        assertTrue(first.value);
-        assertFalse(second.value);
-        assertEquals(1, first.changes);
+        assertThat(press(first, " ")).isEqualTo(Widget.Action.NOP);
+        assertThat(first.value).isTrue();
+        assertThat(second.value).isFalse();
+        assertThat(first.changes).isEqualTo(1);
         press(first, " ");
-        assertFalse(first.value);
+        assertThat(first.value).isFalse();
     }
 
     /* Toggle arrows stop at the ends, while space wraps around. */
@@ -118,12 +116,12 @@ public class WidgetTest
         };
         toggle.values = List.of("one", "two");
         press(toggle, "KEY_LEFT");
-        assertEquals(0, toggle.value);
+        assertThat(toggle.value).isEqualTo(0);
         press(toggle, "KEY_RIGHT");
         press(toggle, "KEY_RIGHT");
-        assertEquals(1, toggle.value);
+        assertThat(toggle.value).isEqualTo(1);
         press(toggle, " ");
-        assertEquals(0, toggle.value);
+        assertThat(toggle.value).isEqualTo(0);
     }
 
     /* Browser navigation propagates the change hook's command and clamps pages. */
@@ -151,22 +149,22 @@ public class WidgetTest
         browser.realheight = 4;
         for (int i = 0; i < 10; i++)
             browser.data.add(new BrowserWidget.Item("" + i, "item", null));
-        assertEquals(Widget.Action.NOP, press(browser, "KEY_UP"));
-        assertEquals(Widget.Action.CONFIRM, press(browser, "KEY_DOWN"));
-        assertEquals(1, browser.cursor);
-        assertEquals(0, browser.offset);
+        assertThat(press(browser, "KEY_UP")).isEqualTo(Widget.Action.NOP);
+        assertThat(press(browser, "KEY_DOWN")).isEqualTo(Widget.Action.CONFIRM);
+        assertThat(browser.cursor).isEqualTo(1);
+        assertThat(browser.offset).isEqualTo(0);
         press(browser, "KEY_PGDN");
-        assertEquals(3, browser.cursor);
-        assertEquals(1, browser.offset);
+        assertThat(browser.cursor).isEqualTo(3);
+        assertThat(browser.offset).isEqualTo(1);
         for (int i = 0; i < 10; i++)
             press(browser, "KEY_PGDN");
-        assertEquals(9, browser.cursor);
-        assertEquals(7, browser.offset);
+        assertThat(browser.cursor).isEqualTo(9);
+        assertThat(browser.offset).isEqualTo(7);
         int changes = browser.changes;
-        assertEquals(Widget.Action.NOP, press(browser, "KEY_DOWN"));
-        assertEquals(changes, browser.changes);
+        assertThat(press(browser, "KEY_DOWN")).isEqualTo(Widget.Action.NOP);
+        assertThat(browser.changes).isEqualTo(changes);
         press(browser, "KEY_PGUP");
-        assertEquals(7, browser.cursor);
+        assertThat(browser.cursor).isEqualTo(7);
     }
 
     /* Empty lists remain stable under every navigation binding. */
@@ -183,8 +181,8 @@ public class WidgetTest
         };
         browser.realheight = 6;
         for (String key : List.of("KEY_UP", "KEY_DOWN", "KEY_PGUP", "KEY_PGDN"))
-            assertEquals(Widget.Action.NOP, press(browser, key));
-        assertEquals(0, browser.cursor);
+            assertThat(press(browser, key)).isEqualTo(Widget.Action.NOP);
+        assertThat(browser.cursor).isEqualTo(0);
     }
 
     /* Replace native drawing with observations of change notifications. */

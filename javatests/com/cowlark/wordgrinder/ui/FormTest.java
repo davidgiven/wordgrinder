@@ -1,11 +1,8 @@
 package com.cowlark.wordgrinder.ui;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.doReturn;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 import com.cowlark.wordgrinder.nativeinterface.Colour;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
@@ -36,13 +33,13 @@ public class FormTest
                 new BrowserWidget.Item("cherry", "cherry", "cherry"));
         for (String key : List.of("b", "KEY_DOWN", "KEY_RETURN"))
             screen.events.add(new KeyInputEvent(key));
-        assertEquals("cherry", browser.run("Browse", "Directory", "File:", items));
+        assertThat(browser.run("Browse", "Directory", "File:", items)).isEqualTo("cherry");
 
         /* Parent navigation confirms immediately, while Escape cancels. */
         screen.events.add(new KeyInputEvent("KEY_^P"));
-        assertEquals("..", browser.run("Browse", "Directory", "File:", items));
+        assertThat(browser.run("Browse", "Directory", "File:", items)).isEqualTo("..");
         screen.events.add(new KeyInputEvent("KEY_ESCAPE"));
-        assertNull(browser.run("Browse", "Directory", "File:", items));
+        assertThat(browser.run("Browse", "Directory", "File:", items)).isNull();
     }
 
     /* Tab extends the common prefix and completes a unique directory with a slash. */
@@ -58,13 +55,15 @@ public class FormTest
 
         screen.events.add(new KeyInputEvent("KEY_TAB"));
         screen.events.add(new KeyInputEvent("KEY_RETURN"));
-        assertEquals(path + "ap", browser.run("Browse", "Directory", "File:",
-                List.of(new BrowserWidget.Item(path + "a", "a", null))));
+        assertThat(browser.run("Browse", "Directory", "File:",
+                List.of(new BrowserWidget.Item(path + "a", "a", null))))
+                .isEqualTo(path + "ap");
 
         screen.events.add(new KeyInputEvent("KEY_^I"));
         screen.events.add(new KeyInputEvent("KEY_ENTER"));
-        assertEquals(path + "banana/", browser.run("Browse", "Directory", "File:",
-                List.of(new BrowserWidget.Item(path + "ban", "ban", null))));
+        assertThat(browser.run("Browse", "Directory", "File:",
+                List.of(new BrowserWidget.Item(path + "ban", "ban", null))))
+                .isEqualTo(path + "banana/");
     }
 
     /* Builder configuration controls fixed geometry, captions, backdrop and colours. */
@@ -82,25 +81,25 @@ public class FormTest
                 .setSize(20, 6)
                 .setHelpText("Help")
                 .setRedraw(() -> {
-                    assertEquals(1, widget.initialisations);
+                    assertThat(widget.initialisations).isEqualTo(1);
                     backdrop[0]++;
                 })
                 .add(widget)
                 .on("KEY_RETURN", Action.CONFIRM);
-        assertTrue(form.run());
-        assertEquals(1, backdrop[0]);
-        assertEquals(1, widget.draws);
-        assertTrue(widget.focus);
-        assertEquals(31, widget.realx1);
-        assertEquals(10, widget.realy1);
-        assertEquals(49, widget.realx2);
-        assertEquals(14, widget.realy2);
-        assertEquals(18, widget.realwidth);
-        assertEquals(4, widget.realheight);
-        assertTrue(screen.writes.contains("36,8:Example"));
-        assertTrue(screen.writes.contains("37,15:<Help>"));
-        assertEquals(new Colour(1, 1, 1), screen.foreground);
-        assertEquals(new Colour(0, 0, 0), screen.background);
+        assertThat(form.run()).isTrue();
+        assertThat(backdrop[0]).isEqualTo(1);
+        assertThat(widget.draws).isEqualTo(1);
+        assertThat(widget.focus).isTrue();
+        assertThat(widget.realx1).isEqualTo(31);
+        assertThat(widget.realy1).isEqualTo(10);
+        assertThat(widget.realx2).isEqualTo(49);
+        assertThat(widget.realy2).isEqualTo(14);
+        assertThat(widget.realwidth).isEqualTo(18);
+        assertThat(widget.realheight).isEqualTo(4);
+        assertThat(screen.writes).contains("36,8:Example");
+        assertThat(screen.writes).contains("37,15:<Help>");
+        assertThat(screen.foreground).isEqualTo(new Colour(1, 1, 1));
+        assertThat(screen.background).isEqualTo(new Colour(0, 0, 0));
     }
 
     /* Large dimensions and negative widget bounds must be recalculated on resize. */
@@ -112,14 +111,14 @@ public class FormTest
         Probe widget = new Probe(true);
         screen.events.add(new KeyInputEvent("KEY_RESIZE"));
         screen.events.add(new KeyInputEvent("KEY_ESCAPE"));
-        assertFalse(new Form(new Ui(screen))
-                .add(widget).run());
-        assertEquals(List.of(66, 83), widget.widths);
-        assertEquals(8, widget.realx1);
-        assertEquals(3, widget.realy1);
-        assertEquals(91, widget.realx2);
-        assertEquals(26, widget.realy2);
-        assertEquals(2, widget.initialisations);
+        assertThat(new Form(new Ui(screen))
+                .add(widget).run()).isFalse();
+        assertThat(widget.widths).containsExactly(66, 83);
+        assertThat(widget.realx1).isEqualTo(8);
+        assertThat(widget.realy1).isEqualTo(3);
+        assertThat(widget.realx2).isEqualTo(91);
+        assertThat(widget.realy2).isEqualTo(26);
+        assertThat(widget.initialisations).isEqualTo(2);
     }
 
     /* Stretchy layout measures only the first flexible widget and does not accumulate height. */
@@ -148,14 +147,15 @@ public class FormTest
         };
         screen.events.add(new KeyInputEvent("r"));
         screen.events.add(new KeyInputEvent("KEY_RETURN"));
-        assertTrue(new Form(new Ui(screen)).setSize(20, 2).setStretchy(true)
+        assertThat(new Form(new Ui(screen)).setSize(20, 2).setStretchy(true)
                 .add(widget)
-                .add(second).on("r", Action.REDRAW).on("KEY_RETURN", Action.CONFIRM).run());
-        assertEquals(List.of(18, 18), measuredWidths);
-        assertEquals(10, widget.realy1);
-        assertEquals(13, widget.realy2);
-        assertEquals(3, widget.realheight);
-        assertTrue(screen.periods.isEmpty());
+                .add(second).on("r", Action.REDRAW).on("KEY_RETURN", Action.CONFIRM).run())
+                .isTrue();
+        assertThat(measuredWidths).containsExactly(18, 18);
+        assertThat(widget.realy1).isEqualTo(10);
+        assertThat(widget.realy2).isEqualTo(13);
+        assertThat(widget.realheight).isEqualTo(3);
+        assertThat(screen.periods).isEmpty();
     }
 
     /* Widget bindings win over form bindings; form bindings win over navigation and generic keys
@@ -174,7 +174,7 @@ public class FormTest
                 });
         for (String key : List.of("KEY_UP", "KEY_DOWN", "x", "KEY_RETURN"))
             screen.events.add(new KeyInputEvent(key));
-        assertTrue(new Form(new Ui(screen)).setSize(20, 6)
+        assertThat(new Form(new Ui(screen)).setSize(20, 6)
                 .add(first)
                 .add(second).on(
                         "KEY_UP", (form, key) -> {
@@ -184,11 +184,12 @@ public class FormTest
                         "KEY_DOWN", (form, key) -> {
                             bindings.add("form");
                             return Action.NOP;
-                        }).on("KEY_RETURN", Action.CONFIRM).run());
-        assertEquals(List.of("widget", "form"), bindings);
-        assertEquals(List.of("x"), first.keys);
-        assertTrue(first.focus);
-        assertFalse(second.focus);
+                        }).on("KEY_RETURN", Action.CONFIRM).run())
+                .isTrue();
+        assertThat(bindings).containsExactly("widget", "form");
+        assertThat(first.keys).containsExactly("x");
+        assertThat(first.focus).isTrue();
+        assertThat(second.focus).isFalse();
     }
 
     /* Default navigation wraps, skips passive widgets and updates focus on redraw. */
@@ -201,13 +202,14 @@ public class FormTest
         Probe last = new Probe(true);
         for (String key : List.of("KEY_UP", "KEY_DOWN", "KEY_DOWN", "KEY_RETURN"))
             screen.events.add(new KeyInputEvent(key));
-        assertTrue(new Form(new Ui(screen)).setSize(20, 6)
+        assertThat(new Form(new Ui(screen)).setSize(20, 6)
                 .add(first)
                 .add(passive)
-                .add(last).on("KEY_RETURN", Action.CONFIRM).run());
-        assertEquals(List.of(true, false, true, false), first.focusHistory);
-        assertEquals(List.of(false, true, false, true), last.focusHistory);
-        assertEquals(List.of(false, false, false, false), passive.focusHistory);
+                .add(last).on("KEY_RETURN", Action.CONFIRM).run())
+                .isTrue();
+        assertThat(first.focusHistory).containsExactly(true, false, true, false);
+        assertThat(last.focusHistory).containsExactly(false, true, false, true);
+        assertThat(passive.focusHistory).containsExactly(false, false, false, false);
     }
 
     /* A lone focused widget must not hang when navigation cannot move elsewhere. */
@@ -218,9 +220,9 @@ public class FormTest
         Probe widget = new Probe(true);
         for (String key : List.of("KEY_UP", "KEY_DOWN", "KEY_ESCAPE"))
             screen.events.add(new KeyInputEvent(key));
-        assertFalse(new Form(new Ui(screen))
-                .add(widget).run());
-        assertEquals(1, widget.draws);
+        assertThat(new Form(new Ui(screen))
+                .add(widget).run()).isFalse();
+        assertThat(widget.draws).isEqualTo(1);
     }
 
     /* Escape and Ctrl+C cancel before form bindings; explicit widget bindings may override them. */
@@ -231,12 +233,12 @@ public class FormTest
         {
             TestScreen screen = TestScreen.create();
             screen.events.add(new KeyInputEvent(key));
-            assertFalse(new Form(new Ui(screen)).on(key, Action.CONFIRM).run());
+            assertThat(new Form(new Ui(screen)).on(key, Action.CONFIRM).run()).isFalse();
             Probe widget = new Probe(true);
             widget.keybindings.put(key, ignored -> Action.CONFIRM);
             screen.events.add(new KeyInputEvent(key));
-            assertTrue(new Form(new Ui(screen))
-                    .add(widget).run());
+            assertThat(new Form(new Ui(screen))
+                    .add(widget).run()).isTrue();
         }
     }
 
@@ -254,11 +256,12 @@ public class FormTest
         second.y2 = 2;
         screen.events.add(new MouseInputEvent(38, 11, true, true));
         screen.events.add(new KeyInputEvent("KEY_RETURN"));
-        assertTrue(new Form(new Ui(screen)).setSize(20, 6)
+        assertThat(new Form(new Ui(screen)).setSize(20, 6)
                 .add(first)
-                .add(second).on("KEY_RETURN", Action.CONFIRM).run());
-        assertEquals(List.of(true, false), first.focusHistory);
-        assertEquals(List.of(false, true), second.focusHistory);
+                .add(second).on("KEY_RETURN", Action.CONFIRM).run())
+                .isTrue();
+        assertThat(first.focusHistory).containsExactly(true, false);
+        assertThat(second.focusHistory).containsExactly(false, true);
     }
 
     /* Non-button events reach the mouse hook without changing the current focus. */
@@ -271,15 +274,15 @@ public class FormTest
             @Override
             public Action mouse(MouseInputEvent event)
             {
-                assertFalse(event.b());
-                assertFalse(focus);
+                assertThat(event.b()).isFalse();
+                assertThat(focus).isFalse();
                 return Action.CONFIRM;
             }
         };
         screen.events.add(new MouseInputEvent(32, 10, false, false));
-        assertTrue(new Form(new Ui(screen)).setSize(20, 6)
-                .add(widget).run());
-        assertTrue(screen.periods.isEmpty());
+        assertThat(new Form(new Ui(screen)).setSize(20, 6)
+                .add(widget).run()).isTrue();
+        assertThat(screen.periods).isEmpty();
     }
 
     /* Transient display invalidation redraws before the next event is dispatched. */
@@ -290,16 +293,17 @@ public class FormTest
         Probe widget = new Probe(true);
         for (String key : List.of("overlay", "check"))
             screen.events.add(new KeyInputEvent(key));
-        assertTrue(new Form(new Ui(screen))
+        assertThat(new Form(new Ui(screen))
                 .add(widget).on(
                         "overlay", (form, key) -> {
                             form.invalidate();
                             return Action.NOP;
                         }).on(
                         "check", (form, key) -> {
-                            assertEquals(2, widget.draws);
+                            assertThat(widget.draws).isEqualTo(2);
                             return Action.CONFIRM;
-                        }).run());
+                        }).run())
+                .isTrue();
     }
 
     /* Real widgets receive editing and toggle keys while unbound arrows move form focus. */
@@ -311,14 +315,15 @@ public class FormTest
         CheckboxWidget checkbox = new CheckboxWidget().setBounds(1, 3, -1, 4);
         for (String key : List.of("😀", "KEY_DOWN", " ", "KEY_UP", "KEY_HOME", "A", "KEY_RETURN"))
             screen.events.add(new KeyInputEvent(key));
-        assertTrue(new Form(new Ui(screen)).setTitle("Edit").setSize(30, 6)
+        assertThat(new Form(new Ui(screen)).setTitle("Edit").setSize(30, 6)
                 .add(field)
-                .add(checkbox).on("KEY_RETURN", Action.CONFIRM).run());
-        assertEquals("A😀", field.value);
-        assertEquals(1, field.cursor);
-        assertTrue(checkbox.value);
-        assertTrue(field.focus);
-        assertFalse(checkbox.focus);
+                .add(checkbox).on("KEY_RETURN", Action.CONFIRM).run())
+                .isTrue();
+        assertThat(field.value).isEqualTo("A😀");
+        assertThat(field.cursor).isEqualTo(1);
+        assertThat(checkbox.value).isTrue();
+        assertThat(field.focus).isTrue();
+        assertThat(checkbox.focus).isFalse();
     }
 
     /* Fluent base and concrete setters compose before Form.add supplies the shared screen. */
@@ -366,21 +371,22 @@ public class FormTest
                 "KEY_DOWN",
                 "KEY_RETURN"))
             screen.events.add(new KeyInputEvent(key));
-        assertTrue(new Form(new Ui(screen)).setSize(40, 14)
+        assertThat(new Form(new Ui(screen)).setSize(40, 14)
                 .add(label)
                 .add(divider)
                 .add(checkbox)
                 .add(toggle)
                 .add(field)
-                .add(browser).on("KEY_RETURN", Action.CONFIRM).run());
-        assertTrue(screen.writes.contains("21,6:Fluent"));
-        assertTrue(screen.writes.contains("21,8:" + "─".repeat(38)));
-        assertTrue(checkbox.value);
-        assertEquals(1, toggle.value);
-        assertEquals("x", field.value);
-        assertFalse(field.transientValue);
-        assertEquals(1, browser.cursor);
-        assertTrue(browser.focus);
+                .add(browser).on("KEY_RETURN", Action.CONFIRM).run())
+                .isTrue();
+        assertThat(screen.writes).contains("21,6:Fluent");
+        assertThat(screen.writes).contains("21,8:" + "─".repeat(38));
+        assertThat(checkbox.value).isTrue();
+        assertThat(toggle.value).isEqualTo(1);
+        assertThat(field.value).isEqualTo("x");
+        assertThat(field.transientValue).isFalse();
+        assertThat(browser.cursor).isEqualTo(1);
+        assertThat(browser.focus).isTrue();
     }
 
     /* Explicit focus is honoured, and a system quit is shared by all forms on the UI. */
@@ -392,16 +398,17 @@ public class FormTest
         Probe first = new Probe(true);
         Probe second = new Probe(true);
         screen.events.add(new KeyInputEvent("KEY_QUIT"));
-        assertFalse(new Form(ui)
+        assertThat(new Form(ui)
                 .add(first)
-                .add(second).setFocus(second).on("KEY_QUIT", Action.CONFIRM).run());
-        assertFalse(first.focus);
-        assertTrue(second.focus);
-        assertTrue(ui.isQuitting());
-        assertFalse(new Form(ui).run());
+                .add(second).setFocus(second).on("KEY_QUIT", Action.CONFIRM).run())
+                .isFalse();
+        assertThat(first.focus).isFalse();
+        assertThat(second.focus).isTrue();
+        assertThat(ui.isQuitting()).isTrue();
+        assertThat(new Form(ui).run()).isFalse();
         ui.cancelQuit();
         screen.events.add(new KeyInputEvent("yes"));
-        assertTrue(new Form(ui).on("yes", Action.CONFIRM).run());
+        assertThat(new Form(ui).on("yes", Action.CONFIRM).run()).isTrue();
     }
 
     /* Observe layout, focus and generic keyboard delivery without native drawing. */

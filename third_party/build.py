@@ -14,6 +14,9 @@ MAVEN_ARTIFACTS = [
     "com.google.errorprone:error_prone_annotations:2.52.0",
     "com.google.j2objc:j2objc-annotations:3.1",
 
+    # Java test assertions.
+    "org.assertj:assertj-core:3.27.6",
+
     # Mockito and its test-only runtime dependencies.
     "org.mockito:mockito-core:5.20.0",
     "net.bytebuddy:byte-buddy:1.17.7",
@@ -77,4 +80,11 @@ MOCKITO_DEPS = [
     "third_party+net_bytebuddy_byte_buddy",
     "third_party+net_bytebuddy_byte_buddy_agent",
     "third_party+org_objenesis_objenesis",
+]
+
+
+# Tests using fluent assertions opt into AssertJ and its runtime dependency.
+ASSERTJ_DEPS = [
+    "third_party+org_assertj_assertj_core",
+    "third_party+net_bytebuddy_byte_buddy",
 ]

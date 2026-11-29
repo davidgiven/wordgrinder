@@ -1,9 +1,7 @@
 package com.cowlark.wordgrinder.eventbus;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.Test;
 import java.util.ArrayList;
@@ -25,20 +23,19 @@ public final class EventBusTest
                     values.add(event.value * 10);
                     bus.removeEventListener(token);
                 });
-        assertNotSame(first, second);
+        assertThat(second).isNotSameAs(first);
         bus.fireEvent(new Idle());
         bus.fireEvent(new SpecialChanged());
-        assertTrue(values.isEmpty());
+        assertThat(values).isEmpty();
         bus.fireEvent(new Changed(2));
-        assertEquals(2, values.size());
-        assertTrue(values.contains(2) && values.contains(20));
+        assertThat(values).containsExactlyInAnyOrder(2, 20);
         values.clear();
         bus.fireEvent(new Changed(3));
-        assertEquals(List.of(3), values);
+        assertThat(values).containsExactly(3);
         bus.removeEventListener(first);
         bus.removeEventListener(first);
         bus.fireEvent(new Changed(4));
-        assertEquals(List.of(3), values);
+        assertThat(values).containsExactly(3);
     }
 
     @Test
@@ -56,9 +53,9 @@ public final class EventBusTest
                 }));
         tokens.add(bus.addEventListener(Changed.class, event -> calls.add("removed")));
         bus.fireEvent(new Changed(1));
-        assertEquals(List.of("first"), calls);
+        assertThat(calls).containsExactly("first");
         bus.fireEvent(new Changed(2));
-        assertEquals(List.of("first", "new"), calls);
+        assertThat(calls).containsExactly("first", "new");
     }
 
     @Test
@@ -74,11 +71,11 @@ public final class EventBusTest
                 });
         bus.fireAsyncEvent(new Changed(1));
         bus.fireAsyncEvent(new Changed(2));
-        assertTrue(values.isEmpty());
+        assertThat(values).isEmpty();
         bus.flushAsyncEvents();
-        assertEquals(List.of(2, 3), values);
+        assertThat(values).containsExactly(2, 3);
         bus.flushAsyncEvents();
-        assertEquals(2, values.size());
+        assertThat(values).hasSize(2);
     }
 
     @Test
@@ -96,7 +93,7 @@ public final class EventBusTest
         other.removeEventListener(token);
         other.fireEvent(new Changed(0));
         bus.fireEvent(new Changed(1));
-        assertEquals(List.of(1, 2), values);
+        assertThat(values).containsExactly(1, 2);
     }
 
     @Test
@@ -111,10 +108,10 @@ public final class EventBusTest
         bus.addEventListener(Idle.class, event -> calls.add("idle"));
         bus.fireAsyncEvent(new Changed(1));
         bus.fireAsyncEvent(new Idle());
-        assertThrows(IllegalStateException.class, bus::flushAsyncEvents);
-        assertTrue(calls.isEmpty());
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(bus::flushAsyncEvents);
+        assertThat(calls).isEmpty();
         bus.flushAsyncEvents();
-        assertEquals(List.of("idle"), calls);
+        assertThat(calls).containsExactly("idle");
     }
 
     @Test
@@ -124,20 +121,20 @@ public final class EventBusTest
         DrawWordEvent event = new DrawWordEvent("word", 2, 8, true);
         bus.addEventListener(
                 DrawWordEvent.class, payload -> {
-                    assertEquals("word", payload.word);
-                    assertEquals(2, payload.oldStyle);
-                    assertEquals(8, payload.currentStyle);
-                    assertTrue(payload.firstWord);
+                    assertThat(payload.word).isEqualTo("word");
+                    assertThat(payload.oldStyle).isEqualTo(2);
+                    assertThat(payload.currentStyle).isEqualTo(8);
+                    assertThat(payload.firstWord).isTrue();
                     payload.word = "replacement";
                     payload.oldStyle = 0;
                     payload.currentStyle |= 32;
                     payload.firstWord = false;
                 });
         bus.fireEvent(event);
-        assertEquals("replacement", event.word);
-        assertEquals(0, event.oldStyle);
-        assertEquals(40, event.currentStyle);
-        assertTrue(!event.firstWord);
+        assertThat(event.word).isEqualTo("replacement");
+        assertThat(event.oldStyle).isEqualTo(0);
+        assertThat(event.currentStyle).isEqualTo(40);
+        assertThat(event.firstWord).isFalse();
     }
 
     private static class Changed extends Event

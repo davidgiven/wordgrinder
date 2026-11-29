@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -54,8 +55,8 @@ public class MainTest
         for (String option : List.of("-h", "--help"))
         {
             Result result = run(option, "--unknown");
-            assertEquals(expected, result.output());
-            assertEquals(List.of(0), result.exits());
+            assertThat(result.output()).isEqualTo(expected);
+            assertThat(result.exits()).containsExactly(0);
         }
     }
 
@@ -64,8 +65,8 @@ public class MainTest
     public void configOverridesDefaultHelpPath() throws Exception
     {
         Result result = run("--config", "custom.lua", "--help");
-        assertTrue(result.output().endsWith("    custom.lua\n\n"));
-        assertEquals(List.of(0), result.exits());
+        assertThat(result.output()).endsWith("    custom.lua\n\n");
+        assertThat(result.exits()).containsExactly(0);
     }
 
     /* Validate required arguments before entering any unported callback implementation. */
@@ -95,9 +96,10 @@ public class MainTest
                 ImmutableList.of("file.wg")))
         {
             Fixture fixture = new Fixture();
-            assertThrows(args.toString(), UnsupportedOperationException.class,
-                    () -> fixture.main.run(args.toArray(new String[0])));
-            assertTrue(fixture.exits.isEmpty());
+            assertThatExceptionOfType(UnsupportedOperationException.class)
+                    .as("arguments %s", args)
+                    .isThrownBy(() -> fixture.main.run(args.toArray(new String[0])));
+            assertThat(fixture.exits).isEmpty();
         }
     }
 
@@ -118,8 +120,8 @@ public class MainTest
     private void assertError(String message, String... args) throws Exception
     {
         Result result = run(args);
-        assertEquals("wordgrinder: " + message + "\n", result.output());
-        assertEquals(List.of(1), result.exits());
+        assertThat(result.output()).isEqualTo("wordgrinder: " + message + "\n");
+        assertThat(result.exits()).containsExactly(1);
     }
 
     /* Capture stderr while allowing injected exit() to return, checking startup still stops. */

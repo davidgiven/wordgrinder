@@ -1,9 +1,7 @@
 package com.cowlark.wordgrinder.app;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 
 import com.cowlark.wordgrinder.document.DocumentStyle;
@@ -54,14 +52,14 @@ public final class DocumentSetLoaderTest
 
         /* Check document order, selection, heading text and a saved cursor. */
         var set = DocumentSetLoader.load(file.toString(), styles);
-        assertEquals(8, set.fileFormat);
-        assertEquals(List.of("Welcome to WordGrinder", "Unicode test document", "User dictionary"),
-                set.documents.stream().map(document -> document.name).toList());
-        assertSame(set.documents.getFirst(), set.current);
+        assertThat(set.fileFormat).isEqualTo(8);
+        assertThat(set.documents.stream().map(document -> document.name).toList())
+                .containsExactly("Welcome to WordGrinder", "Unicode test document", "User dictionary");
+        assertThat(set.current).isSameAs(set.documents.getFirst());
         var heading = set.current.paragraphs.getFirst();
-        assertSame(styles.get("H1"), heading.style());
-        assertEquals(List.of("Welcome", "to", "WordGrinder"), heading.words());
-        assertEquals(51, set.documents.get(1).cursorParagraph);
+        assertThat(heading.style()).isSameAs(styles.get("H1"));
+        assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
+        assertThat(set.documents.get(1).cursorParagraph).isEqualTo(51);
     }
 
     /* Read fixtures containing full word objects, brief words and plain strings. */
@@ -73,12 +71,12 @@ public final class DocumentSetLoaderTest
         {
             var file = fixture("README-v" + version + ".wg");
             var set = DocumentSetLoader.load(file.toString(), styles);
-            assertSame(version, set.documents.getFirst(), set.current);
-            assertEquals(version, "Unicode test document", set.documents.get(1).name);
+            assertThat(set.current).as("WordGrinder %s", version).isSameAs(set.documents.getFirst());
+            assertThat(set.documents.get(1).name).as("WordGrinder %s", version).isEqualTo("Unicode test document");
             var heading = set.current.paragraphs.getFirst();
-            assertSame(version, styles.get("H1"), heading.style());
+            assertThat(heading.style()).as("WordGrinder %s", version).isSameAs(styles.get("H1"));
             var words = heading.words().stream().map(Word::getWordText).toList();
-            assertEquals(version, List.of("Welcome", "to", "WordGrinder"), words.subList(0, 3));
+            assertThat(words.subList(0, 3)).as("WordGrinder %s", version).containsExactly("Welcome", "to", "WordGrinder");
         }
     }
 
@@ -88,10 +86,10 @@ public final class DocumentSetLoaderTest
     {
         var file = fixture("0.6-with-clipboard.wg");
         var set = DocumentSetLoader.load(file.toString(), styles());
-        assertEquals(6, set.fileFormat);
-        assertEquals(3, set.current.cursorParagraph);
-        assertEquals(41, set.current.wordCount);
-        assertEquals("\"Please", set.clipboard.paragraphs.getFirst().words().getFirst());
+        assertThat(set.fileFormat).isEqualTo(6);
+        assertThat(set.current.cursorParagraph).isEqualTo(3);
+        assertThat(set.current.wordCount).isEqualTo(41);
+        assertThat(set.clipboard.paragraphs.getFirst().words().getFirst()).isEqualTo("\"Please");
     }
 
     /* Report truncated compressed input as a load error. */
@@ -101,7 +99,7 @@ public final class DocumentSetLoaderTest
         var file = fixture("README-v0.6.wg");
         byte[] data = Files.readAllBytes(file);
         Files.write(file, java.util.Arrays.copyOf(data, data.length - 8));
-        assertThrows(IOException.class, () -> DocumentSetLoader.load(file.toString(), styles()));
+        assertThatExceptionOfType(IOException.class).isThrownBy(() -> DocumentSetLoader.load(file.toString(), styles()));
     }
 
     /* Copy the bundled fixture to a file for the loader's filename API. */
@@ -110,7 +108,7 @@ public final class DocumentSetLoaderTest
         var file = files.newFile(name).toPath();
         try (var input = getClass().getResourceAsStream("/" + name))
         {
-            assertNotNull("Missing fixture " + name, input);
+            assertThat(input).as("Missing fixture %s", name).isNotNull();
             Files.copy(input, file, StandardCopyOption.REPLACE_EXISTING);
         }
         return file;

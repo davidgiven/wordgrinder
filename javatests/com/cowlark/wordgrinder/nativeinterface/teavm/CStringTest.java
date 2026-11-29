@@ -1,8 +1,6 @@
 package com.cowlark.wordgrinder.teavm.impl;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.Test;
 import java.nio.file.Files;
@@ -23,10 +21,11 @@ public class CStringTest
         {
             try (var resource = CStringTest.class.getResourceAsStream("/cstring-probe"))
             {
-                assertNotNull("Native probe resource", resource);
+                assertThat(resource).as("Native probe resource").isNotNull();
                 Files.copy(resource, executable, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
-            assertTrue("Native probe must be executable", executable.toFile().setExecutable(true));
+            assertThat(executable.toFile().setExecutable(true)).as("Native probe must be executable")
+                    .isTrue();
 
             /* Bound failures so a broken native probe cannot stall the Java test runner. */
             ProcessBuilder command = new ProcessBuilder(executable.toString()).inheritIO();
@@ -34,8 +33,8 @@ public class CStringTest
             Process process = command.start();
             try
             {
-                assertTrue("Native probe timed out", process.waitFor(30, TimeUnit.SECONDS));
-                assertEquals("Native probe failed", 0, process.exitValue());
+                assertThat(process.waitFor(30, TimeUnit.SECONDS)).as("Native probe timed out").isTrue();
+                assertThat(process.exitValue()).as("Native probe failed").isEqualTo(0);
             } finally
             {
                 if (process.isAlive())

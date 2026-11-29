@@ -1,8 +1,8 @@
 package com.cowlark.wordgrinder.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
 
 import com.google.common.collect.ImmutableList;
 import org.junit.Test;
@@ -59,7 +59,7 @@ public class ArgumentParserTest
                     })
                     .onUnknownOption(option -> log.add("unknown=" + option))
                     .parse(ImmutableList.copyOf(example.arguments()));
-            assertEquals(example.arguments().toString(), example.expected(), log);
+            assertThat(log).as("arguments %s", example.arguments()).isEqualTo(example.expected());
         }
     }
 
@@ -82,13 +82,13 @@ public class ArgumentParserTest
             supplied.add(args);
             return 2;
         }).onUnknownOption(option -> fail("Unexpected option " + option)).parse(argv);
-        assertEquals(List.of("--pair", "a", "b", "-pvalue", "file", "tail"), argv);
-        assertEquals(
-                List.of(
+        assertThat(argv).containsExactly("--pair", "a", "b", "-pvalue", "file", "tail");
+        assertThat(supplied)
+                .isEqualTo(List.of(
                         List.of("a", "b", "-pvalue", "file", "tail"),
                         List.of("value", "file", "tail"),
-                        List.of("file", "tail")), supplied);
-        assertThrows(UnsupportedOperationException.class, () -> supplied.get(0).clear());
+                        List.of("file", "tail")));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> supplied.get(0).clear());
     }
 
     /* Unknown options stop immediately without changing the input. */
@@ -106,8 +106,8 @@ public class ArgumentParserTest
             String expected = option.startsWith("--") ?
                     option.substring(2) :
                     option.length() > 1 ? option.substring(1, 2) : "";
-            assertEquals(List.of(expected), unknown);
-            assertEquals(List.of(option, "remaining"), argv);
+            assertThat(unknown).containsExactly(expected);
+            assertThat(argv).containsExactly(option, "remaining");
         }
     }
 
@@ -120,14 +120,13 @@ public class ArgumentParserTest
         for (String option : List.of("--bad", "-pattached", "filename", "-mattached"))
         {
             ImmutableList<String> argv = ImmutableList.of(option, "remaining");
-            IllegalArgumentException error = assertThrows(
-                    IllegalArgumentException.class,
-                    () -> parser(callbacks)
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy(() -> parser(callbacks)
                             .onFilenames(args -> 0)
                             .onUnknownOption(unknown -> fail("Unexpected unknown option"))
-                            .parse(argv));
-            assertEquals("malformed argument", error.getMessage());
-            assertEquals(List.of(option, "remaining"), argv);
+                            .parse(argv))
+                    .withMessage("malformed argument");
+            assertThat(argv).containsExactly(option, "remaining");
         }
     }
 
@@ -140,7 +139,7 @@ public class ArgumentParserTest
             fail("Consumed filename reached callback");
             return 1;
         }).onUnknownOption(unknown -> fail("Unexpected unknown option")).parse(argv);
-        assertEquals(List.of("--consume", "one"), argv);
+        assertThat(argv).containsExactly("--consume", "one");
     }
 
     /* Empty strings are filenames and the original input remains intact. */
@@ -153,8 +152,8 @@ public class ArgumentParserTest
             filenames.add(args.get(0));
             return 1;
         }).onUnknownOption(unknown -> fail("Unexpected unknown option")).parse(argv);
-        assertEquals(ImmutableList.of("-s", ""), argv);
-        assertEquals(List.of(""), filenames);
+        assertThat(argv).isEqualTo(ImmutableList.of("-s", ""));
+        assertThat(filenames).containsExactly("");
     }
 
     /* Builders retain their handlers across parses without sharing them with other instances. */
@@ -172,10 +171,8 @@ public class ArgumentParserTest
         });
         parser.parse(ImmutableList.of("-s", "first"));
         parser.parse(ImmutableList.of("second", "-s"));
-        assertEquals(List.of("s", "first", "second", "s"), log);
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> ArgumentParser.builder().parse(ImmutableList.of("-s")));
+        assertThat(log).containsExactly("s", "first", "second", "s");
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ArgumentParser.builder().parse(ImmutableList.of("-s")));
     }
 
     /* Register fixture handlers through the same fluent API as application callers. */

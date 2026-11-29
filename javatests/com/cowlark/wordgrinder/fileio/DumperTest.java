@@ -1,7 +1,7 @@
 package com.cowlark.wordgrinder.fileio;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.Test;
 import java.io.PrintWriter;
@@ -21,13 +21,13 @@ public final class DumperTest
     @Test
     public void onlyAnnotatedInstanceFieldsAreWrittenIncludingInheritedPrivateFields()
     {
-        assertEquals(".alpha: 7\n.zebra: \"hello\"\n", dump(new Child()));
+        assertThat(dump(new Child())).isEqualTo(".alpha: 7\n.zebra: \"hello\"\n");
     }
 
     @Test
     public void recordFieldsAndExplicitNamesAreSupported()
     {
-        assertEquals(".enabled: false\n.oldname: \"value\"\n", dump(new Value("value", false)));
+        assertThat(dump(new Value("value", false))).isEqualTo(".enabled: false\n.oldname: \"value\"\n");
     }
 
     @Test
@@ -37,48 +37,46 @@ public final class DumperTest
         values.put("z", new int[]{2, 3});
         values.put("a", List.of(new Value("first", true), new Value("second", false)));
         values.put("_transient", "ignored");
-        assertEquals(
-                ".a.1.enabled: true\n.a.1.oldname: \"first\"\n" +
-                        ".a.2.enabled: false\n.a.2.oldname: \"second\"\n.z.1: 2\n.z.2: 3\n",
-                dump(values));
+        assertThat(dump(values))
+                .isEqualTo(".a.1.enabled: true\n.a.1.oldname: \"first\"\n" +
+                        ".a.2.enabled: false\n.a.2.oldname: \"second\"\n.z.1: 2\n.z.2: 3\n");
     }
 
     @Test
     public void stringsUseTheOriginalEscapesAndKeepUnicodeAndStyleCodes()
     {
-        assertEquals(": \"a\\\"b\\\\c\\nd\\ré😀\u0011\"\n", dump("a\"b\\c\nd\ré😀\u0011"));
+        assertThat(dump("a\"b\\c\nd\ré😀\u0011")).isEqualTo(": \"a\\\"b\\\\c\\nd\\ré😀\u0011\"\n");
     }
 
     @Test
     public void scalarValuesAndEmptyObjectsAreSupported()
     {
-        assertEquals(": true\n", dump(true));
-        assertEquals(": -9223372036854775808\n", dump(Long.MIN_VALUE));
-        assertEquals(": 9223372036854775807\n", dump(Long.MAX_VALUE));
-        assertEquals("", dump(new Object()));
-        assertEquals("", dump(new String[0]));
+        assertThat(dump(true)).isEqualTo(": true\n");
+        assertThat(dump(Long.MIN_VALUE)).isEqualTo(": -9223372036854775808\n");
+        assertThat(dump(Long.MAX_VALUE)).isEqualTo(": 9223372036854775807\n");
+        assertThat(dump(new Object())).isEqualTo("");
+        assertThat(dump(new String[0])).isEqualTo("");
     }
 
     @Test
     public void sharedObjectsCanBeRepeatedButCyclesAreRejected()
     {
         var repeated = new Value("x", true);
-        assertEquals(
-                dump(List.of(new Value("x", true), new Value("x", true))),
-                dump(List.of(repeated, repeated)));
+        assertThat(dump(List.of(repeated, repeated)))
+                .isEqualTo(dump(List.of(new Value("x", true), new Value("x", true))));
         var cyclic = new LinkedHashMap<String, Object>();
         cyclic.put("self", cyclic);
-        assertThrows(IllegalArgumentException.class, () -> dump(cyclic));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(cyclic));
     }
 
     @Test
     public void invalidNumbersAndMapKeysAreRejected()
     {
-        assertThrows(IllegalArgumentException.class, () -> dump(Double.NaN));
-        assertThrows(IllegalArgumentException.class, () -> dump(Double.POSITIVE_INFINITY));
-        assertThrows(IllegalArgumentException.class, () -> dump(1.0));
-        assertThrows(IllegalArgumentException.class, () -> dump(1.5f));
-        assertThrows(IllegalArgumentException.class, () -> dump(java.util.Map.of(1, "value")));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(Double.NaN));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(Double.POSITIVE_INFINITY));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(1.0));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(1.5f));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(java.util.Map.of(1, "value")));
     }
 
     private static class Parent

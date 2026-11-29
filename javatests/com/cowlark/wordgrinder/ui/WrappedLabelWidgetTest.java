@@ -1,10 +1,7 @@
 package com.cowlark.wordgrinder.ui;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -41,14 +38,15 @@ public class WrappedLabelWidgetTest
         FileBrowser browser = new FileBrowser(ui, new Browser(ui));
         File directory = files.newFolder("documents");
         File document = new File(directory, "draft.wg");
-        assertTrue(document.createNewFile());
-        assertTrue(new File(directory, ".hidden").createNewFile());
+        assertThat(document.createNewFile()).isTrue();
+        assertThat(new File(directory, ".hidden").createNewFile()).isTrue();
         for (String key : List.of("KEY_RETURN", "d", "KEY_TAB", "KEY_RETURN"))
             drawing.screen.events.add(new KeyInputEvent(key));
 
-        assertEquals(document.getCanonicalPath(), browser.run("Open", "File:", false,
-                directory.getAbsolutePath(), null));
-        assertFalse(drawing.screen.writes.stream().anyMatch(write -> write.endsWith(".hidden")));
+        assertThat(browser.run("Open", "File:", false,
+                directory.getAbsolutePath(), null))
+                .isEqualTo(document.getCanonicalPath());
+        assertThat(drawing.screen.writes).noneMatch(write -> write.endsWith(".hidden"));
     }
 
     /* An affirmative answer permits overwrite, and Escape cancels the whole save. */
@@ -62,11 +60,11 @@ public class WrappedLabelWidgetTest
 
         drawing.screen.events.add(new KeyInputEvent("KEY_RETURN"));
         drawing.screen.events.add(new KeyInputEvent("y"));
-        assertEquals(document, browser.run("Save", "File:", true, document, null));
+        assertThat(browser.run("Save", "File:", true, document, null)).isEqualTo(document);
 
         drawing.screen.events.add(new KeyInputEvent("KEY_RETURN"));
         drawing.screen.events.add(new KeyInputEvent("KEY_ESCAPE"));
-        assertNull(browser.run("Save", "File:", true, document, null));
+        assertThat(browser.run("Save", "File:", true, document, null)).isNull();
     }
 
     /* Split the same four whitespace characters as Lua and draw at the assigned origin. */
@@ -78,14 +76,14 @@ public class WrappedLabelWidgetTest
                 drawing.label(" \tThe quick\nbrown\rfox jumps over the lazy dog.  ", 20);
         label.realx1 = 5;
         label.realy1 = 7;
-        assertFalse(label.focusable);
-        assertEquals(3, label.calculateHeight());
-        assertEquals(List.of(), drawing.glyphs);
+        assertThat(label.focusable).isFalse();
+        assertThat(label.calculateHeight()).isEqualTo(3);
+        assertThat(drawing.glyphs).isEmpty();
         label.draw();
-        assertEquals("The quick brown", drawing.row(7, 5));
-        assertEquals("fox jumps over the", drawing.row(8, 5));
-        assertEquals("lazy dog.", drawing.row(9, 5));
-        assertEquals(0, drawing.attributes);
+        assertThat(drawing.row(7, 5)).isEqualTo("The quick brown");
+        assertThat(drawing.row(8, 5)).isEqualTo("fox jumps over the");
+        assertThat(drawing.row(9, 5)).isEqualTo("lazy dog.");
+        assertThat(drawing.attributes).isEqualTo(0);
     }
 
     /* Empty or whitespace-only labels are represented by one empty paragraph word. */
@@ -96,10 +94,10 @@ public class WrappedLabelWidgetTest
         for (String text : List.of("", " \t\r\n"))
         {
             WrappedLabelWidget label = drawing.label(text, 20);
-            assertEquals(1, label.calculateHeight());
+            assertThat(label.calculateHeight()).isEqualTo(1);
             label.draw();
         }
-        assertEquals(List.of(), drawing.glyphs);
+        assertThat(drawing.glyphs).isEmpty();
     }
 
     /* Width and sentence-spacing changes must affect both measured and rendered layout. */
@@ -108,19 +106,19 @@ public class WrappedLabelWidgetTest
     {
         Drawing drawing = new Drawing();
         WrappedLabelWidget label = drawing.label("Hi. there friend", 11);
-        assertEquals(2, label.calculateHeight());
+        assertThat(label.calculateHeight()).isEqualTo(2);
         label.setFullStopSpaces(true);
-        assertEquals(3, label.calculateHeight());
+        assertThat(label.calculateHeight()).isEqualTo(3);
         label.draw();
-        assertEquals("Hi.", drawing.row(0, 0));
-        assertEquals("there", drawing.row(1, 0));
-        assertEquals("friend", drawing.row(2, 0));
+        assertThat(drawing.row(0, 0)).isEqualTo("Hi.");
+        assertThat(drawing.row(1, 0)).isEqualTo("there");
+        assertThat(drawing.row(2, 0)).isEqualTo("friend");
         label.realwidth = 30;
-        assertEquals(1, label.calculateHeight());
+        assertThat(label.calculateHeight()).isEqualTo(1);
         label.setValue("replacement");
         drawing.glyphs.clear();
         label.draw();
-        assertEquals("replacement", drawing.row(0, 0));
+        assertThat(drawing.row(0, 0)).isEqualTo("replacement");
     }
 
     /* Paragraph rendering retains embedded styles and measures wide characters in cells. */
@@ -129,13 +127,13 @@ public class WrappedLabelWidgetTest
     {
         Drawing drawing = new Drawing();
         WrappedLabelWidget label = drawing.label(Word.createStyleByte(Word.BOLD) + "界 a 😀", 6);
-        assertEquals(2, label.calculateHeight());
+        assertThat(label.calculateHeight()).isEqualTo(2);
         label.draw();
-        assertEquals(
-                List.of(
+        assertThat(drawing.glyphs)
+                .containsExactly(
                         new Glyph(0, 0, '界', Word.BOLD),
                         new Glyph(3, 0, 'a', 0),
-                        new Glyph(0, 1, 0x1f600, 0)), drawing.glyphs);
+                        new Glyph(0, 1, 0x1f600, 0));
     }
 
     /* Stretchy forms obtain their height from the same wrapping used for drawing. */
@@ -147,13 +145,14 @@ public class WrappedLabelWidgetTest
                 .setBounds(1, 1, -1, -1)
                 .setValue("The quick brown fox jumps over the lazy dog.");
         drawing.screen.events.add(new KeyInputEvent("KEY_ESCAPE"));
-        assertFalse(new Ui(drawing.screen).newForm().setSize(22, 2).setStretchy(true)
-                .add(label).run());
-        assertEquals(20, label.realwidth);
-        assertEquals(3, label.realheight);
-        assertEquals("The quick brown", drawing.row(10, 30));
-        assertEquals("fox jumps over the", drawing.row(11, 30));
-        assertEquals("lazy dog.", drawing.row(12, 30));
+        assertThat(new Ui(drawing.screen).newForm().setSize(22, 2).setStretchy(true)
+                .add(label).run())
+                .isFalse();
+        assertThat(label.realwidth).isEqualTo(20);
+        assertThat(label.realheight).isEqualTo(3);
+        assertThat(drawing.row(10, 30)).isEqualTo("The quick brown");
+        assertThat(drawing.row(11, 30)).isEqualTo("fox jumps over the");
+        assertThat(drawing.row(12, 30)).isEqualTo("lazy dog.");
     }
 
     /* Record styled glyphs separately from the screen's form-frame writes. */

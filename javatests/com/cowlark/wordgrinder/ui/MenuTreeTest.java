@@ -1,9 +1,6 @@
 package com.cowlark.wordgrinder.ui;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
@@ -32,11 +29,12 @@ public class MenuTreeTest
         /* Visit the returned submenu, go back, then run its first command on the second visit. */
         fixture.keys("o", "KEY_LEFT", "o", "KEY_RETURN");
         fixture.activate(root);
-        assertEquals(List.of("child"), fixture.messages);
-        assertEquals(1, fixture.repaints);
-        assertEquals(1, fixture.redraws);
-        assertSame(open, fixture.tree.lookupAccelerator(root, fixture.settings, "KEY_O",
-                fixture::repaint, fixture.messages::add));
+        assertThat(fixture.messages).containsExactly("child");
+        assertThat(fixture.repaints).isEqualTo(1);
+        assertThat(fixture.redraws).isEqualTo(1);
+        assertThat(fixture.tree.lookupAccelerator(root, fixture.settings, "KEY_O",
+                fixture::repaint, fixture.messages::add))
+                .isSameAs(open);
     }
 
     /* Update both directions and preserve a deliberate unbinding across activations. */
@@ -51,19 +49,21 @@ public class MenuTreeTest
         /* Bind a new key and verify the old key no longer resolves. */
         fixture.keys("KEY_^V", "KEY_^B", "KEY_ESCAPE");
         fixture.activate(root);
-        assertEquals(Map.of("^B", "run", "run", "^B"), fixture.settings.accelerators);
-        assertEquals(1, fixture.changes);
-        assertSame(action, fixture.tree.lookupAccelerator(root, fixture.settings, "KEY_^B",
-                fixture::repaint, fixture.messages::add));
+        assertThat(fixture.settings.accelerators).isEqualTo(Map.of("^B", "run", "run", "^B"));
+        assertThat(fixture.changes).isEqualTo(1);
+        assertThat(fixture.tree.lookupAccelerator(root, fixture.settings, "KEY_^B",
+                fixture::repaint, fixture.messages::add))
+                .isSameAs(action);
 
         /* Remove the final binding and verify that neither key is active. */
         fixture.keys("KEY_^X", "KEY_ESCAPE");
         fixture.activate(root);
-        assertTrue(fixture.settings.accelerators.isEmpty());
-        assertNull(fixture.tree.lookupAccelerator(root, fixture.settings, "KEY_^R",
-                fixture::repaint, fixture.messages::add));
-        assertEquals(2, fixture.redraws);
-        assertEquals(2, fixture.changes);
+        assertThat(fixture.settings.accelerators).isEmpty();
+        assertThat(fixture.tree.lookupAccelerator(root, fixture.settings, "KEY_^R",
+                fixture::repaint, fixture.messages::add))
+                .isNull();
+        assertThat(fixture.redraws).isEqualTo(2);
+        assertThat(fixture.changes).isEqualTo(2);
     }
 
     /* Supply an in-memory display and observe the immediate and deferred redraw paths. */

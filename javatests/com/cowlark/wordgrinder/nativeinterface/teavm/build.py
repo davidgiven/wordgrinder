@@ -2,6 +2,7 @@ from build.ab import simplerule
 from build.c import cprogram, cxxfile
 from build.java import javalibrary, javaprogram
 from build.junit4 import junit4
+from third_party.build import ASSERTJ_DEPS
 
 from java.com.cowlark.wordgrinder.build import (
     TEAVM_DRIVER_DEPS,
@@ -72,4 +73,5 @@ junit4(
         for f in ["CStringTest.java"]
     },
     dataitems={"cstring-probe": probe},
+    deps=ASSERTJ_DEPS,
 )

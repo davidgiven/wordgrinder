@@ -1,11 +1,8 @@
 package com.cowlark.wordgrinder.fileio;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
 
 import org.junit.Test;
 import java.io.BufferedReader;
@@ -53,20 +50,20 @@ public final class UndumperTest
     {
         var offsets = new Offsets();
         String text = ".cp: 1\n.unchanged: 4\n.wide: 2147483648\n";
-        assertEquals(text, dump(offsets));
+        assertThat(dump(offsets)).isEqualTo(text);
 
         /* Load one-based offsets and retain the default for the omitted mark. */
         var loaded = new Offsets();
         load(loaded, text.replace(".cp: 1", ".cp: 3"));
-        assertEquals(2, loaded.cursor);
-        assertEquals(-1, loaded.mark);
-        assertEquals(4, loaded.unchanged);
-        assertEquals(Integer.MAX_VALUE, loaded.wide);
+        assertThat(loaded.cursor).isEqualTo(2);
+        assertThat(loaded.mark).isEqualTo(-1);
+        assertThat(loaded.unchanged).isEqualTo(4);
+        assertThat(loaded.wide).isEqualTo(Integer.MAX_VALUE);
 
         /* Older dumps may still contain an explicit zero for an unset mark. */
         loaded.mark = 2;
         load(loaded, ".mark: 0\n");
-        assertEquals(-1, loaded.mark);
+        assertThat(loaded.mark).isEqualTo(-1);
     }
 
     /* Include an aliased index, a sentinel and an ordinary scalar. */
@@ -86,13 +83,13 @@ public final class UndumperTest
                 data,
                 ".renamed: \"a\\\"b\\\\c\\nd\\ré😀\u0011\"\n.count: 7\n.enabled: true\n" +
                         ".character: \"é\"\n.small: -128\n.middle: 32767\n.large: 9223372036854775807\n");
-        assertEquals("a\"b\\c\nd\ré😀\u0011", ((Parent) data).name);
-        assertEquals(7, data.count);
-        assertTrue(data.enabled);
-        assertEquals('é', data.character);
-        assertEquals(Byte.MIN_VALUE, data.small);
-        assertEquals(Short.MAX_VALUE, data.middle);
-        assertEquals(Long.valueOf(Long.MAX_VALUE), data.large);
+        assertThat(((Parent) data).name).isEqualTo("a\"b\\c\nd\ré😀\u0011");
+        assertThat(data.count).isEqualTo(7);
+        assertThat(data.enabled).isTrue();
+        assertThat(data.character).isEqualTo('é');
+        assertThat(data.small).isEqualTo(Byte.MIN_VALUE);
+        assertThat(data.middle).isEqualTo(Short.MAX_VALUE);
+        assertThat(data.large).isEqualTo(Long.valueOf(Long.MAX_VALUE));
     }
 
     @Test
@@ -104,11 +101,11 @@ public final class UndumperTest
                 ".child.text: \"hello\"\n.children.2.text: \"second\"\n" +
                         ".children.1.text: \"first\"\n.numbers.answer: 42\n.values.2: 8\n.values" +
                         ".1: 7\n");
-        assertEquals("hello", data.child.text);
-        assertEquals("first", data.children.get(0).text);
-        assertEquals("second", data.children.get(1).text);
-        assertEquals(Integer.valueOf(42), data.numbers.get("answer"));
-        assertArrayEquals(new int[]{7, 8}, data.values);
+        assertThat(data.child.text).isEqualTo("hello");
+        assertThat(data.children.get(0).text).isEqualTo("first");
+        assertThat(data.children.get(1).text).isEqualTo("second");
+        assertThat(data.numbers.get("answer")).isEqualTo(Integer.valueOf(42));
+        assertThat(data.values).containsExactly(7, 8);
     }
 
     @Test
@@ -118,20 +115,20 @@ public final class UndumperTest
                 ".count: 4\n.future.number: -01200\n.future.truth: false\n";
         Data data = new Data();
         load(data, text);
-        assertEquals(
-                Map.of(
+        assertThat(((Parent) data).remaining)
+                .isEqualTo(Map.of(
                         ".child.future.deep",
                         "\"a\\\\b\\n😀\"",
                         ".future.number",
                         "-01200",
                         ".future.truth",
-                        "false"), ((Parent) data).remaining);
+                        "false"));
         String first = dump(data);
         Data copy = new Data();
         load(copy, first);
-        assertEquals(first, dump(copy));
-        assertTrue(first.contains(".future.number: -01200\n"));
-        assertTrue(first.contains(".child.future.deep: \"a\\\\b\\n😀\"\n"));
+        assertThat(dump(copy)).isEqualTo(first);
+        assertThat(first).contains(".future.number: -01200\n");
+        assertThat(first).contains(".child.future.deep: \"a\\\\b\\n😀\"\n");
     }
 
     @Test
@@ -139,9 +136,9 @@ public final class UndumperTest
     {
         Owner owner = new Owner();
         load(owner, ".nested.text: \"known\"\n.nested.extra.deep: 17\n.root: true\n");
-        assertEquals(Map.of(".extra.deep", "17"), owner.nested.remaining);
-        assertEquals(Map.of(".root", "true"), owner.remaining);
-        assertEquals(".nested.extra.deep: 17\n.nested.text: \"known\"\n.root: true\n", dump(owner));
+        assertThat(owner.nested.remaining).isEqualTo(Map.of(".extra.deep", "17"));
+        assertThat(owner.remaining).isEqualTo(Map.of(".root", "true"));
+        assertThat(dump(owner)).isEqualTo(".nested.extra.deep: 17\n.nested.text: \"known\"\n.root: true\n");
     }
 
     @Test
@@ -152,8 +149,8 @@ public final class UndumperTest
         data.child = new Child();
         Child child = data.child;
         load(data, ".child.text: \"hello\"\n");
-        assertEquals(12, data.count);
-        assertSame(child, data.child);
+        assertThat(data.count).isEqualTo(12);
+        assertThat(data.child).isSameAs(child);
     }
 
     @Test
@@ -175,18 +172,18 @@ public final class UndumperTest
                 ".large: 9223372036854775808\n",
                 ".enabled: 1\n",
                 ".values.0: 1\n"))
-            assertThrows(text, IllegalArgumentException.class, () -> load(new Data(), text));
-        assertThrows(IllegalArgumentException.class, () -> load(new Child(), ".unknown.path: 7\n"));
+            assertThatExceptionOfType(IllegalArgumentException.class).as("%s", text).isThrownBy(() -> load(new Data(), text));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> load(new Child(), ".unknown.path: 7\n"));
     }
 
     @Test
     public void finalScalarFieldsAndConflictingRemainingEntriesAreErrors()
     {
-        assertThrows(IllegalArgumentException.class, () -> load(new Immutable(1), ".count: 2\n"));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> load(new Immutable(1), ".count: 2\n"));
         Local local = new Local();
         local.text = "known";
         local.remaining = Map.of(".text", "\"stale\"");
-        assertThrows(IllegalArgumentException.class, () -> dump(local));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(local));
     }
 
     @Test
@@ -196,17 +193,15 @@ public final class UndumperTest
         for (String key : List.of(".x..y", ".x.", ".x: y", ".x\ny"))
         {
             local.remaining = Map.of(key, "7");
-            assertThrows(IllegalArgumentException.class, () -> dump(local));
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(local));
         }
         local.remaining = Map.of(".x", "not a value");
-        assertThrows(IllegalArgumentException.class, () -> dump(local));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(local));
         local.remaining = Map.of(".text.nested", "7");
         local.text = "scalar";
-        assertThrows(IllegalArgumentException.class, () -> dump(local));
-        assertThrows(IllegalArgumentException.class, () -> dump(new WrongRemainingType()));
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> load(new WrongRemainingType(), ".x: 7\n"));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(local));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(new WrongRemainingType()));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> load(new WrongRemainingType(), ".x: 7\n"));
     }
 
     @Test

@@ -1,8 +1,7 @@
 package com.cowlark.wordgrinder.ui;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertSame;
 
 import com.cowlark.wordgrinder.ui.Action.ActionResult;
 import com.cowlark.wordgrinder.utils.Injector;
@@ -19,10 +18,10 @@ public class ActionTest
     {
         Trace trace = prepare(SUCCEEDED);
         CoordinateAction action = Action.of(CoordinateAction.class);
-        assertSame(action, Injector.create(CoordinateAction.class));
-        assertEquals(List.of(), trace.calls);
-        assertSame(SUCCEEDED, action.execute(3, 7));
-        assertEquals(List.of("3,7"), trace.calls);
+        assertThat(Injector.create(CoordinateAction.class)).isSameAs(action);
+        assertThat(trace.calls).isEmpty();
+        assertThat(action.execute(3, 7)).isSameAs(SUCCEEDED);
+        assertThat(trace.calls).containsExactly("3,7");
     }
 
     /* Execute chained actions in order after each preceding action succeeds. */
@@ -31,8 +30,8 @@ public class ActionTest
     {
         Trace trace = prepare(SUCCEEDED);
         VoidAction action = Action.of(RecordAction.class).then(ResultAction.class).then(RecordAction.class);
-        assertSame(SUCCEEDED, action.execute());
-        assertEquals(List.of("record", "result", "record"), trace.calls);
+        assertThat(action.execute()).isSameAs(SUCCEEDED);
+        assertThat(trace.calls).containsExactly("record", "result", "record");
     }
 
     /* Preserve failure messages and submenu results without executing the rest of the chain. */
@@ -44,8 +43,8 @@ public class ActionTest
         {
             Trace trace = prepare(result);
             VoidAction action = Action.of(ResultAction.class).then(RecordAction.class);
-            assertSame(result, action.execute());
-            assertEquals(List.of("result"), trace.calls);
+            assertThat(action.execute()).isSameAs(result);
+            assertThat(trace.calls).containsExactly("result");
         }
     }
 
