@@ -39,7 +39,8 @@ final class DocumentSetLoader
                 set = StreamtDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)),
                         styles);
             else if (MAGIC.equals(header))
-                throw new IOException("The legacy WordGrinder dump format is unsupported.");
+                set = StreamDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)),
+                        styles);
             else
                 throw new IOException("'" + filename + "' is not a valid WordGrinder file.");
 

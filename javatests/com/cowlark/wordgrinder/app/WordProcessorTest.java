@@ -83,9 +83,9 @@ public class WordProcessorTest
         assertThat(set.changed).isFalse();
     }
 
-    /* Reject unsupported v1 data without replacing the active set. */
+    /* Reject truncated v1 data without replacing the active set. */
     @Test
-    public void rejectsVersionOneDocumentSet() throws IOException
+    public void rejectsTruncatedVersionOneDocumentSet() throws IOException
     {
         Fixture fixture = new Fixture();
         DocumentSet previous = fixture.processor.getDocumentSet();
@@ -94,7 +94,7 @@ public class WordProcessorTest
         Files.writeString(file, "WordGrinder dumpfile v1: this is not a text file!\n");
         assertThat(action.execute(file.toString())).isSameAs(ActionResult.FAILED);
         assertThat(fixture.processor.getDocumentSet()).isSameAs(previous);
-        assertThat(fixture.processor.dialogues.getLast()).contains("legacy WordGrinder dump format");
+        assertThat(fixture.processor.dialogues.getLast()).contains("Truncated legacy document data");
     }
 
     /* Install the selected document and complete the lifecycle before the deferred redraw. */

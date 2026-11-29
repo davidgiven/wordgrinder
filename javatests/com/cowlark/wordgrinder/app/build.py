@@ -27,6 +27,7 @@ junit4(
     dataitems={
         f: f"testdocs/{f}"
         for f in [
+            "README-v0.1.wg", "README-v0.2.wg", "README-v0.3.3.wg",
             "README-v0.8.wg", "README-v0.4.1.wg", "README-v0.5.3.wg",
             "README-v0.6.wg", "0.6-with-clipboard.wg",
         ]

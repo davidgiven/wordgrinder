@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 
+import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
@@ -60,6 +61,53 @@ public final class DocumentSetLoaderTest
         assertThat(heading.style()).isSameAs(styles.get("H1"));
         assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
         assertThat(set.documents.get(1).cursorParagraph).isEqualTo(51);
+    }
+
+    /* The oldest file has no version field, and stores the cursor inside a word. */
+    @Test
+    public void loadsVersion01Readme() throws IOException
+    {
+        var set = loadOriginalReadme("0.1");
+        assertThat(set.fileFormat).isEqualTo(1);
+        assertThat(set.documents).hasSize(1);
+        assertThat(set.current.name).isEqualTo("README");
+        assertThat(set.current.cursorParagraph).isEqualTo(18);
+        assertThat(set.current.cursorOffset).isEqualTo(4);
+    }
+
+    /* Version 0.2 stores booleans and a clipboard document in the same object graph. */
+    @Test
+    public void loadsVersion02Readme() throws IOException
+    {
+        var set = loadOriginalReadme("0.2");
+        assertThat(set.fileFormat).isEqualTo(2);
+        assertThat(set.statusBar).isFalse();
+        assertThat(set.clipboard.paragraphs.getFirst().words()).startsWith("the", "results", "can");
+    }
+
+    /* Version 0.3.3 stores multiple documents and uses cached words and styles. */
+    @Test
+    public void loadsVersion033Readme() throws IOException
+    {
+        var set = loadOriginalReadme("0.3.3");
+        assertThat(set.fileFormat).isEqualTo(3);
+        assertThat(set.documents).extracting(document -> document.name)
+                .containsExactly("Welcome to WordGrinder", "Unicode test document");
+        assertThat(set.current.cursorWord).isEqualTo(1);
+        assertThat(set.current.cursorOffset).isEqualTo(2);
+    }
+
+    /* Check the selected document and the restored first paragraph in every v1 fixture. */
+    private DocumentSet loadOriginalReadme(String version) throws IOException
+    {
+        var file = fixture("README-v" + version + ".wg");
+        var styles = styles();
+        var set = DocumentSetLoader.load(file.toString(), styles);
+        assertThat(set.current).isSameAs(set.documents.getFirst());
+        var heading = set.current.paragraphs.getFirst();
+        assertThat(heading.style()).isSameAs(styles.get("H1"));
+        assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
+        return set;
     }
 
     /* Read fixtures containing full word objects, brief words and plain strings. */
