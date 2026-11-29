@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.ui;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.doReturn;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -28,7 +29,7 @@ public class FormTest
     @Test
     public void browserSynchronisesTheListAndFilename()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         var browser = new Browser(new Ui(screen));
         var items = List.of(new BrowserWidget.Item("apple", "apple", "apple"),
                 new BrowserWidget.Item("banana", "banana", "banana"),
@@ -51,7 +52,7 @@ public class FormTest
         files.newFile("apple");
         files.newFile("apricot");
         files.newFolder("banana");
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         var browser = new Browser(new Ui(screen));
         String path = files.getRoot().getAbsolutePath() + "/";
 
@@ -70,7 +71,7 @@ public class FormTest
     @Test
     public void buildsAndConfirmsForm()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Ui ui = new Ui(screen);
         ui.setTheme("Classic");
         Probe widget = new Probe(true);
@@ -106,16 +107,8 @@ public class FormTest
     @Test
     public void resizesLargeForms()
     {
-        TestScreen screen = new TestScreen()
-        {
-            int queries;
-
-            @Override
-            public int[] getScreenSize()
-            {
-                return ++queries == 1 ? new int[]{80, 24} : new int[]{100, 30};
-            }
-        };
+        TestScreen screen = TestScreen.create();
+        doReturn(new int[]{80, 24}, new int[]{100, 30}).when(screen).getScreenSize();
         Probe widget = new Probe(true);
         screen.events.add(new KeyInputEvent("KEY_RESIZE"));
         screen.events.add(new KeyInputEvent("KEY_ESCAPE"));
@@ -133,7 +126,7 @@ public class FormTest
     @Test
     public void calculatesStretchyHeightOnEveryRedraw()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         List<Integer> measuredWidths = new ArrayList<>();
         Probe widget = new Probe(false)
         {
@@ -170,7 +163,7 @@ public class FormTest
     @Test
     public void preservesKeyboardDispatchPrecedence()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Probe first = new Probe(true);
         Probe second = new Probe(true);
         List<String> bindings = new ArrayList<>();
@@ -202,7 +195,7 @@ public class FormTest
     @Test
     public void cyclesFocusInBothDirections()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Probe first = new Probe(true);
         Probe passive = new Probe(false);
         Probe last = new Probe(true);
@@ -221,7 +214,7 @@ public class FormTest
     @Test
     public void singleWidgetNavigationIsStable()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Probe widget = new Probe(true);
         for (String key : List.of("KEY_UP", "KEY_DOWN", "KEY_ESCAPE"))
             screen.events.add(new KeyInputEvent(key));
@@ -236,7 +229,7 @@ public class FormTest
     {
         for (String key : List.of("KEY_ESCAPE", "KEY_^C"))
         {
-            TestScreen screen = new TestScreen();
+            TestScreen screen = TestScreen.create();
             screen.events.add(new KeyInputEvent(key));
             assertFalse(new Form(new Ui(screen)).on(key, Action.CONFIRM).run());
             Probe widget = new Probe(true);
@@ -251,7 +244,7 @@ public class FormTest
     @Test
     public void mouseClickTransfersFocus()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Probe first = new Probe(true);
         first.x2 = 3;
         first.y2 = 2;
@@ -272,7 +265,7 @@ public class FormTest
     @Test
     public void mouseHookCanConfirmWithoutFocus()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Probe widget = new Probe(false)
         {
             @Override
@@ -293,7 +286,7 @@ public class FormTest
     @Test
     public void invalidatedFormsRedrawBeforeDispatch()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Probe widget = new Probe(true);
         for (String key : List.of("overlay", "check"))
             screen.events.add(new KeyInputEvent(key));
@@ -313,7 +306,7 @@ public class FormTest
     @Test
     public void runsTextFieldAndCheckboxTogether()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         TextFieldWidget field = new TextFieldWidget().setBounds(1, 1, -1, 2);
         CheckboxWidget checkbox = new CheckboxWidget().setBounds(1, 3, -1, 4);
         for (String key : List.of("😀", "KEY_DOWN", " ", "KEY_UP", "KEY_HOME", "A", "KEY_RETURN"))
@@ -332,7 +325,7 @@ public class FormTest
     @Test
     public void fluentlyConfiguredWidgetsShareTheFormScreen()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         LabelWidget label = new LabelWidget()
                 .setBounds(1, 1, -1, 2)
                 .setFocusable(false)
@@ -394,7 +387,7 @@ public class FormTest
     @Test
     public void quitStateIsSharedAndCanBeCancelled()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Ui ui = new Ui(screen);
         Probe first = new Probe(true);
         Probe second = new Probe(true);

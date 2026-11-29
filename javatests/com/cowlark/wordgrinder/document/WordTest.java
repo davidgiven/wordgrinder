@@ -2,6 +2,9 @@ package com.cowlark.wordgrinder.document;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
 
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import org.junit.Test;
@@ -219,99 +222,25 @@ public final class WordTest
     public void styledDrawingUsesInjectedDisplay()
     {
         RecordingRenderer renderer = new RecordingRenderer();
-        Display display = new Display()
-        {
-            @Override
-            public void dpy_init(String[] args)
-            {
-                throw new AssertionError("Unexpected display call");
-            }
+        Display display = mock(Display.class, invocation -> {
+            throw new AssertionError("Unexpected display call: " + invocation.getMethod().getName());
+        });
 
-            @Override
-            public int[] dpy_getscreensize()
-            {
-                throw new AssertionError("Unexpected display call");
-            }
+        /* Forward the renderer calls while checking the attributes mask. */
+        doAnswer(invocation -> {
+            assertEquals(0, invocation.<Integer>getArgument(0).intValue());
+            renderer.setAttributes(invocation.getArgument(1));
+            return null;
+        }).when(display).dpy_setattr(anyInt(), anyInt());
+        doAnswer(invocation -> {
+            renderer.writeCodePoint(invocation.getArgument(0), invocation.getArgument(1),
+                    invocation.getArgument(2));
+            return null;
+        }).when(display).dpy_writechar(anyInt(), anyInt(), anyInt());
+        doAnswer(invocation -> renderer.width(invocation.getArgument(0)))
+                .when(display).getCharacterWidth(anyInt());
 
-            @Override
-            public String dpy_getkeyname(int key)
-            {
-                throw new AssertionError("Unexpected display call");
-            }
-
-            @Override
-            public void dpy_setcolour(
-                    float foregroundRed,
-                    float foregroundGreen,
-                    float foregroundBlue,
-                    float backgroundRed,
-                    float backgroundGreen,
-                    float backgroundBlue)
-            {
-                throw new AssertionError("Unexpected display call");
-            }
-
-            @Override
-            public void dpy_start()
-            {
-                throw new AssertionError("Unexpected display call");
-            }
-
-            @Override
-            public void dpy_shutdown()
-            {
-                throw new AssertionError("Unexpected display call");
-            }
-
-            @Override
-            public void dpy_setattr(int andmask, int ormask)
-            {
-                assertEquals(0, andmask);
-                renderer.setAttributes(ormask);
-            }
-
-            @Override
-            public void dpy_writechar(int x, int y, int c)
-            {
-                renderer.writeCodePoint(x, y, c);
-            }
-
-            @Override
-            public void dpy_setcursor(int x, int y, boolean shown)
-            {
-                throw new AssertionError("Unexpected display call");
-            }
-
-            @Override
-            public void dpy_clearscreen()
-            {
-                throw new AssertionError("Unexpected display call");
-            }
-
-            @Override
-            public void dpy_sync()
-            {
-                throw new AssertionError("Unexpected display call");
-            }
-
-            @Override
-            public void dpy_cleararea(int x1, int y1, int x2, int y2)
-            {
-                throw new AssertionError("Unexpected display call");
-            }
-
-            @Override
-            public int getCharacterWidth(int codePoint)
-            {
-                return renderer.width(codePoint);
-            }
-
-            @Override
-            public int dpy_getchar(double timeout)
-            {
-                throw new AssertionError("Unexpected display call");
-            }
-        };
+        /* Draw the styled text and check the glyphs and final attributes. */
         Word word = new Word(display);
         assertEquals(Word.BOLD, word.writeStyled(5, 2, BOLD + "😀a", 0, -1, -1, 0));
         assertEquals(

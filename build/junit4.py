@@ -1,9 +1,10 @@
 """Build and run JVM tests with JUnit4, sharing the runner dependencies."""
 
 from pathlib import Path
+from shlex import quote
 import re
 
-from build.ab import Rule, Targets, TargetsMap, error
+from build.ab import Rule, Targets, TargetsMap, error, filenameof
 from build.java import javalibrary, mavenjar
 from build.utils import collectattrs, filenamesmatchingof, test
 from build.zip import zip
@@ -11,7 +12,6 @@ from build.zip import zip
 
 JUNIT = mavenjar(name="junit4", artifact="junit:junit:4.13.2", cwd="build")
 HAMCREST = mavenjar(name="hamcrest", artifact="org.hamcrest:hamcrest-core:1.3", cwd="build")
-
 
 @Rule
 def junit4(
@@ -52,12 +52,20 @@ def junit4(
         )
         classpath = [*classpath, resources]
 
+    # Start Mockito as an agent only when the test opts into its dependencies.
+    agent = ""
+    for dependency in classpath:
+        if dependency.name == "third_party/+org_mockito_mockito_core":
+            agent = quote("-javaagent:" + filenameof(dependency))
+            break
+
     # Capture both output streams, replaying them only when the runner fails.
     test(
         replaces=self,
         ins=classpath,
         commands=[
-            "if $(JAVA) -cp '$[\":\".join(filenamesof(ins))]' "
+            f"if $(JAVA) {agent} "
+            "-cp '$[\":\".join(filenamesof(ins))]' "
             "org.junit.runner.JUnitCore " + testclasses[0] + " > $[dir]/junit.log 2>&1\n"
             "then\n"
             "    :\n"

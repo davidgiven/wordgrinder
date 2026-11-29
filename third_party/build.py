@@ -14,6 +14,12 @@ MAVEN_ARTIFACTS = [
     "com.google.errorprone:error_prone_annotations:2.52.0",
     "com.google.j2objc:j2objc-annotations:3.1",
 
+    # Mockito and its test-only runtime dependencies.
+    "org.mockito:mockito-core:5.20.0",
+    "net.bytebuddy:byte-buddy:1.17.7",
+    "net.bytebuddy:byte-buddy-agent:1.17.7",
+    "org.objenesis:objenesis:3.3",
+
     # TeaVM compiler modules and their dependencies.
     f"org.teavm:cli:{TEAVM_VERSION}",
     f"org.teavm:teavm-tooling:{TEAVM_VERSION}",
@@ -63,3 +69,12 @@ MAVEN_RULES = {
 # Register a download rule for each Maven artifact.
 for name, artifact in MAVEN_RULES.items():
     mavenjar(name=name, artifact=artifact)
+
+
+# Test rules opt into Mockito and its runtime dependencies explicitly.
+MOCKITO_DEPS = [
+    "third_party+org_mockito_mockito_core",
+    "third_party+net_bytebuddy_byte_buddy",
+    "third_party+net_bytebuddy_byte_buddy_agent",
+    "third_party+org_objenesis_objenesis",
+]

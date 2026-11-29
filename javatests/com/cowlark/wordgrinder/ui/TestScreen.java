@@ -1,5 +1,7 @@
 package com.cowlark.wordgrinder.ui;
 
+import static org.mockito.Mockito.spy;
+
 import com.cowlark.wordgrinder.nativeinterface.Colour;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import java.util.ArrayDeque;
@@ -19,6 +21,12 @@ class TestScreen implements Screen
     final List<String> writes = new ArrayList<>();
     Colour foreground;
     Colour background;
+
+    /* Keep the recorded terminal state available to each test. */
+    static TestScreen create()
+    {
+        return spy(new TestScreen());
+    }
 
     /* Implement the screen contract and reject unexpected operations. */
     @Override

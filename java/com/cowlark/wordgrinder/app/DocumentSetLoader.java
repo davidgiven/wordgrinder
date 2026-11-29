@@ -10,19 +10,17 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.fileio.TMagic;
-import com.cowlark.wordgrinder.fileio.Undumper;
+import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.StringReader;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Reads the streamt document-set format from fileio.lua. */
+/** Dispatches document-set files to the decoder for their header. */
 final class DocumentSetLoader
 {
     private static final String MAGIC = "WordGrinder dumpfile v1: this is not a text file!";
@@ -30,17 +28,21 @@ final class DocumentSetLoader
 
     static DocumentSet load(String filename, Map<String, DocumentStyle> styles) throws IOException
     {
-        /* Detect the two older encodings before attempting to read text metadata. */
-        try (var reader = new BufferedReader(new InputStreamReader(new FileInputStream(filename),
-                StandardCharsets.UTF_8)))
+        /* Read only the ASCII header so compressed payload bytes reach the decoder intact. */
+        try (var input = new BufferedInputStream(new FileInputStream(filename)))
         {
-            String header = reader.readLine();
-            if (MAGIC.equals(header) || ZMAGIC.equals(header))
+            String header = readHeader(input);
+            DocumentSet set;
+            if (ZMAGIC.equals(header))
+                set = StreamzDecoder.read(input, styles);
+            else if (TMagic.TMAGIC.equals(header))
+                set = StreamtDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)),
+                        styles);
+            else if (MAGIC.equals(header))
                 throw new IOException("The legacy WordGrinder dump format is unsupported.");
-            if (!TMagic.TMAGIC.equals(header))
+            else
                 throw new IOException("'" + filename + "' is not a valid WordGrinder file.");
 
-            DocumentSet set = readText(reader, styles);
             set.name = filename;
             return set;
         }
@@ -50,106 +52,49 @@ final class DocumentSetLoader
         }
     }
 
-    private static DocumentSet readText(BufferedReader reader, Map<String, DocumentStyle> styles) throws IOException
+    /* Accept LF and CRLF headers and bound the work for an unrecognised file. */
+    private static String readHeader(InputStream input) throws IOException
     {
-        /* Separate dotted metadata from the numbered paragraph-text sections. */
-        var metadata = new ArrayList<String>();
-        var sections = new HashMap<Integer, List<String>>();
-        int selected = 1;
-        String line;
-        while ((line = reader.readLine()) != null)
+        var header = new StringBuilder();
+        int value;
+        while (header.length() <= TMagic.TMAGIC.length()
+                && (value = input.read()) != -1 && value != '\n')
         {
-            if (line.startsWith("#"))
+            if (value == '\r')
             {
-                String id = line.substring(1);
-                var section = new ArrayList<String>();
-                while ((line = reader.readLine()) != null && !line.equals("."))
-                    section.add(line);
-                if (!id.equals("clipboard"))
-                {
-                    int index = Integer.parseInt(id);
-                    if (index <= 0 || sections.putIfAbsent(index, section) != null)
-                        throw new IOException("Invalid or duplicate document section #" + id);
-                }
+                input.mark(1);
+                if (input.read() != '\n')
+                    input.reset();
+                break;
             }
-            else if (line.startsWith(".current: "))
-                selected = Integer.parseInt(line.substring(".current: ".length()));
-            else if (line.startsWith("."))
-            {
-                if (!line.startsWith(".clipboard.") && !line.startsWith(".clipboard:"))
-                    metadata.add(line);
-            }
-            else if (!line.isEmpty())
-                throw new IOException("Malformed document-set line: " + line);
+            header.append((char) value);
         }
-
-        /* Previously, metadata was written twice, once by number and once by name. */
-        var properties = new StringBuilder();
-        for (String property : metadata)
-        {
-            if (property.startsWith(".documents."))
-            {
-                int start = ".documents.".length();
-                int end = property.indexOf('.', start);
-                int colon = property.indexOf(": ");
-                if (end < 0 || colon < 0 || end >= colon)
-                    throw new IOException("Malformed document property: " + property);
-                String key = property.substring(start, end);
-                if (!key.matches("[0-9]+"))
-                    continue;
-                int index = Integer.parseInt(key);
-                if (index > sections.size() || !sections.containsKey(index))
-                    throw new IOException("Missing document section #" + key);
-            }
-            properties.append(property).append('\n');
-        }
-
-        /* Populate the model with metadata, then resolve the saved document index. */
-        var set = new DocumentSet();
-        set.documents.clear();
-        set.fileFormat = 1;
-        new Undumper().undump(set, new BufferedReader(new StringReader(properties.toString())));
-        if (set.fileFormat > BuildInfo.FILE_FORMAT)
-            throw new IOException("This document belongs to a newer version of WordGrinder and cannot be loaded.");
-        if (set.fileFormat < 1 || selected < 1 || selected > sections.size())
-            throw new IOException("Invalid document format version or current document index.");
-
-        for (int index = 1; index <= sections.size(); index++)
-        {
-            List<String> section = sections.get(index);
-            if (section == null)
-                throw new IOException("Missing document section #" + index);
-            while (set.documents.size() < index)
-                set.documents.add(null);
-            Document document = set.documents.get(index - 1);
-            if (document == null)
-            {
-                document = new Document();
-                set.documents.set(index - 1, document);
-            }
-            readParagraphs(document, section, styles);
-        }
-        set.current = set.documents.get(selected - 1);
-        return set;
+        return header.toString();
     }
 
-    private static void readParagraphs(Document document, List<String> section,
-            Map<String, DocumentStyle> styles) throws IOException
+    /* Check the version before constructing the decoded documents. */
+    static void validateVersion(int version) throws IOException
     {
-        /* Preserve empty words and embedded style bytes in each line. */
-        if (!section.isEmpty())
-            document.paragraphs.clear();
-        for (String line : section)
-        {
-            String[] fields = line.split(" ", -1);
-            DocumentStyle style = styles.get(fields[0]);
-            if (style == null)
-                throw new IOException("Unknown paragraph style: " + fields[0]);
-            var builder = Paragraph.builder().setDocumentStyle(style);
-            builder.setWords(fields.length == 1 ? List.of("") : List.of(fields).subList(1, fields.length));
-            document.paragraphs.add(builder.build());
-        }
+        if (version > BuildInfo.FILE_FORMAT)
+            throw new IOException("This document belongs to a newer version of WordGrinder and cannot be loaded.");
+        if (version < 1)
+            throw new IOException("Invalid document format version.");
+    }
 
+    /* Resolve saved styles through the current registry and keep empty paragraphs editable. */
+    static Paragraph paragraph(Map<String, DocumentStyle> styles, String name, List<String> words)
+            throws IOException
+    {
+        DocumentStyle style = styles.get(name);
+        if (style == null)
+            throw new IOException("Unknown paragraph style: " + name);
+        return Paragraph.builder().setDocumentStyle(style)
+                .setWords(words.isEmpty() ? List.of("") : words).build();
+    }
+
+    /* Restore the editor's coordinates and rebuild paragraph numbering. */
+    static void finishDocument(Document document) throws IOException
+    {
         /* Lua indexes UTF-8 bytes, while the editor indexes UTF-16 code units. */
         document.cursorOffset = utf16Offset(document, document.cursorParagraph, document.cursorWord,
                 document.cursorOffset);

@@ -1,4 +1,5 @@
 from build.junit4 import junit4
+from third_party.build import MOCKITO_DEPS
 from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
 
 junit4(
@@ -7,7 +8,7 @@ junit4(
         f"com/cowlark/wordgrinder/app/{f}": f"./{f}"
         for f in ["WordProcessorTest.java"]
     },
-    deps=GUAVA_DEPS + [
+    deps=MOCKITO_DEPS + GUAVA_DEPS + [
         "java/com/cowlark/wordgrinder/utils",
         "java/com/cowlark/wordgrinder/app",
         "java/com/cowlark/wordgrinder/document",
@@ -23,8 +24,14 @@ junit4(
         f"com/cowlark/wordgrinder/app/{f}": f"./{f}"
         for f in ["DocumentSetLoaderTest.java"]
     },
-    dataitems={"README-v0.8.wg": "testdocs/README-v0.8.wg"},
-    deps=[
+    dataitems={
+        f: f"testdocs/{f}"
+        for f in [
+            "README-v0.8.wg", "README-v0.4.1.wg", "README-v0.5.3.wg",
+            "README-v0.6.wg", "0.6-with-clipboard.wg",
+        ]
+    },
+    deps=MOCKITO_DEPS + [
         "java/com/cowlark/wordgrinder/app",
         "java/com/cowlark/wordgrinder/document",
         "java/com/cowlark/wordgrinder/eventbus",

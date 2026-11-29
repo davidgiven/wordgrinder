@@ -5,6 +5,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
@@ -18,7 +22,6 @@ import org.junit.Rule;
 import org.junit.rules.TemporaryFolder;
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -160,14 +163,14 @@ public class WrappedLabelWidgetTest
 
     private static class Drawing
     {
-        final TestScreen screen = new TestScreen()
+        final TestScreen screen = spy(new TestScreen()
         {
             @Override
             public int getStringWidth(String text)
             {
                 return super.getStringWidth(Word.getWordText(text));
             }
-        };
+        });
         final EventBus events = new EventBus();
         final List<Glyph> glyphs = new ArrayList<>();
         final Display display = createDisplay();
@@ -182,30 +185,25 @@ public class WrappedLabelWidgetTest
             events.addEventListener(DrawWordEvent.class, event -> fail("Labels must suppress DrawWord"));
         }
 
-        /* Keep proxy callbacks outside field initialisers so member rearrangement is harmless. */
+        /* Capture the glyphs and attributes used by the word renderer. */
         private Display createDisplay()
         {
-            return (Display) Proxy.newProxyInstance(
-                    Display.class.getClassLoader(),
-                    new Class<?>[]{Display.class},
-                    (proxy, method, args) -> {
-                        switch (method.getName())
-                        {
-                            case "dpy_setattr" ->
-                                    attributes = (attributes & (int) args[0]) | (int) args[1];
-                            case "dpy_writechar" -> glyphs.add(new Glyph(
-                                    (int) args[0],
-                                    (int) args[1],
-                                    (int) args[2],
-                                    attributes));
-                            case "getCharacterWidth" ->
-                            {
-                                return screen.getStringWidth(new String(Character.toChars((int) args[0])));
-                            }
-                            default -> throw new AssertionError(method.getName());
-                        }
-                        return null;
-                    });
+            Display backend = mock(Display.class, invocation -> {
+                throw new AssertionError("Unexpected display call: " + invocation.getMethod().getName());
+            });
+            doAnswer(invocation -> {
+                attributes = (attributes & invocation.<Integer>getArgument(0))
+                        | invocation.<Integer>getArgument(1);
+                return null;
+            }).when(backend).dpy_setattr(anyInt(), anyInt());
+            doAnswer(invocation -> {
+                glyphs.add(new Glyph(invocation.getArgument(0), invocation.getArgument(1),
+                        invocation.getArgument(2), attributes));
+                return null;
+            }).when(backend).dpy_writechar(anyInt(), anyInt(), anyInt());
+            doAnswer(invocation -> screen.getStringWidth(Character.toString(invocation.<Integer>getArgument(0))))
+                    .when(backend).getCharacterWidth(anyInt());
+            return backend;
         }
 
         /* Attach the screen as Form.add normally does, without needing to run an input loop. */

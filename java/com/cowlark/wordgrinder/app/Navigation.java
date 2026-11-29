@@ -87,7 +87,7 @@ public class Navigation
                 return FAILED;
             }
 
-            /* Upgrade older text documents and reset their menu bindings, as in Lua. */
+            /* Upgrade older documents and reset their menu bindings, as in Lua. */
             boolean upgraded = loaded.fileFormat < BuildInfo.FILE_FORMAT;
             if (upgraded)
             {

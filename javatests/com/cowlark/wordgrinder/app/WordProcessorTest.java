@@ -5,6 +5,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
@@ -26,7 +33,6 @@ import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Test;
 import org.junit.Rule;
 import org.junit.rules.TemporaryFolder;
-import java.lang.reflect.Proxy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayDeque;
@@ -80,21 +86,18 @@ public class WordProcessorTest
         assertFalse(set.changed);
     }
 
-    /* Recognise both legacy encodings without replacing the active set. */
+    /* Reject unsupported v1 data without replacing the active set. */
     @Test
-    public void rejectsLegacyDocumentSetEncodings() throws IOException
+    public void rejectsVersionOneDocumentSet() throws IOException
     {
         Fixture fixture = new Fixture();
         DocumentSet previous = fixture.processor.getDocumentSet();
         var file = files.newFile("legacy.wg").toPath();
         var action = Action.of(Navigation.LoadDocumentSetAction.class);
-        for (int version : List.of(1, 2))
-        {
-            Files.writeString(file, "WordGrinder dumpfile v" + version + ": this is not a text file!\n");
-            assertSame(ActionResult.FAILED, action.execute(file.toString()));
-            assertSame(previous, fixture.processor.getDocumentSet());
-            assertTrue(fixture.processor.dialogues.getLast().contains("legacy WordGrinder dump format"));
-        }
+        Files.writeString(file, "WordGrinder dumpfile v1: this is not a text file!\n");
+        assertSame(ActionResult.FAILED, action.execute(file.toString()));
+        assertSame(previous, fixture.processor.getDocumentSet());
+        assertTrue(fixture.processor.dialogues.getLast().contains("legacy WordGrinder dump format"));
     }
 
     /* Install the selected document and complete the lifecycle before the deferred redraw. */
@@ -751,16 +754,12 @@ public class WordProcessorTest
 
         /* Record mouse dispatch independently of the unimplemented navigation command. */
         List<String> positions = new ArrayList<>();
-        Injector.bindInstance(Navigation.GotoXYPositionAction.class,
-                new Navigation.GotoXYPositionAction(fixture.processor)
-                {
-                    @Override
-                    public ActionResult execute(int x, int y)
-                    {
-                        positions.add(x + "," + y);
-                        return ActionResult.SUCCEEDED;
-                    }
-                });
+        var gotoPosition = mock(Navigation.GotoXYPositionAction.class);
+        when(gotoPosition.execute(anyInt(), anyInt())).thenAnswer(invocation -> {
+            positions.add(invocation.getArgument(0) + "," + invocation.getArgument(1));
+            return ActionResult.SUCCEEDED;
+        });
+        Injector.bindInstance(Navigation.GotoXYPositionAction.class, gotoPosition);
         try
         {
             fixture.run();
@@ -848,78 +847,82 @@ public class WordProcessorTest
         int redraws;
         boolean idling;
         boolean unicode;
-        final Screen screen = (Screen) Proxy.newProxyInstance(
-                Screen.class.getClassLoader(),
-                new Class<?>[]{Screen.class},
-                (proxy, method, args) -> {
-                    return switch (method.getName())
-                    {
-                        case "getScreenSize" -> new int[]{80, 24};
-                        case "gotoXY" ->
-                        {
-                            cursor = new ScreenWrite((int) args[0], (int) args[1], "");
-                            yield null;
-                        }
-                        case "useUnicode" -> unicode;
-                        case "getStringWidth" -> ((String) args[0]).length();
-                        case "getBoundedString" ->
-                        {
-                            String text = (String) args[0];
-                            yield text.substring(0, Math.min(text.length(), (int) args[1]));
-                        }
-                        case "clearScreen" ->
-                        {
-                            redraws++;
-                            yield null;
-                        }
-                        case "write" ->
-                        {
-                            writes.add(new ScreenWrite((int) args[0], (int) args[1], (String) args[2]));
-                            yield null;
-                        }
-                        case "getEvent" ->
-                        {
-                            if (idling)
-                                yield new KeyInputEvent("KEY_TIMEOUT");
-                            if (input.isEmpty())
-                                throw new Stop();
-                            yield input.remove();
-                        }
-                        default ->
-                        {
-                            if (method.getReturnType() != void.class)
-                                throw new AssertionError(
-                                        "Unexpected screen call: " + method.getName());
-                            yield null;
-                        }
-                    };
-                });
+        final Screen screen = createScreen();
         final Ui ui = new Ui(screen);
-        final Display display = (Display) Proxy.newProxyInstance(
-                Display.class.getClassLoader(),
-                new Class<?>[]{Display.class},
-                (proxy, method, args) -> {
-                    return switch (method.getName())
-                    {
-                        case "dpy_setattr" ->
-                        {
-                            attributes = (attributes & (int) args[0]) | (int) args[1];
-                            yield null;
-                        }
-                        case "dpy_writechar" ->
-                        {
-                            if ((attributes & Word.REVERSE) != 0)
-                                reversedGlyphs.add(new ScreenWrite((int) args[0], (int) args[1],
-                                        Character.toString((int) args[2])));
-                            yield null;
-                        }
-                        case "getCharacterWidth" -> 1;
-                        default -> throw new AssertionError("Unexpected display call: " + method.getName());
-                    };
-                });
+        final Display display = createDisplay();
         final List<Integer> exitStatuses = new ArrayList<>();
         final GlobalSettings settings = new GlobalSettings();
         final RecordingProcessor processor = createProcessor();
+
+        /* Provide screen metrics and capture the editor's visible output. */
+        private Screen createScreen()
+        {
+            Screen backend = mock(Screen.class, invocation -> {
+                if (invocation.getMethod().getReturnType() != void.class)
+                    throw new AssertionError("Unexpected screen call: " + invocation.getMethod().getName());
+                return null;
+            });
+            doReturn(new int[]{80, 24}).when(backend).getScreenSize();
+            doAnswer(invocation -> unicode).when(backend).useUnicode();
+            doAnswer(invocation -> invocation.<String>getArgument(0).length())
+                    .when(backend).getStringWidth(anyString());
+            doAnswer(invocation -> {
+                String value = invocation.getArgument(0);
+                int width = invocation.getArgument(1);
+                return value.substring(0, Math.min(value.length(), width));
+            }).when(backend).getBoundedString(anyString(), anyInt());
+
+            /* Keep track of text, cursor movement and completed screen clears. */
+            doAnswer(invocation -> {
+                cursor = new ScreenWrite(invocation.getArgument(0), invocation.getArgument(1), "");
+                return null;
+            }).when(backend).gotoXY(anyInt(), anyInt());
+            doAnswer(invocation -> {
+                writes.add(new ScreenWrite(invocation.getArgument(0), invocation.getArgument(1),
+                        invocation.getArgument(2)));
+                return null;
+            }).when(backend).write(anyInt(), anyInt(), anyString());
+            doAnswer(invocation -> {
+                redraws++;
+                return null;
+            }).when(backend).clearScreen();
+
+            /* Deliver queued input or simulate an idle timeout. */
+            doAnswer(invocation -> nextEvent()).when(backend).getEvent();
+            doAnswer(invocation -> nextEvent()).when(backend).getEvent(anyDouble());
+            return backend;
+        }
+
+        /* Stop the editor loop once the fixture has consumed all its input. */
+        private InputEvent nextEvent()
+        {
+            if (idling)
+                return new KeyInputEvent("KEY_TIMEOUT");
+            if (input.isEmpty())
+                throw new Stop();
+            return input.remove();
+        }
+
+        /* Capture glyphs drawn under the reverse-video attribute. */
+        private Display createDisplay()
+        {
+            Display backend = mock(Display.class, invocation -> {
+                throw new AssertionError("Unexpected display call: " + invocation.getMethod().getName());
+            });
+            doAnswer(invocation -> {
+                attributes = (attributes & invocation.<Integer>getArgument(0))
+                        | invocation.<Integer>getArgument(1);
+                return null;
+            }).when(backend).dpy_setattr(anyInt(), anyInt());
+            doAnswer(invocation -> {
+                if ((attributes & Word.REVERSE) != 0)
+                    reversedGlyphs.add(new ScreenWrite(invocation.getArgument(0), invocation.getArgument(1),
+                            Character.toString(invocation.<Integer>getArgument(2))));
+                return null;
+            }).when(backend).dpy_writechar(anyInt(), anyInt(), anyInt());
+            doReturn(1).when(backend).getCharacterWidth(anyInt());
+            return backend;
+        }
 
         /* Register the screen and renderer before the editor builds its initial paragraph. */
         private RecordingProcessor createProcessor()
@@ -933,14 +936,14 @@ public class WordProcessorTest
             Injector.bindInstance(GlobalSettings.class, settings);
 
             /* Record exit requests without terminating the test process. */
-            Injector.bindInstance(System.class, (System) Proxy.newProxyInstance(
-                    System.class.getClassLoader(), new Class<?>[]{System.class},
-                    (proxy, method, args) -> {
-                        if (!method.getName().equals("exit"))
-                            throw new AssertionError("Unexpected system call: " + method.getName());
-                        exitStatuses.add((Integer) args[0]);
-                        return null;
-                    }));
+            System system = mock(System.class, invocation -> {
+                throw new AssertionError("Unexpected system call: " + invocation.getMethod().getName());
+            });
+            doAnswer(invocation -> {
+                exitStatuses.add(invocation.getArgument(0));
+                return null;
+            }).when(system).exit(anyInt());
+            Injector.bindInstance(System.class, system);
             return new RecordingProcessor(ui, screen, bus, settings);
         }
 

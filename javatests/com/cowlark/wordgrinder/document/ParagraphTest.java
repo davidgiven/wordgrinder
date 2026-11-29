@@ -4,6 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
 
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Display;
@@ -12,7 +15,6 @@ import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
 import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Test;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -47,32 +49,28 @@ public final class ParagraphTest
     /* Supply deterministic terminal widths; wrapping must not invoke any drawing operations. */
     private static Screen screen()
     {
-        return (Screen) Proxy.newProxyInstance(
-                Screen.class.getClassLoader(),
-                new Class<?>[]{Screen.class},
-                (proxy, method, args) -> {
-                    if (!method.getName().equals("getStringWidth"))
-                        throw new AssertionError(
-                                "Unexpected screen operation: " + method.getName());
-                    int width = 0;
-                    for (int cp : ((String) args[0]).codePoints().toArray())
-                    {
-                        if (!Character.isISOControl(cp) && cp != 0x0301)
-                            width += cp == '界' || cp == 0x1f600 ? 2 : 1;
-                    }
-                    return width;
-                });
+        Screen backend = mock(Screen.class, invocation -> {
+            throw new AssertionError("Unexpected screen operation: " + invocation.getMethod().getName());
+        });
+        doAnswer(invocation -> {
+            String text = invocation.getArgument(0);
+            int width = 0;
+            for (int cp : text.codePoints().toArray())
+            {
+                if (!Character.isISOControl(cp) && cp != 0x0301)
+                    width += cp == '界' || cp == 0x1f600 ? 2 : 1;
+            }
+            return width;
+        }).when(backend).getStringWidth(anyString());
+        return backend;
     }
 
     /* Pure paragraph operations must not attempt to draw through their injected renderer. */
     private static Word wordRenderer()
     {
-        Display display = (Display) Proxy.newProxyInstance(
-                Display.class.getClassLoader(),
-                new Class<?>[]{Display.class},
-                (proxy, method, args) -> {
-                    throw new AssertionError("Unexpected display operation: " + method.getName());
-                });
+        Display display = mock(Display.class, invocation -> {
+            throw new AssertionError("Unexpected display operation: " + invocation.getMethod().getName());
+        });
         return new Word(display);
     }
 

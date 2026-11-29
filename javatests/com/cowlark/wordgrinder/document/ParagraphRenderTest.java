@@ -4,6 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
 
 import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
@@ -11,7 +15,6 @@ import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Test;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -179,20 +182,22 @@ public class ParagraphRenderTest
     {
         final List<Glyph> glyphs = new ArrayList<>();
         final EventBus events = new EventBus();
-        final Screen screen = (Screen) Proxy.newProxyInstance(
-                Screen.class.getClassLoader(),
-                new Class<?>[]{Screen.class},
-                (proxy, method, args) -> {
-                    if (!method.getName().equals("getStringWidth"))
-                        throw new AssertionError(method.getName());
-                    return ((String) args[0])
-                            .codePoints()
-                            .filter(cp -> !Character.isISOControl(cp))
-                            .map(Drawing::width)
-                            .sum();
-                });
+        final Screen screen = createScreen();
         final Display display = createDisplay();
         int attributes;
+
+        /* Measure printable characters using the same widths as the display. */
+        private Screen createScreen()
+        {
+            Screen backend = mock(Screen.class, invocation -> {
+                throw new AssertionError("Unexpected screen operation: " + invocation.getMethod().getName());
+            });
+            doAnswer(invocation -> invocation.<String>getArgument(0).codePoints()
+                    .filter(cp -> !Character.isISOControl(cp))
+                    .map(Drawing::width)
+                    .sum()).when(backend).getStringWidth(anyString());
+            return backend;
+        }
 
         /* Supplementary and East Asian characters occupy two cells in these fixtures. */
         private static int width(int cp)
@@ -200,30 +205,25 @@ public class ParagraphRenderTest
             return cp == 0x1f600 || cp == '界' ? 2 : cp == 0x301 ? 0 : 1;
         }
 
-        /* Keep proxy callbacks outside field initialisers so member rearrangement is harmless. */
+        /* Capture the glyphs and attributes used by the word renderer. */
         private Display createDisplay()
         {
-            return (Display) Proxy.newProxyInstance(
-                    Display.class.getClassLoader(),
-                    new Class<?>[]{Display.class},
-                    (proxy, method, args) -> {
-                        switch (method.getName())
-                        {
-                            case "dpy_setattr" ->
-                                    attributes = (attributes & (int) args[0]) | (int) args[1];
-                            case "dpy_writechar" -> glyphs.add(new Glyph(
-                                    (int) args[0],
-                                    (int) args[1],
-                                    (int) args[2],
-                                    attributes));
-                            case "getCharacterWidth" ->
-                            {
-                                return width((int) args[0]);
-                            }
-                            default -> throw new AssertionError(method.getName());
-                        }
-                        return null;
-                    });
+            Display backend = mock(Display.class, invocation -> {
+                throw new AssertionError("Unexpected display call: " + invocation.getMethod().getName());
+            });
+            doAnswer(invocation -> {
+                attributes = (attributes & invocation.<Integer>getArgument(0))
+                        | invocation.<Integer>getArgument(1);
+                return null;
+            }).when(backend).dpy_setattr(anyInt(), anyInt());
+            doAnswer(invocation -> {
+                glyphs.add(new Glyph(invocation.getArgument(0), invocation.getArgument(1),
+                        invocation.getArgument(2), attributes));
+                return null;
+            }).when(backend).dpy_writechar(anyInt(), anyInt(), anyInt());
+            doAnswer(invocation -> width(invocation.getArgument(0)))
+                    .when(backend).getCharacterWidth(anyInt());
+            return backend;
         }
 
         /* Give every paragraph the same renderer and shared listener registrations. */

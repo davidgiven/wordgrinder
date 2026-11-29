@@ -69,7 +69,7 @@ public class MenuTreeTest
     /* Supply an in-memory display and observe the immediate and deferred redraw paths. */
     private static class Fixture
     {
-        final TestScreen screen = new TestScreen();
+        final TestScreen screen = TestScreen.create();
         final EventBus bus = new EventBus();
         final MenuSettings settings = new MenuSettings();
         final List<String> messages = new ArrayList<>();

@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.ui;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.doReturn;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -19,7 +20,7 @@ public class UiTest
     @Test
     public void resolvesColoursFromSelectedPalette()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Ui ui = new Ui(screen);
         ui.setTheme("Light");
         ui.setColour("ControlFG", "ControlBG");
@@ -35,7 +36,7 @@ public class UiTest
     @Test
     public void suppliesMissingColourDefaults()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Ui ui = new Ui(screen);
         ui.setTheme("Light");
         ui.setColour(null, "missing");
@@ -47,7 +48,7 @@ public class UiTest
     @Test
     public void blinkingHonoursTimeout()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         for (int i = 0; i < 3; i++)
             screen.events.add(new KeyInputEvent("KEY_TIMEOUT"));
         assertEquals(
@@ -64,7 +65,7 @@ public class UiTest
     @Test
     public void blinkingReturnsInput()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         MouseInputEvent event = new MouseInputEvent(4, 5, true, true);
         screen.events.add(new KeyInputEvent("KEY_TIMEOUT"));
         screen.events.add(event);
@@ -76,7 +77,7 @@ public class UiTest
     @Test
     public void expiredWaitDoesNotRead()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         assertEquals(new KeyInputEvent("KEY_TIMEOUT"), new Ui(screen).getCharWithBlinkingCursor(0));
         assertTrue(screen.periods.isEmpty());
         assertEquals(List.of(true), screen.visibility);
@@ -86,7 +87,7 @@ public class UiTest
     @Test
     public void alignsAndClipsWideCharacters()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         Ui ui = new Ui(screen);
         ui.centreInField(10, 2, 5, "界a");
         ui.lAlignInField(10, 3, 2, "界a");
@@ -98,7 +99,7 @@ public class UiTest
     @Test
     public void drawsBoxAndCaptions()
     {
-        TestScreen screen = new TestScreen();
+        TestScreen screen = TestScreen.create();
         new Ui(screen).drawTitledBox(10, 2, 4, 1, "Hi", "Bye");
         assertEquals(
                 List.of(
@@ -119,14 +120,8 @@ public class UiTest
     @Test
     public void drawsAsciiBox()
     {
-        TestScreen screen = new TestScreen()
-        {
-            @Override
-            public boolean useUnicode()
-            {
-                return false;
-            }
-        };
+        TestScreen screen = TestScreen.create();
+        doReturn(false).when(screen).useUnicode();
         new Ui(screen).drawBox(0, 0, 1, 0);
         assertEquals(
                 List.of("-1,0: +", "2,0:+ ", "-1,1: +", "2,1:+ ", "1,0:-", "1,1:-"),

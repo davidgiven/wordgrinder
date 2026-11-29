@@ -1,4 +1,5 @@
 from build.junit4 import junit4
+from third_party.build import MOCKITO_DEPS
 from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
 
 junit4(
@@ -7,7 +8,7 @@ junit4(
         f"com/cowlark/wordgrinder/{f}": f"./{f}"
         for f in ["MainTest.java"]
     },
-    deps=GUAVA_DEPS + [
+    deps=MOCKITO_DEPS + GUAVA_DEPS + [
         "java/com/cowlark/wordgrinder/utils",
         "java/com/cowlark/wordgrinder+main",
         "java/com/cowlark/wordgrinder+build-info",

@@ -1,17 +1,21 @@
 package com.cowlark.wordgrinder;
 
+import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.google.common.collect.ImmutableList;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.Test;
-import static org.junit.Assert.*;
 
 public class MainTest
 {
@@ -138,21 +142,15 @@ public class MainTest
     /* Any screen or display call means command-line processing failed to stop startup. */
     private static <T> T unusedBackend(Class<T> type)
     {
-        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type},
-                (proxy, method, args) -> {
-                    throw new AssertionError("Unexpected backend call: " + method.getName());
-                }));
+        return mock(type, invocation -> {
+            throw new AssertionError("Unexpected backend call: " + invocation.getMethod().getName());
+        });
     }
 
     private static class Fixture
     {
         final List<Integer> exits = new ArrayList<>();
-        final System system = new System()
-        {
-            public String getConfigDirectory() { return "/config"; }
-            public String getExecutablePath() { return null; }
-            public void exit(int status) { exits.add(status); }
-        };
+        final System system = mock(System.class);
         final Main main = createMain();
 
         /* Resolve the entry point with a backend that rejects display initialisation. */
@@ -160,6 +158,11 @@ public class MainTest
         {
             Injector.resetForTesting();
             Injector.bindInstance(Screen.class, unusedBackend(Screen.class));
+            when(system.getConfigDirectory()).thenReturn("/config");
+            doAnswer(invocation -> {
+                exits.add(invocation.getArgument(0));
+                return null;
+            }).when(system).exit(anyInt());
             Injector.bindInstance(System.class, system);
             return Injector.create(Main.class);
         }
