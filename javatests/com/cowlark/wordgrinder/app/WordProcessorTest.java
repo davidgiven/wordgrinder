@@ -83,6 +83,72 @@ public class WordProcessorTest
         assertThat(set.changed).isFalse();
     }
 
+    /* Save an unnamed set through the menu, then reuse the chosen file on the next save. */
+    @Test
+    public void savesToTheChosenFileAndReusesIt() throws IOException
+    {
+        Fixture fixture = new Fixture();
+        var set = fixture.processor.getDocumentSet();
+        var requested = files.getRoot().toPath().resolve("notes");
+        var destination = requested.resolveSibling("notes.wg");
+        set.changed = true;
+        set.justChanged = true;
+        fixture.keys("KEY_ESCAPE", "s", requested.toString(), "KEY_RETURN");
+        fixture.run();
+
+        /* Set the filename and clear both dirty flags only after saving. */
+        assertThat(set.name).isEqualTo(destination.toString());
+        assertThat(set.changed).isFalse();
+        assertThat(set.justChanged).isFalse();
+        assertThat(destination).exists();
+        assertThat(fixture.processor.dialogues).isEmpty();
+
+        /* Saving again should replace the named file without asking for a destination. */
+        Files.writeString(destination, "previous text");
+        assertThat(Action.of(FileIO.SaveCurrentDocumentAction.class).execute()).isSameAs(ActionResult.SUCCEEDED);
+        assertThat(Files.readString(destination)).startsWith("WordGrinder dumpfile v3:");
+    }
+
+    /* Confirm an overwrite of the suffixed path rather than of the text entered in the browser. */
+    @Test
+    public void saveAsChecksTheSuffixedDestination() throws IOException
+    {
+        Fixture fixture = new Fixture();
+        var set = fixture.processor.getDocumentSet();
+        set.name = "original.wg";
+        set.changed = true;
+        var destination = files.newFile("notes.wg").toPath();
+        Files.writeString(destination, "original destination");
+        var requested = destination.resolveSibling("notes");
+        fixture.keys("KEY_ESCAPE", "v", requested.toString(), "KEY_RETURN", "KEY_ESCAPE");
+        fixture.run();
+
+        /* Cancelling the overwrite leaves both the file and the editor state intact. */
+        assertThat(fixture.writes).anyMatch(write -> write.text().contains("Overwrite file?"));
+        assertThat(Files.readString(destination)).isEqualTo("original destination");
+        assertThat(set.name).isEqualTo("original.wg");
+        assertThat(set.changed).isTrue();
+    }
+
+    /* Keep the previous filename and dirty flags when the write fails. */
+    @Test
+    public void failedSaveAsPreservesEditorState()
+    {
+        Fixture fixture = new Fixture();
+        var set = fixture.processor.getDocumentSet();
+        set.name = "previous.wg";
+        set.changed = true;
+        set.justChanged = true;
+        var destination = files.getRoot().toPath().resolve("missing").resolve("notes.wg");
+
+        assertThat(Action.of(FileIO.SaveCurrentDocumentAsAction.class).execute(destination.toString()))
+                .isSameAs(ActionResult.FAILED);
+        assertThat(set.name).isEqualTo("previous.wg");
+        assertThat(set.changed).isTrue();
+        assertThat(set.justChanged).isTrue();
+        assertThat(fixture.processor.dialogues.getLast()).contains("The document could not be saved");
+    }
+
     /* Reject truncated v1 data without replacing the active set. */
     @Test
     public void rejectsTruncatedVersionOneDocumentSet() throws IOException

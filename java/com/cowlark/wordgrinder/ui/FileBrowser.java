@@ -40,10 +40,23 @@ public final class FileBrowser
     public @Nullable String run(String title, String message, boolean saving, @Nullable String defaultName,
             @Nullable Runnable redraw)
     {
+        return run(title, message, saving, defaultName, redraw, "");
+    }
+
+    /** Chooses a save destination and applies the extension before confirming an overwrite. */
+    public @Nullable String runForSave(String title, String message, String extension, Runnable redraw)
+    {
+        return run(title, message, true, null, redraw, extension);
+    }
+
+    /* Resolve the browsing directory before accepting a filename. */
+    private @Nullable String run(String title, String message, boolean saving, @Nullable String defaultName,
+            @Nullable Runnable redraw, String extension)
+    {
         try
         {
             directory = directory.getCanonicalFile();
-            return chooseFile(title, message, saving, defaultName, redraw);
+            return chooseFile(title, message, saving, defaultName, redraw, extension);
         }
         catch (IOException e)
         {
@@ -55,7 +68,7 @@ public final class FileBrowser
 
     /* Reopen the browser after navigating, declining an overwrite or correcting a filename. */
     private @Nullable String chooseFile(String title, String message, boolean saving, @Nullable String defaultName,
-            @Nullable Runnable redraw) throws IOException
+            @Nullable Runnable redraw, String extension) throws IOException
     {
         while (true)
         {
@@ -90,6 +103,18 @@ public final class FileBrowser
             {
                 directory = file.getCanonicalFile();
                 continue;
+            }
+
+            /* Apply the default extension before checking the actual destination. */
+            if (saving && !extension.isEmpty() && file.getName().indexOf('.') < 0)
+            {
+                name += extension;
+                file = new File(file.getPath() + extension);
+                if (file.isDirectory())
+                {
+                    showMessage("File inaccessible", "The file '" + name + "' is a directory.", redraw);
+                    continue;
+                }
             }
 
             boolean exists = file.exists();

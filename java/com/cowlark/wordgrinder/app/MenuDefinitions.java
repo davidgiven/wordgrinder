@@ -2,6 +2,8 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.Navigation.AboutWordGrinderAction;
 import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAction;
+import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
 import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Menu;
@@ -28,6 +30,10 @@ public class MenuDefinitions
                             .setAction(Action.of(AboutWordGrinderAction.class)).build(),
                     Item.builder("FO", "L", "Load Document Set")
                             .setAction(Action.of(LoadDocumentSetAction.class)).build(),
+                    Item.builder("FS", "S", "Save Document Set")
+                            .setAction(Action.of(SaveCurrentDocumentAction.class)).build(),
+                    Item.builder("FA", "V", "Save Document Set As...")
+                            .setAction(Action.of(SaveCurrentDocumentAsAction.class)).build(),
                     Item.builder("Q", "X", "Quit")
                             .setAction(Action.of(TerminateProgramAction.class)).build());
         }

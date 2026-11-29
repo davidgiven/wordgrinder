@@ -7,6 +7,7 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
+import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.MenuSettings;
@@ -56,7 +57,7 @@ public final class FileIO
             }
             if (filename == null)
             {
-                filename = browser.run("Load Document Set", "Load file:", false, null, this::redraw);
+                filename = browser.run("Load Document Set", "Load file:", false, null, FileIO::redraw);
                 if (filename == null)
                     return FAILED;
             }
@@ -100,7 +101,7 @@ public final class FileIO
                     .setTitle("Document set not saved!")
                     .setHeight(2)
                     .setStretchy(true)
-                    .setRedraw(this::redraw)
+                    .setRedraw(FileIO::redraw)
                     .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
                     .on("y", Widget.Action.CONFIRM).on("Y", Widget.Action.CONFIRM)
                     .on("n", Widget.Action.CANCEL).on("N", Widget.Action.CANCEL)
@@ -109,10 +110,84 @@ public final class FileIO
                                     + "Are you sure you want to discard them, without saving first?"))
                     .run();
         }
+    }
 
-        private void redraw()
+    /* Save under the current name, asking for one if the set is unnamed. */
+    public static class SaveCurrentDocumentAction implements VoidAction
+    {
+        private final WordProcessor wordProcessor;
+        private final SaveCurrentDocumentAsAction saveAs;
+
+        @Inject
+        public SaveCurrentDocumentAction(WordProcessor wordProcessor, SaveCurrentDocumentAsAction saveAs)
         {
-            Action.of(RedrawScreenAction.class).execute();
+            this.wordProcessor = wordProcessor;
+            this.saveAs = saveAs;
         }
+
+        @Override
+        public ActionResult execute()
+        {
+            return saveAs.execute(wordProcessor.getDocumentSet().name);
+        }
+    }
+
+    /* Save a set under a supplied filename or a destination chosen in the browser. */
+    public static class SaveCurrentDocumentAsAction implements VoidAction
+    {
+        private final WordProcessor wordProcessor;
+        private final FileBrowser browser;
+
+        @Inject
+        public SaveCurrentDocumentAsAction(WordProcessor wordProcessor, FileBrowser browser)
+        {
+            this.wordProcessor = wordProcessor;
+            this.browser = browser;
+        }
+
+        @Override
+        public ActionResult execute()
+        {
+            return execute(null);
+        }
+
+        public ActionResult execute(@Nullable String filename)
+        {
+            /* Add .wg to browser selections without an extension. */
+            if (filename == null)
+            {
+                filename = browser.runForSave("Save Document Set", "Save as:", ".wg", FileIO::redraw);
+                if (filename == null)
+                    return FAILED;
+            }
+
+            /* Report progress before blocking on I/O. */
+            wordProcessor.ui().drawStatusLine("Saving...");
+            wordProcessor.screen().sync();
+            DocumentSet set = wordProcessor.getDocumentSet();
+            try
+            {
+                DocumentSetSaver.save(filename, set);
+            }
+            catch (IOException e)
+            {
+                wordProcessor.modalMessage("Save failed", "The document could not be saved: " + e.getMessage());
+                wordProcessor.queueRedraw();
+                return FAILED;
+            }
+
+            /* Commit the new name and clean state once the file has been replaced. */
+            set.name = filename;
+            set.changed = false;
+            set.justChanged = false;
+            wordProcessor.nonmodalMessage("Save succeeded.");
+            return SUCCEEDED;
+        }
+    }
+
+    /* Restore the editor backdrop behind a file dialogue. */
+    private static void redraw()
+    {
+        Action.of(RedrawScreenAction.class).execute();
     }
 }
