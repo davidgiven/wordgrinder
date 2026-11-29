@@ -2,12 +2,11 @@
  * WordGrinder is licensed under the MIT open source licence. See the COPYING
  * file in this distribution for the full text.
  */
-package com.cowlark.wordgrinder.app;
+package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
-import com.cowlark.wordgrinder.fileio.Undumper;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;

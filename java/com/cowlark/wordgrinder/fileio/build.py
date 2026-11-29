@@ -15,3 +15,26 @@ javalibrary(
     },
     deps=["third_party+org_jspecify_jspecify"],
 )
+
+
+# Compile the document codecs separately because the model uses the metadata library.
+javalibrary(
+    name="stream-codecs",
+    srcitems={
+        f"com/cowlark/wordgrinder/fileio/{f}": f"./{f}"
+        for f in [
+            "DocumentSetLoader.java",
+            "DocumentSetSaver.java",
+            "LegacyStreamDecoder.java",
+            "StreamDecoder.java",
+            "StreamtDecoder.java",
+            "StreamtEncoder.java",
+            "StreamzDecoder.java",
+        ]
+    },
+    deps=[
+        ".+fileio",
+        "java/com/cowlark/wordgrinder+build-info",
+        "java/com/cowlark/wordgrinder/document",
+    ],
+)

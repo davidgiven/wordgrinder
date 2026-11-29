@@ -2,14 +2,13 @@
  * WordGrinder is licensed under the MIT open source licence. See the COPYING
  * file in this distribution for the full text.
  */
-package com.cowlark.wordgrinder.app;
+package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
-import com.cowlark.wordgrinder.fileio.TMagic;
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.FileInputStream;
@@ -21,12 +20,12 @@ import java.util.List;
 import java.util.Map;
 
 /** Dispatches document-set files to the decoder for their header. */
-final class DocumentSetLoader
+public final class DocumentSetLoader
 {
     private static final String MAGIC = "WordGrinder dumpfile v1: this is not a text file!";
     private static final String ZMAGIC = "WordGrinder dumpfile v2: this is not a text file!";
 
-    static DocumentSet load(String filename, Map<String, DocumentStyle> styles) throws IOException
+    public static DocumentSet load(String filename, Map<String, DocumentStyle> styles) throws IOException
     {
         /* Read only the ASCII header so compressed payload bytes reach the decoder intact. */
         try (var input = new BufferedInputStream(new FileInputStream(filename)))

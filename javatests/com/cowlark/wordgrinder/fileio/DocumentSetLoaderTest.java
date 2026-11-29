@@ -1,4 +1,4 @@
-package com.cowlark.wordgrinder.app;
+package com.cowlark.wordgrinder.fileio;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

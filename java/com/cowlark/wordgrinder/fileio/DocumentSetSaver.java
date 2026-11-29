@@ -2,10 +2,9 @@
  * WordGrinder is licensed under the MIT open source licence. See the COPYING
  * file in this distribution for the full text.
  */
-package com.cowlark.wordgrinder.app;
+package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.DocumentSet;
-import com.cowlark.wordgrinder.fileio.TMagic;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -13,9 +12,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 /** Saves document sets in the UTF-8 streamt format. */
-final class DocumentSetSaver
+public final class DocumentSetSaver
 {
-    static void save(String filename, DocumentSet set) throws IOException
+    public static void save(String filename, DocumentSet set) throws IOException
     {
         /* Write to a different filename so a failure during writing leaves the original intact. */
         Path target = Path.of(filename).toAbsolutePath();
