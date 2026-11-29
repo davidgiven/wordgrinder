@@ -1267,7 +1267,7 @@ public class Navigation
         @Override
         public ActionResult execute()
         {
-            return execute(menus.getTopLevel());
+            return execute(menus.getTopLevel(wordProcessor));
         }
 
         public ActionResult execute(Menu menu)

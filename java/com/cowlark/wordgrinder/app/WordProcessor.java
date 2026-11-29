@@ -446,18 +446,13 @@ public class WordProcessor
         changeDocumentSet(getDocumentSet());
 
         /* Resolve master bindings through the injector when their keys are pressed. */
-        ResizeScreenAction resize = Action.of(ResizeScreenAction.class);
         ImmutableMap<String, VoidAction> masterKeymap = ImmutableMap.<String, VoidAction>builder()
-                .put("KEY_RESIZE", resize.then(RedrawScreenAction.class))
+                .put("KEY_RESIZE", Action.of(ResizeScreenAction.class, RedrawScreenAction.class))
                 .put("KEY_REDRAW", Action.of(RedrawScreenAction.class))
                 .put(" ",
-                        Action.of(CheckpointAction.class)
-                                .then(TypeWhileSelectedAction.class)
-                                .then(SplitCurrentWordAction.class))
+                        Action.of(CheckpointAction.class, TypeWhileSelectedAction.class, SplitCurrentWordAction.class))
                 .put("KEY_RETURN",
-                        Action.of(CheckpointAction.class)
-                                .then(TypeWhileSelectedAction.class)
-                                .then(SplitCurrentParagraphAction.class))
+                        Action.of(CheckpointAction.class, TypeWhileSelectedAction.class, SplitCurrentParagraphAction.class))
                 .put("KEY_ESCAPE", Action.of(ActivateMenuAction.class))
                 .put("KEY_MENU", Action.of(ActivateMenuAction.class))
                 .put("KEY_QUIT", Action.of(TerminateProgramAction.class))

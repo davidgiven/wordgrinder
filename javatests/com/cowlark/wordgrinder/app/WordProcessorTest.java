@@ -68,7 +68,7 @@ public class WordProcessorTest
                 .
                 """.replace("\n", "\r\n"));
 
-        fixture.keys("KEY_ESCAPE", "l", file.toString(), "KEY_RETURN");
+        fixture.keys("KEY_ESCAPE", "f", "o", file.toString(), "KEY_RETURN");
         fixture.run();
         assertThat(fixture.processor.dialogues).isEmpty();
         DocumentSet set = fixture.processor.getDocumentSet();
@@ -93,7 +93,7 @@ public class WordProcessorTest
         var destination = requested.resolveSibling("notes.wg");
         set.changed = true;
         set.justChanged = true;
-        fixture.keys("KEY_ESCAPE", "s", requested.toString(), "KEY_RETURN");
+        fixture.keys("KEY_ESCAPE", "f", "s", requested.toString(), "KEY_RETURN");
         fixture.run();
 
         /* Set the filename and clear both dirty flags only after saving. */
@@ -120,7 +120,7 @@ public class WordProcessorTest
         var destination = files.newFile("notes.wg").toPath();
         Files.writeString(destination, "original destination");
         var requested = destination.resolveSibling("notes");
-        fixture.keys("KEY_ESCAPE", "v", requested.toString(), "KEY_RETURN", "KEY_ESCAPE");
+        fixture.keys("KEY_ESCAPE", "f", "a", requested.toString(), "KEY_RETURN", "KEY_ESCAPE");
         fixture.run();
 
         /* Cancelling the overwrite leaves both the file and the editor state intact. */
@@ -209,7 +209,7 @@ public class WordProcessorTest
     public void opensAboutFromTheMenu()
     {
         Fixture fixture = new Fixture();
-        fixture.keys("KEY_ESCAPE", "a", " ");
+        fixture.keys("KEY_ESCAPE", "f", "z", " ");
         fixture.run();
         var text = fixture.writes.stream().map(ScreenWrite::text).toList();
         assertThat(text).contains("About WordGrinder");

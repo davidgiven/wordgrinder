@@ -13,6 +13,15 @@ public interface Action
         return Injector.create(theClass);
     }
 
+    @SafeVarargs
+    static VoidAction of(Class<? extends VoidAction> theClass, Class<? extends VoidAction>... moreClasses)
+    {
+        VoidAction action = of(theClass);
+        for (var c : moreClasses)
+            action = action.then(c);
+        return action;
+    }
+
     /* Distinguish successful operations from failed ones. */
     class ActionResult
     {

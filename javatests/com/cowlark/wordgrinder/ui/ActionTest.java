@@ -29,7 +29,7 @@ public class ActionTest
     public void runsSuccessfulChainInOrder()
     {
         Trace trace = prepare(SUCCEEDED);
-        VoidAction action = Action.of(RecordAction.class).then(ResultAction.class).then(RecordAction.class);
+        VoidAction action = Action.of(RecordAction.class, ResultAction.class, RecordAction.class);
         assertThat(action.execute()).isSameAs(SUCCEEDED);
         assertThat(trace.calls).containsExactly("record", "result", "record");
     }
@@ -42,7 +42,7 @@ public class ActionTest
                 new ActionResult(new Menu("Child", List.of()))))
         {
             Trace trace = prepare(result);
-            VoidAction action = Action.of(ResultAction.class).then(RecordAction.class);
+            VoidAction action = Action.of(ResultAction.class, RecordAction.class);
             assertThat(action.execute()).isSameAs(result);
             assertThat(trace.calls).containsExactly("result");
         }

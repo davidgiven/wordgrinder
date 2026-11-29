@@ -120,10 +120,10 @@ public final class Menu
             this.submenu = submenu;
         }
 
-        /** Starts an entry with its required identifier, menu key and label. */
-        public static Builder builder(String id, String menuKey, String label)
+        /** Starts an entry with its required identifier and label. */
+        public static Builder builder(String id, String label)
         {
-            return new Builder(id, menuKey, label);
+            return new Builder(id, label);
         }
 
         /* Expose the entry's display and activation properties. */
@@ -167,19 +167,25 @@ public final class Menu
         {
             /* Store the required fields and any optional activation behaviour. */
             private final String id;
-            private final String menuKey;
+            private @Nullable String menuKey;
             private final String label;
             private @Nullable String accelerator;
             private @Nullable VoidAction action;
             private @Nullable Menu submenu;
 
-            private Builder(String id, String menuKey, String label)
+            private Builder(String id, String label)
             {
-                if (id == null || menuKey == null || label == null)
-                    throw new IllegalArgumentException("A menu item requires an ID, menu key and label");
+                if (id == null || label == null)
+                    throw new IllegalArgumentException("A menu item requires an ID and label");
                 this.id = id;
-                this.menuKey = menuKey;
                 this.label = label;
+            }
+
+            /** Sets the menu-local key, or clears it when key is null. */
+            public Builder setKey(@Nullable String key)
+            {
+                menuKey = key;
+                return this;
             }
 
             /** Sets the default accelerator. */
