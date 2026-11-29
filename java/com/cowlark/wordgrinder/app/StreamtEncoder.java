@@ -1,0 +1,114 @@
+/* © 2008 David Given.
+ * WordGrinder is licensed under the MIT open source licence. See the COPYING
+ * file in this distribution for the full text.
+ */
+package com.cowlark.wordgrinder.app;
+
+import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.fileio.Dumper;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.Writer;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import org.jspecify.annotations.Nullable;
+
+/** Writes the headerless metadata and paragraph sections of the streamt format. */
+final class StreamtEncoder
+{
+    static void write(DocumentSet set, Writer writer) throws IOException
+    {
+        /* Save the selection as a one-based index rather than duplicating its metadata. */
+        int current = 0;
+        for (int index = 0; index < set.documents.size(); index++)
+        {
+            if (set.current != null && set.documents.get(index) == set.current)
+            {
+                current = index + 1;
+                break;
+            }
+        }
+        if (current == 0)
+            throw new IOException("Current document is missing from the document set.");
+
+        /* Save metadata in alphabetical order, so we get repeatable files. */
+        var metadata = new PrintWriter(writer);
+        new MetadataDumper().dump(set, metadata);
+        if (metadata.checkError())
+            throw new IOException("Could not write document-set metadata.");
+        writer.write(".current: " + current + "\n");
+
+        /* Write the numbered document sections with raw styled words. */
+        for (int index = 0; index < set.documents.size(); index++)
+        {
+            writer.write("#" + (index + 1) + "\n");
+            writeParagraphs(set.documents.get(index), writer);
+            writer.write(".\n");
+        }
+    }
+
+    /* Preserve empty words and inline style markers in each paragraph line. */
+    private static void writeParagraphs(Document document, Writer writer) throws IOException
+    {
+        for (var paragraph : document.paragraphs)
+        {
+            String style = paragraph.style().name();
+            if (style.isEmpty() || style.equals("."))
+                throw new IOException("Invalid paragraph style in streamt: " + style);
+            writeToken(writer, style);
+            for (String word : paragraph.words())
+            {
+                writer.write(' ');
+                writeToken(writer, word);
+            }
+            writer.write('\n');
+        }
+    }
+
+    /* Whitespace delimiters cannot be stored inside a streamt token. */
+    private static void writeToken(Writer writer, String token) throws IOException
+    {
+        if (token.indexOf(' ') >= 0 || token.indexOf('\r') >= 0 || token.indexOf('\n') >= 0)
+            throw new IOException("A paragraph style or word contains a streamt delimiter.");
+        writer.write(token);
+    }
+
+    /* Keep the live document unchanged while translating its saved metadata. */
+    private static final class MetadataDumper extends Dumper
+    {
+        @Override
+        protected @Nullable Object fieldValue(Object owner, Field field) throws IllegalAccessException
+        {
+            if (owner instanceof DocumentSet && field.getName().equals("current"))
+                return null;
+            if (owner instanceof Document document)
+            {
+                return switch (field.getName())
+                {
+                    case "paragraphs" -> null;
+                    case "cursorOffset" -> utf8Offset(
+                            document, document.cursorParagraph, document.cursorWord, document.cursorOffset);
+                    case "markOffset" -> utf8Offset(
+                            document, document.markParagraph, document.markWord, document.markOffset);
+                    default -> super.fieldValue(owner, field);
+                };
+            }
+            return super.fieldValue(owner, field);
+        }
+    }
+
+    /* Lua counts bytes including style controls. Dumper adds the one-based offset. */
+    private static int utf8Offset(Document document, int paragraph, int word, int offset)
+    {
+        if (offset == -1)
+            return -1;
+        if (paragraph < 0 || paragraph >= document.paragraphs.size()
+                || word < 0 || word >= document.paragraphs.get(paragraph).words().size() || offset < 0)
+            throw new IllegalArgumentException("Invalid cursor or mark position.");
+        String text = document.paragraphs.get(paragraph).words().get(word);
+        if (offset > text.length() || (offset < text.length() && Character.isLowSurrogate(text.charAt(offset))))
+            throw new IllegalArgumentException("Invalid UTF-16 cursor or mark offset.");
+        return text.substring(0, offset).getBytes(StandardCharsets.UTF_8).length;
+    }
+}

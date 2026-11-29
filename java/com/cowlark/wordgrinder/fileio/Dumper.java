@@ -156,14 +156,15 @@ public class Dumper
                             String fieldPath = path + "." + entry.getKey();
 
                             /* Omit an unset index and widen before converting set indices. */
-                            if (field.getAnnotation(Dumpable.class).oneOffset())
+                            Object fieldValue = fieldValue(value, field);
+                            if (fieldValue != null && field.getAnnotation(Dumpable.class).oneOffset())
                             {
-                                int index = (int) field.get(value);
+                                int index = (int) fieldValue;
                                 if (index != -1)
                                     writeValue(fieldPath, Long.toString((long) index + 1), values);
                             }
                             else
-                                save(fieldPath, field.get(value), values, active);
+                                save(fieldPath, fieldValue, values, active);
                         } catch (IllegalAccessException e)
                         {
                             throw new IllegalArgumentException(
@@ -177,6 +178,12 @@ public class Dumper
         {
             active.remove(value);
         }
+    }
+
+    /** Returns a field's dump value, or null to omit it from the metadata. */
+    protected @Nullable Object fieldValue(Object owner, Field field) throws IllegalAccessException
+    {
+        return field.get(owner);
     }
 
     private void writeValue(String path, String value, Map<String, String> values)

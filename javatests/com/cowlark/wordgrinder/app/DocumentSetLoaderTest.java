@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
+import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Display;
@@ -148,6 +150,68 @@ public final class DocumentSetLoaderTest
         byte[] data = Files.readAllBytes(file);
         Files.write(file, java.util.Arrays.copyOf(data, data.length - 8));
         assertThatExceptionOfType(IOException.class).isThrownBy(() -> DocumentSetLoader.load(file.toString(), styles()));
+    }
+
+    /* Save text metadata and styled paragraphs in a format the loader can read back. */
+    @Test
+    public void roundTripsSavedDocuments() throws IOException
+    {
+        var styles = styles();
+        var set = new DocumentSet();
+        var selected = new Document();
+        selected.name = "Second";
+        set.documents.add(selected);
+        set.current = selected;
+        set.menu.accelerators.put("^O", "FO");
+        set.remaining.put(".future.flag", "true");
+
+        /* The style byte and the supplementary character both count towards the saved offset. */
+        String styled = Word.createStyleByte(Word.BOLD) + "😀a";
+        selected.paragraphs.set(0, Paragraph.builder().setDocumentStyle(styles.get("H1"))
+                .setWords(styled, "", "tail").build());
+        selected.cursorOffset = 3;
+        selected.markParagraph = 0;
+        selected.markWord = 0;
+        selected.markOffset = 1;
+        selected.renumber();
+
+        /* Replace an existing file, then check the Lua-compatible representation and its round trip. */
+        var file = files.newFile("saved.wg").toPath();
+        Files.writeString(file, "old contents");
+        DocumentSetSaver.save(file.toString(), set);
+        assertThat(Files.readString(file))
+                .startsWith("WordGrinder dumpfile v3: this is a text file; diff me!\n")
+                .contains(".current: 2\n", ".documents.2.co: 6\n", ".documents.2.mo: 2\n",
+                        "#2\nH1 " + styled + "  tail\n.\n")
+                .doesNotContain(".current.", ".documents.1.mo:");
+        var loaded = DocumentSetLoader.load(file.toString(), styles);
+        assertThat(loaded.documents).hasSize(2);
+        assertThat(loaded.current).isSameAs(loaded.documents.get(1));
+        assertThat(loaded.current.paragraphs.getFirst().words()).containsExactly(styled, "", "tail");
+        assertThat(loaded.current.cursorOffset).isEqualTo(3);
+        assertThat(loaded.current.markOffset).isEqualTo(1);
+        assertThat(loaded.menu.accelerators).containsEntry("^O", "FO");
+        assertThat(loaded.remaining).containsEntry(".future.flag", "true");
+        assertThat(selected.cursorOffset).isEqualTo(3);
+    }
+
+    /* Keep the original file when the stream encoder fails after writing metadata. */
+    @Test
+    public void leavesPreviousFileIntactWhenEncodingFails() throws IOException
+    {
+        var set = new DocumentSet();
+        set.current.paragraphs.set(0, Paragraph.builder().setDocumentStyle(styles().get("P"))
+                .setWords("contains a delimiter").build());
+        var file = files.newFile("saved.wg").toPath();
+        Files.writeString(file, "original");
+        assertThatExceptionOfType(IOException.class)
+                .isThrownBy(() -> DocumentSetSaver.save(file.toString(), set))
+                .withMessageContaining("delimiter");
+        assertThat(Files.readString(file)).isEqualTo("original");
+        try (var entries = Files.list(file.getParent()))
+        {
+            assertThat(entries.toList()).containsExactly(file);
+        }
     }
 
     /* Copy the bundled fixture to a file for the loader's filename API. */
