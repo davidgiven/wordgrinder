@@ -90,7 +90,7 @@ public class WordProcessorTest
         Fixture fixture = new Fixture();
         DocumentSet previous = fixture.processor.getDocumentSet();
         var file = files.newFile("legacy.wg").toPath();
-        var action = Action.of(Navigation.LoadDocumentSetAction.class);
+        var action = Action.of(FileIO.LoadDocumentSetAction.class);
         Files.writeString(file, "WordGrinder dumpfile v1: this is not a text file!\n");
         assertThat(action.execute(file.toString())).isSameAs(ActionResult.FAILED);
         assertThat(fixture.processor.getDocumentSet()).isSameAs(previous);

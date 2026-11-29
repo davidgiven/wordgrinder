@@ -1,7 +1,7 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.Navigation.AboutWordGrinderAction;
-import com.cowlark.wordgrinder.app.Navigation.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Menu;
