@@ -796,6 +796,37 @@ public class WordProcessorTest
         assertThat(fixture.redraws).isEqualTo(6);
     }
 
+    /* Default cursor keys work before the menu has been opened. */
+    @Test
+    public void cursorKeysUseMenuAccelerators()
+    {
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("abcd"));
+
+        fixture.keys("KEY_RIGHT", "KEY_RIGHT", "KEY_LEFT");
+        fixture.run();
+
+        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(fixture.messageWrites()).noneMatch(message -> message.contains("is not bound"));
+    }
+
+    /* A document set can bind a different key to a navigation command. */
+    @Test
+    public void usesTheDocumentSetsCustomAccelerators()
+    {
+        Fixture fixture = new Fixture();
+        DocumentSet set = fixture.processor.getDocumentSet();
+        set.current.paragraphs.set(0, fixture.paragraph("abcd"));
+        set.menu.accelerators.put("F7", "ZR");
+        set.menu.accelerators.put("ZR", "F7");
+
+        fixture.keys("KEY_F7");
+        fixture.run();
+
+        assertThat(set.current.cursorOffset).isEqualTo(1);
+    }
+
     /* Multiple queued messages appear newest first from the bottom upwards. */
     @Test
     public void messagesQueueOneRedrawAndStackAboveTheWelcomeMessage()

@@ -1270,6 +1270,22 @@ public class Navigation
             return execute(menus.getTopLevel(wordProcessor));
         }
 
+        /* Run an editor accelerator against the same menu tree and settings as activation. */
+        boolean executeAccelerator(String key)
+        {
+            VoidAction action = menuTree.lookupAccelerator(menus.getTopLevel(wordProcessor), getDocumentSet().menu,
+                    key, () -> eventBus.fireEvent(RedrawEvent.INSTANCE), wordProcessor::nonmodalMessage);
+            if (action == null)
+                return false;
+
+            /* Surface command feedback without opening the menu for ordinary actions. */
+            ActionResult result = action.execute();
+            String message = result.message();
+            if (message != null)
+                wordProcessor.nonmodalMessage(message);
+            return true;
+        }
+
         public ActionResult execute(Menu menu)
         {
             return menuTree.activate(menu, getDocumentSet().menu,

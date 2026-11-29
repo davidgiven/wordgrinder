@@ -339,7 +339,7 @@ public class WordProcessor
         }
     }
 
-    /* Master bindings take precedence over printable input and future menu accelerators. */
+    /* Master bindings take precedence over printable input and menu accelerators. */
     private void handleKeyEvent(String key, Map<String, VoidAction> masterKeymap)
     {
         VoidAction action = masterKeymap.get(key);
@@ -353,9 +353,8 @@ public class WordProcessor
             eventBus.fireEvent(payload);
             Action.of(InsertStringIntoWordAction.class).execute(payload.value);
         }
-        else
+        else if (!Action.of(ActivateMenuAction.class).executeAccelerator(key))
         {
-            /* Menu accelerator lookup is deferred until menus are ported. */
             nonmodalMessage(key.substring(4) + " is not bound --- try ESCAPE for a menu");
         }
     }
