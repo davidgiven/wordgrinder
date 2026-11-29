@@ -185,7 +185,7 @@ public class MenuDefinitions
                 Item.builder("FSgui", "Configure GUI...").setKey("G").setAction(unimplemented("ConfigureGui")).build(),
                 Item.builder("FSlookandfeel", "Change look and feel...")
                         .setKey("L")
-                        .setAction(unimplemented("ConfigureLookAndFeel"))
+                        .setAction(Action.of(WordProcessor.ConfigureLookAndFeelAction.class))
                         .build(),
                 Item.builder("FSDictionary", "Load new system dictionary...")
                         .setKey("D")

@@ -1,0 +1,109 @@
+/* © 2013 David Given.
+ * WordGrinder is licensed under the MIT open source licence. See COPYING.
+ */
+package com.cowlark.wordgrinder.addons.lookandfeel;
+
+import com.cowlark.wordgrinder.ui.CheckboxWidget;
+import com.cowlark.wordgrinder.ui.LabelWidget;
+import com.cowlark.wordgrinder.ui.Palette;
+import com.cowlark.wordgrinder.ui.TextFieldWidget;
+import com.cowlark.wordgrinder.ui.ToggleWidget;
+import com.cowlark.wordgrinder.ui.Ui;
+import com.cowlark.wordgrinder.ui.Widget.Action;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+/** Configuration dialogue and theme selection from look-and-feel.lua. */
+public final class LookAndFeelAddon
+{
+    private static final List<String> SCROLL_MODES = List.of("Fixed", "Jump");
+    private final Ui ui;
+
+    @Inject
+    public LookAndFeelAddon(Ui ui)
+    {
+        this.ui = ui;
+    }
+
+    /* Apply the saved theme when registering add-ons, with Light as the default. */
+    public static void applyTheme(Ui ui, LookAndFeelGlobalSettings settings)
+    {
+        ui.setTheme(themeName(settings));
+    }
+
+    /** Opens the configuration dialogue and applies confirmed values to the settings. */
+    public boolean configure(LookAndFeelGlobalSettings settings, Runnable redraw,
+            BiConsumer<String, String> showError)
+    {
+        /* Copy the settings into widgets so cancellation leaves the preferences intact. */
+        var themes = List.copyOf(Palette.getThemes());
+        var enabled = checkbox(1, "Enable widescreen mode", settings.enabled);
+        var width = new TextFieldWidget().setBounds(-11, 3, -1, 3)
+                .setValue(Integer.toString(settings.maxwidth));
+        var terminators = checkbox(5, "Show terminators above and below document", settings.terminators);
+        var dense = checkbox(7, "Use dense paragraph layout", settings.denseparagraphs);
+        var spaces = checkbox(9, "Show an extra space after full stops", settings.fullstopspaces);
+        var palette = new ToggleWidget().setBounds(1, 11, -1, 11).setLabel("Colour theme")
+                .setValues(themes).setValue(themes.indexOf(themeName(settings)));
+        var scrollMode = new ToggleWidget().setBounds(1, 13, -1, 13).setLabel("Scroll mode")
+                .setValues(SCROLL_MODES).setValue(Math.max(0, SCROLL_MODES.indexOf(settings.scrollmode)));
+
+        /* Match the Lua layout and let RETURN confirm or ESCAPE cancel. */
+        var dialogue = ui.newForm().setTitle("Configure Look and Feel").setHeight(15)
+                .setRedraw(redraw)
+                .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
+                .on("KEY_RETURN", Action.CONFIRM).on("KEY_ENTER", Action.CONFIRM)
+                .add(enabled)
+                .add(new LabelWidget().setBounds(1, 3, -12, 3)
+                        .setAlign(LabelWidget.Alignment.LEFT).setValue("Maximum allowed width"))
+                .add(width).add(terminators).add(dense).add(spaces).add(palette).add(scrollMode);
+
+        /* Reopen the dialogue on an invalid width, retaining the user's other edits. */
+        while (dialogue.run())
+        {
+            int maximumWidth = parseWidth(width.value);
+            if (maximumWidth < 20)
+            {
+                showError.accept("Parameter error", "The maximum width must be a valid number that's at least 20.");
+                continue;
+            }
+
+            /* Commit the validated settings together. */
+            settings.enabled = enabled.value;
+            settings.maxwidth = maximumWidth;
+            settings.terminators = terminators.value;
+            settings.denseparagraphs = dense.value;
+            settings.fullstopspaces = spaces.value;
+            settings.palette = themes.get(palette.value);
+            settings.scrollmode = SCROLL_MODES.get(scrollMode.value);
+            return true;
+        }
+        return false;
+    }
+
+    /* Use the Lua default for saved themes that are no longer available. */
+    private static String themeName(LookAndFeelGlobalSettings settings)
+    {
+        return Palette.getTheme(settings.palette) == null ? "Light" : settings.palette;
+    }
+
+    /* A width is an integer number of terminal cells. */
+    private static int parseWidth(String text)
+    {
+        try
+        {
+            return Integer.parseInt(text.trim());
+        }
+        catch (NumberFormatException e)
+        {
+            return 0;
+        }
+    }
+
+    /* Each checkbox occupies one row across the dialogue. */
+    private static CheckboxWidget checkbox(int row, String label, boolean value)
+    {
+        return new CheckboxWidget().setBounds(1, row, -1, row).setLabel(label).setValue(value);
+    }
+}

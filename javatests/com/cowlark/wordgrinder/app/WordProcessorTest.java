@@ -149,6 +149,50 @@ public class WordProcessorTest
         assertThat(fixture.processor.dialogues.getLast()).contains("The document could not be saved");
     }
 
+    /* Apply look and feel through the Global settings menu and persist it for the next run. */
+    @Test
+    public void configuresAndSavesLookAndFeel() throws IOException
+    {
+        Fixture fixture = new Fixture();
+        var directory = files.getRoot().toPath().resolve("config");
+        doReturn(directory.toString()).when(Injector.create(System.class)).getConfigDirectory();
+
+        /* Change every widget, then confirm with RETURN. */
+        fixture.keys("KEY_ESCAPE", "f", "g", "l", " ",
+                "KEY_DOWN", "KEY_^U", "40",
+                "KEY_DOWN", " ", "KEY_DOWN", " ", "KEY_DOWN", " ",
+                "KEY_DOWN", "KEY_LEFT", "KEY_DOWN", "KEY_RIGHT", "KEY_RETURN");
+        fixture.run();
+
+        /* Reload the settings and check that theme and layout changed immediately. */
+        assertThat(fixture.processor.dialogues).isEmpty();
+        var saved = GlobalSettings.loadGlobalSettings(directory.toString()).lookandfeel;
+        assertThat(saved.enabled).isTrue();
+        assertThat(saved.maxwidth).isEqualTo(40);
+        assertThat(saved.terminators).isTrue();
+        assertThat(saved.denseparagraphs).isTrue();
+        assertThat(saved.fullstopspaces).isTrue();
+        assertThat(saved.palette).isEqualTo("Dark");
+        assertThat(saved.scrollmode).isEqualTo("Jump");
+        assertThat(fixture.ui.getPalette().getName()).isEqualTo("Dark");
+        assertThat(fixture.processor.getCurrentDocument().wrapWidth).isEqualTo(40);
+        assertThat(fixture.processor.getDocumentStyles().get("P").firstIndent()).isEqualTo(4);
+    }
+
+    /* Reject an invalid width and leave the settings intact when the user cancels. */
+    @Test
+    public void cancelsLookAndFeelAfterAnInvalidWidth()
+    {
+        Fixture fixture = new Fixture();
+        fixture.keys(" ", "KEY_DOWN", "KEY_^U", "19", "KEY_RETURN", "KEY_ESCAPE");
+
+        assertThat(Action.of(WordProcessor.ConfigureLookAndFeelAction.class).execute())
+                .isSameAs(ActionResult.FAILED);
+        assertThat(fixture.processor.dialogues).anyMatch(dialogue -> dialogue.contains("at least 20"));
+        assertThat(fixture.settings.lookandfeel.enabled).isFalse();
+        assertThat(fixture.settings.lookandfeel.maxwidth).isEqualTo(80);
+    }
+
     /* Reject truncated v1 data without replacing the active set. */
     @Test
     public void rejectsTruncatedVersionOneDocumentSet() throws IOException

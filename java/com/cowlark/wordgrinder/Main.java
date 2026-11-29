@@ -42,7 +42,6 @@ public class Main
         Injector.bindInstance(Display.class, display);
         Injector.bindInstance(Screen.class, new ScreenImpl(display));
         Injector.bindInstance(System.class, new SystemImpl());
-        Injector.bindInstance(GlobalSettings.class, new GlobalSettings());
         Injector.create(Main.class).run(args);
     }
 
@@ -187,6 +186,19 @@ public class Main
         }
         if (exitRequested)
             return;
+
+        /* Load the saved preferences before constructing the editor. */
+        GlobalSettings settings;
+        try
+        {
+            settings = GlobalSettings.loadGlobalSettings(system.getConfigDirectory());
+        }
+        catch (IOException | IllegalArgumentException e)
+        {
+            err.println("wordgrinder: Could not load settings: " + e.getMessage());
+            settings = new GlobalSettings();
+        }
+        Injector.bindInstance(GlobalSettings.class, settings);
 
         /* Run the word processor with the display active. */
         try

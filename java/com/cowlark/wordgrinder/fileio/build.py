@@ -5,6 +5,7 @@ javalibrary(
     srcitems={
         f"com/cowlark/wordgrinder/fileio/{f}": f"./{f}"
         for f in [
+            "AtomicFileWriter.java",
             "DumpFields.java",
             "Dumpable.java",
             "Dumper.java",

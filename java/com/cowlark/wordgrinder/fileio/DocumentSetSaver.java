@@ -6,41 +6,24 @@ package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.DocumentSet;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 
 /** Saves document sets in the UTF-8 streamt format. */
 public final class DocumentSetSaver
 {
     public static void save(String filename, DocumentSet set) throws IOException
     {
-        /* Write to a different filename so a failure during writing leaves the original intact. */
-        Path target = Path.of(filename).toAbsolutePath();
-        Path temporary = Files.createTempFile(target.getParent(), ".wordgrinder-", ".new");
+        /* Write the v3 header before the streamt metadata and text. */
         try
         {
-            try (var writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8))
-            {
+            AtomicFileWriter.write(Path.of(filename), writer -> {
                 writer.write(TMagic.TMAGIC + "\n");
                 StreamtEncoder.write(set, writer);
-            }
-
-            /* Replace the old file only after the new file has been written and closed. */
-            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
-
-            /* TeaVM can return from a failed move without throwing. */
-            if (Files.exists(temporary))
-                throw new IOException("Could not replace document set " + filename + ".");
+            });
         }
         catch (IllegalArgumentException e)
         {
             throw new IOException("Cannot save document set: " + e.getMessage(), e);
-        }
-        finally
-        {
-            Files.deleteIfExists(temporary);
         }
     }
 }

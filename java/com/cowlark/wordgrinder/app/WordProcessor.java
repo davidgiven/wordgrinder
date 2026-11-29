@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.app;
 
+import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon;
 import com.cowlark.wordgrinder.addons.statusbar_charstyle.StatusbarCharStyleAddon;
 import com.cowlark.wordgrinder.addons.undo.CheckpointAction;
 import com.cowlark.wordgrinder.app.Navigation.*;
@@ -29,12 +30,14 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableMap;
 import org.jspecify.annotations.Nullable;
 
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
@@ -118,6 +121,7 @@ public class WordProcessor
         lineIndex = new LinePosition[0];
 
         /* Register add-ons against the new set and prepare the current document for display. */
+        LookAndFeelAddon.applyTheme(ui, globalSettings.lookandfeel);
         eventBus.fireEvent(new RegisterAddonsEvent());
         updateDocumentStyles();
         getCurrentDocument().renumber();
@@ -316,6 +320,50 @@ public class WordProcessor
             /* Refresh the screen dimensions before calculating the paper margin. */
             int[] size = wordProcessor.screen.getScreenSize();
             wordProcessor.resize(size[0], globalSettings);
+            return SUCCEEDED;
+        }
+    }
+
+    /* Configure the global appearance and refresh the active document. */
+    public static class ConfigureLookAndFeelAction implements VoidAction
+    {
+        private final WordProcessor wordProcessor;
+        private final LookAndFeelAddon addon;
+        private final System system;
+
+        @Inject
+        public ConfigureLookAndFeelAction(WordProcessor wordProcessor, LookAndFeelAddon addon, System system)
+        {
+            this.wordProcessor = wordProcessor;
+            this.addon = addon;
+            this.system = system;
+        }
+
+        @Override
+        public ActionResult execute()
+        {
+            /* Use the normal editor redraw and error dialogues behind the configuration form. */
+            GlobalSettings settings = wordProcessor.globalSettings;
+            if (!addon.configure(settings.lookandfeel, () -> Action.of(RedrawScreenAction.class).execute(),
+                    wordProcessor::modalMessage))
+                return FAILED;
+
+            /* Apply the theme and recompute wrapping and paragraph styles immediately. */
+            LookAndFeelAddon.applyTheme(wordProcessor.ui, settings.lookandfeel);
+            wordProcessor.updateDocumentStyles();
+            wordProcessor.resize(wordProcessor.screen.getScreenSize()[0], settings);
+            wordProcessor.queueRedraw();
+
+            /* Report persistence errors without losing the user's session preferences. */
+            try
+            {
+                settings.saveGlobalSettings(system.getConfigDirectory());
+            }
+            catch (IOException | IllegalArgumentException e)
+            {
+                wordProcessor.modalMessage("Settings could not be saved", e.getMessage());
+                return FAILED;
+            }
             return SUCCEEDED;
         }
     }
