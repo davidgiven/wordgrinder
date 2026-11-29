@@ -10,6 +10,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
@@ -184,11 +185,11 @@ public class WordProcessorTest
     public void cancelsLookAndFeelAfterAnInvalidWidth()
     {
         Fixture fixture = new Fixture();
-        fixture.keys(" ", "KEY_DOWN", "KEY_^U", "19", "KEY_RETURN", "KEY_ESCAPE");
+        fixture.keys(" ", "KEY_DOWN", "KEY_^U", "19", "KEY_RETURN", " ", "KEY_ESCAPE");
 
-        assertThat(Action.of(WordProcessor.ConfigureLookAndFeelAction.class).execute())
+        assertThat(Action.of(ConfigureLookAndFeelAction.class).execute())
                 .isSameAs(ActionResult.FAILED);
-        assertThat(fixture.processor.dialogues).anyMatch(dialogue -> dialogue.contains("at least 20"));
+        assertThat(fixture.writes).anyMatch(write -> write.text().contains("Parameter error"));
         assertThat(fixture.settings.lookandfeel.enabled).isFalse();
         assertThat(fixture.settings.lookandfeel.maxwidth).isEqualTo(80);
     }

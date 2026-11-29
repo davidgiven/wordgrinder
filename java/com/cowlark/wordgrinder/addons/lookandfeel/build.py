@@ -21,6 +21,9 @@ javalibrary(
     },
     deps=[
         ".+settings",
+        "java/com/cowlark/wordgrinder/document",
+        "java/com/cowlark/wordgrinder/eventbus",
+        "java/com/cowlark/wordgrinder/nativeinterface",
         "java/com/cowlark/wordgrinder/ui",
         "java/com/cowlark/wordgrinder/utils",
     ],

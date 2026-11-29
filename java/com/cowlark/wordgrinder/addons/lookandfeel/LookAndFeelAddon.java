@@ -3,27 +3,38 @@
  */
 package com.cowlark.wordgrinder.addons.lookandfeel;
 
+import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
+import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
+
+import com.cowlark.wordgrinder.document.GlobalSettings;
+import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.eventbus.LookAndFeelChangedEvent;
+import com.cowlark.wordgrinder.eventbus.RedrawEvent;
+import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Palette;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.ToggleWidget;
 import com.cowlark.wordgrinder.ui.Ui;
+import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget.Action;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import java.io.IOException;
 import java.util.List;
-import java.util.function.BiConsumer;
 
 /** Configuration dialogue and theme selection from look-and-feel.lua. */
 public final class LookAndFeelAddon
 {
     private static final List<String> SCROLL_MODES = List.of("Fixed", "Jump");
     private final Ui ui;
+    private final EventBus eventBus;
 
     @Inject
-    public LookAndFeelAddon(Ui ui)
+    public LookAndFeelAddon(Ui ui, EventBus eventBus)
     {
         this.ui = ui;
+        this.eventBus = eventBus;
     }
 
     /* Apply the saved theme when registering add-ons, with Light as the default. */
@@ -33,8 +44,7 @@ public final class LookAndFeelAddon
     }
 
     /** Opens the configuration dialogue and applies confirmed values to the settings. */
-    public boolean configure(LookAndFeelGlobalSettings settings, Runnable redraw,
-            BiConsumer<String, String> showError)
+    public boolean configure(LookAndFeelGlobalSettings settings)
     {
         /* Copy the settings into widgets so cancellation leaves the preferences intact. */
         var themes = List.copyOf(Palette.getThemes());
@@ -51,7 +61,7 @@ public final class LookAndFeelAddon
 
         /* Match the Lua layout and let RETURN confirm or ESCAPE cancel. */
         var dialogue = ui.newForm().setTitle("Configure Look and Feel").setHeight(15)
-                .setRedraw(redraw)
+                .setRedraw(this::redraw)
                 .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
                 .on("KEY_RETURN", Action.CONFIRM).on("KEY_ENTER", Action.CONFIRM)
                 .add(enabled)
@@ -65,7 +75,7 @@ public final class LookAndFeelAddon
             int maximumWidth = parseWidth(width.value);
             if (maximumWidth < 20)
             {
-                showError.accept("Parameter error", "The maximum width must be a valid number that's at least 20.");
+                showError("Parameter error", "The maximum width must be a valid number that's at least 20.");
                 continue;
             }
 
@@ -80,6 +90,19 @@ public final class LookAndFeelAddon
             return true;
         }
         return false;
+    }
+
+    /* Repaint the editor synchronously behind the dialogue. */
+    private void redraw()
+    {
+        eventBus.fireEvent(RedrawEvent.INSTANCE);
+    }
+
+    /* Restore the backdrop after dismissing an error. */
+    private void showError(String title, String text)
+    {
+        ui.showModalMessage(title, text, this::redraw);
+        redraw();
     }
 
     /* Use the Lua default for saved themes that are no longer available. */
@@ -105,5 +128,44 @@ public final class LookAndFeelAddon
     private static CheckboxWidget checkbox(int row, String label, boolean value)
     {
         return new CheckboxWidget().setBounds(1, row, -1, row).setLabel(label).setValue(value);
+    }
+
+    /* Configure the global appearance and notify the active editor. */
+    public static final class ConfigureLookAndFeelAction implements VoidAction
+    {
+        private final LookAndFeelAddon addon;
+        private final GlobalSettings settings;
+        private final System system;
+
+        @Inject
+        public ConfigureLookAndFeelAction(LookAndFeelAddon addon, GlobalSettings settings, System system)
+        {
+            this.addon = addon;
+            this.settings = settings;
+            this.system = system;
+        }
+
+        @Override
+        public ActionResult execute()
+        {
+            if (!addon.configure(settings.lookandfeel))
+                return FAILED;
+
+            /* Apply the theme before the editor recomputes its layout. */
+            applyTheme(addon.ui, settings.lookandfeel);
+            addon.eventBus.fireEvent(new LookAndFeelChangedEvent());
+
+            /* Report persistence errors without losing the user's session preferences. */
+            try
+            {
+                settings.saveGlobalSettings(system.getConfigDirectory());
+            }
+            catch (IOException | IllegalArgumentException e)
+            {
+                addon.showError("Settings could not be saved", e.getMessage());
+                return FAILED;
+            }
+            return SUCCEEDED;
+        }
     }
 }

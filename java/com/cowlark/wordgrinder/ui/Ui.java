@@ -41,6 +41,20 @@ public final class Ui
         return new Form(this);
     }
 
+    /** Shows a modal message over the caller's redraw callback. */
+    public void showModalMessage(String title, String text, Runnable redraw)
+    {
+        newForm()
+                .setTitle(title)
+                .setHeight(2)
+                .setStretchy(true)
+                .setRedraw(redraw)
+                .setHelpText("press SPACE to continue")
+                .on(" ", Widget.Action.CONFIRM)
+                .add(new WrappedLabelWidget().setBounds(1, 1, -1, -3).setValue(text))
+                .run();
+    }
+
     /**
      * Returns the injected screen shared by forms and their widgets.
      */

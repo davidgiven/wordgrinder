@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.app;
 
+import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.addons.undo.CheckpointAction;
 import com.cowlark.wordgrinder.app.Navigation.AboutWordGrinderAction;
 import com.cowlark.wordgrinder.app.Navigation.ChangeDocumentAction;
@@ -185,7 +186,7 @@ public class MenuDefinitions
                 Item.builder("FSgui", "Configure GUI...").setKey("G").setAction(unimplemented("ConfigureGui")).build(),
                 Item.builder("FSlookandfeel", "Change look and feel...")
                         .setKey("L")
-                        .setAction(Action.of(WordProcessor.ConfigureLookAndFeelAction.class))
+                        .setAction(Action.of(ConfigureLookAndFeelAction.class))
                         .build(),
                 Item.builder("FSDictionary", "Load new system dictionary...")
                         .setKey("D")
