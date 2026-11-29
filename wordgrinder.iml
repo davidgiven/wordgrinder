@@ -10,6 +10,15 @@
     <orderEntry type="jdk" jdkName="25 (2)" jdkType="JavaSDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module-library">
+      <library name="Generated BuildInfo">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/.obj/unix/java/com/cowlark/wordgrinder/+build-info/build-info.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
       <library name="Maven dependencies">
         <CLASSES>
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+com_carrotsearch_hppc/hppc-0.10.0.jar!/" />
