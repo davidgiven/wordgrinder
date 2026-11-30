@@ -8,7 +8,14 @@ javalibrary(
             "AbstractCallbackExporter.java",
             "Exporter.java",
             "HtmlExporter.java",
+            "LatexExporter.java",
+            "MarkdownExporter.java",
+            "OpenDocumentExporter.java",
+            "OrgExporter.java",
+            "OutlineCallbacks.java",
+            "RtfExporter.java",
             "TextExporter.java",
+            "TroffExporter.java",
         ]
     },
     deps=[
