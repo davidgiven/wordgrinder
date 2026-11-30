@@ -109,16 +109,19 @@ TEAVM_EXTERNAL_DEPS = GUAVA_DEPS + [
     "third_party+org_teavm_teavm_relocated_libs_asm_analysis",
     "third_party+org_teavm_teavm_jso",
 ]
+
+# Share the compiler entry point and dependencies with the native probe.
+TEAVM_DRIVER_MAIN = "com.cowlark.wordgrinder.teavm.TeaVMCDriver"
+TEAVM_DRIVER_DEPS = TEAVM_EXTERNAL_DEPS + [
+    "java/com/cowlark/wordgrinder/teavm",
+    "java/com/cowlark/wordgrinder/teavm+driver",
+]
+
 # Link the compiler, reflection policy and application classes into an executable.
 teavm = javaprogram(
     name="teavm-compiler",
-    mainclass="com.cowlark.wordgrinder.teavm.TeaVMCDriver",
-    deps=TEAVM_EXTERNAL_DEPS
-    + [
-        "java/com/cowlark/wordgrinder/teavm",
-        "java/com/cowlark/wordgrinder/teavm+driver",
-        ".+main",
-    ],
+    mainclass=TEAVM_DRIVER_MAIN,
+    deps=TEAVM_DRIVER_DEPS + [".+main"],
 )
 
 # Generate self-contained TeaVM C shards for the compiler sandboxes.
