@@ -1,5 +1,9 @@
 package com.cowlark.wordgrinder.app;
 
+import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAction;
+import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
+import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.RedoAction;
@@ -219,16 +223,16 @@ public class MenuDefinitions
                 Item.builder("FO", "Load document set...")
                         .setKey("O")
                         .setAccelerator("^O")
-                        .setAction(Action.of(FileIO.LoadDocumentSetAction.class))
+                        .setAction(Action.of(LoadDocumentSetAction.class))
                         .build(),
                 Item.builder("FS", "Save document set")
                         .setKey("S")
                         .setAccelerator("^S")
-                        .setAction(Action.of(FileIO.SaveCurrentDocumentAction.class))
+                        .setAction(Action.of(SaveCurrentDocumentAction.class))
                         .build(),
                 Item.builder("FA", "Save document set as...")
                         .setKey("A")
-                        .setAction(Action.of(FileIO.SaveCurrentDocumentAsAction.class))
+                        .setAction(Action.of(SaveCurrentDocumentAsAction.class))
                         .build(),
                 Item.builder("FR", "Load recent document >")
                         .setKey("R")
@@ -265,7 +269,7 @@ public class MenuDefinitions
                 Item.builder("FQ", "Exit")
                         .setKey("X")
                         .setAccelerator("^Q")
-                        .setAction(Action.of(WordProcessor.TerminateProgramAction.class))
+                        .setAction(Action.of(TerminateProgramAction.class))
                         .build());
     }
 
