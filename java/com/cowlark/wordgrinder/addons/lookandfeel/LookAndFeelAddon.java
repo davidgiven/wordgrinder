@@ -20,10 +20,13 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget.Action;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+
 import java.io.IOException;
 import java.util.List;
 
-/** Configuration dialogue and theme selection from look-and-feel.lua. */
+/**
+ * Configuration dialogue and theme selection from look-and-feel.lua.
+ */
 public final class LookAndFeelAddon
 {
     private static final List<String> SCROLL_MODES = List.of("Fixed", "Jump");
@@ -43,31 +46,63 @@ public final class LookAndFeelAddon
         ui.setTheme(themeName(settings));
     }
 
-    /** Opens the configuration dialogue and applies confirmed values to the settings. */
+    /**
+     * Opens the configuration dialogue and applies confirmed values to the settings.
+     */
     public boolean configure(LookAndFeelGlobalSettings settings)
     {
         /* Copy the settings into widgets so cancellation leaves the preferences intact. */
         var themes = List.copyOf(Palette.getThemes());
-        var enabled = checkbox(1, "Enable widescreen mode", settings.enabled);
-        var width = new TextFieldWidget().setBounds(-11, 3, -1, 3)
+        var enabled = new CheckboxWidget()
+                .setBounds(1, 1, -1, 1)
+                .setLabel("Enable widescreen mode")
+                .setValue(settings.enabled);
+        var width = new TextFieldWidget()
+                .setBounds(-11, 3, -1, 3)
                 .setValue(Integer.toString(settings.maxwidth));
-        var terminators = checkbox(5, "Show terminators above and below document", settings.terminators);
-        var dense = checkbox(7, "Use dense paragraph layout", settings.denseparagraphs);
-        var spaces = checkbox(9, "Show an extra space after full stops", settings.fullstopspaces);
-        var palette = new ToggleWidget().setBounds(1, 11, -1, 11).setLabel("Colour theme")
-                .setValues(themes).setValue(themes.indexOf(themeName(settings)));
-        var scrollMode = new ToggleWidget().setBounds(1, 13, -1, 13).setLabel("Scroll mode")
-                .setValues(SCROLL_MODES).setValue(Math.max(0, SCROLL_MODES.indexOf(settings.scrollmode)));
+        var terminators = new CheckboxWidget()
+                .setBounds(1, 5, -1, 5)
+                .setLabel("Show terminators above and below document")
+                .setValue(settings.terminators);
+        var dense = new CheckboxWidget()
+                .setBounds(1, 7, -1, 7)
+                .setLabel("Use dense paragraph layout")
+                .setValue(settings.denseparagraphs);
+        var spaces = new CheckboxWidget()
+                .setBounds(1, 9, -1, 9)
+                .setLabel("Show an extra space after full stops")
+                .setValue(settings.fullstopspaces);
+        var palette = new ToggleWidget()
+                .setBounds(1, 11, -1, 11)
+                .setLabel("Colour theme")
+                .setValues(themes)
+                .setValue(themes.indexOf(themeName(settings)));
+        var scrollMode = new ToggleWidget()
+                .setBounds(1, 13, -1, 13)
+                .setLabel("Scroll mode")
+                .setValues(SCROLL_MODES)
+                .setValue(Math.max(0, SCROLL_MODES.indexOf(settings.scrollmode)));
 
         /* Match the Lua layout and let RETURN confirm or ESCAPE cancel. */
-        var dialogue = ui.newForm().setTitle("Configure Look and Feel").setHeight(15)
+        var dialogue = ui
+                .newForm()
+                .setTitle("Configure Look and Feel")
+                .setHeight(15)
                 .setRedraw(this::redraw)
                 .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
-                .on("KEY_RETURN", Action.CONFIRM).on("KEY_ENTER", Action.CONFIRM)
+                .on("KEY_RETURN", Action.CONFIRM)
+                .on("KEY_ENTER", Action.CONFIRM)
                 .add(enabled)
-                .add(new LabelWidget().setBounds(1, 3, -12, 3)
-                        .setAlign(LabelWidget.Alignment.LEFT).setValue("Maximum allowed width"))
-                .add(width).add(terminators).add(dense).add(spaces).add(palette).add(scrollMode);
+                .add(new LabelWidget()
+                        .setBounds(1, 3, -12, 3)
+                        .setAlign(LabelWidget.Alignment.LEFT)
+                        .setValue("Maximum allowed width"))
+                .add(width)
+                .add(terminators)
+                .add(dense)
+                .add(spaces)
+                .add(palette)
+                .add(scrollMode);
 
         /* Reopen the dialogue on an invalid width, retaining the user's other edits. */
         while (dialogue.run())
@@ -125,10 +160,6 @@ public final class LookAndFeelAddon
     }
 
     /* Each checkbox occupies one row across the dialogue. */
-    private static CheckboxWidget checkbox(int row, String label, boolean value)
-    {
-        return new CheckboxWidget().setBounds(1, row, -1, row).setLabel(label).setValue(value);
-    }
 
     /* Configure the global appearance and notify the active editor. */
     public static final class ConfigureLookAndFeelAction implements VoidAction
