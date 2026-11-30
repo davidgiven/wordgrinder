@@ -13,6 +13,7 @@ javalibrary(
             "Position.java",
             "Word.java",
             "DocumentStyle.java",
+            "DocumentStylesSupplier.java",
             "GlobalSettings.java",
         ]
     },

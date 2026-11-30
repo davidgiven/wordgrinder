@@ -28,6 +28,7 @@ export(
         "javatests/com/cowlark/wordgrinder/ui+action-test",
         "javatests/com/cowlark/wordgrinder/app+settings-test",
         "javatests/com/cowlark/wordgrinder/fileio+document-set-loader-test",
+        "javatests/com/cowlark/wordgrinder/exporter+html-exporter-test",
         "javatests/com/cowlark/wordgrinder/fileio+dumper-test",
         "javatests/com/cowlark/wordgrinder/fileio+undumper-test",
         "javatests/com/cowlark/wordgrinder/eventbus+eventbus-test",

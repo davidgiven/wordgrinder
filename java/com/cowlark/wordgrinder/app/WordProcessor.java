@@ -15,6 +15,7 @@ import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
+import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
@@ -33,6 +34,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.*;
+import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableMap;
 import org.jspecify.annotations.Nullable;
@@ -93,6 +95,9 @@ public class WordProcessor
         /* Create the initial document with the editor's rendering collaborators. */
         this.documentSet = new DocumentSet();
         updateDocumentStyles();
+
+        /* Supply the latest registry even after look-and-feel settings rebuild it. */
+        Injector.bindInstance(DocumentStylesSupplier.class, this::getDocumentStyles);
 
         /* Attach the character style add-on to this editor's events. */
         lastCursorDocument = documentSet.current;
