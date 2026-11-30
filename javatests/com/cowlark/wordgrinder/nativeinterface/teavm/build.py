@@ -28,7 +28,8 @@ javalibrary(
 compiler = javaprogram(
     name="cstring-probe-compiler",
     mainclass=TEAVM_DRIVER_MAIN,
-    deps=TEAVM_DRIVER_DEPS + [
+    deps=TEAVM_DRIVER_DEPS
+    + [
         ".+cstring-probe-classes",
         "java/com/cowlark/wordgrinder+main",
     ],
@@ -40,7 +41,9 @@ generated = simplerule(
     ins=[compiler],
     deps=TEAVM_EXTERNAL_DEPS,
     outs=["=cstring-probe-generated.c"],
-    commands=["$[ins[0]] com.cowlark.wordgrinder.nativeinterface.teavm.CStringProbe $[outs[0]]"],
+    commands=[
+        "$[ins[0]] com.cowlark.wordgrinder.nativeinterface.teavm.CStringProbe $[outs[0]]"
+    ],
     label="TEAVM",
 )
 
@@ -57,7 +60,7 @@ probe = cprogram(
     srcs=[generated, "./cstring-probe.c", "./cstring-probe.h", system],
     deps=[
         "./cstring-probe.h",
-        "java/com/cowlark/wordgrinder/nativeinterface/teavm+native"
+        "java/com/cowlark/wordgrinder/nativeinterface/teavm+native",
     ],
     cflags=[
         "-UNDEBUG",

@@ -7,22 +7,18 @@ TEAVM_VERSION = "0.16.0"
 MAVEN_ARTIFACTS = [
     # Nullness annotations.
     "org.jspecify:jspecify:1.0.0",
-
     # Guava's Android variant and its supporting runtime and annotation libraries.
     "com.google.guava:guava:33.8.0-android",
     "com.google.guava:failureaccess:1.0.3",
     "com.google.errorprone:error_prone_annotations:2.52.0",
     "com.google.j2objc:j2objc-annotations:3.1",
-
     # Java test assertions.
     "org.assertj:assertj-core:3.27.6",
-
     # Mockito and its test-only runtime dependencies.
     "org.mockito:mockito-core:5.20.0",
     "net.bytebuddy:byte-buddy:1.17.7",
     "net.bytebuddy:byte-buddy-agent:1.17.7",
     "org.objenesis:objenesis:3.3",
-
     # TeaVM compiler modules and their dependencies.
     f"org.teavm:cli:{TEAVM_VERSION}",
     f"org.teavm:teavm-tooling:{TEAVM_VERSION}",
@@ -45,13 +41,11 @@ MAVEN_ARTIFACTS = [
     f"org.teavm:teavm-relocated-libs-asm-tree:{TEAVM_VERSION}",
     f"org.teavm:teavm-relocated-libs-asm-analysis:{TEAVM_VERSION}",
     f"org.teavm:teavm-jso:{TEAVM_VERSION}",
-
     # Additional compiler/runtime modules introduced since TeaVM 0.14.
     f"org.teavm:teavm-c-incremental:{TEAVM_VERSION}",
     f"org.teavm:teavm-extension-apis:{TEAVM_VERSION}",
     f"org.teavm:teavm-extension-spi:{TEAVM_VERSION}",
     f"org.teavm:teavm-extension-spi-util:{TEAVM_VERSION}",
-
     # Runtime dependencies from the TeaVM 0.16.0 Maven POMs.
     "org.ow2.asm:asm:9.10.1",
     "org.ow2.asm:asm-tree:9.10.1",

@@ -4,11 +4,11 @@ from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
 
 junit4(
     name="main-test",
-    srcitems={
-        f"com/cowlark/wordgrinder/{f}": f"./{f}"
-        for f in ["MainTest.java"]
-    },
-    deps=ASSERTJ_DEPS + MOCKITO_DEPS + GUAVA_DEPS + [
+    srcitems={f"com/cowlark/wordgrinder/{f}": f"./{f}" for f in ["MainTest.java"]},
+    deps=ASSERTJ_DEPS
+    + MOCKITO_DEPS
+    + GUAVA_DEPS
+    + [
         "java/com/cowlark/wordgrinder/utils",
         "java/com/cowlark/wordgrinder+main",
         "java/com/cowlark/wordgrinder+build-info",

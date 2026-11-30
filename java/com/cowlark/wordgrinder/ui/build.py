@@ -5,8 +5,7 @@ from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
 javalibrary(
     name="menu-settings",
     srcitems={
-        f"com/cowlark/wordgrinder/ui/{f}": f"./{f}"
-        for f in ["MenuSettings.java"]
+        f"com/cowlark/wordgrinder/ui/{f}": f"./{f}" for f in ["MenuSettings.java"]
     },
     deps=["java/com/cowlark/wordgrinder/fileio"],
 )
@@ -39,7 +38,8 @@ javalibrary(
             "WrappedLabelWidget.java",
         ]
     },
-    deps=GUAVA_DEPS + [
+    deps=GUAVA_DEPS
+    + [
         "java/com/cowlark/wordgrinder/utils",
         "java/com/cowlark/wordgrinder/document",
         "java/com/cowlark/wordgrinder/eventbus",

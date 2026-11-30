@@ -4,10 +4,10 @@ from third_party.build import ASSERTJ_DEPS
 junit4(
     name="settings-test",
     srcitems={
-        f"com/cowlark/wordgrinder/addons/{f}": f"./{f}"
-        for f in ["SettingsTest.java"]
+        f"com/cowlark/wordgrinder/addons/{f}": f"./{f}" for f in ["SettingsTest.java"]
     },
-    deps=ASSERTJ_DEPS + [
+    deps=ASSERTJ_DEPS
+    + [
         "third_party+org_jspecify_jspecify",
         "java/com/cowlark/wordgrinder/fileio",
         "java/com/cowlark/wordgrinder/document",
@@ -16,7 +16,6 @@ junit4(
         "java/com/cowlark/wordgrinder/addons/gui+settings",
         "java/com/cowlark/wordgrinder/addons/lookandfeel+settings",
         "java/com/cowlark/wordgrinder/addons/recents+settings",
-
         "java/com/cowlark/wordgrinder/addons/autosave+settings",
         "java/com/cowlark/wordgrinder/addons/scrapbook+settings",
         "java/com/cowlark/wordgrinder/addons/smartquotes+settings",

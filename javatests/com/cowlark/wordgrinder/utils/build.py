@@ -13,8 +13,7 @@ junit4(
 junit4(
     name="injector-test",
     srcitems={
-        f"com/cowlark/wordgrinder/utils/{f}": f"./{f}"
-        for f in ["InjectorTest.java"]
+        f"com/cowlark/wordgrinder/utils/{f}": f"./{f}" for f in ["InjectorTest.java"]
     },
     deps=ASSERTJ_DEPS + ["java/com/cowlark/wordgrinder/utils"],
 )

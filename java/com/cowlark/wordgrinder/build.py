@@ -43,24 +43,24 @@ javalibrary(
 javalibrary(
     name="main",
     deps=GUAVA_DEPS
-         + [
-             ".+build-info",
-             "./nativeinterface",
-             "./nativeinterface/teavm",
-             "./eventbus",
-             "./document",
-             "./fileio",
-             "./ui",
-             "./ui+menu-settings",
-             "./app",
-             "./utils",
-             "./addons/debug+settings",
-             "./addons/directories+settings",
-             "./addons/gui+settings",
-             "./addons/lookandfeel+settings",
-             "./addons/recents+settings",
-             "./addons/spillchocker+settings",
-         ],
+    + [
+        ".+build-info",
+        "./nativeinterface",
+        "./nativeinterface/teavm",
+        "./eventbus",
+        "./document",
+        "./fileio",
+        "./ui",
+        "./ui+menu-settings",
+        "./app",
+        "./utils",
+        "./addons/debug+settings",
+        "./addons/directories+settings",
+        "./addons/gui+settings",
+        "./addons/lookandfeel+settings",
+        "./addons/recents+settings",
+        "./addons/spillchocker+settings",
+    ],
     srcitems={
         f"com/cowlark/wordgrinder/{f}": f"./{f}"
         for f in [
@@ -109,26 +109,24 @@ TEAVM_EXTERNAL_DEPS = GUAVA_DEPS + [
     "third_party+org_teavm_teavm_relocated_libs_asm_analysis",
     "third_party+org_teavm_teavm_jso",
 ]
-TEAVM_DRIVER_DEPS = TEAVM_EXTERNAL_DEPS + [
-    "java/com/cowlark/wordgrinder/teavm",
-    "java/com/cowlark/wordgrinder/teavm+driver",
-]
-TEAVM_DRIVER_MAIN = "com.cowlark.wordgrinder.teavm.TeaVMCDriver"
-
 # Link the compiler, reflection policy and application classes into an executable.
 teavm = javaprogram(
     name="teavm-compiler",
-    mainclass=TEAVM_DRIVER_MAIN,
-    deps=TEAVM_DRIVER_DEPS + [".+main"],
+    mainclass="com.cowlark.wordgrinder.teavm.TeaVMCDriver",
+    deps=TEAVM_EXTERNAL_DEPS
+    + [
+        "java/com/cowlark/wordgrinder/teavm",
+        "java/com/cowlark/wordgrinder/teavm+driver",
+        ".+main",
+    ],
 )
 
 # Generate self-contained TeaVM C shards for the compiler sandboxes.
-TEAVM_SHARDS = [f"=wordgrinder-{index:02x}.c" for index in range(32)]
 teavm_native = simplerule(
     name="wordgrinder-teavm",
     ins=[teavm],
     deps=TEAVM_EXTERNAL_DEPS,
-    outs=TEAVM_SHARDS,
+    outs=[f"=wordgrinder-{index:02x}.c" for index in range(32)],
     commands=["$[ins[0]] com.cowlark.wordgrinder.Main $[outs]"],
     label="TEAVM",
 )

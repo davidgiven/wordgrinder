@@ -5,10 +5,12 @@ from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
 junit4(
     name="word-processor-test",
     srcitems={
-        f"com/cowlark/wordgrinder/app/{f}": f"./{f}"
-        for f in ["WordProcessorTest.java"]
+        f"com/cowlark/wordgrinder/app/{f}": f"./{f}" for f in ["WordProcessorTest.java"]
     },
-    deps=ASSERTJ_DEPS + MOCKITO_DEPS + GUAVA_DEPS + [
+    deps=ASSERTJ_DEPS
+    + MOCKITO_DEPS
+    + GUAVA_DEPS
+    + [
         "java/com/cowlark/wordgrinder/utils",
         "java/com/cowlark/wordgrinder/app",
         "java/com/cowlark/wordgrinder/document",

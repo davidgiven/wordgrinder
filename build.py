@@ -40,16 +40,8 @@ export(
         "bin/wordgrinder$(EXT)": TEST_BINARY,
         "bin/wordgrinder-java": "java/com/cowlark/wordgrinder+wordgrinder-c",
     }
-    | (
-        {"bin/xwordgrinder": "src/c+wordgrinder-glfw-x11"}
-        if HAS_XWORDGRINDER
-        else {}
-    )
-    | (
-        {"bin/wordgrinder-haiku": "src/c+wordgrinder-glfw-haiku"}
-        if HAS_HAIKU
-        else {}
-    )
+    | ({"bin/xwordgrinder": "src/c+wordgrinder-glfw-x11"} if HAS_XWORDGRINDER else {})
+    | ({"bin/wordgrinder-haiku": "src/c+wordgrinder-glfw-haiku"} if HAS_HAIKU else {})
     | (
         {
             "bin/wordgrinder-osx": "src/c+wordgrinder-glfw-osx",
