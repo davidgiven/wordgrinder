@@ -2,7 +2,8 @@ package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
-import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.exporter.TextExporter;
+import com.cowlark.wordgrinder.importer.TextImporter;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.BufferedReader;
@@ -10,7 +11,6 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /** Exchanges styled document fragments and plain text with the system clipboard. */
@@ -27,7 +27,9 @@ public final class DocumentClipboard
     /* Publish both formats together so other applications can read the plain text. */
     public void copy(Document document) throws IOException
     {
-        clipboard.clipboardSet(exportText(document), encode(document));
+        var text = new StringWriter();
+        new TextExporter().exportDocument(document, text);
+        clipboard.clipboardSet(text.toString(), encode(document));
     }
 
     /* Prefer WordGrinder data when the clipboard offers both formats. */
@@ -37,7 +39,7 @@ public final class DocumentClipboard
         if (contents.wordgrinderData() != null)
             return decode(contents.wordgrinderData());
         if (contents.text() != null)
-            return importText(contents.text());
+            return new TextImporter().importDocument(new StringReader(contents.text()));
         return null;
     }
 
@@ -59,31 +61,5 @@ public final class DocumentClipboard
     {
         var input = new BufferedReader(new StringReader(new String(data, StandardCharsets.UTF_8)));
         return StreamtDecoder.read(input).documents.getFirst();
-    }
-
-    /* Strip style controls and separate words and paragraphs as in Lua's text exporter. */
-    private static String exportText(Document document)
-    {
-        var text = new StringBuilder();
-        for (var paragraph : document.paragraphs)
-            text.append(paragraph).append('\n');
-        return text.toString();
-    }
-
-    /* Make each line a plain paragraph and discard incoming control characters. */
-    private static Document importText(String text) throws IOException
-    {
-        var document = new Document();
-        var input = new BufferedReader(new StringReader(text));
-        String line = input.readLine();
-        if (line != null)
-            document.paragraphs.clear();
-        while (line != null)
-        {
-            var words = List.of(line.replaceAll("[\\x00-\\x1f\\x7f]", "").trim().split(" +"));
-            document.paragraphs.add(Paragraph.builder().setDocumentStyle("P").setWords(words).build());
-            line = input.readLine();
-        }
-        return document;
     }
 }
