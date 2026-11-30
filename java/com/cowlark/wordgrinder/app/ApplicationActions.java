@@ -276,6 +276,39 @@ public final class ApplicationActions
         }
     }
 
+    /* Represent Cmd.SetViewMode from margin.lua. */
+    public static class SetViewModeAction extends EditorAction
+    {
+        @Inject
+        public SetViewModeAction(WordProcessor wordProcessor)
+        {
+            super(wordProcessor);
+        }
+
+        public ActionResult execute(int mode)
+        {
+            /* Describe the selected margin display. */
+            String message = switch (mode)
+            {
+                case 1 -> "Hiding margin.";
+                case 2 -> "Margin now displays paragraph styles.";
+                case 3 -> "Margin now displays paragraph numbers.";
+                case 4 -> "Margin now displays word counts.";
+                default -> null;
+            };
+            if (message == null)
+                return FAILED;
+
+            /* Touch the document set, resize the paper and queue a redraw. */
+            getCurrentDocument().viewMode = mode;
+            getDocumentSet().changed = true;
+            getDocumentSet().justChanged = true;
+            Action.of(WordProcessor.ResizeScreenAction.class).execute();
+            wordProcessor.nonmodalMessage(message);
+            return SUCCEEDED;
+        }
+    }
+
     /* Represent Cmd.ToggleStatusBar from navigate.lua. */
     public static class ToggleStatusBarAction extends EditorAction implements VoidAction
     {

@@ -13,6 +13,7 @@ import com.cowlark.wordgrinder.app.ApplicationActions.ChangeDocumentAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.MoveWhileSelectedAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SelectWordAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
+import com.cowlark.wordgrinder.app.ApplicationActions.SetViewModeAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ToggleMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ToggleStatusBarAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoBeginningOfDocumentAction;
@@ -367,18 +368,21 @@ public class MenuDefinitions
     private static Menu marginMenu()
     {
         return new Menu("Margin",
-                Item.builder("SM1", "Hide margin").setKey("H").setAction(unimplemented("SetViewMode(1)")).build(),
+                Item.builder("SM1", "Hide margin")
+                        .setKey("H")
+                        .setAction(() -> Action.of(SetViewModeAction.class).execute(1))
+                        .build(),
                 Item.builder("SM2", "Show paragraph styles")
                         .setKey("S")
-                        .setAction(unimplemented("SetViewMode(2)"))
+                        .setAction(() -> Action.of(SetViewModeAction.class).execute(2))
                         .build(),
                 Item.builder("SM3", "Show paragraph numbers")
                         .setKey("N")
-                        .setAction(unimplemented("SetViewMode(3)"))
+                        .setAction(() -> Action.of(SetViewModeAction.class).execute(3))
                         .build(),
                 Item.builder("SM4", "Show paragraph word counts")
                         .setKey("W")
-                        .setAction(unimplemented("SetViewMode(4)"))
+                        .setAction(() -> Action.of(SetViewModeAction.class).execute(4))
                         .build());
     }
 

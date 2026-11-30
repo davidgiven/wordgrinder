@@ -312,12 +312,31 @@ public class WordProcessor
         return null;
     }
 
+    /* Find the widest style name in screen columns, as in the Lua margin controller. */
+    private int styleMarginWidth()
+    {
+        int width = 0;
+        for (var style : documentStyles.values())
+            width = max(width, screen.getStringWidth(style.name()));
+        return width;
+    }
+
     /* Centre the paper and reserve two extra columns for a visible margin. */
     int resize(int width, GlobalSettings globalSettings)
     {
         var settings = globalSettings.lookandfeel;
         int maximumWidth = settings.enabled ? min(width, settings.maxwidth) : width;
         var document = getCurrentDocument();
+        /* Recalculate the margin for the active document, including after edits and loads. */
+        document.margin = switch (document.viewMode)
+        {
+            case 2 -> styleMarginWidth();
+            case 3 -> Integer.toString(document.paragraphs.size()).length();
+            case 4 -> 3;
+            default -> 0;
+        };
+
+        /* Wrap the paper with room for the margin on each side. */
         int centredMargin = (width - maximumWidth) / 2;
         int paperMargin = document.margin > 0 ? max(document.margin + 2, centredMargin) : centredMargin;
         document.wrap(width - 2 * paperMargin, settings.fullstopspaces);
