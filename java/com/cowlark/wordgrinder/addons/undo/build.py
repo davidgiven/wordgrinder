@@ -5,9 +5,12 @@ javalibrary(
     srcitems={
         f"com/cowlark/wordgrinder/addons/undo/{f}": f"./{f}"
         for f in [
-            "CheckpointAction.java",
             "UndoAddon.java",
         ]
     },
-    deps=["java/com/cowlark/wordgrinder/utils", "java/com/cowlark/wordgrinder/ui"],
+    deps=[
+        "java/com/cowlark/wordgrinder/document",
+        "java/com/cowlark/wordgrinder/ui",
+        "java/com/cowlark/wordgrinder/utils",
+    ],
 )

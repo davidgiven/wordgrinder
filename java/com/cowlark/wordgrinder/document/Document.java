@@ -31,8 +31,8 @@ public class Document
 
     /* Keep change tracking and undo history in memory. */
     public boolean changed;
-    public List<ShadowDocument> undoStack;
-    public List<ShadowDocument> redoStack;
+    public final List<ShadowDocument> undoStack = new ArrayList<>();
+    public final List<ShadowDocument> redoStack = new ArrayList<>();
 
     /* Cache viewport positions, using -1 for an unset position. */
     public int wrapWidth;

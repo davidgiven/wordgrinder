@@ -2,11 +2,13 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon;
 import com.cowlark.wordgrinder.addons.statusbar_charstyle.StatusbarCharStyleAddon;
-import com.cowlark.wordgrinder.addons.undo.CheckpointAction;
+import com.cowlark.wordgrinder.addons.undo.UndoAddon.CheckpointAction;
+import com.cowlark.wordgrinder.addons.undo.UndoAddon;
 import com.cowlark.wordgrinder.app.ApplicationActions.ActivateMenuAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.UnsetMarkAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoXYPositionAction;
+import com.cowlark.wordgrinder.app.RedrawScreenAction.LinePosition;
 import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentParagraphAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
@@ -17,7 +19,6 @@ import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
-import com.cowlark.wordgrinder.app.RedrawScreenAction.LinePosition;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
 import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
@@ -28,10 +29,10 @@ import com.cowlark.wordgrinder.eventbus.MovedEvent;
 import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.eventbus.RegisterAddonsEvent;
 import com.cowlark.wordgrinder.eventbus.WaitingForUserEvent;
-import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
+import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.*;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -51,7 +52,7 @@ import static java.lang.Math.min;
 /**
  * The word-processor input loop, translated from main.lua.
  */
-public class WordProcessor
+public class WordProcessor implements UndoAddon.Editor
 {
     private final Ui ui;
     private final Screen screen;
@@ -118,6 +119,7 @@ public class WordProcessor
     /**
      * Returns the current selection in the document set.
      */
+    @Override
     public Document getCurrentDocument()
     {
         return getDocumentSet().current;
@@ -228,9 +230,21 @@ public class WordProcessor
         document.paragraphs = replacement;
     }
 
+    /* Reapply the current styles and update derived data after restoring a snapshot. */
+    @Override
+    public void documentHistoryRestored()
+    {
+        var document = getCurrentDocument();
+        refreshParagraphStyles(document);
+        document.renumber();
+        documentSet.changed = true;
+        documentSet.justChanged = true;
+    }
+
     /**
      * Adds a transient message and schedules its display.
      */
+    @Override
     public void nonmodalMessage(String text)
     {
         messages.add(text);

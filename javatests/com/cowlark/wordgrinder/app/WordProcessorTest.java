@@ -11,6 +11,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
+import com.cowlark.wordgrinder.addons.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
@@ -19,14 +20,14 @@ import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.*;
 import com.cowlark.wordgrinder.nativeinterface.Display;
-import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
+import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
-import com.cowlark.wordgrinder.ui.Ui;
-import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Action.ActionResult;
+import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Test;
 import org.junit.Rule;
@@ -411,6 +412,66 @@ public class WordProcessorTest
         assertThat(document.wordCount).isEqualTo(2);
         assertThat(fixture.processor.getDocumentSet().changed).isTrue();
         assertThat(action.execute()).isSameAs(ActionResult.FAILED);
+    }
+
+    /* Exercise checkpoints and both history commands through the real key bindings. */
+    @Test
+    public void undoAndRedoRestoreTextAndCursor()
+    {
+        var fixture = new Fixture();
+        var document = fixture.processor.getCurrentDocument();
+        fixture.keys("a", "KEY_RETURN", "b", "KEY_^Z", "KEY_^Z");
+        fixture.run();
+
+        /* Undo the final insertion and the paragraph split. */
+        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.paragraphs.getFirst().words()).containsExactly("a");
+        assertThat(document.cursorParagraph).isZero();
+        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.wordCount).isEqualTo(1);
+
+        /* Redo both changes and check that the restored layout has the current word count. */
+        fixture.keys("KEY_^Y", "KEY_^Y");
+        fixture.run();
+        assertThat(document.paragraphs).hasSize(2);
+        assertThat(document.paragraphs.getLast().words()).containsExactly("b");
+        assertThat(document.cursorParagraph).isEqualTo(1);
+        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.wordCount).isEqualTo(2);
+        assertThat(fixture.processor.getDocumentSet().changed).isTrue();
+    }
+
+    /* Avoid duplicate snapshots and start a new history branch after undo. */
+    @Test
+    public void checkpointIgnoresCursorMovementAndDiscardsRedoOnNewEdit()
+    {
+        var fixture = new Fixture();
+        var document = fixture.processor.getCurrentDocument();
+        var checkpoint = Action.of(UndoAddon.CheckpointAction.class);
+        document.paragraphs.set(0, fixture.paragraph("start"));
+        checkpoint.execute();
+        document.cursorOffset = 1;
+        checkpoint.execute();
+        assertThat(document.undoStack).hasSize(1);
+
+        /* Undo restores the checkpoint cursor and clears all selection coordinates. */
+        Action.of(TypingActions.InsertStringIntoWordAction.class).execute("abc");
+        document.markParagraph = 0;
+        document.markWord = 0;
+        document.markOffset = 1;
+        document.stickySelection = true;
+        assertThat(Action.of(UndoAddon.UndoAction.class).execute()).isSameAs(ActionResult.SUCCEEDED);
+        assertThat(document.cursorOffset).isZero();
+        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(document.markWord).isEqualTo(-1);
+        assertThat(document.markOffset).isEqualTo(-1);
+        assertThat(document.stickySelection).isFalse();
+
+        /* A new checkpoint and edit remove the abandoned redo branch. */
+        checkpoint.execute();
+        Action.of(TypingActions.InsertStringIntoWordAction.class).execute("x");
+        assertThat(Action.of(UndoAddon.RedoAction.class).execute()).isSameAs(ActionResult.FAILED);
+        assertThat(document.paragraphs.getFirst().words()).containsExactly("xstart");
     }
 
     /* Typing replaces an ordinary selection and preserves the preceding word boundary. */
@@ -964,6 +1025,7 @@ public class WordProcessorTest
 
             /* Let actions resolve this fixture's editor. */
             Injector.bindInstance(WordProcessor.class, this);
+            Injector.bindInstance(UndoAddon.Editor.class, this);
         }
 
         @Override

@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder;
 
 import static java.lang.System.err;
 
+import com.cowlark.wordgrinder.addons.undo.UndoAddon;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.nativeinterface.Display;
@@ -11,8 +12,8 @@ import com.cowlark.wordgrinder.nativeinterface.teavm.DisplayImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.ScreenImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.SystemImpl;
 import com.cowlark.wordgrinder.utils.ArgumentParser;
-import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.cowlark.wordgrinder.utils.Injector;
 import com.google.common.collect.ImmutableList;
 import java.io.IOException;
 
@@ -207,7 +208,9 @@ public class Main
             screen.initScreen();
             try
             {
-                Injector.create(WordProcessor.class).run();
+                var editor = Injector.create(WordProcessor.class);
+                Injector.bindInstance(UndoAddon.Editor.class, editor);
+                editor.run();
             } finally
             {
                 screen.deinitScreen();

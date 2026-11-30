@@ -1,7 +1,9 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
-import com.cowlark.wordgrinder.addons.undo.CheckpointAction;
+import com.cowlark.wordgrinder.addons.undo.UndoAddon.CheckpointAction;
+import com.cowlark.wordgrinder.addons.undo.UndoAddon.RedoAction;
+import com.cowlark.wordgrinder.addons.undo.UndoAddon.UndoAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.AboutWordGrinderAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ChangeDocumentAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.MoveWhileSelectedAction;
@@ -31,8 +33,8 @@ import com.cowlark.wordgrinder.app.TypingActions.DeleteWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SetStyleAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.ui.Action;
-import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.Menu.Item;
+import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.VoidAction;
 
 import java.util.ArrayList;
@@ -82,7 +84,10 @@ public class MenuDefinitions
             int index = styles.size() + 1;
             styles.add(Item.builder("SP" + index, style.name() + ": " + style.desc())
                     .setKey(numberedKey(index))
-                    .setAction(() -> Action.of(ChangeParagraphStyleAction.class).execute(style.name()))
+                    .setAction(() -> {
+                        Action.of(CheckpointAction.class).execute();
+                        return Action.of(ChangeParagraphStyleAction.class).execute(style.name());
+                    })
                     .build());
         }
         paragraphStylesMenu.replace("Paragraph Styles", styles);
@@ -310,8 +315,16 @@ public class MenuDefinitions
                         .setAction(Action.of(CheckpointAction.class, DeleteAction.class))
                         .build(),
                 Item.SEPARATOR,
-                Item.builder("Eundo", "Undo").setKey("U").setAccelerator("^Z").setAction(unimplemented("Undo")).build(),
-                Item.builder("Eredo", "Redo").setKey("E").setAccelerator("^Y").setAction(unimplemented("Redo")).build(),
+                Item.builder("Eundo", "Undo")
+                        .setKey("U")
+                        .setAccelerator("^Z")
+                        .setAction(Action.of(UndoAction.class))
+                        .build(),
+                Item.builder("Eredo", "Redo")
+                        .setKey("E")
+                        .setAccelerator("^Y")
+                        .setAction(Action.of(RedoAction.class))
+                        .build(),
                 Item.SEPARATOR,
                 Item.builder("EF", "Find and replace...")
                         .setKey("F")
