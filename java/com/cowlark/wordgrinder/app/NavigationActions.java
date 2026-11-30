@@ -368,12 +368,12 @@ public class NavigationActions
         protected ActionResult gotoX(Document document, int position)
         {
             var paragraph = paragraph(document);
-            var layout = document.wrapParagraph(document.cursorParagraph);
+            var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
             int lineNumber = layout.lineOfWord(document.cursorWord);
             if (lineNumber < 0)
                 return FAILED;
             var line = layout.lines().get(lineNumber);
-            int column = Math.max(0, position - paragraph.getIndentOfLine(lineNumber));
+            int column = Math.max(0, position - layout.getIndentOfLine(lineNumber));
             int index = line.words().size() - 1;
             while (index > 0 && layout.xs().get(line.words().get(index)) > column)
                 index--;
@@ -403,7 +403,7 @@ public class NavigationActions
         {
             if (line < 0)
                 return 0;
-            return paragraph(document).getIndentOfLine(line) + layout.xs().get(document.cursorWord)
+            return layout.getIndentOfLine(line) + layout.xs().get(document.cursorWord)
                     + wordProcessor.screen().getStringWidth(word(document).substring(0, document.cursorOffset));
         }
 
@@ -411,7 +411,7 @@ public class NavigationActions
         protected ActionResult moveLine(boolean forward)
         {
             var document = getCurrentDocument();
-            var layout = document.wrapParagraph(document.cursorParagraph);
+            var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
             int line = layout.lineOfWord(document.cursorWord);
             int x = cursorX(document, layout, line);
             int destination = line + (forward ? 1 : -1);
@@ -451,7 +451,7 @@ public class NavigationActions
             if (paragraph < 0 || paragraph >= document.paragraphs.size() || word < 0)
                 return FAILED;
 
-            var layout = document.wrapParagraph(document.cursorParagraph);
+            var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
             int x = cursorX(document, layout, layout.lineOfWord(document.cursorWord));
             document.cursorParagraph = paragraph;
             document.cursorWord = clamp(paragraph(document).words().size() - 1, 0, word);

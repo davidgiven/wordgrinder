@@ -6,7 +6,6 @@ package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
-import com.cowlark.wordgrinder.document.DocumentStyle;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
@@ -18,7 +17,7 @@ import java.util.Map;
 /** Reads the dotted metadata and paragraph sections of the streamt format. */
 final class StreamtDecoder
 {
-    static DocumentSet read(BufferedReader reader, Map<String, DocumentStyle> styles) throws IOException
+    static DocumentSet read(BufferedReader reader) throws IOException
     {
         /* Separate dotted metadata from the numbered paragraph-text sections. */
         var metadata = new ArrayList<String>();
@@ -94,15 +93,14 @@ final class StreamtDecoder
                 document = new Document();
                 set.documents.set(index - 1, document);
             }
-            readParagraphs(document, section, styles);
+            readParagraphs(document, section);
             DocumentSetLoader.finishDocument(document);
         }
         set.current = set.documents.get(selected - 1);
         return set;
     }
 
-    private static void readParagraphs(Document document, List<String> section,
-            Map<String, DocumentStyle> styles) throws IOException
+    private static void readParagraphs(Document document, List<String> section) throws IOException
     {
         /* Preserve empty words and embedded style bytes in each line. */
         if (!section.isEmpty())
@@ -111,7 +109,7 @@ final class StreamtDecoder
         {
             String[] fields = line.split(" ", -1);
             document.paragraphs.add(DocumentSetLoader.paragraph(
-                    styles, fields[0], List.of(fields).subList(1, fields.length)));
+                    fields[0], List.of(fields).subList(1, fields.length)));
         }
     }
 }

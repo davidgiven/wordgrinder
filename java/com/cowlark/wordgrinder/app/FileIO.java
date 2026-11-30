@@ -68,7 +68,7 @@ public final class FileIO
             DocumentSet loaded;
             try
             {
-                loaded = DocumentSetLoader.load(filename, wordProcessor.getDocumentStyles());
+                loaded = DocumentSetLoader.load(filename);
             }
             catch (IOException e)
             {

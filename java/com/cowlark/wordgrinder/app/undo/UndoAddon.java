@@ -56,7 +56,7 @@ public final class UndoAddon
                 return FAILED;
             }
 
-            wordProcessor.documentHistoryRestored();
+            wordProcessor.textChanged();
             wordProcessor.nonmodalMessage("Undone (" + document.undoStack.size() + " left in undo buffer)");
             return SUCCEEDED;
         }
@@ -83,7 +83,7 @@ public final class UndoAddon
                 return FAILED;
             }
 
-            wordProcessor.documentHistoryRestored();
+            wordProcessor.textChanged();
             wordProcessor.nonmodalMessage("Redone (" + document.redoStack.size() + " left in redo buffer)");
             return SUCCEEDED;
         }

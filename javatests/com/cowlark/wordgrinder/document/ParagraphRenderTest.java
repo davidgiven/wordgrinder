@@ -29,10 +29,10 @@ public class ParagraphRenderTest
         Drawing drawing = new Drawing();
         Paragraph paragraph = drawing.paragraph("P", "界", "a", "😀");
         Paragraph.WrapData layout = paragraph.wrap(6, false);
-        paragraph.renderLine(layout.lines().get(0), 5, 7, false);
+        paragraph.renderLine(layout.lines().get(0), 5, 7, false, 0);
         assertThat(drawing.glyphs).containsExactly(new Glyph(5, 7, '界', 0), new Glyph(8, 7, 'a', 0));
         drawing.glyphs.clear();
-        paragraph.renderLine(layout.lines().get(1), 5, 8, false);
+        paragraph.renderLine(layout.lines().get(1), 5, 8, false, 0);
         assertThat(drawing.glyphs).containsExactly(new Glyph(5, 8, 0x1f600, 0));
         assertThat(drawing.attributes).isEqualTo(0);
     }
@@ -47,7 +47,7 @@ public class ParagraphRenderTest
         List<String> events = new ArrayList<>();
         drawing.events.addEventListener(DrawWordEvent.class, event -> events.add(event.word));
 
-        paragraph.renderMarkedLine(line, 3, 4, 0, new Position(0, 1, 1),
+        paragraph.renderMarkedLine(line, 3, 4, 0, 0, new Position(0, 1, 1),
                 new Position(0, 1, 3));
         assertThat(events).containsExactly("a😀b");
         assertThat(drawing.glyphs)
@@ -65,8 +65,8 @@ public class ParagraphRenderTest
         var start = new Position(0, 0, 1);
         var end = new Position(1, 0, 1);
 
-        first.renderMarkedLine(first.wrap(80, false).lines().get(0), 0, 0, 0, start, end);
-        last.renderMarkedLine(last.wrap(80, false).lines().get(0), 0, 1, 1, start, end);
+        first.renderMarkedLine(first.wrap(80, false).lines().get(0), 0, 0, 0, 0, start, end);
+        last.renderMarkedLine(last.wrap(80, false).lines().get(0), 0, 1, 0, 1, start, end);
         assertThat(drawing.glyphs)
                 .containsExactly(new Glyph(0, 0, 'a', 0), new Glyph(1, 0, 'b', Word.REVERSE),
                 new Glyph(2, 0, 160, Word.REVERSE), new Glyph(3, 0, 'c', Word.REVERSE),
@@ -90,7 +90,8 @@ public class ParagraphRenderTest
             Drawing drawing = new Drawing();
             Paragraph paragraph =
                     drawing.paragraph(styles[i], Word.createStyleByte(Word.REVERSE) + "a");
-            paragraph.renderLine(paragraph.wrap(80, false).lines().get(0), 0, 0, false);
+            paragraph.renderLine(paragraph.wrap(80, false).lines().get(0), 0, 0, false,
+                    DocumentStyle.builder(styles[i], styles[i]).build().cstyle());
             assertThat(drawing.glyphs).containsExactly(new Glyph(0, 0, 'a', expected[i] | Word.REVERSE));
             assertThat(drawing.attributes).isEqualTo(0);
         }
@@ -119,7 +120,7 @@ public class ParagraphRenderTest
                     }
                 });
         Paragraph.WrapData layout = paragraph.wrap(80, false);
-        paragraph.renderLine(layout.lines().get(0), 10, 2, true);
+        paragraph.renderLine(layout.lines().get(0), 10, 2, true, 0);
         assertThat(payloads).containsExactly("a:0:0:true", "b:2:0:false", "c:2:0:true");
         assertThat(drawing.glyphs)
                 .containsExactly(
@@ -137,7 +138,7 @@ public class ParagraphRenderTest
         Drawing drawing = new Drawing();
         drawing.events.addEventListener(DrawWordEvent.class, event -> fail("DrawWord is disabled"));
         Paragraph paragraph = drawing.paragraph("P", "a", "b");
-        paragraph.renderLine(paragraph.wrap(80, false).lines().get(0), 3, 4, false);
+        paragraph.renderLine(paragraph.wrap(80, false).lines().get(0), 3, 4, false, 0);
         assertThat(drawing.glyphs).containsExactly(new Glyph(3, 4, 'a', 0), new Glyph(5, 4, 'b', 0));
     }
 
@@ -150,8 +151,8 @@ public class ParagraphRenderTest
         Paragraph paragraph =
                 drawing.paragraph("P", underlined + "a", underlined + "b", underlined + "c");
         Paragraph.WrapData layout = paragraph.wrap(6, false);
-        paragraph.renderLine(layout.lines().get(0), 0, 0, false);
-        paragraph.renderLine(layout.lines().get(1), 0, 1, false);
+        paragraph.renderLine(layout.lines().get(0), 0, 0, false, 0);
+        paragraph.renderLine(layout.lines().get(1), 0, 1, false, 0);
         assertThat(drawing.glyphs)
                 .containsExactly(
                         new Glyph(0, 0, 'a', Word.UNDERLINE),
@@ -167,9 +168,9 @@ public class ParagraphRenderTest
         Drawing drawing = new Drawing();
         Paragraph paragraph = drawing.paragraph("P", "long");
         Paragraph.Line empty = new Paragraph.Line(0, com.google.common.collect.ImmutableList.of());
-        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> paragraph.renderLine(empty, 0, 0, false));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> paragraph.renderLine(empty, 0, 0, false, 0));
         drawing.events.addEventListener(DrawWordEvent.class, event -> fail("The line is empty"));
-        paragraph.renderLine(paragraph.wrap(2, false).lines().get(0), 0, 0, true);
+        paragraph.renderLine(paragraph.wrap(2, false).lines().get(0), 0, 0, true, 0);
         assertThat(drawing.glyphs).isEmpty();
     }
 
@@ -230,13 +231,11 @@ public class ParagraphRenderTest
         /* Give every paragraph the same renderer and shared listener registrations. */
         Paragraph paragraph(String style, String... words)
         {
-            DocumentStyle documentStyle =
-                    DocumentStyle.builder(style, style).build();
             Injector.bindInstance(Screen.class, screen);
             Injector.bindInstance(Word.class, new Word(display));
             Injector.bindInstance(EventBus.class, events);
             return Paragraph.builder()
-                    .setDocumentStyle(documentStyle)
+                    .setDocumentStyle(style)
                     .setWords(words)
                     .build();
         }

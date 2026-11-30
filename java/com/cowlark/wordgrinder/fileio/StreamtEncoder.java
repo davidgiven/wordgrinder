@@ -52,7 +52,7 @@ final class StreamtEncoder
     {
         for (var paragraph : document.paragraphs)
         {
-            String style = paragraph.style().name();
+            String style = paragraph.style();
             if (style.isEmpty() || style.equals("."))
                 throw new IOException("Invalid paragraph style in streamt: " + style);
             writeToken(writer, style);

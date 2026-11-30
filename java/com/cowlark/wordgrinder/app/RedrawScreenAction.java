@@ -3,6 +3,7 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelGlobalSettings;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
@@ -14,6 +15,7 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.Comparator;
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
@@ -125,6 +127,7 @@ public class RedrawScreenAction implements VoidAction
     private final class DocumentRedraw
     {
         private final Document document;
+        private final Map<String, DocumentStyle> styles;
         private final LookAndFeelGlobalSettings settings;
         private final int height;
         private final int left;
@@ -138,6 +141,7 @@ public class RedrawScreenAction implements VoidAction
         DocumentRedraw(Document document, int height, int margin)
         {
             this.document = document;
+            styles = wordProcessor.getDocumentStyles();
             settings = globalSettings.lookandfeel;
             this.height = height;
             left = margin;
@@ -169,9 +173,9 @@ public class RedrawScreenAction implements VoidAction
 
             /* Work up and down from the middle to find the real cursor position. */
             for (int p = anchor; p < cursorParagraph; p++)
-                cursorY += lineCount(layout(p)) + document.spaceBelow(p);
+                cursorY += lineCount(layout(p)) + document.spaceBelow(p, styles);
             for (int p = anchor; p > cursorParagraph; p--)
-                cursorY -= lineCount(layout(p - 1)) + document.spaceBelow(p - 1);
+                cursorY -= lineCount(layout(p - 1)) + document.spaceBelow(p - 1, styles);
             if (cursorY < min(4, middle) || cursorY >= max(height - 5, middle + 1))
             {
                 anchor = cursorParagraph;
@@ -184,7 +188,7 @@ public class RedrawScreenAction implements VoidAction
 
             /* Position the cursor. */
             Paragraph paragraph = document.paragraphs.get(cursorParagraph);
-            int cursorX = textX + paragraph.getIndentOfLine(cursorLine);
+            int cursorX = textX + cursorLayout.getIndentOfLine(cursorLine);
             if (!paragraph.words().isEmpty())
             {
                 String word = paragraph.words().get(cursorWord);
@@ -207,7 +211,7 @@ public class RedrawScreenAction implements VoidAction
             int y = anchorY;
             for (int p = anchor - 1; p >= 0 && y > 0; p--)
             {
-                int gap = document.spaceBelow(p);
+                int gap = document.spaceBelow(p, styles);
                 clearPaper(y - gap, y - 1);
                 var layout = layout(p);
                 y -= gap + lineCount(layout);
@@ -215,7 +219,7 @@ public class RedrawScreenAction implements VoidAction
             }
             if (y > 0)
             {
-                int gap = document.spaceAbove(0);
+                int gap = document.spaceAbove(0, styles);
                 clearPaper(y - gap, y - 1);
                 if (settings.terminators)
                     drawTopMarker(y - gap - 1);
@@ -228,7 +232,7 @@ public class RedrawScreenAction implements VoidAction
                 var layout = layout(p);
                 drawParagraph(p, layout, y, false);
                 y += lineCount(layout);
-                int gap = document.spaceBelow(p);
+                int gap = document.spaceBelow(p, styles);
                 clearPaper(y, y + gap - 1);
                 y += gap;
             }
@@ -260,7 +264,7 @@ public class RedrawScreenAction implements VoidAction
         /* Wrap paragraphs on demand with the current document width and sentence spacing. */
         private WrapData layout(int paragraph)
         {
-            return document.wrapParagraph(paragraph);
+            return document.wrapParagraph(paragraph, styles);
         }
 
         private static int lineCount(WrapData layout)
@@ -278,17 +282,18 @@ public class RedrawScreenAction implements VoidAction
         private void drawParagraph(int index, WrapData layout, int y, boolean backwards)
         {
             var paragraph = document.paragraphs.get(index);
+            var style = document.styleAt(index, styles);
             int first = max(0, -y);
             int last = min(lineCount(layout), height - y) - 1;
             for (int count = 0; count <= last - first; count++)
             {
                 int line = backwards ? last - count : first + count;
                 int row = y + line;
-                int x = textX + paragraph.getIndentOfLine(line);
+                int x = textX + layout.getIndentOfLine(line);
 
                 /* Clear in the paragraph's style before painting its words. */
                 screen.setNormal();
-                ui.setColour(paragraph.style().name() + "_FG", paragraph.style().name() + "_BG");
+                ui.setColour(style.name() + "_FG", style.name() + "_BG");
                 screen.clearArea(left, row, right, row);
                 int word = 0;
                 if (!layout.lines().isEmpty())
@@ -296,23 +301,22 @@ public class RedrawScreenAction implements VoidAction
                     var wrappedLine = layout.lines().get(line);
                     word = wrappedLine.firstWord();
                     if (start != null && end != null)
-                        paragraph.renderMarkedLine(wrappedLine, x, row, index, start, end);
+                        paragraph.renderMarkedLine(wrappedLine, x, row, style.cstyle(), index, start, end);
                     else
-                        paragraph.renderLine(wrappedLine, x, row, true);
+                        paragraph.renderLine(wrappedLine, x, row, true, style.cstyle());
                 }
                 if (line == 0)
-                    drawMargin(paragraph, index, row);
+                    drawMargin(paragraph, style, index, row);
                 lineIndex[row] = new LinePosition(index, word, textX);
             }
         }
 
         /* Draw the selected margin label and the paragraph's bullet or number. */
-        private void drawMargin(Paragraph paragraph, int index, int y)
+        private void drawMargin(Paragraph paragraph, DocumentStyle style, int index, int y)
         {
-            var style = paragraph.style();
             String label = switch (document.viewMode)
             {
-                case PARAGRAPH_STYLES -> style.name();
+                case PARAGRAPH_STYLES -> paragraph.style();
                 case PARAGRAPH_NUMBERS -> Integer.toString(index + 1);
                 case WORD_COUNTS -> Integer.toString(paragraph.words().size());
                 case HIDDEN -> "";

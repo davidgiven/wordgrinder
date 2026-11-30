@@ -391,13 +391,15 @@ public final class TypingActions
             /* Keep the first paragraph's style and use its next style for the second. */
             int index = document.cursorParagraph;
             int word = document.cursorWord;
-            DocumentStyle style = paragraph.style();
-            if (style.nextStyle() != null)
-                style = wordProcessor.getDocumentStyles().getOrDefault(style.nextStyle(), style);
+            var styles = wordProcessor.getDocumentStyles();
+            var style = document.styleAt(index, styles);
+            String nextStyle = style.nextStyle();
+            if (nextStyle == null || !styles.containsKey(nextStyle))
+                nextStyle = paragraph.style();
             var left = paragraph.sub(0, word);
             var right = paragraph.sub(word);
             Paragraph first = paragraph.withWords(left.isEmpty() ? List.of("") : left);
-            Paragraph second = paragraph.withWords(right.isEmpty() ? List.of("") : right).withStyle(style);
+            Paragraph second = paragraph.withWords(right.isEmpty() ? List.of("") : right).withStyle(nextStyle);
 
             /* Insert the split and move the cursor to the beginning of the second paragraph. */
             document.paragraphs.set(index, first);
@@ -534,7 +536,7 @@ public final class TypingActions
                 last = Math.max(last, document.markParagraph);
             }
             for (int index = first; index <= last; index++)
-                document.paragraphs.set(index, document.paragraphs.get(index).withStyle(replacement));
+                document.paragraphs.set(index, document.paragraphs.get(index).withStyle(replacement.name()));
 
             /* Mark the document set dirty and clear the selection. */
             textChanged();

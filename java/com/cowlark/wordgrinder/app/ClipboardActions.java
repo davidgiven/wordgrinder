@@ -74,7 +74,7 @@ public final class ClipboardActions
             }
 
             /* Copy both formats before clearing the selection. */
-            buffer.renumber();
+            buffer.recountWords();
             try
             {
                 clipboard.copy(buffer);
@@ -130,7 +130,7 @@ public final class ClipboardActions
             Document buffer;
             try
             {
-                buffer = clipboard.read(wordProcessor.getDocumentStyles());
+                buffer = clipboard.read();
             }
             catch (IOException | IllegalArgumentException e)
             {

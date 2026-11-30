@@ -4,7 +4,6 @@
 
 package com.cowlark.wordgrinder.ui;
 
-import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
 
 /**
@@ -12,10 +11,6 @@ import com.cowlark.wordgrinder.document.Paragraph;
  */
 public class WrappedLabelWidget extends Widget<WrappedLabelWidget>
 {
-    /* Label paragraphs have no document indentation or heading attributes. */
-    private static final DocumentStyle STYLE =
-            DocumentStyle.builder("Paragraph", "P").build();
-
     public String value = "";
     public boolean fullStopSpaces;
 
@@ -42,7 +37,7 @@ public class WrappedLabelWidget extends Widget<WrappedLabelWidget>
     {
         return Paragraph
                 .builder()
-                .setDocumentStyle(STYLE)
+                .setDocumentStyle("P")
                 .setText(value)
                 .build();
     }
@@ -61,6 +56,6 @@ public class WrappedLabelWidget extends Widget<WrappedLabelWidget>
         Paragraph paragraph = paragraph();
         Paragraph.WrapData layout = paragraph.wrap(realwidth, fullStopSpaces);
         for (int line = 0; line < layout.lines().size(); line++)
-            paragraph.renderLine(layout.lines().get(line), realx1, realy1 + line, false);
+            paragraph.renderLine(layout.lines().get(line), realx1, realy1 + line, false, 0);
     }
 }

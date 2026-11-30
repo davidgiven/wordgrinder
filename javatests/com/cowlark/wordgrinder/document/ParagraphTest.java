@@ -15,6 +15,7 @@ import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public final class ParagraphTest
@@ -27,15 +28,15 @@ public final class ParagraphTest
         var document = new Document();
         var numbered = DocumentStyle.builder("Numbered", "N").setList(true).setNumbered(true).build();
         var bulleted = DocumentStyle.builder("Bulleted", "B").setList(true).setBullet("*").build();
-        var first = builder.setDocumentStyle(numbered).setWords("one", "two").build();
-        var bullet = builder.setDocumentStyle(bulleted).setWords("three").build();
-        var second = builder.setDocumentStyle(numbered).setWords("four").build();
-        var plain = builder.setDocumentStyle(style(0, null)).setWords("five").build();
-        var restarted = builder.setDocumentStyle(numbered).setWords("six").build();
+        var first = builder.setDocumentStyle(numbered.name()).setWords("one", "two").build();
+        var bullet = builder.setDocumentStyle(bulleted.name()).setWords("three").build();
+        var second = builder.setDocumentStyle(numbered.name()).setWords("four").build();
+        var plain = builder.setDocumentStyle("P").setWords("five").build();
+        var restarted = builder.setDocumentStyle(numbered.name()).setWords("six").build();
         document.paragraphs = List.of(first, bullet, second, plain, restarted);
 
         /* Verify the visible list numbers and the total across all paragraphs. */
-        document.renumber();
+        document.renumber(Map.of(numbered.name(), numbered, bulleted.name(), bulleted));
         assertThat(first.number).isEqualTo(1);
         assertThat(bullet.number).isEqualTo(0);
         assertThat(second.number).isEqualTo(2);
@@ -94,10 +95,10 @@ public final class ParagraphTest
         /* Copy the input while retaining the supplied style. */
         ImmutableList<String> input = ImmutableList.of("one", "two");
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords(input)
                 .build();
-        assertThat(paragraph.style().name()).isEqualTo("P");
+        assertThat(paragraph.style()).isEqualTo("P");
         assertThat(paragraph.words()).containsExactly("one", "two");
 
         /* Iteration yields the immutable snapshot in order. */
@@ -106,7 +107,7 @@ public final class ParagraphTest
             iterated.add(word);
         assertThat(iterated).containsExactly("one", "two");
         assertThat(builder()
-                        .setDocumentStyle(style(0, null))
+                        .setDocumentStyle("P")
                         .setWords("one", "two")
                         .build().words())
                 .isEqualTo(paragraph.words());
@@ -116,7 +117,7 @@ public final class ParagraphTest
     public void reusedBuildersKeepPreviouslyBuiltParagraphsImmutable()
     {
         /* Snapshot mutable input when setting words, including before the first build. */
-        DocumentStyle originalStyle = style(4, 0);
+        String originalStyle = "P";
         List<String> input = new ArrayList<>(List.of("original"));
         Paragraph.Builder builder = builder()
                 .setDocumentStyle(originalStyle)
@@ -127,11 +128,11 @@ public final class ParagraphTest
 
         /* Reconfiguring the builder must not alter a paragraph or its cached layout. */
         Paragraph.WrapData layout = original.wrap(20, false);
-        DocumentStyle replacementStyle = style(1, 2);
+        String replacementStyle = "H1";
         Paragraph replacement =
                 builder.setDocumentStyle(replacementStyle).setWords("replacement").build();
-        assertThat(original.style()).isSameAs(originalStyle);
-        assertThat(replacement.style()).isSameAs(replacementStyle);
+        assertThat(original.style()).isEqualTo(originalStyle);
+        assertThat(replacement.style()).isEqualTo(replacementStyle);
         assertThat(original.words()).containsExactly("original");
         assertThat(replacement.words()).containsExactly("replacement");
         assertThat(original.wrap(20, false)).isSameAs(layout);
@@ -143,7 +144,7 @@ public final class ParagraphTest
         /* Omitted required configuration fails before constructing an incomplete paragraph. */
         Paragraph.Builder builder = builder();
         assertThatExceptionOfType(IllegalStateException.class).isThrownBy(builder::build);
-        assertThat(builder.setDocumentStyle(style(0, null)).build().words()).isEmpty();
+        assertThat(builder.setDocumentStyle("P").build().words()).isEmpty();
     }
 
     @Test
@@ -151,7 +152,7 @@ public final class ParagraphTest
     {
         /* Only the four Lua separators split words; Unicode and embedded styles survive. */
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setText(" \t\u0018Héllo\n😀\r\nworld\u00a0joined\tform\ffeed  ")
                 .build();
         assertThat(paragraph.words()).containsExactly("\u0018Héllo", "😀", "world\u00a0joined", "form\ffeed");
@@ -162,7 +163,7 @@ public final class ParagraphTest
     {
         /* Text and word setters replace the same snapshot, with the last setter taking effect. */
         Paragraph.Builder builder = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords("original");
         Paragraph original = builder.build();
         assertThat(builder.setText("one two").build().words()).containsExactly("one", "two");
@@ -179,11 +180,11 @@ public final class ParagraphTest
     {
         /* Copying retains the immutable content and style. */
         Paragraph original = builder()
-                .setDocumentStyle(style(4, 7))
+                .setDocumentStyle("P")
                 .setWords("first", "second")
                 .build();
         Paragraph copy = original.copy();
-        assertThat(copy.style()).isSameAs(original.style());
+        assertThat(copy.style()).isEqualTo(original.style());
         assertThat(copy.words()).isEqualTo(original.words());
         assertThat(copy.number).isEqualTo(0);
 
@@ -191,7 +192,7 @@ public final class ParagraphTest
         assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> copy.words().set(0, "changed"));
         assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> original.words().add("changed"));
         assertThat(original.words().get(0)).isEqualTo("first");
-        assertThat(original.style().indent()).isEqualTo(4);
+        assertThat(original.style()).isEqualTo("P");
     }
 
     @Test
@@ -200,7 +201,7 @@ public final class ParagraphTest
         /* Mutating the varargs array must not change the snapshot. */
         String[] input = {"first", "second"};
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords(input)
                 .build();
         input[0] = "changed";
@@ -219,13 +220,13 @@ public final class ParagraphTest
     {
         /* Fail on invalid indices rather than silently truncating at the start. */
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords("word")
                 .build();
         assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph.sub(-1));
         assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph.sub(2));
         assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph.sub(0, -1));
-        assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph.getIndentOfLine(-1));
+        assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph.wrap(80, false).getIndentOfLine(-1));
     }
 
     @Test
@@ -233,12 +234,12 @@ public final class ParagraphTest
     {
         /* Joining words preserves Unicode and removes only the word control codes. */
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords("\u0018Héllo", "😀\u0010world")
                 .build();
         assertThat(paragraph.toString()).isEqualTo("Héllo 😀world");
         assertThat(builder()
-                        .setDocumentStyle(style(0, null))
+                        .setDocumentStyle("P")
                         .build()
                         .toString())
                 .isEqualTo("");
@@ -247,36 +248,17 @@ public final class ParagraphTest
     @Test
     public void indentationUsesFirstLineOverrideThenOrdinaryIndentThenZero()
     {
-        /* A zero first-line override is present, rather than a missing value. */
-        DocumentStyle style = style(4, 0);
-        Paragraph paragraph = builder()
-                .setDocumentStyle(style)
-                .build();
-        assertThat(paragraph.style()).isSameAs(style);
-        assertThat(paragraph.getIndentOfLine(0)).isEqualTo(0);
-        assertThat(paragraph.getIndentOfLine(1)).isEqualTo(4);
-        assertThat(builder()
-                        .setDocumentStyle(style(4, 7))
-                        .build()
-                        .getIndentOfLine(0))
-                .isEqualTo(7);
+        /* Resolve indentation from the current style definition for the same paragraph. */
+        var document = new Document();
+        var zeroOverride = document.wrapParagraph(0, Map.of("P", style(4, 0)));
+        assertThat(zeroOverride.getIndentOfLine(0)).isZero();
+        assertThat(zeroOverride.getIndentOfLine(1)).isEqualTo(4);
 
         /* Missing indentation values fall back in the same order as Lua. */
-        assertThat(builder()
-                        .setDocumentStyle(style(4, null))
-                        .build()
-                        .getIndentOfLine(0))
-                .isEqualTo(4);
-        assertThat(builder()
-                        .setDocumentStyle(style(0, null))
-                        .build()
-                        .getIndentOfLine(0))
-                .isEqualTo(0);
-        assertThat(builder()
-                        .setDocumentStyle(style(0, 7))
-                        .build()
-                        .getIndentOfLine(2))
-                .isEqualTo(0);
+        assertThat(document.wrapParagraph(0, Map.of("P", style(4, 7))).getIndentOfLine(0)).isEqualTo(7);
+        assertThat(document.wrapParagraph(0, Map.of("P", style(4, null))).getIndentOfLine(0)).isEqualTo(4);
+        assertThat(document.wrapParagraph(0, Map.of("P", style(0, null))).getIndentOfLine(0)).isZero();
+        assertThat(document.wrapParagraph(0, Map.of("P", style(0, 7))).getIndentOfLine(2)).isZero();
     }
 
     /* Preserve all three wrapping fixtures from tests/line-wrapping.lua with zero-based indices. */
@@ -285,7 +267,7 @@ public final class ParagraphTest
     {
         String[] words = "The quick brown fox jumps over the lazy dog.".split(" ");
         Paragraph.WrapData ordinary = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords(words)
                 .build()
                 .wrap(20, false);
@@ -297,18 +279,18 @@ public final class ParagraphTest
         /* Ordinary indentation affects every line, while the first-line override affects only
         one. */
         Paragraph.WrapData indented = builder()
-                .setDocumentStyle(style(4, null))
+                .setDocumentStyle("P")
                 .setWords(words)
                 .build()
-                .wrap(20, false);
+                .wrap(20, false, 4, 4);
         assertThat(indented.lines().stream().map(Paragraph.Line::words).toList())
                 .isEqualTo(List.of(List.of(0, 1), List.of(2, 3), List.of(4, 5, 6), List.of(7, 8)));
         assertThat(indented.xs()).containsExactly(0, 4, 0, 6, 0, 6, 11, 0, 5);
         Paragraph.WrapData firstIndent = builder()
-                .setDocumentStyle(style(0, 15))
+                .setDocumentStyle("P")
                 .setWords(words)
                 .build()
-                .wrap(20, false);
+                .wrap(20, false, 15, 0);
         assertThat(firstIndent.lines().stream().map(Paragraph.Line::words).toList())
                 .isEqualTo(List.of(List.of(0), List.of(1, 2, 3), List.of(4, 5, 6), List.of(7, 8)));
         assertThat(firstIndent.xs()).containsExactly(0, 0, 6, 12, 0, 6, 11, 0, 5);
@@ -319,7 +301,7 @@ public final class ParagraphTest
     public void cachesBothWidthAndFullStopSpacing()
     {
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords("Hi.", "there", "friend")
                 .build();
         Paragraph.WrapData single = paragraph.wrap(11, false);
@@ -344,7 +326,7 @@ public final class ParagraphTest
     public void preservesExactFitAndOversizedFirstWordBehaviour()
     {
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords("abc")
                 .build();
         Paragraph.WrapData exact = paragraph.wrap(4, false);
@@ -362,7 +344,7 @@ public final class ParagraphTest
     public void wrapsUsingTerminalCellWidths()
     {
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords("\u0018界", "e\u0301", "😀")
                 .build();
         Paragraph.WrapData wrapped = paragraph.wrap(6, false);
@@ -376,12 +358,12 @@ public final class ParagraphTest
     public void retainsLuaSentenceMarkersAndRawFullStopDetection()
     {
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords("Hello", "world", "Stop.", "Next", "é", "tail", "")
                 .build();
         assertThat(paragraph.wrap(80, false).sentences()).isEqualTo(Set.of(0, 3, 5, 6));
         Paragraph styled = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords("One.\u0010", "two", "three")
                 .build();
         assertThat(styled.wrap(80, true).sentences()).isEqualTo(Set.of(0, 1, 2));
@@ -393,14 +375,14 @@ public final class ParagraphTest
     public void handlesEmptyParagraphsAndKeepsLayoutsImmutable()
     {
         Paragraph.WrapData empty = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .build()
                 .wrap(20, false);
         assertThat(empty.lines()).isEmpty();
         assertThat(empty.xs()).isEmpty();
         assertThat(empty.sentences()).isEqualTo(Set.of());
         Paragraph paragraph = builder()
-                .setDocumentStyle(style(0, null))
+                .setDocumentStyle("P")
                 .setWords("")
                 .build();
         Paragraph.WrapData oneWord = paragraph.wrap(20, false);

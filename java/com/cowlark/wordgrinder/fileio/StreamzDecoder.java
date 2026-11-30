@@ -5,13 +5,11 @@
 package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.DocumentSet;
-import com.cowlark.wordgrinder.document.DocumentStyle;
 import java.io.BufferedInputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.zip.InflaterInputStream;
 import org.jspecify.annotations.Nullable;
 
@@ -42,12 +40,12 @@ final class StreamzDecoder extends LegacyStreamDecoder
         this.input = input;
     }
 
-    static DocumentSet read(InputStream input, Map<String, DocumentStyle> styles) throws IOException
+    static DocumentSet read(InputStream input) throws IOException
     {
         /* Decode and check the compressed stream before translating its object graph. */
         try (var payload = new BufferedInputStream(new InflaterInputStream(input)))
         {
-            return new StreamzDecoder(payload).readDocumentSet(styles);
+            return new StreamzDecoder(payload).readDocumentSet();
         }
     }
 

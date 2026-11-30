@@ -220,7 +220,7 @@ public final class ApplicationActions
 
             /* Select, renumber and resize the requested document before repainting. */
             set.current = next;
-            next.renumber();
+            next.renumber(wordProcessor.getDocumentStyles());
             Action.of(WordProcessor.ResizeScreenAction.class).execute();
             wordProcessor.queueRedraw();
             return SUCCEEDED;

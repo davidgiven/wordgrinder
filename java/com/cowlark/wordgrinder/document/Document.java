@@ -4,6 +4,7 @@ import com.cowlark.wordgrinder.fileio.Dumpable;
 import com.cowlark.wordgrinder.fileio.DumpableValue;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** The stored and transient state of a document. Position fields use zero-based indices. */
 public class Document
@@ -58,7 +59,7 @@ public class Document
     public Document()
     {
         paragraphs.add(Paragraph.builder()
-                .setDocumentStyle(DEFAULT_STYLE)
+                .setDocumentStyle(DEFAULT_STYLE.name())
                 .setWords("")
                 .build());
     }
@@ -76,28 +77,52 @@ public class Document
         this.fullStopSpaces = fullStopSpaces;
     }
 
-    /** Wraps a paragraph using the current document layout. */
-    public Paragraph.WrapData wrapParagraph(int paragraph)
+    /** Resolves a paragraph's style, using plain text for an unrecognised name. */
+    public DocumentStyle styleAt(int paragraph, Map<String, DocumentStyle> styles)
     {
-        return paragraphs.get(paragraph).wrap(wrapWidth, fullStopSpaces);
+        return resolveStyle(paragraphs.get(paragraph), styles);
+    }
+
+    /* Preserve the saved style name even when the editor has no definition for it. */
+    private static DocumentStyle resolveStyle(Paragraph paragraph, Map<String, DocumentStyle> styles)
+    {
+        var style = styles.get(paragraph.style());
+        return style != null ? style : styles.getOrDefault(DEFAULT_STYLE.name(), DEFAULT_STYLE);
+    }
+
+    /** Wraps a paragraph using the current document layout. */
+    public Paragraph.WrapData wrapParagraph(int paragraph, Map<String, DocumentStyle> styles)
+    {
+        var style = styleAt(paragraph, styles);
+        int firstIndent = style.firstIndent() == null ? style.indent() : style.firstIndent();
+        return paragraphs.get(paragraph).wrap(wrapWidth, fullStopSpaces, firstIndent, style.indent());
     }
 
     /** Calculates the space above this paragraph. */
-    public int spaceAbove(int paragraph)
+    public int spaceAbove(int paragraph, Map<String, DocumentStyle> styles)
     {
-        int belowPrevious = paragraph > 0 ? paragraphs.get(paragraph - 1).style().below() : 0;
-        return Math.max(paragraphs.get(paragraph).style().above(), belowPrevious);
+        int belowPrevious = paragraph > 0 ? styleAt(paragraph - 1, styles).below() : 0;
+        return Math.max(styleAt(paragraph, styles).above(), belowPrevious);
     }
 
     /** Calculates the space below this paragraph. */
-    public int spaceBelow(int paragraph)
+    public int spaceBelow(int paragraph, Map<String, DocumentStyle> styles)
     {
-        int aboveNext = paragraph + 1 < paragraphs.size() ? paragraphs.get(paragraph + 1).style().above() : 0;
-        return Math.max(paragraphs.get(paragraph).style().below(), aboveNext);
+        int aboveNext = paragraph + 1 < paragraphs.size() ? styleAt(paragraph + 1, styles).above() : 0;
+        return Math.max(styleAt(paragraph, styles).below(), aboveNext);
+    }
+
+    /** Recounts words without requiring the editor's style definitions. */
+    public void recountWords()
+    {
+        int count = 0;
+        for (Paragraph paragraph : paragraphs)
+            count += paragraph.words().size();
+        wordCount = count;
     }
 
     /** Updates the word count and assigns numbers to numbered list paragraphs. */
-    public void renumber()
+    public void renumber(Map<String, DocumentStyle> styles)
     {
         /* Count every stored word and restart numbering after a non-list paragraph. */
         int count = 0;
@@ -105,7 +130,7 @@ public class Document
         for (Paragraph paragraph : paragraphs)
         {
             count += paragraph.words().size();
-            DocumentStyle style = paragraph.style();
+            DocumentStyle style = resolveStyle(paragraph, styles);
             if (style.numbered())
                 paragraph.number = nextNumber++;
             else if (!style.list())

@@ -16,7 +16,6 @@ import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.document.DocumentSet;
-import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
@@ -81,7 +80,7 @@ public class WordProcessorTest
         assertThat(set.current).isSameAs(set.documents.get(1));
         assertThat(set.documentIndex.get("Second")).isSameAs(set.current);
         assertThat(set.documents.getFirst().paragraphs.getFirst().words()).containsExactly("First", "", "heading");
-        assertThat(set.documents.getFirst().paragraphs.getFirst().style().name()).isEqualTo("H1");
+        assertThat(set.documents.getFirst().paragraphs.getFirst().style()).isEqualTo("H1");
         assertThat(set.current.cursorOffset).isEqualTo(3);
         assertThat(set.current.markOffset).isEqualTo(1);
         assertThat(set.menu.accelerators).isEqualTo(Map.of("F1", "^O", "^O", "F1"));
@@ -237,7 +236,7 @@ public class WordProcessorTest
         });
         fixture.bus.addEventListener(DocumentLoadedEvent.class, event -> {
             assertThat(selected.wrapWidth).isEqualTo(70);
-            assertThat(selected.paragraphs.getFirst().getIndentOfLine(0)).isEqualTo(4);
+            assertThat(selected.wrapParagraph(0, processor.getDocumentStyles()).getIndentOfLine(0)).isEqualTo(4);
             events.add("loaded");
         });
         fixture.bus.addEventListener(RedrawEvent.class, event -> events.add("redraw"));
@@ -273,17 +272,16 @@ public class WordProcessorTest
     public void splitsParagraphIntoItsNextStyle()
     {
         Fixture fixture = new Fixture();
-        var styles = fixture.processor.getDocumentStyles();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("heading", "body").withStyle(styles.get("H1")));
+        document.paragraphs.set(0, fixture.paragraph("heading", "body").withStyle("H1"));
         document.cursorWord = 1;
 
         assertThat(Action.of(TypingActions.SplitCurrentParagraphAction.class).execute())
                 .isSameAs(ActionResult.SUCCEEDED);
         assertThat(document.paragraphs.getFirst().words()).containsExactly("heading");
-        assertThat(document.paragraphs.getFirst().style()).isSameAs(styles.get("H1"));
+        assertThat(document.paragraphs.getFirst().style()).isEqualTo("H1");
         assertThat(document.paragraphs.getLast().words()).containsExactly("body");
-        assertThat(document.paragraphs.getLast().style()).isSameAs(styles.get("P"));
+        assertThat(document.paragraphs.getLast().style()).isEqualTo("P");
         assertThat(document.cursorParagraph).isEqualTo(1);
         assertThat(document.cursorWord).isEqualTo(0);
         assertThat(document.cursorOffset).isEqualTo(0);
@@ -307,7 +305,7 @@ public class WordProcessorTest
         assertThat(fixture.processor.dialogues.getFirst()).startsWith("Unknown paragraph style");
         assertThat(document.markParagraph).isEqualTo(1);
         assertThat(action.execute("LN")).isSameAs(ActionResult.SUCCEEDED);
-        assertThat(document.paragraphs.stream().map(paragraph -> paragraph.style().name()).toList())
+        assertThat(document.paragraphs.stream().map(paragraph -> paragraph.style()).toList())
                 .containsExactly("LN", "LN", "P");
         assertThat(document.paragraphs.get(0).number).isEqualTo(1);
         assertThat(document.paragraphs.get(1).number).isEqualTo(2);
@@ -329,15 +327,18 @@ public class WordProcessorTest
 
         /* Change the layout setting and verify that the already open document uses it. */
         var document = processor.getCurrentDocument();
-        assertThat(document.spaceAbove(0)).isEqualTo(1);
+        var paragraph = document.paragraphs.getFirst();
+        var layout = document.wrapParagraph(0, processor.getDocumentStyles());
+        assertThat(layout.getIndentOfLine(0)).isZero();
+        assertThat(document.spaceAbove(0, processor.getDocumentStyles())).isEqualTo(1);
         fixture.settings.lookandfeel.denseparagraphs = true;
         processor.updateDocumentStyles();
-        var paragraph = document.paragraphs.getFirst();
-        assertThat(paragraph.style()).isEqualTo(processor.getDocumentStyles().get("P"));
+        assertThat(document.paragraphs.getFirst()).isSameAs(paragraph);
+        assertThat(paragraph.style()).isEqualTo("P");
         assertThat(paragraph.words()).containsExactly("");
-        assertThat(document.spaceAbove(0)).isEqualTo(0);
-        assertThat(document.spaceBelow(0)).isEqualTo(0);
-        assertThat(paragraph.getIndentOfLine(0)).isEqualTo(4);
+        assertThat(document.spaceAbove(0, processor.getDocumentStyles())).isEqualTo(0);
+        assertThat(document.spaceBelow(0, processor.getDocumentStyles())).isEqualTo(0);
+        assertThat(document.wrapParagraph(0, processor.getDocumentStyles()).getIndentOfLine(0)).isEqualTo(4);
     }
 
     /* Whitespace separates inserted words while the surrounding text stays in place. */
@@ -424,7 +425,7 @@ public class WordProcessorTest
         var fixture = new Fixture();
         var document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
-        var secondStyle = fixture.processor.getDocumentStyles().get("H1");
+        String secondStyle = "H1";
         document.paragraphs.set(0, fixture.paragraph("before", bold + "a😀", "middle"));
         document.paragraphs.add(fixture.paragraph("xyz", "after").withStyle(secondStyle));
         document.cursorWord = 1;
@@ -727,7 +728,9 @@ public class WordProcessorTest
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs = List.of(fixture.paragraph("ab"), fixture.paragraph("cd"));
+        /* Use a style with no inter-paragraph spacing to test adjacent screen rows. */
+        document.paragraphs = List.of(fixture.paragraph("ab").withStyle("PRE"),
+                fixture.paragraph("cd").withStyle("PRE"));
         fixture.settings.lookandfeel.scrollmode = "Jump";
         fixture.settings.lookandfeel.terminators = true;
         document.redrawParagraph = 0;
@@ -741,13 +744,13 @@ public class WordProcessorTest
         /* Keep the anchor while the cursor is visible, and draw the selection between them. */
         Action.of(RedrawScreenAction.class).execute();
         assertThat(document.redrawParagraph).isEqualTo(0);
-        assertThat(fixture.cursor).isEqualTo(new ScreenWrite(2, 12, ""));
+        assertThat(fixture.cursor).isEqualTo(new ScreenWrite(6, 12, ""));
         assertThat(fixture.processor.getPositionOfLine(11)).isEqualTo(new RedrawScreenAction.LinePosition(0, 0, 1));
         assertThat(fixture.processor.getPositionOfLine(12)).isEqualTo(new RedrawScreenAction.LinePosition(1, 0, 1));
         assertThat(document.topParagraph).isEqualTo(0);
         assertThat(document.bottomParagraph).isEqualTo(1);
         assertThat(fixture.reversedGlyphs)
-                .containsExactly(new ScreenWrite(2, 11, "b"), new ScreenWrite(1, 12, "c"));
+                .containsExactly(new ScreenWrite(6, 11, "b"), new ScreenWrite(5, 12, "c"));
         assertThat(fixture.writes).contains(new ScreenWrite(1, 10, "-".repeat(78)));
         assertThat(fixture.writes).contains(new ScreenWrite(1, 13, "-".repeat(78)));
 
@@ -1305,7 +1308,7 @@ public class WordProcessorTest
         Paragraph paragraph(String... words)
         {
             return Paragraph.builder()
-                    .setDocumentStyle(DocumentStyle.builder("Paragraph", "P").build())
+                    .setDocumentStyle("P")
                     .setWords(words)
                     .build();
         }

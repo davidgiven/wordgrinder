@@ -5,11 +5,9 @@
 package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.DocumentSet;
-import com.cowlark.wordgrinder.document.DocumentStyle;
 import java.io.BufferedReader;
 import java.io.EOFException;
 import java.io.IOException;
-import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /** Reads the line-based tokens of the original document-set stream. */
@@ -23,9 +21,9 @@ final class StreamDecoder extends LegacyStreamDecoder
         this.input = input;
     }
 
-    static DocumentSet read(BufferedReader input, Map<String, DocumentStyle> styles) throws IOException
+    static DocumentSet read(BufferedReader input) throws IOException
     {
-        return new StreamDecoder(input).readDocumentSet(styles);
+        return new StreamDecoder(input).readDocumentSet();
     }
 
     /* A decimal token references an existing cache slot; the other tokens are tags. */

@@ -26,7 +26,7 @@ public final class Paragraph implements Iterable<String>
 {
     /* Paragraph content and style remain fixed after construction. */
     private ImmutableList<String> words;
-    private DocumentStyle style;
+    private String style;
 
     /* Cache the list number assigned by the document. */
     public int number;
@@ -49,7 +49,7 @@ public final class Paragraph implements Iterable<String>
     }
 
     /* Initialise the paragraph's immutable content before returning it to the caller. */
-    private void setContent(DocumentStyle style, ImmutableList<String> words)
+    private void setContent(String style, ImmutableList<String> words)
     {
         this.style = style;
         this.words = words;
@@ -67,8 +67,8 @@ public final class Paragraph implements Iterable<String>
         return words;
     }
 
-    /** Returns the paragraph style. */
-    public DocumentStyle style()
+    /** Returns the paragraph style name. */
+    public String style()
     {
         return style;
     }
@@ -102,30 +102,12 @@ public final class Paragraph implements Iterable<String>
     }
 
     /** Changes the style while retaining the words and invalidating the cached layout. */
-    public Paragraph withStyle(DocumentStyle replacement)
+    public Paragraph withStyle(String replacement)
     {
         Paragraph paragraph = new Paragraph(screen, wordRenderer, eventBus);
         paragraph.setContent(replacement, words);
         paragraph.number = number;
         return paragraph;
-    }
-
-    /**
-     * Returns the indentation in character cells for a zero-based line index.
-     * Uses this paragraph's style: its first-line override for line zero, then its
-     * ordinary indent.
-     *
-     * @throws IndexOutOfBoundsException if the line index is negative
-     */
-    public int getIndentOfLine(int line)
-    {
-        /* Reject indices which cannot identify a paragraph line. */
-        if (line < 0)
-            throw new IndexOutOfBoundsException("Negative line index: " + line);
-
-        /* An explicit first-line indent of zero overrides the ordinary indent too. */
-        Integer firstIndent = style.firstIndent();
-        return line == 0 && firstIndent != null ? firstIndent : style.indent();
     }
 
     /**
@@ -136,9 +118,16 @@ public final class Paragraph implements Iterable<String>
      */
     public WrapData wrap(int width, boolean fullStopSpaces)
     {
-        /* Both layout inputs participate in the cache, since either can change line breaks. */
+        return wrap(width, fullStopSpaces, 0, 0);
+    }
+
+    /** Wraps the paragraph with indentation resolved by the caller. */
+    public WrapData wrap(int width, boolean fullStopSpaces, int firstIndent, int indent)
+    {
+        /* All layout inputs participate in the cache because they can change line breaks. */
         if (wrapData != null && wrapData.wrapWidth() == width &&
-                wrapData.fullStopSpaces() == fullStopSpaces)
+                wrapData.fullStopSpaces() == fullStopSpaces &&
+                wrapData.firstIndent() == firstIndent && wrapData.indent() == indent)
             return wrapData;
 
         /* Match Lua's raw-word sentence heuristic, including its final-word marker. */
@@ -167,7 +156,7 @@ public final class Paragraph implements Iterable<String>
         ImmutableList.Builder<Integer> xs = ImmutableList.builder();
         ImmutableList.Builder<Integer> lineWords = ImmutableList.builder();
         int firstWord = 0;
-        int availableWidth = width - getIndentOfLine(0);
+        int availableWidth = width - firstIndent;
         int x = 0;
         boolean firstLine = true;
         boolean lineHasWords = false;
@@ -186,7 +175,7 @@ public final class Paragraph implements Iterable<String>
                 lines.add(new Line(firstWord, lineWords.build()));
                 if (firstLine)
                 {
-                    availableWidth += getIndentOfLine(0) - getIndentOfLine(1);
+                    availableWidth += firstIndent - indent;
                     firstLine = false;
                 }
                 firstWord = wn;
@@ -203,7 +192,7 @@ public final class Paragraph implements Iterable<String>
         if (lineHasWords)
             lines.add(new Line(firstWord, lineWords.build()));
         wrapData =
-                new WrapData(width, fullStopSpaces, sentences.build(), lines.build(), xs.build());
+                new WrapData(width, fullStopSpaces, firstIndent, indent, sentences.build(), lines.build(), xs.build());
         return wrapData;
     }
 
@@ -213,28 +202,27 @@ public final class Paragraph implements Iterable<String>
      * When enabled, DrawWord listeners may change the rendered word and its styles;
      * cached word positions and the paragraph's immutable content remain unchanged.
      */
-    public void renderLine(Line line, int x, int y, boolean fireDrawWord)
+    public void renderLine(Line line, int x, int y, boolean fireDrawWord, int currentStyle)
     {
-        renderLine(line, x, y, fireDrawWord, 0, null, null);
+        renderLine(line, x, y, fireDrawWord, currentStyle, 0, null, null);
     }
 
     /**
      * Draws a wrapped line with the selection from start (inclusive) to end (exclusive).
      * Supply the endpoints in document order. As in Lua, each word fires DrawWord.
      */
-    public void renderMarkedLine(Line line, int x, int y, int paragraph, Position start, Position end)
+    public void renderMarkedLine(Line line, int x, int y, int currentStyle, int paragraph, Position start, Position end)
     {
-        renderLine(line, x, y, true, paragraph, start, end);
+        renderLine(line, x, y, true, currentStyle, paragraph, start, end);
     }
 
-    private void renderLine(Line line, int x, int y, boolean fireDrawWord, int paragraph,
+    private void renderLine(Line line, int x, int y, boolean fireDrawWord, int currentStyle, int paragraph,
             @Nullable Position start, @Nullable Position end)
     {
         /* Rendering requires the cached positions and sentence markers from wrapping. */
         WrapData layout = wrapData;
         if (layout == null)
             throw new IllegalStateException("Wrap the paragraph before rendering it");
-        int currentStyle = style.cstyle();
         int oldStyle = 0;
 
         /* Use paragraph-relative word indices even when rendering a later wrapped line. */
@@ -338,7 +326,7 @@ public final class Paragraph implements Iterable<String>
     public static final class Builder
     {
         /* Resolve collaborators from the injector; require a style before building. */
-        private @Nullable DocumentStyle documentStyle;
+        private @Nullable String documentStyle;
         private ImmutableList<String> words = ImmutableList.of();
 
         private Builder()
@@ -346,9 +334,9 @@ public final class Paragraph implements Iterable<String>
         }
 
         /**
-         * Sets the paragraph's document style.
+         * Sets the paragraph's document style name.
          */
-        public Builder setDocumentStyle(DocumentStyle documentStyle)
+        public Builder setDocumentStyle(String documentStyle)
         {
             this.documentStyle = documentStyle;
             return this;
@@ -424,9 +412,18 @@ public final class Paragraph implements Iterable<String>
      * Cached layout data. Sentence markers identify the initial word, words following a raw
      * non-alphabetic ending, and the final word. Empty paragraphs have no markers or lines.
      */
-    public record WrapData(int wrapWidth, boolean fullStopSpaces, ImmutableSet<Integer> sentences,
+    public record WrapData(int wrapWidth, boolean fullStopSpaces, int firstIndent, int indent,
+                           ImmutableSet<Integer> sentences,
                            ImmutableList<Line> lines, ImmutableList<Integer> xs)
     {
+        /** Returns the indentation in character cells for a zero-based line index. */
+        public int getIndentOfLine(int line)
+        {
+            if (line < 0)
+                throw new IndexOutOfBoundsException("Negative line index: " + line);
+            return line == 0 ? firstIndent : indent;
+        }
+
         /** Returns the zero-based line containing a word, or -1 if it is absent. */
         public int lineOfWord(int word)
         {

@@ -7,7 +7,6 @@ package com.cowlark.wordgrinder.fileio;
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
-import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
@@ -17,7 +16,6 @@ import java.io.InputStreamReader;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 
 /** Dispatches document-set files to the decoder for their header. */
 public final class DocumentSetLoader
@@ -25,7 +23,7 @@ public final class DocumentSetLoader
     private static final String MAGIC = "WordGrinder dumpfile v1: this is not a text file!";
     private static final String ZMAGIC = "WordGrinder dumpfile v2: this is not a text file!";
 
-    public static DocumentSet load(String filename, Map<String, DocumentStyle> styles) throws IOException
+    public static DocumentSet load(String filename) throws IOException
     {
         /* Read only the ASCII header so compressed payload bytes reach the decoder intact. */
         try (var input = new BufferedInputStream(new FileInputStream(filename)))
@@ -33,13 +31,11 @@ public final class DocumentSetLoader
             String header = readHeader(input);
             DocumentSet set;
             if (ZMAGIC.equals(header))
-                set = StreamzDecoder.read(input, styles);
+                set = StreamzDecoder.read(input);
             else if (TMagic.TMAGIC.equals(header))
-                set = StreamtDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)),
-                        styles);
+                set = StreamtDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)));
             else if (MAGIC.equals(header))
-                set = StreamDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)),
-                        styles);
+                set = StreamDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)));
             else
                 throw new IOException("'" + filename + "' is not a valid WordGrinder file.");
 
@@ -81,18 +77,14 @@ public final class DocumentSetLoader
             throw new IOException("Invalid document format version.");
     }
 
-    /* Resolve saved styles through the current registry and keep empty paragraphs editable. */
-    static Paragraph paragraph(Map<String, DocumentStyle> styles, String name, List<String> words)
-            throws IOException
+    /* Retain the saved style name and keep empty paragraphs editable. */
+    static Paragraph paragraph(String name, List<String> words)
     {
-        DocumentStyle style = styles.get(name);
-        if (style == null)
-            throw new IOException("Unknown paragraph style: " + name);
-        return Paragraph.builder().setDocumentStyle(style)
+        return Paragraph.builder().setDocumentStyle(name)
                 .setWords(words.isEmpty() ? List.of("") : words).build();
     }
 
-    /* Restore the editor's coordinates and rebuild paragraph numbering. */
+    /* Restore the editor's coordinates and recount its words. */
     static void finishDocument(Document document) throws IOException
     {
         /* Lua indexes UTF-8 bytes, while the editor indexes UTF-16 code units. */
@@ -100,7 +92,7 @@ public final class DocumentSetLoader
                 document.cursorOffset);
         if (document.markParagraph >= 0)
             document.markOffset = utf16Offset(document, document.markParagraph, document.markWord, document.markOffset);
-        document.renumber();
+        document.recountWords();
     }
 
     /**

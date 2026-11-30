@@ -6,7 +6,6 @@ package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
-import com.cowlark.wordgrinder.document.DocumentStyle;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -33,12 +32,12 @@ abstract class LegacyStreamDecoder
     abstract boolean hasTrailingData() throws IOException;
 
     /* Decode and check the complete stream before translating its object graph. */
-    final DocumentSet readDocumentSet(Map<String, DocumentStyle> styles) throws IOException
+    final DocumentSet readDocumentSet() throws IOException
     {
         Table root = table(readValue(0), TableKind.DOCUMENT_SET);
         if (hasTrailingData())
             throw new IOException("Unexpected data after the legacy document set.");
-        return toDocumentSet(root, styles);
+        return toDocumentSet(root);
     }
 
     /* Bound the recursion for damaged files. */
@@ -91,7 +90,7 @@ abstract class LegacyStreamDecoder
         return cache.get(index - 1);
     }
 
-    private static DocumentSet toDocumentSet(Table root, Map<String, DocumentStyle> styles) throws IOException
+    private static DocumentSet toDocumentSet(Table root) throws IOException
     {
         /* Restore set preferences, including search text saved as a list in older files. */
         var set = new DocumentSet();
@@ -121,7 +120,7 @@ abstract class LegacyStreamDecoder
         for (int index = 1; documents.get(index) != null; index++)
         {
             Table saved = table(documents.get(index), TableKind.DOCUMENT);
-            Document document = toDocument(saved, styles);
+            Document document = toDocument(saved);
             set.documents.add(document);
             if (document.name != null)
                 set.documentIndex.put(document.name, document);
@@ -131,11 +130,11 @@ abstract class LegacyStreamDecoder
         if (!set.documents.contains(set.current))
             throw new IOException("Invalid current document reference.");
         if (root.get("clipboard") != null)
-            set.clipboard = toDocument(table(root.get("clipboard"), TableKind.DOCUMENT), styles);
+            set.clipboard = toDocument(table(root.get("clipboard"), TableKind.DOCUMENT));
         return set;
     }
 
-    private static Document toDocument(Table saved, Map<String, DocumentStyle> styles) throws IOException
+    private static Document toDocument(Table saved) throws IOException
     {
         /* Lua stores cursor and mark coordinates one-based, with absent marks left unset. */
         var document = new Document();
@@ -165,7 +164,7 @@ abstract class LegacyStreamDecoder
             var words = new ArrayList<String>();
             for (int word = 1; paragraph.get(word) != null; word++)
                 words.add(string(paragraph.get(word)));
-            document.paragraphs.add(DocumentSetLoader.paragraph(styles, string(style), words));
+            document.paragraphs.add(DocumentSetLoader.paragraph(string(style), words));
         }
         DocumentSetLoader.finishDocument(document);
         return document;

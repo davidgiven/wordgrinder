@@ -129,7 +129,7 @@ public class WordProcessor
         LookAndFeelAddon.applyTheme(ui, globalSettings.lookandfeel);
         eventBus.fireEvent(new RegisterAddonsEvent());
         updateDocumentStyles();
-        getCurrentDocument().renumber();
+        getCurrentDocument().renumber(documentStyles);
         resize(screen.getScreenSize()[0], globalSettings);
 
         /* Reset the old typing override and let the normal redraw path track the new cursor. */
@@ -193,31 +193,6 @@ public class WordProcessor
                 DocumentStyle.builder("Raw data exported to output file", "RAW").build()))
             styles.put(style.name(), style);
         documentStyles = styles.buildOrThrow();
-
-        /* Apply changed styles to existing paragraphs so their layout uses the new settings. */
-        for (Document document : documentSet.documents)
-            refreshParagraphStyles(document);
-        if (documentSet.clipboard != null)
-            refreshParagraphStyles(documentSet.clipboard);
-    }
-
-    private void refreshParagraphStyles(Document document)
-    {
-        /* Copy the paragraph list only if any style has actually changed. */
-        List<Paragraph> original = document.paragraphs;
-        List<Paragraph> replacement = original;
-        for (int index = 0; index < original.size(); index++)
-        {
-            Paragraph paragraph = original.get(index);
-            DocumentStyle style = documentStyles.get(paragraph.style().name());
-            if (style != null && !style.equals(paragraph.style()))
-            {
-                if (replacement == original)
-                    replacement = new ArrayList<>(original);
-                replacement.set(index, paragraph.withStyle(style));
-            }
-        }
-        document.paragraphs = replacement;
     }
 
     /* Apply appearance changes and refresh the active document's layout. */
@@ -229,18 +204,11 @@ public class WordProcessor
         queueRedraw();
     }
 
-    /* Reapply the current styles and update derived data after restoring a snapshot. */
-    public void documentHistoryRestored()
-    {
-        refreshParagraphStyles(getCurrentDocument());
-        textChanged();
-    }
-
     /* Update the active document's derived data and display after a text edit. */
-    void textChanged()
+    public void textChanged()
     {
         documentSet.touch();
-        getCurrentDocument().renumber();
+        getCurrentDocument().renumber(documentStyles);
         queueRedraw();
     }
 
@@ -482,7 +450,7 @@ public class WordProcessor
     public void run()
     {
         /* Update word counts and numbered paragraph styles when the document changes. */
-        eventBus.addEventListener(ChangedEvent.class, e -> getCurrentDocument().renumber());
+        eventBus.addEventListener(ChangedEvent.class, e -> getCurrentDocument().renumber(documentStyles));
         eventBus.addEventListener(RedrawEvent.class, e -> Action.of(RedrawScreenAction.class).execute());
 
         /* Prepare the initial document set once the screen is active. */
