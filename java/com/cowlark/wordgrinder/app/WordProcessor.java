@@ -3,7 +3,14 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon;
 import com.cowlark.wordgrinder.addons.statusbar_charstyle.StatusbarCharStyleAddon;
 import com.cowlark.wordgrinder.addons.undo.CheckpointAction;
-import com.cowlark.wordgrinder.app.Navigation.*;
+import com.cowlark.wordgrinder.app.ApplicationActions.ActivateMenuAction;
+import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
+import com.cowlark.wordgrinder.app.ApplicationActions.UnsetMarkAction;
+import com.cowlark.wordgrinder.app.NavigationActions.GotoXYPositionAction;
+import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
+import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentParagraphAction;
+import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
+import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
@@ -48,7 +55,7 @@ public class WordProcessor
 {
     private final Ui ui;
     private final Screen screen;
-    private final Navigation navigation;
+    private final NavigationActions navigation;
     private final GlobalSettings globalSettings;
 
     /* Own the active document set and its per-set preferences. */
@@ -76,7 +83,7 @@ public class WordProcessor
 
     /* Receive the editor services and create the initial document set. */
     @Inject
-    public WordProcessor(Ui ui, Screen screen, EventBus eventBus, Navigation navigation, GlobalSettings globalSettings)
+    public WordProcessor(Ui ui, Screen screen, EventBus eventBus, NavigationActions navigation, GlobalSettings globalSettings)
     {
         this.ui = ui;
         this.screen = screen;

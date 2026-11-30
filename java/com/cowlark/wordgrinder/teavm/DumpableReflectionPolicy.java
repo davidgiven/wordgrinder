@@ -14,8 +14,8 @@ public final class DumpableReflectionPolicy extends SimpleReflectionPolicy
         var injectable = withAnnotation("com.cowlark.wordgrinder.utils.Injector$Inject");
         allClasses().reflectableMethods(method -> injectable.test(method));
 
-        /* Keep Navigation's implicit constructor available to the injector. */
-        selectClass("com.cowlark.wordgrinder.app.Navigation")
+        /* Keep NavigationActions' implicit constructor available to the injector. */
+        selectClass("com.cowlark.wordgrinder.app.NavigationActions")
                 .reflectableMethods(withParameterCount(0).and(named("<init>")).and(PUBLIC));
 
         /* Preserve serialised fields and constructors for nested values. */
