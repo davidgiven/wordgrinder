@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.fileio;
 
 import org.jspecify.annotations.Nullable;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
@@ -12,6 +13,45 @@ import java.util.TreeMap;
  */
 final class DumpFields
 {
+    /* Look up the stable saved number on the field declaring the constant. */
+    static long enumValue(Enum<?> constant, String path)
+    {
+        Class<? extends Enum<?>> type = constant.getDeclaringClass();
+        try
+        {
+            DumpableValue annotation = type
+                    .getDeclaredField(constant.name())
+                    .getAnnotation(DumpableValue.class);
+            if (annotation != null)
+                return annotation.value();
+        }
+        catch (NoSuchFieldException e)
+        {
+            throw new IllegalArgumentException("Cannot read enum constant " + constant.name() + " at " + path, e);
+        }
+        throw new IllegalArgumentException("Missing @DumpableValue on " + type.getName() + "."
+                + constant.name() + " at " + path);
+    }
+
+    /* Reject unknown or ambiguous numbers when reading an enum value. */
+    static <T> T enumConstant(Class<T> type, long number, String path)
+    {
+        T result = null;
+        for (T constant : type.getEnumConstants())
+        {
+            if (enumValue((Enum<?>) constant, path) == number)
+            {
+                if (result != null)
+                    throw new IllegalArgumentException("Duplicate enum number at " + path + ": " + number);
+                result = constant;
+            }
+        }
+
+        if (result == null)
+            throw new IllegalArgumentException("Unknown enum number at " + path + ": " + number);
+        return result;
+    }
+
     static Map<String, Field> fields(Class<?> type)
     {
         Map<String, Field> fields = new TreeMap<>();
@@ -27,7 +67,9 @@ final class DumpFields
                 if (annotation.oneOffset() && field.getType() != int.class)
                     throw new IllegalArgumentException("@Dumpable(oneOffset = true) requires an int field: " + field);
 
-                String name = annotation.value().isEmpty() ? field.getName() : annotation.value();
+                String name = annotation
+                        .value()
+                        .isEmpty() ? field.getName() : annotation.value();
                 if (fields.put(name, field) != null)
                     throw new IllegalArgumentException(
                             "Duplicate dump field " + name + " in " + type.getName());

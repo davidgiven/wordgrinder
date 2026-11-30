@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.GlobalSettings;
@@ -219,7 +220,7 @@ public class WordProcessorTest
         var replacement = new DocumentSet();
         var selected = new Document();
         selected.name = "notes";
-        selected.viewMode = 4;
+        selected.viewMode = ViewMode.WORD_COUNTS;
         replacement.documents.add(selected);
         replacement.current = selected;
         fixture.settings.lookandfeel.denseparagraphs = true;
@@ -611,7 +612,7 @@ public class WordProcessorTest
         var set = fixture.processor.getDocumentSet();
         Document next = new Document();
         next.name = "notes";
-        next.viewMode = 3;
+        next.viewMode = ViewMode.PARAGRAPH_NUMBERS;
         next.paragraphs.set(0, fixture.paragraph("one", "two"));
         set.documents.add(next);
         set.documentIndex.put(next.name, next);
@@ -862,7 +863,7 @@ public class WordProcessorTest
 
         /* A visible document margin gets two extra columns on each side. */
         fixture.settings.lookandfeel.maxwidth = 77;
-        document.viewMode = 4;
+        document.viewMode = ViewMode.WORD_COUNTS;
         resize.execute();
         assertThat(document.wrapWidth).isEqualTo(70);
     }
@@ -879,7 +880,7 @@ public class WordProcessorTest
         /* Selecting the numbered margin reserves one digit for nine paragraphs. */
         fixture.keys("KEY_ESCAPE", "s", "m", "n");
         fixture.run();
-        assertThat(document.viewMode).isEqualTo(3);
+        assertThat(document.viewMode).isSameAs(ViewMode.PARAGRAPH_NUMBERS);
         assertThat(document.margin).isEqualTo(1);
         assertThat(document.wrapWidth).isEqualTo(74);
         assertThat(fixture.processor.getDocumentSet().changed).isTrue();
@@ -894,11 +895,11 @@ public class WordProcessorTest
 
         /* The style and word count modes reserve three columns. Hiding restores full width. */
         var action = Action.of(ApplicationActions.SetViewModeAction.class);
-        assertThat(action.execute(2)).isSameAs(ActionResult.SUCCEEDED);
+        assertThat(action.execute(ViewMode.PARAGRAPH_STYLES)).isSameAs(ActionResult.SUCCEEDED);
         assertThat(document.margin).isEqualTo(3);
-        assertThat(action.execute(4)).isSameAs(ActionResult.SUCCEEDED);
+        assertThat(action.execute(ViewMode.WORD_COUNTS)).isSameAs(ActionResult.SUCCEEDED);
         assertThat(document.margin).isEqualTo(3);
-        assertThat(action.execute(1)).isSameAs(ActionResult.SUCCEEDED);
+        assertThat(action.execute(ViewMode.HIDDEN)).isSameAs(ActionResult.SUCCEEDED);
         assertThat(document.margin).isZero();
         assertThat(document.wrapWidth).isEqualTo(80);
     }

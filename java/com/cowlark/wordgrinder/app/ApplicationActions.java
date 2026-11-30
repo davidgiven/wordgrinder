@@ -285,19 +285,16 @@ public final class ApplicationActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(int mode)
+        public ActionResult execute(Document.ViewMode mode)
         {
             /* Describe the selected margin display. */
             String message = switch (mode)
             {
-                case 1 -> "Hiding margin.";
-                case 2 -> "Margin now displays paragraph styles.";
-                case 3 -> "Margin now displays paragraph numbers.";
-                case 4 -> "Margin now displays word counts.";
-                default -> null;
+                case HIDDEN -> "Hiding margin.";
+                case PARAGRAPH_STYLES -> "Margin now displays paragraph styles.";
+                case PARAGRAPH_NUMBERS -> "Margin now displays paragraph numbers.";
+                case WORD_COUNTS -> "Margin now displays word counts.";
             };
-            if (message == null)
-                return FAILED;
 
             /* Touch the document set, resize the paper and queue a redraw. */
             getCurrentDocument().viewMode = mode;

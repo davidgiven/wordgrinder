@@ -12,7 +12,7 @@ import java.util.TreeMap;
 /**
  * Writes the headerless dotted-path metadata format from fileio.lua.
  * Only fields marked {@link Dumpable} are traversed on ordinary objects. Lists and arrays
- * use one-based indices; map keys are strings. Null values represent absent Lua keys.
+ * use one-based indices; enum constants use their {@link DumpableValue} numbers. Map keys are strings. Null values represent absent Lua keys.
  * Paths are written alphabetically, for repeatable output. Unknown entries stored
  * in {@link RemainingDumpables} fields are emitted with their original raw values.
  *
@@ -67,6 +67,12 @@ public class Dumper
             case Boolean bool ->
             {
                 writeValue(path, bool.toString(), values);
+                return;
+            }
+            case Enum<?> constant ->
+            {
+                /* Write the enum constant’s explicit Lua-compatible number. */
+                writeValue(path, Long.toString(DumpFields.enumValue(constant, path)), values);
                 return;
             }
             case Number number ->

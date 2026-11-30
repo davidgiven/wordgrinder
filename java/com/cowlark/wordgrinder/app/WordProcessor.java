@@ -330,10 +330,10 @@ public class WordProcessor
         /* Recalculate the margin for the active document, including after edits and loads. */
         document.margin = switch (document.viewMode)
         {
-            case 2 -> styleMarginWidth();
-            case 3 -> Integer.toString(document.paragraphs.size()).length();
-            case 4 -> 3;
-            default -> 0;
+            case PARAGRAPH_STYLES -> styleMarginWidth();
+            case PARAGRAPH_NUMBERS -> Integer.toString(document.paragraphs.size()).length();
+            case WORD_COUNTS -> 3;
+            case HIDDEN -> 0;
         };
 
         /* Wrap the paper with room for the margin on each side. */

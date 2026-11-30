@@ -21,7 +21,8 @@ public final class DumpableReflectionPolicy extends SimpleReflectionPolicy
         /* Preserve serialised fields and constructors for nested values. */
         var dumpable = withAnnotation("com.cowlark.wordgrinder.fileio.Dumpable");
         var remaining = withAnnotation("com.cowlark.wordgrinder.fileio.RemainingDumpables");
-        allClasses().reflectableFields(dumpable.or(remaining));
+        var enumValue = withAnnotation("com.cowlark.wordgrinder.fileio.DumpableValue");
+        allClasses().reflectableFields(dumpable.or(remaining).or(enumValue));
         selectClasses(cls -> {
             for (var current = cls; current != null; current = current.superclass())
             {

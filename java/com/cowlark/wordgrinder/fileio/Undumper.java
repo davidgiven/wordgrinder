@@ -388,6 +388,10 @@ public class Undumper
                 number--;
             }
 
+            /* Match the number declared on the enum constant. */
+            if (type.isEnum())
+                return DumpFields.enumConstant(type, number, path);
+
             /* Narrow only when the integer fits the destination type exactly. */
             if (type == byte.class || type == Byte.class)
             {

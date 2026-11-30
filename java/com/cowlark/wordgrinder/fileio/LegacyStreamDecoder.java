@@ -141,7 +141,9 @@ abstract class LegacyStreamDecoder
         var document = new Document();
         if (saved.get("name") != null)
             document.name = string(saved.get("name"));
-        document.viewMode = integer(saved, "viewmode", document.viewMode);
+        if (saved.get("viewmode") != null)
+            document.viewMode = DumpFields.enumConstant(Document.ViewMode.class,
+                    integer(saved, "viewmode", 0), "viewmode");
         document.margin = integer(saved, "margin", document.margin);
         document.stickySelection = bool(saved, "sticky_selection", false);
         document.cursorParagraph = integer(saved, "cp", 1) - 1;

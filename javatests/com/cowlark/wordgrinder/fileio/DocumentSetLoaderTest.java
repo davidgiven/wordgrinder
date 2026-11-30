@@ -160,6 +160,7 @@ public final class DocumentSetLoaderTest
         var set = new DocumentSet();
         var selected = new Document();
         selected.name = "Second";
+        selected.viewMode = Document.ViewMode.WORD_COUNTS;
         set.documents.add(selected);
         set.current = selected;
         set.menu.accelerators.put("^O", "FO");
@@ -182,12 +183,14 @@ public final class DocumentSetLoaderTest
         assertThat(Files.readString(file))
                 .startsWith("WordGrinder dumpfile v3: this is a text file; diff me!\n")
                 .contains(".current: 2\n", ".documents.2.co: 6\n", ".documents.2.mo: 2\n",
+                        ".documents.1.viewmode: 1\n", ".documents.2.viewmode: 4\n",
                         "#2\nH1 " + styled + "  tail\n.\n")
                 .doesNotContain(".current.", ".documents.1.mo:");
         var loaded = DocumentSetLoader.load(file.toString(), styles);
         assertThat(loaded.documents).hasSize(2);
         assertThat(loaded.current).isSameAs(loaded.documents.get(1));
         assertThat(loaded.current.paragraphs.getFirst().words()).containsExactly(styled, "", "tail");
+        assertThat(loaded.current.viewMode).isSameAs(Document.ViewMode.WORD_COUNTS);
         assertThat(loaded.current.cursorOffset).isEqualTo(3);
         assertThat(loaded.current.markOffset).isEqualTo(1);
         assertThat(loaded.menu.accelerators).containsEntry("^O", "FO");

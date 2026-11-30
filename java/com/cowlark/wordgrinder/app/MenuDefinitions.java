@@ -37,6 +37,7 @@ import com.cowlark.wordgrinder.app.TypingActions.DeleteSelectionOrPreviousCharAc
 import com.cowlark.wordgrinder.app.TypingActions.DeleteWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SetStyleAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
+import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.ui.Menu;
@@ -370,19 +371,19 @@ public class MenuDefinitions
         return new Menu("Margin",
                 Item.builder("SM1", "Hide margin")
                         .setKey("H")
-                        .setAction(() -> Action.of(SetViewModeAction.class).execute(1))
+                        .setAction(() -> Action.of(SetViewModeAction.class).execute(ViewMode.HIDDEN))
                         .build(),
                 Item.builder("SM2", "Show paragraph styles")
                         .setKey("S")
-                        .setAction(() -> Action.of(SetViewModeAction.class).execute(2))
+                        .setAction(() -> Action.of(SetViewModeAction.class).execute(ViewMode.PARAGRAPH_STYLES))
                         .build(),
                 Item.builder("SM3", "Show paragraph numbers")
                         .setKey("N")
-                        .setAction(() -> Action.of(SetViewModeAction.class).execute(3))
+                        .setAction(() -> Action.of(SetViewModeAction.class).execute(ViewMode.PARAGRAPH_NUMBERS))
                         .build(),
                 Item.builder("SM4", "Show paragraph word counts")
                         .setKey("W")
-                        .setAction(() -> Action.of(SetViewModeAction.class).execute(4))
+                        .setAction(() -> Action.of(SetViewModeAction.class).execute(ViewMode.WORD_COUNTS))
                         .build());
     }
 

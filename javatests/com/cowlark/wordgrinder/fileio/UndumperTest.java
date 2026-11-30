@@ -28,6 +28,7 @@ public final class UndumperTest
         tests.unknownNestedPathsAndRawValuesSurviveRepeatedRoundTrips();
         tests.nearestRemainingFieldOwnsRelativeUnknownPaths();
         tests.roundTripsOneOffsetFields();
+        tests.roundTripsExplicitEnumNumbers();
         System.out.println("Undumper TeaVM checks passed");
     }
 
@@ -64,6 +65,37 @@ public final class UndumperTest
         loaded.mark = 2;
         load(loaded, ".mark: 0\n");
         assertThat(loaded.mark).isEqualTo(-1);
+    }
+
+    /* Use sparse, out-of-order numbers so an ordinal-based implementation fails. */
+    @Test
+    public void roundTripsExplicitEnumNumbers() throws IOException
+    {
+        var modes = new Modes();
+        assertThat(dump(modes)).isEqualTo(".mode: 12\n");
+        load(modes, ".mode: -3\n");
+        assertThat(modes.mode).isSameAs(Mode.SECOND);
+        assertThat(dump(modes)).isEqualTo(".mode: -3\n");
+    }
+
+    /* An undeclared number must not be accepted as an ordinal. */
+    @Test
+    public void rejectsUnknownEnumNumber()
+    {
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() -> load(new Modes(), ".mode: 1\n"))
+                .withMessageContaining(".mode");
+    }
+
+    private enum Mode
+    {
+        @DumpableValue(12) FIRST,
+        @DumpableValue(-3) SECOND
+    }
+
+    private static final class Modes
+    {
+        @Dumpable Mode mode = Mode.FIRST;
     }
 
     /* Include an aliased index, a sentinel and an ordinary scalar. */

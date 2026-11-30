@@ -1,12 +1,22 @@
 package com.cowlark.wordgrinder.document;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
+import com.cowlark.wordgrinder.fileio.DumpableValue;
 import java.util.ArrayList;
 import java.util.List;
 
 /** The stored and transient state of a document. Position fields use zero-based indices. */
 public class Document
 {
+    /* Retain the margin mode numbers used by Lua save files. */
+    public enum ViewMode
+    {
+        @DumpableValue(1) HIDDEN,
+        @DumpableValue(2) PARAGRAPH_STYLES,
+        @DumpableValue(3) PARAGRAPH_NUMBERS,
+        @DumpableValue(4) WORD_COUNTS
+    }
+
     /* Share the normal paragraph style among newly created documents. */
     private static final DocumentStyle DEFAULT_STYLE =
             DocumentStyle.builder("Plain text", "P").setAbove(1).setBelow(1).setFirstIndent(0).build();
@@ -15,7 +25,7 @@ public class Document
     @Dumpable public List<Paragraph> paragraphs = new ArrayList<>();
     @Dumpable public String name;
     @Dumpable("wordcount") public int wordCount;
-    @Dumpable("viewmode") public int viewMode = 1;
+    @Dumpable("viewmode") public ViewMode viewMode = ViewMode.HIDDEN;
     @Dumpable public int margin;
 
     /* Store the cursor and selection mode. */

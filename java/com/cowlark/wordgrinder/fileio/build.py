@@ -8,6 +8,7 @@ javalibrary(
             "AtomicFileWriter.java",
             "DumpFields.java",
             "Dumpable.java",
+            "DumpableValue.java",
             "Dumper.java",
             "RemainingDumpables.java",
             "TMagic.java",

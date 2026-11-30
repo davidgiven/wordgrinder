@@ -312,10 +312,10 @@ public class RedrawScreenAction implements VoidAction
             var style = paragraph.style();
             String label = switch (document.viewMode)
             {
-                case 2 -> style.name();
-                case 3 -> Integer.toString(index + 1);
-                case 4 -> Integer.toString(paragraph.words().size());
-                default -> "";
+                case PARAGRAPH_STYLES -> style.name();
+                case PARAGRAPH_NUMBERS -> Integer.toString(index + 1);
+                case WORD_COUNTS -> Integer.toString(paragraph.words().size());
+                case HIDDEN -> "";
             };
             if (!label.isEmpty() && left > 1)
             {
