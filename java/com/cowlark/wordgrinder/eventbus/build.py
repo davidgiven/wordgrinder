@@ -13,7 +13,6 @@ javalibrary(
             "IdleEvent.java",
             "KeyTypedEvent.java",
             "MovedEvent.java",
-            "LookAndFeelChangedEvent.java",
             "RedrawEvent.java",
             "RegisterAddonsEvent.java",
             "Event.java",

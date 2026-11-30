@@ -1,9 +1,8 @@
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon;
-import com.cowlark.wordgrinder.addons.statusbar_charstyle.StatusbarCharStyleAddon;
-import com.cowlark.wordgrinder.addons.undo.UndoAddon.CheckpointAction;
-import com.cowlark.wordgrinder.addons.undo.UndoAddon;
+import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon;
+import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
+import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ActivateMenuAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.UnsetMarkAction;
@@ -24,7 +23,6 @@ import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.IdleEvent;
 import com.cowlark.wordgrinder.eventbus.KeyTypedEvent;
-import com.cowlark.wordgrinder.eventbus.LookAndFeelChangedEvent;
 import com.cowlark.wordgrinder.eventbus.MovedEvent;
 import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.eventbus.RegisterAddonsEvent;
@@ -52,7 +50,7 @@ import static java.lang.Math.min;
 /**
  * The word-processor input loop, translated from main.lua.
  */
-public class WordProcessor implements UndoAddon.Editor
+public class WordProcessor
 {
     private final Ui ui;
     private final Screen screen;
@@ -98,14 +96,7 @@ public class WordProcessor implements UndoAddon.Editor
 
         /* Attach the character style add-on to this editor's events. */
         lastCursorDocument = documentSet.current;
-        charStyleAddon = new StatusbarCharStyleAddon(eventBus, this::getCurrentDocument);
-
-        /* Recompute layout when the appearance add-on applies new settings. */
-        eventBus.addEventListener(LookAndFeelChangedEvent.class, event -> {
-            updateDocumentStyles();
-            resize(screen.getScreenSize()[0], globalSettings);
-            queueRedraw();
-        });
+        charStyleAddon = new StatusbarCharStyleAddon(eventBus, this);
     }
 
     /**
@@ -119,7 +110,6 @@ public class WordProcessor implements UndoAddon.Editor
     /**
      * Returns the current selection in the document set.
      */
-    @Override
     public Document getCurrentDocument()
     {
         return getDocumentSet().current;
@@ -230,8 +220,16 @@ public class WordProcessor implements UndoAddon.Editor
         document.paragraphs = replacement;
     }
 
+    /* Apply appearance changes and refresh the active document's layout. */
+    public void applyLookAndFeel()
+    {
+        LookAndFeelAddon.applyTheme(ui, globalSettings.lookandfeel);
+        updateDocumentStyles();
+        resize(screen.getScreenSize()[0], globalSettings);
+        queueRedraw();
+    }
+
     /* Reapply the current styles and update derived data after restoring a snapshot. */
-    @Override
     public void documentHistoryRestored()
     {
         var document = getCurrentDocument();
@@ -244,7 +242,6 @@ public class WordProcessor implements UndoAddon.Editor
     /**
      * Adds a transient message and schedules its display.
      */
-    @Override
     public void nonmodalMessage(String text)
     {
         messages.add(text);

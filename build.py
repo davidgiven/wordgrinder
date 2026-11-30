@@ -26,7 +26,7 @@ export(
         "javatests/com/cowlark/wordgrinder/ui+form-test",
         "javatests/com/cowlark/wordgrinder/ui+menu-tree-test",
         "javatests/com/cowlark/wordgrinder/ui+action-test",
-        "javatests/com/cowlark/wordgrinder/addons+settings-test",
+        "javatests/com/cowlark/wordgrinder/app+settings-test",
         "javatests/com/cowlark/wordgrinder/fileio+document-set-loader-test",
         "javatests/com/cowlark/wordgrinder/fileio+dumper-test",
         "javatests/com/cowlark/wordgrinder/fileio+undumper-test",

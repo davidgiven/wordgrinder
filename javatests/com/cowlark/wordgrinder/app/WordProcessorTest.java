@@ -10,8 +10,8 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
-import com.cowlark.wordgrinder.addons.undo.UndoAddon;
+import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
+import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
@@ -1025,7 +1025,6 @@ public class WordProcessorTest
 
             /* Let actions resolve this fixture's editor. */
             Injector.bindInstance(WordProcessor.class, this);
-            Injector.bindInstance(UndoAddon.Editor.class, this);
         }
 
         @Override

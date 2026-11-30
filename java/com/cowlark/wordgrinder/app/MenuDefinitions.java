@@ -1,9 +1,9 @@
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
-import com.cowlark.wordgrinder.addons.undo.UndoAddon.CheckpointAction;
-import com.cowlark.wordgrinder.addons.undo.UndoAddon.RedoAction;
-import com.cowlark.wordgrinder.addons.undo.UndoAddon.UndoAction;
+import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
+import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
+import com.cowlark.wordgrinder.app.undo.UndoAddon.RedoAction;
+import com.cowlark.wordgrinder.app.undo.UndoAddon.UndoAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.AboutWordGrinderAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ChangeDocumentAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.MoveWhileSelectedAction;

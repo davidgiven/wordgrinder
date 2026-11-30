@@ -1,11 +1,11 @@
 package com.cowlark.wordgrinder.document;
 
-import com.cowlark.wordgrinder.addons.debug.DebugGlobalSettings;
-import com.cowlark.wordgrinder.addons.directories.DirectoriesGlobalSettings;
-import com.cowlark.wordgrinder.addons.gui.GuiGlobalSettings;
-import com.cowlark.wordgrinder.addons.lookandfeel.LookAndFeelGlobalSettings;
-import com.cowlark.wordgrinder.addons.recents.RecentsGlobalSettings;
-import com.cowlark.wordgrinder.addons.spillchocker.SpillchockerGlobalSettings;
+import com.cowlark.wordgrinder.app.debug.DebugGlobalSettings;
+import com.cowlark.wordgrinder.app.directories.DirectoriesGlobalSettings;
+import com.cowlark.wordgrinder.app.gui.GuiGlobalSettings;
+import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelGlobalSettings;
+import com.cowlark.wordgrinder.app.recents.RecentsGlobalSettings;
+import com.cowlark.wordgrinder.app.spillchocker.SpillchockerGlobalSettings;
 import com.cowlark.wordgrinder.fileio.AtomicFileWriter;
 import com.cowlark.wordgrinder.fileio.Dumpable;
 import com.cowlark.wordgrinder.fileio.Dumper;

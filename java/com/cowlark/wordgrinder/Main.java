@@ -2,7 +2,6 @@ package com.cowlark.wordgrinder;
 
 import static java.lang.System.err;
 
-import com.cowlark.wordgrinder.addons.undo.UndoAddon;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.nativeinterface.Display;
@@ -208,9 +207,7 @@ public class Main
             screen.initScreen();
             try
             {
-                var editor = Injector.create(WordProcessor.class);
-                Injector.bindInstance(UndoAddon.Editor.class, editor);
-                editor.run();
+                Injector.create(WordProcessor.class).run();
             } finally
             {
                 screen.deinitScreen();

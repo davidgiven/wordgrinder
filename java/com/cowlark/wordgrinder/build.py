@@ -54,12 +54,12 @@ javalibrary(
         "./ui+menu-settings",
         "./app",
         "./utils",
-        "./addons/debug+settings",
-        "./addons/directories+settings",
-        "./addons/gui+settings",
-        "./addons/lookandfeel+settings",
-        "./addons/recents+settings",
-        "./addons/spillchocker+settings",
+        "./app/debug+settings",
+        "./app/directories+settings",
+        "./app/gui+settings",
+        "./app/lookandfeel+settings",
+        "./app/recents+settings",
+        "./app/spillchocker+settings",
     ],
     srcitems={
         f"com/cowlark/wordgrinder/{f}": f"./{f}"

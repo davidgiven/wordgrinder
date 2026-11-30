@@ -14,6 +14,9 @@ javalibrary(
             "RedrawScreenAction.java",
             "TypingActions.java",
             "WordProcessor.java",
+            "lookandfeel/LookAndFeelAddon.java",
+            "statusbar_charstyle/StatusbarCharStyleAddon.java",
+            "undo/UndoAddon.java",
         ]
     },
     deps=GUAVA_DEPS
@@ -25,8 +28,6 @@ javalibrary(
         "java/com/cowlark/wordgrinder/eventbus",
         "java/com/cowlark/wordgrinder/ui",
         "java/com/cowlark/wordgrinder/utils",
-        "java/com/cowlark/wordgrinder/addons/undo",
-        "java/com/cowlark/wordgrinder/addons/lookandfeel",
-        "java/com/cowlark/wordgrinder/addons/statusbar_charstyle",
+        "./lookandfeel+settings",
     ],
 )
