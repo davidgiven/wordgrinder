@@ -4,9 +4,11 @@ import static java.lang.System.err;
 
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.GlobalSettings;
+import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.nativeinterface.teavm.ClipboardImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.DisplayImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.ScreenImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.SystemImpl;
@@ -39,6 +41,7 @@ public class Main
     public static void main(String[] args) throws IOException
     {
         Display display = new DisplayImpl();
+        Injector.bindInstance(Clipboard.class, new ClipboardImpl());
         Injector.bindInstance(Display.class, display);
         Injector.bindInstance(Screen.class, new ScreenImpl(display));
         Injector.bindInstance(System.class, new SystemImpl());

@@ -227,22 +227,6 @@ public final class ApplicationActions
         }
     }
 
-    /* Represent Cmd.Copy from navigate.lua. */
-    public static class CopyAction extends EditorAction
-    {
-        /* Pass the injected processor to the shared editor action. */
-        @Inject
-        public CopyAction(WordProcessor wordProcessor)
-        {
-            super(wordProcessor);
-        }
-
-        public ActionResult execute(boolean keepSelection)
-        {
-            throw new UnsupportedOperationException("Copy is not implemented");
-        }
-    }
-
     /* Represent Cmd.Find from navigate.lua. */
     public static class FindAction extends EditorAction
     {
@@ -298,8 +282,7 @@ public final class ApplicationActions
 
             /* Touch the document set, resize the paper and queue a redraw. */
             getCurrentDocument().viewMode = mode;
-            getDocumentSet().changed = true;
-            getDocumentSet().justChanged = true;
+            getDocumentSet().touch();
             Action.of(WordProcessor.ResizeScreenAction.class).execute();
             wordProcessor.nonmodalMessage(message);
             return SUCCEEDED;

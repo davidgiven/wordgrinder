@@ -5,7 +5,6 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.document.Document;
-import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
@@ -28,16 +27,6 @@ public final class TypingActions
         protected TypingAction(WordProcessor wordProcessor)
         {
             super(wordProcessor);
-        }
-
-        /* Mark the set dirty when stored text changes. */
-        protected void textChanged()
-        {
-            DocumentSet set = getDocumentSet();
-            set.changed = true;
-            set.justChanged = true;
-            getCurrentDocument().renumber();
-            wordProcessor.queueRedraw();
         }
 
         /* Join the current paragraph to its successor while retaining its style. */
@@ -572,40 +561,6 @@ public final class TypingActions
             if (document.markParagraph >= 0 && !document.stickySelection)
                 return new DeleteAction(wordProcessor).execute();
             return SUCCEEDED;
-        }
-    }
-
-    /* Represent Cmd.Cut from navigate.lua. */
-    public static class CutAction extends TypingAction implements VoidAction
-    {
-        /* Pass the injected processor to the shared typing action. */
-        @Inject
-        public CutAction(WordProcessor wordProcessor)
-        {
-            super(wordProcessor);
-        }
-
-        @Override
-        public ActionResult execute()
-        {
-            throw new UnsupportedOperationException("Cut is not implemented");
-        }
-    }
-
-    /* Represent Cmd.Paste from navigate.lua. */
-    public static class PasteAction extends TypingAction implements VoidAction
-    {
-        /* Pass the injected processor to the shared typing action. */
-        @Inject
-        public PasteAction(WordProcessor wordProcessor)
-        {
-            super(wordProcessor);
-        }
-
-        @Override
-        public ActionResult execute()
-        {
-            throw new UnsupportedOperationException("Paste is not implemented");
         }
     }
 

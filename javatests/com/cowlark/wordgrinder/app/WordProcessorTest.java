@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -20,6 +21,7 @@ import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.*;
+import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
@@ -413,6 +415,99 @@ public class WordProcessorTest
         assertThat(document.wordCount).isEqualTo(2);
         assertThat(fixture.processor.getDocumentSet().changed).isTrue();
         assertThat(action.execute()).isSameAs(ActionResult.FAILED);
+    }
+
+    /* Cut and paste a backwards selection spanning styled paragraphs. */
+    @Test
+    public void clipboardAcceleratorsPreserveStyledFragments()
+    {
+        var fixture = new Fixture();
+        var document = fixture.processor.getCurrentDocument();
+        String bold = Word.createStyleByte(Word.BOLD);
+        var secondStyle = fixture.processor.getDocumentStyles().get("H1");
+        document.paragraphs.set(0, fixture.paragraph("before", bold + "a😀", "middle"));
+        document.paragraphs.add(fixture.paragraph("xyz", "after").withStyle(secondStyle));
+        document.cursorWord = 1;
+        document.cursorOffset = 2;
+        document.markParagraph = 1;
+        document.markWord = 0;
+        document.markOffset = 2;
+
+        /* Cut writes both clipboard flavours and removes the selected text. */
+        fixture.keys("KEY_^X");
+        fixture.run();
+        assertThat(fixture.clipboardContents.text()).isEqualTo("😀 middle\nxy\n");
+        assertThat(new String(fixture.clipboardContents.wordgrinderData(), java.nio.charset.StandardCharsets.UTF_8))
+                .startsWith(".documents.1.")
+                .contains("#1\nP " + bold + "😀 middle\nH1 xy\n.\n");
+        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.paragraphs.getFirst().words().stream().map(Word::getWordText))
+                .containsExactly("before", "az", "after");
+
+        /* Paste prefers the rich payload, restores paragraph styles and leaves the cursor at the join. */
+        fixture.clipboardContents = new Clipboard.Contents("ignored", fixture.clipboardContents.wordgrinderData());
+        fixture.keys("KEY_^V");
+        fixture.run();
+        assertThat(document.paragraphs).hasSize(2);
+        assertThat(document.paragraphs.getFirst().words()).containsExactly("before", bold + "a😀", "middle");
+        assertThat(document.paragraphs.getLast().style()).isEqualTo(secondStyle);
+        assertThat(document.paragraphs.getLast().words()).containsExactly("xyz", "after");
+        assertThat(document.cursorParagraph).isEqualTo(1);
+        assertThat(document.cursorOffset).isEqualTo(2);
+    }
+
+    /* Plain text from another application replaces the selection and retains blank lines. */
+    @Test
+    public void pastesPlainTextWhenRichDataIsAbsent()
+    {
+        var fixture = new Fixture();
+        var document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("leftDELETEright"));
+        document.cursorOffset = 10;
+        document.markParagraph = 0;
+        document.markWord = 0;
+        document.markOffset = 4;
+        fixture.clipboardContents = new Clipboard.Contents("one   two\r\n\r\n😀", null);
+
+        /* Use the Edit menu's Paste shortcut. */
+        fixture.keys("KEY_^V");
+        fixture.run();
+        assertThat(document.paragraphs).hasSize(3);
+        assertThat(document.paragraphs.get(0).words()).containsExactly("leftone", "two");
+        assertThat(document.paragraphs.get(1).words()).containsExactly("");
+        assertThat(document.paragraphs.get(2).words()).containsExactly("😀right");
+        assertThat(document.cursorOffset).isEqualTo(2);
+        assertThat(document.markParagraph).isEqualTo(-1);
+    }
+
+    /* Copy leaves document text unchanged, and a bad paste cannot delete a selection. */
+    @Test
+    public void copyAndFailedPastePreserveDocumentText()
+    {
+        var fixture = new Fixture();
+        var document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("abc"));
+        document.markParagraph = 0;
+        document.markWord = 0;
+        document.markOffset = 1;
+        document.cursorOffset = 2;
+        fixture.keys("KEY_^C");
+        fixture.run();
+        assertThat(fixture.clipboardContents.text()).isEqualTo("b\n");
+        assertThat(document.paragraphs.getFirst().words()).containsExactly("abc");
+        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(fixture.processor.getDocumentSet().changed).isFalse();
+
+        /* Reject malformed rich data before attempting to replace the selection. */
+        document.markParagraph = 0;
+        document.markWord = 0;
+        document.markOffset = 1;
+        fixture.clipboardContents = new Clipboard.Contents(null, new byte[]{'!'});
+        fixture.keys("KEY_^V");
+        fixture.run();
+        assertThat(document.paragraphs.getFirst().words()).containsExactly("abc");
+        assertThat(document.markOffset).isEqualTo(1);
+        assertThat(fixture.processor.getDocumentSet().changed).isFalse();
     }
 
     /* Exercise checkpoints and both history commands through the real key bindings. */
@@ -1095,6 +1190,8 @@ public class WordProcessorTest
         final Display display = createDisplay();
         final List<Integer> exitStatuses = new ArrayList<>();
         final GlobalSettings settings = new GlobalSettings();
+        Clipboard.Contents clipboardContents = new Clipboard.Contents(null, null);
+        final Clipboard clipboard = mock(Clipboard.class);
         final RecordingProcessor processor = createProcessor();
 
         /* Provide screen metrics and capture the editor's visible output. */
@@ -1171,6 +1268,14 @@ public class WordProcessorTest
         private RecordingProcessor createProcessor()
         {
             Injector.resetForTesting();
+            /* Simulate both clipboard formats with the same backend. */
+            doAnswer(invocation -> clipboardContents).when(clipboard).clipboardGet();
+            doAnswer(invocation -> {
+                clipboardContents = new Clipboard.Contents(invocation.getArgument(0), invocation.getArgument(1));
+                return null;
+            }).when(clipboard).clipboardSet(any(), any());
+            Injector.bindInstance(Clipboard.class, clipboard);
+
             Injector.bindInstance(Screen.class, screen);
             Injector.bindInstance(Ui.class, ui);
             Injector.bindInstance(Word.class, new Word(display));

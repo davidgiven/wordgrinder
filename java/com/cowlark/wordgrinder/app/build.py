@@ -7,6 +7,7 @@ javalibrary(
         f"com/cowlark/wordgrinder/app/{f}": f"./{f}"
         for f in [
             "ApplicationActions.java",
+            "ClipboardActions.java",
             "EditorAction.java",
             "FileIO.java",
             "MenuDefinitions.java",

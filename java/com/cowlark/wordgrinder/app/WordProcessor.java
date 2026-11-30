@@ -232,11 +232,16 @@ public class WordProcessor
     /* Reapply the current styles and update derived data after restoring a snapshot. */
     public void documentHistoryRestored()
     {
-        var document = getCurrentDocument();
-        refreshParagraphStyles(document);
-        document.renumber();
-        documentSet.changed = true;
-        documentSet.justChanged = true;
+        refreshParagraphStyles(getCurrentDocument());
+        textChanged();
+    }
+
+    /* Update the active document's derived data and display after a text edit. */
+    void textChanged()
+    {
+        documentSet.touch();
+        getCurrentDocument().renumber();
+        queueRedraw();
     }
 
     /**

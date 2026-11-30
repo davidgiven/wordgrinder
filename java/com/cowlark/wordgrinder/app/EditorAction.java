@@ -31,6 +31,12 @@ abstract class EditorAction implements Action
         return wordProcessor.getCurrentDocument();
     }
 
+    /* Mark the set dirty when stored text changes. */
+    protected void textChanged()
+    {
+        wordProcessor.textChanged();
+    }
+
     /* Look up the paragraph and word at the current cursor. */
     protected static Paragraph paragraph(Document document)
     {

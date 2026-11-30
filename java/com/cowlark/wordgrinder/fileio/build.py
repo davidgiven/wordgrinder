@@ -25,6 +25,7 @@ javalibrary(
     srcitems={
         f"com/cowlark/wordgrinder/fileio/{f}": f"./{f}"
         for f in [
+            "DocumentClipboard.java",
             "DocumentSetLoader.java",
             "DocumentSetSaver.java",
             "LegacyStreamDecoder.java",
@@ -38,5 +39,7 @@ javalibrary(
         ".+fileio",
         "java/com/cowlark/wordgrinder+build-info",
         "java/com/cowlark/wordgrinder/document",
+        "java/com/cowlark/wordgrinder/nativeinterface",
+        "java/com/cowlark/wordgrinder/utils",
     ],
 )

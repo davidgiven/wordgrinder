@@ -43,4 +43,11 @@ public class DocumentSet
         documents.add(current);
         documentIndex.put(current.name, current);
     }
+
+    /** Marks a change to the saved document set, including its preferences. */
+    public void touch()
+    {
+        changed = true;
+        justChanged = true;
+    }
 }

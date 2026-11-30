@@ -1,13 +1,5 @@
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
-import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAction;
-import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
-import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
-import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
-import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
-import com.cowlark.wordgrinder.app.undo.UndoAddon.RedoAction;
-import com.cowlark.wordgrinder.app.undo.UndoAddon.UndoAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.AboutWordGrinderAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ChangeDocumentAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.MoveWhileSelectedAction;
@@ -16,6 +8,12 @@ import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetViewModeAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ToggleMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ToggleStatusBarAction;
+import com.cowlark.wordgrinder.app.ClipboardActions.CopyAction;
+import com.cowlark.wordgrinder.app.ClipboardActions.CutAction;
+import com.cowlark.wordgrinder.app.ClipboardActions.PasteAction;
+import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAction;
+import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoBeginningOfDocumentAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoBeginningOfLineAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoEndOfDocumentAction;
@@ -37,6 +35,11 @@ import com.cowlark.wordgrinder.app.TypingActions.DeleteSelectionOrPreviousCharAc
 import com.cowlark.wordgrinder.app.TypingActions.DeleteWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SetStyleAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
+import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
+import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
+import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
+import com.cowlark.wordgrinder.app.undo.UndoAddon.RedoAction;
+import com.cowlark.wordgrinder.app.undo.UndoAddon.UndoAction;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Menu.Item;
@@ -313,9 +316,21 @@ public class MenuDefinitions
     private static Menu editMenu()
     {
         return new Menu("Edit",
-                Item.builder("ET", "Cut").setKey("T").setAccelerator("^X").setAction(unimplemented("Cut")).build(),
-                Item.builder("EC", "Copy").setKey("C").setAccelerator("^C").setAction(unimplemented("Copy")).build(),
-                Item.builder("EP", "Paste").setKey("P").setAccelerator("^V").setAction(unimplemented("Paste")).build(),
+                Item.builder("ET", "Cut")
+                        .setKey("T")
+                        .setAccelerator("^X")
+                        .setAction(Action.of(CheckpointAction.class, CutAction.class))
+                        .build(),
+                Item.builder("EC", "Copy")
+                        .setKey("C")
+                        .setAccelerator("^C")
+                        .setAction(Action.of(CopyAction.class))
+                        .build(),
+                Item.builder("EP", "Paste")
+                        .setKey("P")
+                        .setAccelerator("^V")
+                        .setAction(Action.of(CheckpointAction.class, PasteAction.class))
+                        .build(),
                 Item.builder("ED", "Delete")
                         .setKey("D")
                         .setAction(Action.of(CheckpointAction.class, DeleteAction.class))
