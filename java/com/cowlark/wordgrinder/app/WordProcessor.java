@@ -3,6 +3,7 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon;
 import com.cowlark.wordgrinder.app.debug.DebugAddon;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
 import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
 import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
@@ -108,6 +109,7 @@ public class WordProcessor
         StatusbarPageCountAddon.register(eventBus, this);
         RecentsAddon.register(eventBus, this, globalSettings, system);
         DebugAddon.register(eventBus, this, globalSettings.debug);
+        SmartQuotesAddon.register(eventBus, this);
         eventBus.addEventListener(RedrawEvent.class, event -> handleRedraw());
     }
 

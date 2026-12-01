@@ -26,8 +26,7 @@ do
 			 P("$")
 			):compile()
 
-		if settings.notinraw
-				and (currentDocument[currentDocument.cp].style ~= "RAW") then
+		if not settings.notinraw or (currentDocument[currentDocument.cp].style ~= "RAW") then
 			local value = payload.value
 			local word = currentDocument[currentDocument.cp][currentDocument.cw]
 			local prefix = word:sub(1, currentDocument.co-1)
@@ -101,7 +100,7 @@ local function convert_clipboard()
 
 	for pn = 1, #doc do
 		local para = doc[pn]
-		if settings.notinraw and (para.style ~= "RAW") then
+		if not settings.notinraw or (para.style ~= "RAW") then
 			local newwords = {}
 			for _, w in ipairs(para) do
 				w = w:gsub('()(["\'])',
@@ -147,7 +146,7 @@ local function unconvert_clipboard()
 
 	for pn = 1, #clipboard do
 		local para = clipboard[pn]
-		if settings.notinraw and (para.style ~= "RAW") then
+		if not settings.notinraw or (para.style ~= "RAW") then
 			local newwords = {}
 			for _, w in ipairs(para) do
 				w = w:gsub(ld, '"')
@@ -322,7 +321,7 @@ function Cmd.ConfigureSmartQuotes()
 	settings.rightsingle = rightsingle_textfield.value
 	settings.leftdouble = leftdouble_textfield.value
 	settings.rightdouble = rightdouble_textfield.value
-	settings.notinrawquotes = notinraw_checkbox.value
+	settings.notinraw = notinraw_checkbox.value
 	documentSet:touch()
 
 	return true

@@ -52,6 +52,9 @@ import com.cowlark.wordgrinder.app.debug.DebugAddon.ConfigureDebugAction;
 import com.cowlark.wordgrinder.app.directories.ConfigureDirectoriesAction;
 import com.cowlark.wordgrinder.app.htmlexport.ConfigureHTMLExportAction;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.UnsmartquotifyAction;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.SmartquotifyAction;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.ConfigureSmartQuotesAction;
 import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon.ConfigurePageCountAction;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
@@ -254,7 +257,7 @@ public class MenuDefinitions
                 Item
                         .builder("FSSmartquotes", "Smart quotes...")
                         .setKey("Q")
-                        .setAction(unimplemented("ConfigureSmartQuotes"))
+                        .setAction(Action.of(ConfigureSmartQuotesAction.class))
                         .build(),
                 Item
                         .builder("FSSpellchecker", "Spellchecker...")
@@ -484,12 +487,12 @@ public class MenuDefinitions
                 Item
                         .builder("Esq", "Smartquotify selection")
                         .setKey("Q")
-                        .setAction(unimplemented("Smartquotify"))
+                        .setAction(Action.of(SmartquotifyAction.class))
                         .build(),
                 Item
                         .builder("Eusq", "Unsmartquotify selection")
                         .setKey("W")
-                        .setAction(unimplemented("Unsmartquotify"))
+                        .setAction(Action.of(UnsmartquotifyAction.class))
                         .build(),
                 Item.SEPARATOR,
                 Item

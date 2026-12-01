@@ -48,6 +48,55 @@ public class WordProcessorTest
     @Rule
     public final TemporaryFolder files = new TemporaryFolder();
 
+    /* Enable smart quotes from the menu and use opening and closing quotes while typing. */
+    @Test
+    public void configuresAndTypesSmartQuotes()
+    {
+        var fixture = new Fixture();
+        var ds = fixture.processor.getDocumentSet();
+        fixture.keys("KEY_ESCAPE", "f", "t", "q", " ", "KEY_RETURN", "'", "hello", "'");
+        fixture.run();
+
+        assertThat(ds.addOns.smartquotes.singlequotes).isTrue();
+        assertThat(ds.changed).isTrue();
+        assertThat(ds.current.paragraphs.getFirst().words()).containsExactly("‘hello’");
+    }
+
+    /* Convert the selection in place, preserving styles and skipping raw paragraphs. */
+    @Test
+    public void convertsSelectedQuotesAndSupportsUndo()
+    {
+        var fixture = new Fixture();
+        var document = fixture.processor.getCurrentDocument();
+        String bold = Word.createStyleByte(Word.BOLD);
+        document.paragraphs.set(0, fixture.paragraph(bold + "'styled'"));
+        document.paragraphs.add(fixture.paragraph("'raw'").withStyle("RAW"));
+        document.markParagraph = 0;
+        document.markWord = 0;
+        document.markOffset = 0;
+        document.cursorParagraph = 1;
+        document.cursorOffset = 5;
+        fixture.keys("KEY_ESCAPE", "e", "q");
+        fixture.run();
+
+        assertThat(document.paragraphs.getFirst().words()).containsExactly(bold + "‘styled’");
+        assertThat(document.paragraphs.getLast().words()).containsExactly("'raw'");
+        assertThat(document.markParagraph).isEqualTo(-1);
+
+        /* Convert back through the other menu entry, then undo that edit. */
+        document.markParagraph = 0;
+        document.markWord = 0;
+        document.markOffset = 0;
+        fixture.keys("KEY_ESCAPE", "e", "w");
+        fixture.run();
+        assertThat(document.paragraphs.getFirst().words()).containsExactly(bold + "'styled'");
+
+        fixture.keys("KEY_^Z");
+        fixture.run();
+        assertThat(document.paragraphs.getFirst().words()).containsExactly(bold + "‘styled’");
+        assertThat(document.paragraphs.getLast().words()).containsExactly("'raw'");
+    }
+
     /* Search literally across paragraphs, replace the selection and find the next occurrence. */
     @Test
     public void findsAndReplacesStyledPhrasesFromTheMenu()

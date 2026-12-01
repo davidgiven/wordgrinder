@@ -1,7 +1,6 @@
 package com.cowlark.wordgrinder.app.smartquotes;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Settings stored in documentSet.addons; field names match the Lua save format.
@@ -23,8 +22,4 @@ public class SmartQuotesDocumentSetSettings
     public String leftsingle = "‘";
     @Dumpable
     public String rightsingle = "’";
-
-    /* Preserve the alternate key written by the Lua configuration dialogue. */
-    @Dumpable
-    public @Nullable Boolean notinrawquotes;
 }
