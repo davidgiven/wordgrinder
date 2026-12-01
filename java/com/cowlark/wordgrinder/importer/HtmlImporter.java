@@ -6,7 +6,8 @@ package com.cowlark.wordgrinder.importer;
 import com.cowlark.wordgrinder.document.Word;
 
 import java.io.IOException;
-import java.io.Reader;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -24,15 +25,11 @@ public final class HtmlImporter extends AbstractImporter
     private static final Pattern CONTROLS = Pattern.compile("[\\x00-\\x1f\\x7f]");
 
     @Override
-    protected void read(Reader reader, ImportState state) throws IOException
+    protected void read(InputStream input, ImportState state) throws IOException
     {
-        /* Character decoding belongs to the caller. Collapse whitespace as tokens are consumed. */
-        var data = new StringBuilder();
-        char[] buffer = new char[4096];
-        int length;
-        while ((length = reader.read(buffer)) != -1)
-            data.append(buffer, 0, length);
-        var tokens = TOKENS.matcher(data.toString());
+        /* Decode UTF-8 and collapse whitespace as tokens are consumed. */
+        String data = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        var tokens = TOKENS.matcher(data);
         boolean inBody = false;
         boolean preformatted = false;
         String style = "P";

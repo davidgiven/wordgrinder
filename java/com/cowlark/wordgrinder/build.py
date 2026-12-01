@@ -78,6 +78,8 @@ javaprogram(
 
 # Keep external compiler JARs available to the executable's manifest and sandbox.
 TEAVM_EXTERNAL_DEPS = GUAVA_DEPS + [
+    "third_party+org_commonmark_commonmark",
+    "third_party+net_sf_kxml_kxml2",
     "third_party+org_jspecify_jspecify",
     "third_party+org_teavm_teavm_extension_apis",
     "third_party+org_teavm_teavm_extension_spi",

@@ -2,41 +2,18 @@ package com.cowlark.wordgrinder.importer;
 
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
-import com.cowlark.wordgrinder.eventbus.EventBus;
-import com.cowlark.wordgrinder.nativeinterface.Screen;
-import com.cowlark.wordgrinder.utils.Injector;
 import java.io.IOException;
-import java.io.StringReader;
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
-public final class HtmlImporterTest
+public final class HtmlImporterTest extends ImporterTestFixture
 {
-    /* Construct paragraphs without a terminal. */
-    @Before
-    public void bindParagraphDependencies()
-    {
-        Injector.resetForTesting();
-        Injector.bindInstance(Screen.class, mock(Screen.class));
-        Injector.bindInstance(Word.class, mock(Word.class));
-        Injector.bindInstance(EventBus.class, new EventBus());
-    }
-
-    @After
-    public void resetInjector()
-    {
-        Injector.resetForTesting();
-    }
-
     /* Import the structure, nested inline styles and entities used by the Lua importer. */
     @Test
     public void importsStyledHtmlBody() throws IOException
     {
-        var document = new HtmlImporter().importDocument(new StringReader("""
+        var document = new HtmlImporter().importDocument(utf8("""
                 <!doctype html>
                 <html><head><title>Ignored</title></head><BODY class="x > y">
                 <p>four <b>bold<i>italic</i><u>underline</u></b> &amp; &#x1F600; &eacute;</p>
@@ -64,10 +41,10 @@ public final class HtmlImporterTest
     public void keepsFinalTextAndResetsStateBetweenImports() throws IOException
     {
         var importer = new HtmlImporter();
-        var first = importer.importDocument(new StringReader("<body><b>last &"));
+        var first = importer.importDocument(utf8("<body><b>last &"));
         assertThat(first.paragraphs.getFirst().words()).containsExactly(Word.createStyleByte(Word.BOLD) + "last",
                 Word.createStyleByte(Word.BOLD) + "&");
-        var second = importer.importDocument(new StringReader("<body>plain"));
+        var second = importer.importDocument(utf8("<body>plain"));
         assertThat(second.paragraphs.getFirst().words()).containsExactly("plain");
     }
 }

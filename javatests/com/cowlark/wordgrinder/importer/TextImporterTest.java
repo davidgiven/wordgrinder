@@ -1,0 +1,21 @@
+package com.cowlark.wordgrinder.importer;
+
+import com.cowlark.wordgrinder.document.Paragraph;
+import java.io.IOException;
+import org.junit.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+public final class TextImporterTest extends ImporterTestFixture
+{
+    /* Keep blank lines and decode plain text without treating control bytes as formatting. */
+    @Test
+    public void importsPlainParagraphs() throws IOException
+    {
+        var document = new TextImporter().importDocument(utf8("one  two\r\n\r\n😀\u0018three\n"));
+        assertThat(document.paragraphs).extracting(Paragraph::style).containsExactly("P", "P", "P");
+        assertThat(document.paragraphs.get(0).words()).containsExactly("one", "two");
+        assertThat(document.paragraphs.get(1).words()).containsExactly("");
+        assertThat(document.paragraphs.get(2).words()).containsExactly("😀three");
+    }
+}

@@ -4,7 +4,9 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.Reader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
 /** Reads one plain-text paragraph per line, as in import/text.lua. */
@@ -14,11 +16,11 @@ public final class TextImporter implements Importer
     private static final Pattern CONTROLS = Pattern.compile("[\\x00-\\x1f\\x7f]");
 
     @Override
-    public Document importDocument(Reader reader) throws IOException
+    public Document importDocument(InputStream input) throws IOException
     {
         /* Keep the initial blank paragraph if there is no input. */
         var document = new Document();
-        var lines = reader instanceof BufferedReader buffered ? buffered : new BufferedReader(reader);
+        var lines = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
         String line = lines.readLine();
         if (line != null)
             document.paragraphs.clear();

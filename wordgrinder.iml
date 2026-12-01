@@ -29,6 +29,8 @@
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+com_jcraft_jzlib/jzlib-1.1.3.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+commons_cli_commons_cli/commons-cli-1.11.0.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+joda_time_joda_time/joda-time-2.12.2.jar!/" />
+          <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+net_sf_kxml_kxml2/kxml2-2.3.0.jar!/" />
+          <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_commonmark_commonmark/commonmark-0.33.0.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_jspecify_jspecify/jspecify-1.0.0.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_mozilla_rhino/rhino-1.9.1.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_ow2_asm_asm/asm-9.10.1.jar!/" />

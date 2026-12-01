@@ -7,7 +7,7 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import java.io.IOException;
-import java.io.Reader;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,11 +15,11 @@ import java.util.List;
 public abstract class AbstractImporter implements Importer
 {
     @Override
-    public final Document importDocument(Reader reader) throws IOException
+    public final Document importDocument(InputStream input) throws IOException
     {
         /* Keep all parser state local to one import. */
         var document = new Document();
-        read(reader, new ImportState(document));
+        read(input, new ImportState(document));
 
         /* Remove the initial blank paragraph if anything was imported. */
         if (document.paragraphs.size() > 1)
@@ -28,7 +28,7 @@ public abstract class AbstractImporter implements Importer
         return document;
     }
 
-    protected abstract void read(Reader reader, ImportState state) throws IOException;
+    protected abstract void read(InputStream input, ImportState state) throws IOException;
 
     /** Accumulates words with inline styles and commits them as paragraphs. */
     protected static final class ImportState
@@ -65,6 +65,36 @@ public abstract class AbstractImporter implements Importer
                 wordAttributes = attributes;
             }
             word.append(text);
+        }
+
+        /* Split ordinary text into words while preserving spacing in literal blocks. */
+        public void textWords(String text, boolean preserveSpaces)
+        {
+            int start = 0;
+            for (int index = 0; index < text.length(); index++)
+            {
+                char c = text.charAt(index);
+                if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f')
+                {
+                    text(text.substring(start, index));
+                    flushWord(preserveSpaces);
+                    start = index + 1;
+                }
+            }
+            text(text.substring(start));
+            if (preserveSpaces)
+                flushWord(true);
+        }
+
+        /* Restore enclosing styles after a nested inline span. */
+        public int styles()
+        {
+            return attributes;
+        }
+
+        public void setStyles(int styles)
+        {
+            attributes = styles;
         }
 
         /* Preformatted text can force empty words to preserve repeated spaces. */

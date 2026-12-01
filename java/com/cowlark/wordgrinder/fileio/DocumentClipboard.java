@@ -7,6 +7,7 @@ import com.cowlark.wordgrinder.importer.TextImporter;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -39,7 +40,7 @@ public final class DocumentClipboard
         if (contents.wordgrinderData() != null)
             return decode(contents.wordgrinderData());
         if (contents.text() != null)
-            return new TextImporter().importDocument(new StringReader(contents.text()));
+            return new TextImporter().importDocument(new ByteArrayInputStream(contents.text().getBytes(StandardCharsets.UTF_8)));
         return null;
     }
 

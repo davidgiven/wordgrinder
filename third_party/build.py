@@ -12,6 +12,9 @@ MAVEN_ARTIFACTS = [
     "com.google.guava:failureaccess:1.0.3",
     "com.google.errorprone:error_prone_annotations:2.52.0",
     "com.google.j2objc:j2objc-annotations:3.1",
+    # Markdown and OpenDocument parsers.
+    "org.commonmark:commonmark:0.33.0",
+    "net.sf.kxml:kxml2:2.3.0",
     # Java test assertions.
     "org.assertj:assertj-core:3.27.6",
     # Mockito and its test-only runtime dependencies.

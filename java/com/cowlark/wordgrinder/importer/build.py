@@ -9,8 +9,14 @@ javalibrary(
             "HtmlEntities.java",
             "HtmlImporter.java",
             "Importer.java",
+            "MarkdownImporter.java",
+            "OpenDocumentImporter.java",
             "TextImporter.java",
         ]
     },
-    deps=["java/com/cowlark/wordgrinder/document"],
+    deps=[
+        "java/com/cowlark/wordgrinder/document",
+        "third_party+org_commonmark_commonmark",
+        "third_party+net_sf_kxml_kxml2",
+    ],
 )

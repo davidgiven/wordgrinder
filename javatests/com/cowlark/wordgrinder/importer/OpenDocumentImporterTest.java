@@ -1,0 +1,80 @@
+package com.cowlark.wordgrinder.importer;
+
+import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.document.Word;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+import org.junit.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+public final class OpenDocumentImporterTest extends ImporterTestFixture
+{
+    /* Resolve named and automatic styles across both parts of the ZIP. */
+    @Test
+    public void importsZipWithInheritedStylesAndListItems() throws IOException
+    {
+        var archive = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(archive))
+        {
+            part(zip, "content.xml", """
+                    <o:document-content xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+                         xmlns:s="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+                         xmlns:t="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+                         xmlns:f="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+                      <o:automatic-styles><s:style s:name="B" s:parent-style-name="I">
+                        <s:text-properties f:font-weight="bold"/>
+                      </s:style></o:automatic-styles>
+                      <o:body><o:text>
+                        <t:h t:outline-level="5">heading</t:h>
+                        <t:p t:style-name="Quote"><t:span t:style-name="B">bold</t:span><t:s/>plain &amp; 😀</t:p>
+                        <t:list><t:list-item t:start-value="1"><t:p>number</t:p></t:list-item></t:list>
+                      </o:text></o:body>
+                    </o:document-content>
+                    """);
+            part(zip, "styles.xml", """
+                    <o:document-styles xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+                         xmlns:s="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+                         xmlns:f="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+                      <o:styles>
+                        <s:style s:name="I"><s:text-properties f:font-style="italic"/></s:style>
+                        <s:style s:name="Quote"><s:paragraph-properties f:margin-left="1cm"/></s:style>
+                      </o:styles>
+                    </o:document-styles>
+                    """);
+        }
+        Importer importer = new OpenDocumentImporter();
+        var document = importer.importDocument(new ByteArrayInputStream(archive.toByteArray()));
+        assertThat(document.paragraphs).extracting(Paragraph::style).containsExactly("H4", "Q", "LN");
+        assertThat(document.paragraphs.get(1).words()).containsExactly(
+                Word.createStyleByte(Word.ITALIC | Word.BOLD) + "bold", "plain", "&", "😀");
+    }
+
+    /* Reject document type declarations inside an ODT package. */
+    @Test
+    public void rejectsDocumentTypeDeclarations() throws IOException
+    {
+        var archive = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(archive))
+        {
+            part(zip, "styles.xml", "<styles/>");
+            part(zip, "content.xml", "<!DOCTYPE doc><doc/>");
+        }
+        assertThatExceptionOfType(IOException.class).isThrownBy(() ->
+                new OpenDocumentImporter().importDocument(new ByteArrayInputStream(archive.toByteArray())))
+                .withMessageContaining("DTD");
+    }
+
+    /* Create a UTF-8 XML part for the archive fixture. */
+    private static void part(ZipOutputStream zip, String name, String contents) throws IOException
+    {
+        zip.putNextEntry(new ZipEntry(name));
+        zip.write(contents.getBytes(StandardCharsets.UTF_8));
+        zip.closeEntry();
+    }
+}
