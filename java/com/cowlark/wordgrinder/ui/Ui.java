@@ -6,7 +6,6 @@ package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.cowlark.wordgrinder.nativeinterface.Colour;
-
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
@@ -41,7 +40,9 @@ public final class Ui
         return new Form(this);
     }
 
-    /** Shows a modal message over the caller's redraw callback. */
+    /**
+     * Shows a modal message over the caller's redraw callback.
+     */
     public void showModalMessage(String title, String text, Runnable redraw)
     {
         newForm()
@@ -51,7 +52,9 @@ public final class Ui
                 .setRedraw(redraw)
                 .setHelpText("press SPACE to continue")
                 .on(" ", Widget.Action.CONFIRM)
-                .add(new WrappedLabelWidget().setBounds(1, 1, -1, -3).setValue(text))
+                .add(new WrappedLabelWidget()
+                        .setBounds(1, 1, -1, -3)
+                        .setValue(text))
                 .run();
     }
 
@@ -271,7 +274,9 @@ public final class Ui
         {
             double period = Math.min(shown ? BLINK_ON_TIME : BLINK_OFF_TIME, timeout);
             InputEvent event = screen.getEvent(period);
-            if (!(event instanceof KeyInputEvent key) || !key.key().equals("KEY_TIMEOUT"))
+            if (!(event instanceof KeyInputEvent key) || !key
+                    .key()
+                    .equals("KEY_TIMEOUT"))
             {
                 screen.showCursor();
                 return event;

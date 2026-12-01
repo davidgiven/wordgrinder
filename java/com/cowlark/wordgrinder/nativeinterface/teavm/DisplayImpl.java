@@ -1,7 +1,6 @@
 package com.cowlark.wordgrinder.nativeinterface.teavm;
 
 import com.cowlark.wordgrinder.nativeinterface.Display;
-
 import org.teavm.interop.Address;
 import org.teavm.interop.Import;
 import org.teavm.interop.c.Include;
@@ -87,12 +86,15 @@ public final class DisplayImpl implements Display
             {
                 strings[i] = new CString(args[i]);
                 argv
-                        .add(i * Address.sizeOf()).putAddress(strings[i].getAddress());
+                        .add(i * Address.sizeOf())
+                        .putAddress(strings[i].getAddress());
             }
             argv
-                    .add(args.length * Address.sizeOf()).putAddress(null);
+                    .add(args.length * Address.sizeOf())
+                    .putAddress(null);
             initNative(argv);
-        } finally
+        }
+        finally
         {
             for (CString string : strings)
                 if (string != null)
@@ -143,7 +145,8 @@ public final class DisplayImpl implements Display
         try
         {
             return CString.fromC(text);
-        } finally
+        }
+        finally
         {
             free(text);
         }

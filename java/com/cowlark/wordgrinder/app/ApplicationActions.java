@@ -22,7 +22,9 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Commands for application controls, and selection. */
+/**
+ * Commands for application controls, and selection.
+ */
 public final class ApplicationActions
 {
     /* Open the top-level menu from a key binding or activate a supplied menu. */
@@ -237,7 +239,9 @@ public final class ApplicationActions
             /* Touch the document set, resize the paper and queue a redraw. */
             getCurrentDocument().viewMode = mode;
             getDocumentSet().touch();
-            Action.of(WordProcessor.ResizeScreenAction.class).execute();
+            Action
+                    .of(WordProcessor.ResizeScreenAction.class)
+                    .execute();
             wordProcessor.nonmodalMessage(message);
             return SUCCEEDED;
         }
@@ -256,9 +260,9 @@ public final class ApplicationActions
         @Override
         public ActionResult execute()
         {
-            DocumentSet set = getDocumentSet();
-            set.statusBar = !set.statusBar;
-            wordProcessor.nonmodalMessage(set.statusBar ? "Status bar enabled." : "Status bar disabled.");
+            DocumentSet ds = getDocumentSet();
+            ds.statusBar = !ds.statusBar;
+            wordProcessor.nonmodalMessage(ds.statusBar ? "Status bar enabled." : "Status bar disabled.");
             return SUCCEEDED;
         }
     }
@@ -284,11 +288,14 @@ public final class ApplicationActions
         {
             /* Lay out the Lua About dialogue using the default large form width. */
             String copyright = screen.useUnicode() ? "©" : "(c)";
-            ui.newForm()
+            ui
+                    .newForm()
                     .setTitle("About WordGrinder")
                     .setHeight(12)
                     .setHelpText("press SPACE to continue")
-                    .setRedraw(() -> Action.of(RedrawScreenAction.class).execute())
+                    .setRedraw(() -> Action
+                            .of(RedrawScreenAction.class)
+                            .execute())
                     .on("KEY_RETURN", Widget.Action.CONFIRM)
                     .on("KEY_ENTER", Widget.Action.CONFIRM)
                     .on(" ", Widget.Action.CONFIRM)
@@ -307,7 +314,9 @@ public final class ApplicationActions
         /* Centre each label across the interior of the form. */
         private static LabelWidget label(int row, String text)
         {
-            return new LabelWidget().setBounds(1, row, -1, row).setValue(text);
+            return new LabelWidget()
+                    .setBounds(1, row, -1, row)
+                    .setValue(text);
         }
     }
 }

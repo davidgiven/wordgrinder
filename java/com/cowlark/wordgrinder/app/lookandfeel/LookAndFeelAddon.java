@@ -20,7 +20,6 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget.Action;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-
 import java.io.IOException;
 import java.util.List;
 

@@ -22,7 +22,8 @@ public final class StatusbarCharStyleAddon
         eventBus.addEventListener(BuildStatusBarEvent.class, this::buildStatusBar);
 
         /* Update the style whenever the cursor moves. */
-        eventBus.addEventListener(MovedEvent.class, event -> style = styleToLeftOfCursor(wordProcessor.getCurrentDocument()));
+        eventBus.addEventListener(MovedEvent.class,
+                event -> style = styleToLeftOfCursor(wordProcessor.getCurrentDocument()));
     }
 
     /* Allow the current style to be overridden and fetched. */
@@ -48,7 +49,9 @@ public final class StatusbarCharStyleAddon
     /* At the beginning of a word, read the style from the end of its predecessor. */
     private static int styleToLeftOfCursor(Document document)
     {
-        var words = document.paragraphs.get(document.cursorParagraph).words();
+        var words = document.paragraphs
+                .get(document.cursorParagraph)
+                .words();
         int word = document.cursorWord;
         int offset = document.cursorOffset;
         if (words.isEmpty() || (word == 0 && offset == 0))

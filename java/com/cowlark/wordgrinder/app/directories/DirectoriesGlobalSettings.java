@@ -9,6 +9,8 @@ import org.jspecify.annotations.Nullable;
 public class DirectoriesGlobalSettings
 {
     /* Platform configuration supplies the default path when available. */
-    @Dumpable public @Nullable String templates;
-    @Dumpable public @Nullable String autosaves;
+    @Dumpable
+    public @Nullable String templates;
+    @Dumpable
+    public @Nullable String autosaves;
 }

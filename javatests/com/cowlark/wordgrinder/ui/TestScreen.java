@@ -160,7 +160,9 @@ class TestScreen implements Screen
     public int getStringWidth(String text)
     {
         int width = 0;
-        for (int cp : text.codePoints().toArray())
+        for (int cp : text
+                .codePoints()
+                .toArray())
             width += cp == 0x1f600 || cp == '界' ? 2 : 1;
         return width;
     }

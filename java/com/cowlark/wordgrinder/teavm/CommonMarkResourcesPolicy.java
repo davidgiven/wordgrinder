@@ -3,7 +3,9 @@ package com.cowlark.wordgrinder.teavm;
 import java.util.Collection;
 import org.teavm.extension.spi.resources.ResourcesPolicy;
 
-/** Includes CommonMark's entity table when entity decoding is reachable. */
+/**
+ * Includes CommonMark's entity table when entity decoding is reachable.
+ */
 public final class CommonMarkResourcesPolicy implements ResourcesPolicy
 {
     @Override

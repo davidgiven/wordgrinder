@@ -25,12 +25,10 @@ import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.function.Supplier;
-
 import org.jspecify.annotations.Nullable;
 
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
@@ -127,15 +125,15 @@ public final class ImportExportActions
             }
 
             /* Use the leaf name, appending a numeric suffix if it is already taken. */
-            var set = getDocumentSet();
+            var ds = getDocumentSet();
             String name = leaf;
             int suffix = 1;
-            while (set.documentIndex.containsKey(name))
+            while (ds.documentIndex.containsKey(name))
                 name = leaf + "-" + suffix++;
             document.name = name;
-            set.documents.add(document);
-            set.documentIndex.put(name, document);
-            set.touch();
+            ds.documents.add(document);
+            ds.documentIndex.put(name, document);
+            ds.touch();
             return Action
                     .of(ChangeDocumentAction.class)
                     .execute(name);

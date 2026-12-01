@@ -25,7 +25,8 @@ import org.junit.rules.TemporaryFolder;
 
 public final class DocumentSetLoaderTest
 {
-    @Rule public final TemporaryFolder files = new TemporaryFolder();
+    @Rule
+    public final TemporaryFolder files = new TemporaryFolder();
 
     /* Supply the paragraph dependencies without starting the terminal backend. */
     @Before
@@ -50,61 +51,67 @@ public final class DocumentSetLoaderTest
         var file = fixture("README-v0.8.wg");
 
         /* Check document order, selection, heading text and a saved cursor. */
-        var set = DocumentSetLoader.load(file.toString());
-        assertThat(set.fileFormat).isEqualTo(8);
-        assertThat(set.documents.stream().map(document -> document.name).toList())
+        var ds = DocumentSetLoader.load(file.toString());
+        assertThat(ds.fileFormat).isEqualTo(8);
+        assertThat(ds.documents
+                .stream()
+                .map(document -> document.name)
+                .toList())
                 .containsExactly("Welcome to WordGrinder", "Unicode test document", "User dictionary");
-        assertThat(set.current).isSameAs(set.documents.getFirst());
-        var heading = set.current.paragraphs.getFirst();
+        assertThat(ds.current).isSameAs(ds.documents.getFirst());
+        var heading = ds.current.paragraphs.getFirst();
         assertThat(heading.style()).isEqualTo("H1");
         assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
-        assertThat(set.documents.get(1).cursorParagraph).isEqualTo(51);
+        assertThat(ds.documents.get(1).cursorParagraph).isEqualTo(51);
     }
 
     /* The oldest file has no version field, and stores the cursor inside a word. */
     @Test
     public void loadsVersion01Readme() throws IOException
     {
-        var set = loadOriginalReadme("0.1");
-        assertThat(set.fileFormat).isEqualTo(1);
-        assertThat(set.documents).hasSize(1);
-        assertThat(set.current.name).isEqualTo("README");
-        assertThat(set.current.cursorParagraph).isEqualTo(18);
-        assertThat(set.current.cursorOffset).isEqualTo(4);
+        var ds = loadOriginalReadme("0.1");
+        assertThat(ds.fileFormat).isEqualTo(1);
+        assertThat(ds.documents).hasSize(1);
+        assertThat(ds.current.name).isEqualTo("README");
+        assertThat(ds.current.cursorParagraph).isEqualTo(18);
+        assertThat(ds.current.cursorOffset).isEqualTo(4);
     }
 
     /* Version 0.2 stores booleans and a clipboard document in the same object graph. */
     @Test
     public void loadsVersion02Readme() throws IOException
     {
-        var set = loadOriginalReadme("0.2");
-        assertThat(set.fileFormat).isEqualTo(2);
-        assertThat(set.statusBar).isFalse();
-        assertThat(set.clipboard.paragraphs.getFirst().words()).startsWith("the", "results", "can");
+        var ds = loadOriginalReadme("0.2");
+        assertThat(ds.fileFormat).isEqualTo(2);
+        assertThat(ds.statusBar).isFalse();
+        assertThat(ds.clipboard.paragraphs
+                .getFirst()
+                .words()).startsWith("the", "results", "can");
     }
 
     /* Version 0.3.3 stores multiple documents and uses cached words and styles. */
     @Test
     public void loadsVersion033Readme() throws IOException
     {
-        var set = loadOriginalReadme("0.3.3");
-        assertThat(set.fileFormat).isEqualTo(3);
-        assertThat(set.documents).extracting(document -> document.name)
+        var ds = loadOriginalReadme("0.3.3");
+        assertThat(ds.fileFormat).isEqualTo(3);
+        assertThat(ds.documents)
+                .extracting(document -> document.name)
                 .containsExactly("Welcome to WordGrinder", "Unicode test document");
-        assertThat(set.current.cursorWord).isEqualTo(1);
-        assertThat(set.current.cursorOffset).isEqualTo(2);
+        assertThat(ds.current.cursorWord).isEqualTo(1);
+        assertThat(ds.current.cursorOffset).isEqualTo(2);
     }
 
     /* Check the selected document and the restored first paragraph in every v1 fixture. */
     private DocumentSet loadOriginalReadme(String version) throws IOException
     {
         var file = fixture("README-v" + version + ".wg");
-        var set = DocumentSetLoader.load(file.toString());
-        assertThat(set.current).isSameAs(set.documents.getFirst());
-        var heading = set.current.paragraphs.getFirst();
+        var ds = DocumentSetLoader.load(file.toString());
+        assertThat(ds.current).isSameAs(ds.documents.getFirst());
+        var heading = ds.current.paragraphs.getFirst();
         assertThat(heading.style()).isEqualTo("H1");
         assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
-        return set;
+        return ds;
     }
 
     /* Read fixtures containing full word objects, brief words and plain strings. */
@@ -114,13 +121,25 @@ public final class DocumentSetLoaderTest
         for (String version : List.of("0.4.1", "0.5.3", "0.6"))
         {
             var file = fixture("README-v" + version + ".wg");
-            var set = DocumentSetLoader.load(file.toString());
-            assertThat(set.current).as("WordGrinder %s", version).isSameAs(set.documents.getFirst());
-            assertThat(set.documents.get(1).name).as("WordGrinder %s", version).isEqualTo("Unicode test document");
-            var heading = set.current.paragraphs.getFirst();
-            assertThat(heading.style()).as("WordGrinder %s", version).isEqualTo("H1");
-            var words = heading.words().stream().map(Word::getWordText).toList();
-            assertThat(words.subList(0, 3)).as("WordGrinder %s", version).containsExactly("Welcome", "to", "WordGrinder");
+            var ds = DocumentSetLoader.load(file.toString());
+            assertThat(ds.current)
+                    .as("WordGrinder %s", version)
+                    .isSameAs(ds.documents.getFirst());
+            assertThat(ds.documents.get(1).name)
+                    .as("WordGrinder %s", version)
+                    .isEqualTo("Unicode test document");
+            var heading = ds.current.paragraphs.getFirst();
+            assertThat(heading.style())
+                    .as("WordGrinder %s", version)
+                    .isEqualTo("H1");
+            var words = heading
+                    .words()
+                    .stream()
+                    .map(Word::getWordText)
+                    .toList();
+            assertThat(words.subList(0, 3))
+                    .as("WordGrinder %s", version)
+                    .containsExactly("Welcome", "to", "WordGrinder");
         }
     }
 
@@ -129,11 +148,14 @@ public final class DocumentSetLoaderTest
     public void loadsCompressedClipboard() throws IOException
     {
         var file = fixture("0.6-with-clipboard.wg");
-        var set = DocumentSetLoader.load(file.toString());
-        assertThat(set.fileFormat).isEqualTo(6);
-        assertThat(set.current.cursorParagraph).isEqualTo(3);
-        assertThat(set.current.wordCount).isEqualTo(41);
-        assertThat(set.clipboard.paragraphs.getFirst().words().getFirst()).isEqualTo("\"Please");
+        var ds = DocumentSetLoader.load(file.toString());
+        assertThat(ds.fileFormat).isEqualTo(6);
+        assertThat(ds.current.cursorParagraph).isEqualTo(3);
+        assertThat(ds.current.wordCount).isEqualTo(41);
+        assertThat(ds.clipboard.paragraphs
+                .getFirst()
+                .words()
+                .getFirst()).isEqualTo("\"Please");
     }
 
     /* Report truncated compressed input as a load error. */
@@ -150,22 +172,26 @@ public final class DocumentSetLoaderTest
     @Test
     public void roundTripsSavedDocuments() throws IOException
     {
-        var set = new DocumentSet();
+        var ds = new DocumentSet();
         var selected = new Document();
         selected.name = "Second";
         selected.viewMode = Document.ViewMode.WORD_COUNTS;
-        set.documents.add(selected);
-        set.current = selected;
-        set.menu.accelerators.put("^O", "FO");
-        set.remaining.put(".future.flag", "true");
-        set.remaining.put(".addons.htmlexport.future", "true");
-        set.addOns.autosave.period = 5;
-        set.addOns.htmlexport.boldOn = "<strong>";
+        ds.documents.add(selected);
+        ds.current = selected;
+        ds.menu.accelerators.put("^O", "FO");
+        ds.remaining.put(".future.flag", "true");
+        ds.remaining.put(".addons.htmlexport.future", "true");
+        ds.addOns.autosave.period = 5;
+        ds.addOns.htmlexport.boldOn = "<strong>";
 
         /* The style byte and the supplementary character both count towards the saved offset. */
         String styled = Word.createStyleByte(Word.BOLD) + "😀a";
-        selected.paragraphs.set(0, Paragraph.builder().setDocumentStyle("Custom")
-                .setWords(styled, "", "tail").build());
+        selected.paragraphs.set(0,
+                Paragraph
+                        .builder()
+                        .setDocumentStyle("Custom")
+                        .setWords(styled, "", "tail")
+                        .build());
         selected.cursorOffset = 3;
         selected.markParagraph = 0;
         selected.markWord = 0;
@@ -173,9 +199,11 @@ public final class DocumentSetLoaderTest
         selected.recountWords();
 
         /* Replace an existing file, then check the Lua-compatible representation and its round trip. */
-        var file = files.newFile("saved.wg").toPath();
+        var file = files
+                .newFile("saved.wg")
+                .toPath();
         Files.writeString(file, "old contents");
-        DocumentSetSaver.save(file.toString(), set);
+        DocumentSetSaver.save(file.toString(), ds);
         assertThat(Files.readString(file))
                 .startsWith("WordGrinder dumpfile v3: this is a text file; diff me!\n")
                 .contains(".current: 2\n", ".documents.2.co: 6\n", ".documents.2.mo: 2\n",
@@ -186,8 +214,12 @@ public final class DocumentSetLoaderTest
         var loaded = DocumentSetLoader.load(file.toString());
         assertThat(loaded.documents).hasSize(2);
         assertThat(loaded.current).isSameAs(loaded.documents.get(1));
-        assertThat(loaded.current.paragraphs.getFirst().style()).isEqualTo("Custom");
-        assertThat(loaded.current.paragraphs.getFirst().words()).containsExactly(styled, "", "tail");
+        assertThat(loaded.current.paragraphs
+                .getFirst()
+                .style()).isEqualTo("Custom");
+        assertThat(loaded.current.paragraphs
+                .getFirst()
+                .words()).containsExactly(styled, "", "tail");
         assertThat(loaded.current.viewMode).isSameAs(Document.ViewMode.WORD_COUNTS);
         assertThat(loaded.current.cursorOffset).isEqualTo(3);
         assertThat(loaded.current.markOffset).isEqualTo(1);
@@ -203,13 +235,19 @@ public final class DocumentSetLoaderTest
     @Test
     public void leavesPreviousFileIntactWhenEncodingFails() throws IOException
     {
-        var set = new DocumentSet();
-        set.current.paragraphs.set(0, Paragraph.builder().setDocumentStyle("P")
-                .setWords("contains a delimiter").build());
-        var file = files.newFile("saved.wg").toPath();
+        var ds = new DocumentSet();
+        ds.current.paragraphs.set(0,
+                Paragraph
+                        .builder()
+                        .setDocumentStyle("P")
+                        .setWords("contains a delimiter")
+                        .build());
+        var file = files
+                .newFile("saved.wg")
+                .toPath();
         Files.writeString(file, "original");
         assertThatExceptionOfType(IOException.class)
-                .isThrownBy(() -> DocumentSetSaver.save(file.toString(), set))
+                .isThrownBy(() -> DocumentSetSaver.save(file.toString(), ds))
                 .withMessageContaining("delimiter");
         assertThat(Files.readString(file)).isEqualTo("original");
         try (var entries = Files.list(file.getParent()))
@@ -221,10 +259,14 @@ public final class DocumentSetLoaderTest
     /* Copy the bundled fixture to a file for the loader's filename API. */
     private Path fixture(String name) throws IOException
     {
-        var file = files.newFile(name).toPath();
+        var file = files
+                .newFile(name)
+                .toPath();
         try (var input = getClass().getResourceAsStream("/" + name))
         {
-            assertThat(input).as("Missing fixture %s", name).isNotNull();
+            assertThat(input)
+                    .as("Missing fixture %s", name)
+                    .isNotNull();
             Files.copy(input, file, StandardCopyOption.REPLACE_EXISTING);
         }
         return file;
@@ -234,7 +276,9 @@ public final class DocumentSetLoaderTest
     private static <T> T unusedBackend(Class<T> type)
     {
         return mock(type, invocation -> {
-            throw new AssertionError("Unexpected terminal call: " + invocation.getMethod().getName());
+            throw new AssertionError("Unexpected terminal call: " + invocation
+                    .getMethod()
+                    .getName());
         });
     }
 }

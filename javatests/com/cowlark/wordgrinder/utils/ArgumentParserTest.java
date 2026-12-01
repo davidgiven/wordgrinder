@@ -59,7 +59,9 @@ public class ArgumentParserTest
                     })
                     .onUnknownOption(option -> log.add("unknown=" + option))
                     .parse(ImmutableList.copyOf(example.arguments()));
-            assertThat(log).as("arguments %s", example.arguments()).isEqualTo(example.expected());
+            assertThat(log)
+                    .as("arguments %s", example.arguments())
+                    .isEqualTo(example.expected());
         }
     }
 
@@ -78,17 +80,22 @@ public class ArgumentParserTest
                     supplied.add(args);
                     return 1;
                 });
-        parser(callbacks).onFilenames(args -> {
-            supplied.add(args);
-            return 2;
-        }).onUnknownOption(option -> fail("Unexpected option " + option)).parse(argv);
+        parser(callbacks)
+                .onFilenames(args -> {
+                    supplied.add(args);
+                    return 2;
+                })
+                .onUnknownOption(option -> fail("Unexpected option " + option))
+                .parse(argv);
         assertThat(argv).containsExactly("--pair", "a", "b", "-pvalue", "file", "tail");
         assertThat(supplied)
                 .isEqualTo(List.of(
                         List.of("a", "b", "-pvalue", "file", "tail"),
                         List.of("value", "file", "tail"),
                         List.of("file", "tail")));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> supplied.get(0).clear());
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> supplied
+                .get(0)
+                .clear());
     }
 
     /* Unknown options stop immediately without changing the input. */
@@ -99,10 +106,14 @@ public class ArgumentParserTest
         {
             ImmutableList<String> argv = ImmutableList.of(option, "remaining");
             List<String> unknown = new ArrayList<>();
-            ArgumentParser.builder().onFilenames(args -> {
-                fail("Unexpected filename");
-                return 1;
-            }).onUnknownOption(unknown::add).parse(argv);
+            ArgumentParser
+                    .builder()
+                    .onFilenames(args -> {
+                        fail("Unexpected filename");
+                        return 1;
+                    })
+                    .onUnknownOption(unknown::add)
+                    .parse(argv);
             String expected = option.startsWith("--") ?
                     option.substring(2) :
                     option.length() > 1 ? option.substring(1, 2) : "";
@@ -135,10 +146,15 @@ public class ArgumentParserTest
     public void excessConsumptionStopsAtEndOfInput()
     {
         ImmutableList<String> argv = ImmutableList.of("--consume", "one");
-        ArgumentParser.builder().onOption("consume", args -> 5).onFilenames(args -> {
-            fail("Consumed filename reached callback");
-            return 1;
-        }).onUnknownOption(unknown -> fail("Unexpected unknown option")).parse(argv);
+        ArgumentParser
+                .builder()
+                .onOption("consume", args -> 5)
+                .onFilenames(args -> {
+                    fail("Consumed filename reached callback");
+                    return 1;
+                })
+                .onUnknownOption(unknown -> fail("Unexpected unknown option"))
+                .parse(argv);
         assertThat(argv).containsExactly("--consume", "one");
     }
 
@@ -148,10 +164,15 @@ public class ArgumentParserTest
     {
         ImmutableList<String> argv = ImmutableList.of("-s", "");
         List<String> filenames = new ArrayList<>();
-        ArgumentParser.builder().onOption("s", args -> 0).onFilenames(args -> {
-            filenames.add(args.get(0));
-            return 1;
-        }).onUnknownOption(unknown -> fail("Unexpected unknown option")).parse(argv);
+        ArgumentParser
+                .builder()
+                .onOption("s", args -> 0)
+                .onFilenames(args -> {
+                    filenames.add(args.get(0));
+                    return 1;
+                })
+                .onUnknownOption(unknown -> fail("Unexpected unknown option"))
+                .parse(argv);
         assertThat(argv).isEqualTo(ImmutableList.of("-s", ""));
         assertThat(filenames).containsExactly("");
     }
@@ -161,18 +182,23 @@ public class ArgumentParserTest
     public void parsersAreReusableAndIndependent()
     {
         List<String> log = new ArrayList<>();
-        ArgumentParser parser = ArgumentParser.builder().onOption(
-                "s", args -> {
-                    log.add("s");
-                    return 0;
-                }).onFilenames(args -> {
-            log.add(args.get(0));
-            return 1;
-        });
+        ArgumentParser parser = ArgumentParser
+                .builder()
+                .onOption(
+                        "s", args -> {
+                            log.add("s");
+                            return 0;
+                        })
+                .onFilenames(args -> {
+                    log.add(args.get(0));
+                    return 1;
+                });
         parser.parse(ImmutableList.of("-s", "first"));
         parser.parse(ImmutableList.of("second", "-s"));
         assertThat(log).containsExactly("s", "first", "second", "s");
-        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ArgumentParser.builder().parse(ImmutableList.of("-s")));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ArgumentParser
+                .builder()
+                .parse(ImmutableList.of("-s")));
     }
 
     /* Register fixture handlers through the same fluent API as application callers. */

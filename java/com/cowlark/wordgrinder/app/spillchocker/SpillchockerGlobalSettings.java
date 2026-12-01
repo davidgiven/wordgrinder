@@ -9,5 +9,6 @@ import org.jspecify.annotations.Nullable;
 public class SpillchockerGlobalSettings
 {
     /* Platform configuration supplies the default path when available. */
-    @Dumpable public @Nullable String filename;
+    @Dumpable
+    public @Nullable String filename;
 }

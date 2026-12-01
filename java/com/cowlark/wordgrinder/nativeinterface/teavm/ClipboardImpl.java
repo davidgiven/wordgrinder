@@ -2,7 +2,6 @@ package com.cowlark.wordgrinder.nativeinterface.teavm;
 
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import org.jspecify.annotations.Nullable;
-
 import org.teavm.interop.Address;
 import org.teavm.interop.Import;
 import org.teavm.interop.c.Include;
@@ -29,7 +28,8 @@ public final class ClipboardImpl implements Clipboard
         Address source = dataNative(snapshot, format);
         for (int i = 0; i < length; i++)
             bytes[i] = source
-                    .add(i).getByte();
+                    .add(i)
+                    .getByte();
         return bytes;
     }
 
@@ -88,7 +88,8 @@ public final class ClipboardImpl implements Clipboard
             return new Contents(
                     text == null ? null : new String(text, StandardCharsets.UTF_8),
                     read(snapshot, 1));
-        } finally
+        }
+        finally
         {
             releaseNative(snapshot);
         }

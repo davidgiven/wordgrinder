@@ -22,7 +22,9 @@ import org.jspecify.annotations.Nullable;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 import static java.lang.Math.*;
 
-/** Runs a caller-supplied menu hierarchy against a document set's accelerator bindings. */
+/**
+ * Runs a caller-supplied menu hierarchy against a document set's accelerator bindings.
+ */
 public final class MenuTree
 {
     /* Share the application's screen and event bus. */
@@ -51,7 +53,7 @@ public final class MenuTree
 
     /* Keep the menu stack local to this activation. */
     private ActionResult activate(Menu root, Menu firstMenu, MenuSettings settings,
-                                         Runnable redraw, Consumer<String> message)
+            Runnable redraw, Consumer<String> message)
     {
         initialiseBindings(root, settings);
         Session session = new Session(root, settings, redraw, message);
@@ -67,7 +69,9 @@ public final class MenuTree
         }
     }
 
-    /** Returns the action for an editor accelerator, or null if the key is unbound. */
+    /**
+     * Returns the action for an editor accelerator, or null if the key is unbound.
+     */
     public @Nullable VoidAction lookupAccelerator(Menu root, MenuSettings settings, String key,
             Runnable redraw, Consumer<String> message)
     {
@@ -178,7 +182,11 @@ public final class MenuTree
 
         @Nullable Item selectedItem()
         {
-            return selected < menu.items().size() ? menu.items().get(selected) : null;
+            return selected < menu
+                    .items()
+                    .size() ? menu
+                    .items()
+                    .get(selected) : null;
         }
     }
 
@@ -211,7 +219,10 @@ public final class MenuTree
                 switch (screen.getEvent())
                 {
                     case MouseInputEvent mouse -> handleMouse(frame, mouse);
-                    case KeyInputEvent key -> handleKey(frame, key.key().toUpperCase(Locale.ROOT));
+                    case KeyInputEvent key -> handleKey(frame,
+                            key
+                                    .key()
+                                    .toUpperCase(Locale.ROOT));
                 }
             }
         }
@@ -269,14 +280,21 @@ public final class MenuTree
         void move(Frame frame, int delta)
         {
             frame.selected = clamp(frame.selected + delta, 0,
-                    max(0, frame.menu.items().size() - 1));
+                    max(0,
+                            frame.menu
+                                    .items()
+                                    .size() - 1));
         }
 
         void scroll(Frame frame, int delta)
         {
             if (frame.rows == 0)
                 return;
-            frame.top = clamp(frame.top + delta, 0, frame.menu.items().size() - frame.rows);
+            frame.top = clamp(frame.top + delta,
+                    0,
+                    frame.menu
+                            .items()
+                            .size() - frame.rows);
             frame.selected = clamp(frame.selected, frame.top, frame.top + frame.rows - 1);
         }
 
@@ -328,7 +346,9 @@ public final class MenuTree
             ui.drawStatusLine("Press new accelerator key for menu item.");
             if (screen.getEvent() instanceof KeyInputEvent input)
             {
-                String key = input.key().toUpperCase(Locale.ROOT);
+                String key = input
+                        .key()
+                        .toUpperCase(Locale.ROOT);
                 if (key.equals("KEY_QUIT"))
                     ui.requestQuit();
                 else if (key.startsWith("KEY_"))
@@ -351,7 +371,8 @@ public final class MenuTree
         void resetBindings()
         {
             /* Confirm before discarding document-specific bindings. */
-            boolean confirmed = ui.newForm()
+            boolean confirmed = ui
+                    .newForm()
                     .setTitle("Reset menu keybindings?")
                     .setHeight(2)
                     .setStretchy(true)
@@ -360,8 +381,10 @@ public final class MenuTree
                     .add(new WrappedLabelWidget()
                             .setBounds(1, 1, -1, -3)
                             .setValue("Are you sure you want to reset all the menu keybindings back to their defaults?"))
-                    .on("y", Widget.Action.CONFIRM).on("Y", Widget.Action.CONFIRM)
-                    .on("n", Widget.Action.CANCEL).on("N", Widget.Action.CANCEL)
+                    .on("y", Widget.Action.CONFIRM)
+                    .on("Y", Widget.Action.CONFIRM)
+                    .on("n", Widget.Action.CANCEL)
+                    .on("N", Widget.Action.CANCEL)
                     .run();
             if (confirmed)
             {

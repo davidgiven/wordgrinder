@@ -54,13 +54,17 @@ public interface Action
             this.menu = menu;
         }
 
-        /** Returns the message to display, if supplied. */
+        /**
+         * Returns the message to display, if supplied.
+         */
         public @Nullable String message()
         {
             return message;
         }
 
-        /** Returns the submenu to open, if supplied. */
+        /**
+         * Returns the submenu to open, if supplied.
+         */
         public @Nullable Menu menu()
         {
             return menu;

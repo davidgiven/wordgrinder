@@ -12,7 +12,9 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.List;
 
-/** Writes the rich-text format from export/rtf.lua. */
+/**
+ * Writes the rich-text format from export/rtf.lua.
+ */
 public final class RtfExporter extends AbstractCallbackExporter
 {
     /* Preserve the original stylesheet numbers and declarations. */
@@ -92,7 +94,9 @@ public final class RtfExporter extends AbstractCallbackExporter
             @Override
             public void paragraphEnd(Paragraph paragraph) throws IOException
             {
-                writer.write(paragraph.style().equals("RAW") ? "\n" : "\\par}\n");
+                writer.write(paragraph
+                        .style()
+                        .equals("RAW") ? "\n" : "\\par}\n");
             }
 
             @Override

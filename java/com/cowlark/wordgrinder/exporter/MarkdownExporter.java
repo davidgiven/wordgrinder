@@ -8,7 +8,9 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.regex.Pattern;
 
-/** Writes Markdown as in export/markdown.lua. */
+/**
+ * Writes Markdown as in export/markdown.lua.
+ */
 public final class MarkdownExporter extends AbstractCallbackExporter
 {
     /* Neutralise block markers so plain text round-trips through Markdown. */
@@ -61,7 +63,9 @@ public final class MarkdownExporter extends AbstractCallbackExporter
                 var ordered = ORDERED_MARKER.matcher(text);
                 if (ordered.matches())
                     writer.write(ordered.group(1) + "\\" + ordered.group(2));
-                else if (BLOCK_MARKER.matcher(text).matches())
+                else if (BLOCK_MARKER
+                        .matcher(text)
+                        .matches())
                     writer.write("\\" + text);
                 else
                     writer.write(escape(text));

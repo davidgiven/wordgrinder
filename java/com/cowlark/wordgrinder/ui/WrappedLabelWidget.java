@@ -46,7 +46,10 @@ public class WrappedLabelWidget extends Widget<WrappedLabelWidget>
     @Override
     public int calculateHeight()
     {
-        return paragraph().wrap(realwidth, fullStopSpaces).lines().size();
+        return paragraph()
+                .wrap(realwidth, fullStopSpaces)
+                .lines()
+                .size();
     }
 
     /* Draw every wrapped line without invoking spellcheckers or other DrawWord listeners. */
@@ -55,7 +58,13 @@ public class WrappedLabelWidget extends Widget<WrappedLabelWidget>
     {
         Paragraph paragraph = paragraph();
         Paragraph.WrapData layout = paragraph.wrap(realwidth, fullStopSpaces);
-        for (int line = 0; line < layout.lines().size(); line++)
-            paragraph.renderLine(layout.lines().get(line), realx1, realy1 + line, false, 0);
+        for (int line = 0;
+                line < layout
+                        .lines()
+                        .size();
+                line++)
+            paragraph.renderLine(layout
+                    .lines()
+                    .get(line), realx1, realy1 + line, false, 0);
     }
 }

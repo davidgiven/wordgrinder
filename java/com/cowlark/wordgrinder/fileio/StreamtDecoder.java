@@ -14,7 +14,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Reads the dotted metadata and paragraph sections of the streamt format. */
+/**
+ * Reads the dotted metadata and paragraph sections of the streamt format.
+ */
 final class StreamtDecoder
 {
     static DocumentSet read(BufferedReader reader) throws IOException
@@ -68,15 +70,17 @@ final class StreamtDecoder
                 if (index > sections.size() || !sections.containsKey(index))
                     throw new IOException("Missing document section #" + key);
             }
-            properties.append(property).append('\n');
+            properties
+                    .append(property)
+                    .append('\n');
         }
 
         /* Populate the model with metadata, then resolve the saved document index. */
-        var set = new DocumentSet();
-        set.documents.clear();
-        set.fileFormat = 1;
-        new Undumper().undump(set, new BufferedReader(new StringReader(properties.toString())));
-        DocumentSetLoader.validateVersion(set.fileFormat);
+        var ds = new DocumentSet();
+        ds.documents.clear();
+        ds.fileFormat = 1;
+        new Undumper().undump(ds, new BufferedReader(new StringReader(properties.toString())));
+        DocumentSetLoader.validateVersion(ds.fileFormat);
         if (selected < 1 || selected > sections.size())
             throw new IOException("Invalid current document index.");
 
@@ -85,19 +89,19 @@ final class StreamtDecoder
             List<String> section = sections.get(index);
             if (section == null)
                 throw new IOException("Missing document section #" + index);
-            while (set.documents.size() < index)
-                set.documents.add(null);
-            Document document = set.documents.get(index - 1);
+            while (ds.documents.size() < index)
+                ds.documents.add(null);
+            Document document = ds.documents.get(index - 1);
             if (document == null)
             {
                 document = new Document();
-                set.documents.set(index - 1, document);
+                ds.documents.set(index - 1, document);
             }
             readParagraphs(document, section);
             DocumentSetLoader.finishDocument(document);
         }
-        set.current = set.documents.get(selected - 1);
-        return set;
+        ds.current = ds.documents.get(selected - 1);
+        return ds;
     }
 
     private static void readParagraphs(Document document, List<String> section) throws IOException
@@ -109,7 +113,10 @@ final class StreamtDecoder
         {
             String[] fields = line.split(" ", -1);
             document.paragraphs.add(DocumentSetLoader.paragraph(
-                    fields[0], List.of(fields).subList(1, fields.length)));
+                    fields[0],
+                    List
+                            .of(fields)
+                            .subList(1, fields.length)));
         }
     }
 }

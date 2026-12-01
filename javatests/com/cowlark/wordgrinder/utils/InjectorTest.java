@@ -40,8 +40,10 @@ public class InjectorTest
     {
         assertThatThrownBy(() -> Injector.create(EagerProvider.class))
                 .isInstanceOf(RuntimeException.class)
-                .cause().isInstanceOf(InvocationTargetException.class)
-                .cause().isInstanceOf(IllegalStateException.class);
+                .cause()
+                .isInstanceOf(InvocationTargetException.class)
+                .cause()
+                .isInstanceOf(IllegalStateException.class);
     }
 
     /* Hold a lazy reference to a type that has a direct dependency on this one. */
@@ -140,8 +142,10 @@ public class InjectorTest
     {
         assertThatThrownBy(() -> Injector.create(Failing.class))
                 .isInstanceOf(RuntimeException.class)
-                .cause().isInstanceOf(InvocationTargetException.class)
-                .cause().isSameAs(Failing.FAILURE);
+                .cause()
+                .isInstanceOf(InvocationTargetException.class)
+                .cause()
+                .isSameAs(Failing.FAILURE);
     }
 
     /* Supply a shared dependency with no constructor parameters. */

@@ -90,11 +90,11 @@ public class RedrawScreenAction implements VoidAction
     /* Draw document names and the dirty marker before collecting add-on fields. */
     private void drawStatusBar(int width, int y)
     {
-        DocumentSet set = wordProcessor.getDocumentSet();
-        String filename = set.name == null ? "(unnamed)" : set.name;
+        DocumentSet ds = wordProcessor.getDocumentSet();
+        String filename = ds.name == null ? "(unnamed)" : ds.name;
         int separator = max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
-        String name = set.current.name == null ? "" : set.current.name;
-        String label = filename.substring(separator + 1) + "[" + name + "] " + (set.changed ? "CHANGED" : "");
+        String name = ds.current.name == null ? "" : ds.current.name;
+        String label = filename.substring(separator + 1) + "[" + name + "] " + (ds.changed ? "CHANGED" : "");
 
         /* Reversed due to setReverse below. */
         ui.setColour("StatusbarBG", "StatusbarFG");
@@ -110,7 +110,9 @@ public class RedrawScreenAction implements VoidAction
         {
             StringBuilder fields = new StringBuilder(" ");
             for (BuildStatusBarEvent.Field field : event.fields)
-                fields.append(" │ ").append(field.value());
+                fields
+                        .append(" │ ")
+                        .append(field.value());
             if (fields.charAt(fields.length() - 1) == ' ')
                 fields.setLength(fields.length() - 1);
             ui.rAlignInField(0, y, width, fields.toString());
@@ -123,7 +125,9 @@ public class RedrawScreenAction implements VoidAction
     {
     }
 
-    /** Draws one document viewport, preserving the paper and scroll layout from redraw.lua. */
+    /**
+     * Draws one document viewport, preserving the paper and scroll layout from redraw.lua.
+     */
     private final class DocumentRedraw
     {
         private final Document document;
@@ -189,10 +193,16 @@ public class RedrawScreenAction implements VoidAction
             /* Position the cursor. */
             Paragraph paragraph = document.paragraphs.get(cursorParagraph);
             int cursorX = textX + cursorLayout.getIndentOfLine(cursorLine);
-            if (!paragraph.words().isEmpty())
+            if (!paragraph
+                    .words()
+                    .isEmpty())
             {
-                String word = paragraph.words().get(cursorWord);
-                cursorX += cursorLayout.xs().get(cursorWord)
+                String word = paragraph
+                        .words()
+                        .get(cursorWord);
+                cursorX += cursorLayout
+                        .xs()
+                        .get(cursorWord)
                         + screen.getStringWidth(word.substring(0, document.cursorOffset));
             }
             screen.gotoXY(min(right, cursorX), cursorY);
@@ -269,7 +279,10 @@ public class RedrawScreenAction implements VoidAction
 
         private static int lineCount(WrapData layout)
         {
-            return max(1, layout.lines().size());
+            return max(1,
+                    layout
+                            .lines()
+                            .size());
         }
 
         private static int lineOfWord(WrapData layout, int word)
@@ -296,9 +309,13 @@ public class RedrawScreenAction implements VoidAction
                 ui.setColour(style.name() + "_FG", style.name() + "_BG");
                 screen.clearArea(left, row, right, row);
                 int word = 0;
-                if (!layout.lines().isEmpty())
+                if (!layout
+                        .lines()
+                        .isEmpty())
                 {
-                    var wrappedLine = layout.lines().get(line);
+                    var wrappedLine = layout
+                            .lines()
+                            .get(line);
                     word = wrappedLine.firstWord();
                     if (start != null && end != null)
                         paragraph.renderMarkedLine(wrappedLine, x, row, style.cstyle(), index, start, end);
@@ -318,7 +335,9 @@ public class RedrawScreenAction implements VoidAction
             {
                 case PARAGRAPH_STYLES -> paragraph.style();
                 case PARAGRAPH_NUMBERS -> Integer.toString(index + 1);
-                case WORD_COUNTS -> Integer.toString(paragraph.words().size());
+                case WORD_COUNTS -> Integer.toString(paragraph
+                        .words()
+                        .size());
                 case HIDDEN -> "";
             };
             if (!label.isEmpty() && left > 1)

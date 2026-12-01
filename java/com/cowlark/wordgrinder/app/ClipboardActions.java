@@ -18,7 +18,9 @@ import java.util.ArrayList;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Commands that copy or transfer document text through the clipboard. */
+/**
+ * Commands that copy or transfer document text through the clipboard.
+ */
 public final class ClipboardActions
 {
     /* Represent Cmd.Copy from navigate.lua. */
@@ -57,8 +59,12 @@ public final class ClipboardActions
             {
                 Paragraph paragraph = document.paragraphs.get(index);
                 int first = index == start.paragraph() ? start.word() : 0;
-                int last = index == end.paragraph() ? end.word() : paragraph.words().size() - 1;
-                var words = new ArrayList<>(paragraph.words().subList(first, last + 1));
+                int last = index == end.paragraph() ? end.word() : paragraph
+                        .words()
+                        .size() - 1;
+                var words = new ArrayList<>(paragraph
+                        .words()
+                        .subList(first, last + 1));
 
                 /* Trim the boundary words, retaining the style in effect at the start. */
                 for (int wordIndex = first; wordIndex <= last; wordIndex++)
@@ -67,8 +73,11 @@ public final class ClipboardActions
                     int from = index == start.paragraph() && wordIndex == first ? start.offset() : 0;
                     int to = index == end.paragraph() && wordIndex == last ? end.offset() : word.length();
                     if (from != 0 || to != word.length())
-                        words.set(wordIndex - first, Word.insertIntoWord("", word.substring(from, to), 0,
-                                Word.getStyleFromWord(word, from)).word());
+                        words.set(wordIndex - first,
+                                Word
+                                        .insertIntoWord("", word.substring(from, to), 0,
+                                                Word.getStyleFromWord(word, from))
+                                        .word());
                 }
                 buffer.paragraphs.add(paragraph.withWords(words));
             }
@@ -152,7 +161,11 @@ public final class ClipboardActions
             String right = Word.deleteFromWord(word, 0, offset);
             var words = new ArrayList<>(destination.sub(0, wordIndex));
             var first = buffer.paragraphs.getFirst();
-            words.add(Word.insertIntoWord(first.words().getFirst(), left, 0, 0).word());
+            words.add(Word
+                    .insertIntoWord(first
+                            .words()
+                            .getFirst(), left, 0, 0)
+                    .word());
             words.addAll(first.sub(1));
 
             var pasted = new ArrayList<Paragraph>();

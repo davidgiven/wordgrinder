@@ -11,7 +11,9 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Builds styled words and paragraphs as in Lua's CreateImporter. */
+/**
+ * Builds styled words and paragraphs as in Lua's CreateImporter.
+ */
 public abstract class AbstractImporter implements Importer
 {
     @Override
@@ -30,7 +32,9 @@ public abstract class AbstractImporter implements Importer
 
     protected abstract void read(InputStream input, ImportState state) throws IOException;
 
-    /** Accumulates words with inline styles and commits them as paragraphs. */
+    /**
+     * Accumulates words with inline styles and commits them as paragraphs.
+     */
     protected static final class ImportState
     {
         private final Document document;
@@ -114,7 +118,11 @@ public abstract class AbstractImporter implements Importer
             flushWord(false);
             if (!words.isEmpty())
             {
-                document.paragraphs.add(Paragraph.builder().setDocumentStyle(style).setWords(words).build());
+                document.paragraphs.add(Paragraph
+                        .builder()
+                        .setDocumentStyle(style)
+                        .setWords(words)
+                        .build());
                 words.clear();
             }
         }

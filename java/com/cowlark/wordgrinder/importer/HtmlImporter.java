@@ -4,7 +4,6 @@
 package com.cowlark.wordgrinder.importer;
 
 import com.cowlark.wordgrinder.document.Word;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

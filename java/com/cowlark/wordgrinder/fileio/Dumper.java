@@ -100,7 +100,9 @@ public class Dumper
                     for (int i = 0; i < list.size(); i++)
                         save(path + "." + (i + 1), list.get(i), values, active);
                 }
-                case Object array when array.getClass().isArray() ->
+                case Object array when array
+                        .getClass()
+                        .isArray() ->
                 {
                     for (int i = 0; i < Array.getLength(array); i++)
                         save(path + "." + (i + 1), Array.get(array, i), values, active);
@@ -144,7 +146,8 @@ public class Dumper
                                     writeValue(path + key, raw, values);
                                 }
                             }
-                        } catch (IllegalAccessException e)
+                        }
+                        catch (IllegalAccessException e)
                         {
                             throw new IllegalArgumentException(
                                     "Cannot read remaining dump fields" + " at " + path,
@@ -163,7 +166,9 @@ public class Dumper
 
                             /* Omit an unset index and widen before converting set indices. */
                             Object fieldValue = fieldValue(value, field);
-                            if (fieldValue != null && field.getAnnotation(Dumpable.class).oneOffset())
+                            if (fieldValue != null && field
+                                    .getAnnotation(Dumpable.class)
+                                    .oneOffset())
                             {
                                 int index = (int) fieldValue;
                                 if (index != -1)
@@ -171,7 +176,8 @@ public class Dumper
                             }
                             else
                                 save(fieldPath, fieldValue, values, active);
-                        } catch (IllegalAccessException e)
+                        }
+                        catch (IllegalAccessException e)
                         {
                             throw new IllegalArgumentException(
                                     "Cannot read field " + field.getName() + " at " + path,
@@ -180,13 +186,16 @@ public class Dumper
                     }
                 }
             }
-        } finally
+        }
+        finally
         {
             active.remove(value);
         }
     }
 
-    /** Returns a field's dump value, or null to omit it from the metadata. */
+    /**
+     * Returns a field's dump value, or null to omit it from the metadata.
+     */
     protected @Nullable Object fieldValue(Object owner, Field field) throws IllegalAccessException
     {
         return field.get(owner);
@@ -216,6 +225,8 @@ public class Dumper
                 default -> escaped.append(c);
             }
         }
-        return escaped.append('"').toString();
+        return escaped
+                .append('"')
+                .toString();
     }
 }

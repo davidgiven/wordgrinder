@@ -95,16 +95,21 @@ public final class UndumperTest
 
     private static final class Modes
     {
-        @Dumpable Mode mode = Mode.FIRST;
+        @Dumpable
+        Mode mode = Mode.FIRST;
     }
 
     /* Include an aliased index, a sentinel and an ordinary scalar. */
     private static final class Offsets
     {
-        @Dumpable(value = "cp", oneOffset = true) int cursor;
-        @Dumpable(oneOffset = true) int mark = -1;
-        @Dumpable int unchanged = 4;
-        @Dumpable(oneOffset = true) int wide = Integer.MAX_VALUE;
+        @Dumpable(value = "cp", oneOffset = true)
+        int cursor;
+        @Dumpable(oneOffset = true)
+        int mark = -1;
+        @Dumpable
+        int unchanged = 4;
+        @Dumpable(oneOffset = true)
+        int wide = Integer.MAX_VALUE;
     }
 
     @Test
@@ -204,14 +209,18 @@ public final class UndumperTest
                 ".large: 9223372036854775808\n",
                 ".enabled: 1\n",
                 ".values.0: 1\n"))
-            assertThatExceptionOfType(IllegalArgumentException.class).as("%s", text).isThrownBy(() -> load(new Data(), text));
-        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> load(new Child(), ".unknown.path: 7\n"));
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .as("%s", text)
+                    .isThrownBy(() -> load(new Data(), text));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> load(new Child(),
+                ".unknown.path: 7\n"));
     }
 
     @Test
     public void finalScalarFieldsAndConflictingRemainingEntriesAreErrors()
     {
-        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> load(new Immutable(1), ".count: 2\n"));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> load(new Immutable(1),
+                ".count: 2\n"));
         Local local = new Local();
         local.text = "known";
         local.remaining = Map.of(".text", "\"stale\"");
@@ -233,7 +242,8 @@ public final class UndumperTest
         local.text = "scalar";
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(local));
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(new WrongRemainingType()));
-        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> load(new WrongRemainingType(), ".x: 7\n"));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> load(new WrongRemainingType(),
+                ".x: 7\n"));
     }
 
     @Test
@@ -252,39 +262,56 @@ public final class UndumperTest
 
     private static class Parent
     {
-        @Dumpable("renamed") private String name;
-        @RemainingDumpables private Map<String, String> remaining = new LinkedHashMap<>();
+        @Dumpable("renamed")
+        private String name;
+        @RemainingDumpables
+        private Map<String, String> remaining = new LinkedHashMap<>();
     }
 
     private static final class Data extends Parent
     {
-        @Dumpable int count;
-        @Dumpable boolean enabled;
-        @Dumpable char character;
-        @Dumpable byte small;
-        @Dumpable short middle;
-        @Dumpable Long large;
-        @Dumpable Child child;
-        @Dumpable List<Child> children = new ArrayList<>();
-        @Dumpable Map<String, Integer> numbers;
-        @Dumpable int[] values;
+        @Dumpable
+        int count;
+        @Dumpable
+        boolean enabled;
+        @Dumpable
+        char character;
+        @Dumpable
+        byte small;
+        @Dumpable
+        short middle;
+        @Dumpable
+        Long large;
+        @Dumpable
+        Child child;
+        @Dumpable
+        List<Child> children = new ArrayList<>();
+        @Dumpable
+        Map<String, Integer> numbers;
+        @Dumpable
+        int[] values;
     }
 
     private static final class Child
     {
-        @Dumpable String text;
+        @Dumpable
+        String text;
     }
 
     private static final class Local
     {
-        @Dumpable String text;
-        @RemainingDumpables Map<String, String> remaining;
+        @Dumpable
+        String text;
+        @RemainingDumpables
+        Map<String, String> remaining;
     }
 
     private static final class Owner
     {
-        @Dumpable Local nested = new Local();
-        @RemainingDumpables Map<String, String> remaining = new LinkedHashMap<>();
+        @Dumpable
+        Local nested = new Local();
+        @RemainingDumpables
+        Map<String, String> remaining = new LinkedHashMap<>();
     }
 
     private record Immutable(@Dumpable int count)
@@ -293,6 +320,7 @@ public final class UndumperTest
 
     private static final class WrongRemainingType
     {
-        @RemainingDumpables Map<String, Integer> remaining;
+        @RemainingDumpables
+        Map<String, Integer> remaining;
     }
 }

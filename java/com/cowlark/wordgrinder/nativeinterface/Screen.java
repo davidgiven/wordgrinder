@@ -78,10 +78,14 @@ public interface Screen
     /* Input event values are independent of the native backend. */
     sealed interface InputEvent permits MouseInputEvent, KeyInputEvent
     {
-        /** Reports whether this event is a keyboard event with the supplied key name. */
+        /**
+         * Reports whether this event is a keyboard event with the supplied key name.
+         */
         default boolean isKey(String name)
         {
-            return this instanceof KeyInputEvent key && key.key().equals(name);
+            return this instanceof KeyInputEvent key && key
+                    .key()
+                    .equals(name);
         }
     }
 

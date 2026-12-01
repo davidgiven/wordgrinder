@@ -1,13 +1,11 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
 
@@ -95,7 +93,9 @@ public final class Menu
         return width;
     }
 
-    /** A menu entry or the shared separator. */
+    /**
+     * A menu entry or the shared separator.
+     */
     public static final class Item
     {
         /* The separator has no key, identifier or behaviour. */
@@ -120,7 +120,9 @@ public final class Menu
             this.submenu = submenu;
         }
 
-        /** Starts an entry with its required identifier and label. */
+        /**
+         * Starts an entry with its required identifier and label.
+         */
         public static Builder builder(String id, String label)
         {
             return new Builder(id, label);
@@ -157,7 +159,9 @@ public final class Menu
             return submenu;
         }
 
-        /** Identifies the shared separator entry. */
+        /**
+         * Identifies the shared separator entry.
+         */
         public boolean isSeparator()
         {
             return this == SEPARATOR;
@@ -181,21 +185,27 @@ public final class Menu
                 this.label = label;
             }
 
-            /** Sets the menu-local key, or clears it when key is null. */
+            /**
+             * Sets the menu-local key, or clears it when key is null.
+             */
             public Builder setKey(@Nullable String key)
             {
                 menuKey = key;
                 return this;
             }
 
-            /** Sets the default accelerator. */
+            /**
+             * Sets the default accelerator.
+             */
             public Builder setAccelerator(String accelerator)
             {
                 this.accelerator = accelerator;
                 return this;
             }
 
-            /** Sets the action invoked when the item is selected. */
+            /**
+             * Sets the action invoked when the item is selected.
+             */
             public Builder setAction(VoidAction action)
             {
                 if (submenu != null)
@@ -204,7 +214,9 @@ public final class Menu
                 return this;
             }
 
-            /** Sets the submenu opened when the item is selected. */
+            /**
+             * Sets the submenu opened when the item is selected.
+             */
             public Builder setSubmenu(Menu submenu)
             {
                 if (action != null)
@@ -213,7 +225,9 @@ public final class Menu
                 return this;
             }
 
-            /** Creates an item with the current builder values. */
+            /**
+             * Creates an item with the current builder values.
+             */
             public Item build()
             {
                 return new Item(label, id, menuKey, accelerator, action, submenu);

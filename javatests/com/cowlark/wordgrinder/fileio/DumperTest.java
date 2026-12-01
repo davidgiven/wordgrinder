@@ -81,15 +81,19 @@ public final class DumperTest
 
     private static class Parent
     {
-        @Dumpable private int alpha = 7;
+        @Dumpable
+        private int alpha = 7;
         private String ignored = "not saved";
     }
 
     private static final class Child extends Parent
     {
-        @Dumpable private static String staticField = "not saved";
-        @Dumpable private String zebra = "hello";
-        @Dumpable private String absent;
+        @Dumpable
+        private static String staticField = "not saved";
+        @Dumpable
+        private String zebra = "hello";
+        @Dumpable
+        private String absent;
     }
 
     private record Value(@Dumpable("oldname") String name, @Dumpable boolean enabled)

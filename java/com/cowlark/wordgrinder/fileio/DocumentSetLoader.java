@@ -17,7 +17,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** Dispatches document-set files to the decoder for their header. */
+/**
+ * Dispatches document-set files to the decoder for their header.
+ */
 public final class DocumentSetLoader
 {
     private static final String MAGIC = "WordGrinder dumpfile v1: this is not a text file!";
@@ -29,18 +31,18 @@ public final class DocumentSetLoader
         try (var input = new BufferedInputStream(new FileInputStream(filename)))
         {
             String header = readHeader(input);
-            DocumentSet set;
+            DocumentSet ds;
             if (ZMAGIC.equals(header))
-                set = StreamzDecoder.read(input);
+                ds = StreamzDecoder.read(input);
             else if (TMagic.TMAGIC.equals(header))
-                set = StreamtDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)));
+                ds = StreamtDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)));
             else if (MAGIC.equals(header))
-                set = StreamDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)));
+                ds = StreamDecoder.read(new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)));
             else
                 throw new IOException("'" + filename + "' is not a valid WordGrinder file.");
 
-            set.name = filename;
-            return set;
+            ds.name = filename;
+            return ds;
         }
         catch (IllegalArgumentException e)
         {
@@ -80,8 +82,11 @@ public final class DocumentSetLoader
     /* Retain the saved style name and keep empty paragraphs editable. */
     static Paragraph paragraph(String name, List<String> words)
     {
-        return Paragraph.builder().setDocumentStyle(name)
-                .setWords(words.isEmpty() ? List.of("") : words).build();
+        return Paragraph
+                .builder()
+                .setDocumentStyle(name)
+                .setWords(words.isEmpty() ? List.of("") : words)
+                .build();
     }
 
     /* Restore the editor's coordinates and recount its words. */
@@ -99,21 +104,27 @@ public final class DocumentSetLoader
      * Converts a saved cursor or mark offset within a word from UTF-8 bytes to
      * UTF-16 code units for use as a Java string index.
      *
-     * @param document the document containing the word
+     * @param document  the document containing the word
      * @param paragraph the zero-based paragraph index
-     * @param word the zero-based word index within the paragraph
-     * @param offset the zero-based UTF-8 byte offset within the word
+     * @param word      the zero-based word index within the paragraph
+     * @param offset    the zero-based UTF-8 byte offset within the word
      * @return the corresponding zero-based UTF-16 offset
      * @throws IOException if an index is out of bounds or the byte offset falls
-     *     inside a UTF-8 sequence
+     *                     inside a UTF-8 sequence
      */
     private static int utf16Offset(Document document, int paragraph, int word, int offset) throws IOException
     {
         if (paragraph < 0 || paragraph >= document.paragraphs.size()
-                || word < 0 || word >= document.paragraphs.get(paragraph).words().size() || offset < 0)
+                || word < 0 || word >= document.paragraphs
+                .get(paragraph)
+                .words()
+                .size() || offset < 0)
             throw new IOException("Invalid cursor or mark position.");
 
-        String text = document.paragraphs.get(paragraph).words().get(word);
+        String text = document.paragraphs
+                .get(paragraph)
+                .words()
+                .get(word);
         int index = 0;
         while (offset > 0 && index < text.length())
         {

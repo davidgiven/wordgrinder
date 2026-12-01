@@ -7,7 +7,9 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import java.io.Writer;
 
-/** Writes Org mode text as in export/org.lua. */
+/**
+ * Writes Org mode text as in export/org.lua.
+ */
 public final class OrgExporter extends AbstractCallbackExporter
 {
     @Inject

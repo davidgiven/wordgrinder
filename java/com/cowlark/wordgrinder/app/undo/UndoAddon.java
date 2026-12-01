@@ -10,7 +10,9 @@ import java.util.List;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Keeps a bounded history of paragraph and cursor snapshots for each document. */
+/**
+ * Keeps a bounded history of paragraph and cursor snapshots for each document.
+ */
 public final class UndoAddon
 {
     /* Lua removes slot 500 after pushing a checkpoint. */
@@ -93,7 +95,10 @@ public final class UndoAddon
     public static void checkpoint(Document document)
     {
         var undoStack = document.undoStack;
-        if (!undoStack.isEmpty() && undoStack.getLast().paragraphs().equals(document.paragraphs))
+        if (!undoStack.isEmpty() && undoStack
+                .getLast()
+                .paragraphs()
+                .equals(document.paragraphs))
             return;
 
         undoStack.addLast(snapshot(document));

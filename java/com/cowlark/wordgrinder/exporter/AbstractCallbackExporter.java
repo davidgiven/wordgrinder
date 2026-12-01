@@ -10,7 +10,9 @@ import com.cowlark.wordgrinder.document.Word;
 import java.io.IOException;
 import java.io.Writer;
 
-/** Renders a document through format-specific callbacks, as in ExportFileUsingCallbacks. */
+/**
+ * Renders a document through format-specific callbacks, as in ExportFileUsingCallbacks.
+ */
 public abstract class AbstractCallbackExporter implements Exporter
 {
     private final DocumentStylesSupplier documentStylesSupplier;
@@ -20,7 +22,9 @@ public abstract class AbstractCallbackExporter implements Exporter
         this.documentStylesSupplier = documentStylesSupplier;
     }
 
-    /** Creates callbacks and any output state for a single export. */
+    /**
+     * Creates callbacks and any output state for a single export.
+     */
     protected abstract Callbacks createCallbacks(Document document, Writer writer);
 
     @Override
@@ -37,7 +41,9 @@ public abstract class AbstractCallbackExporter implements Exporter
         for (int index = 0; index < document.paragraphs.size(); index++)
         {
             Paragraph paragraph = document.paragraphs.get(index);
-            boolean listItem = document.styleAt(index, styles).list();
+            boolean listItem = document
+                    .styleAt(index, styles)
+                    .list();
             if (listStyle != null && !listItem)
             {
                 callbacks.listEnd(listStyle);
@@ -61,17 +67,30 @@ public abstract class AbstractCallbackExporter implements Exporter
     /* Render each word as styled runs, emitting a space between words even for empty runs. */
     private static void exportWords(Paragraph paragraph, Callbacks callbacks) throws IOException
     {
-        if (paragraph.words().size() == 1 && paragraph.words().getFirst().isEmpty())
+        if (paragraph
+                .words()
+                .size() == 1 && paragraph
+                .words()
+                .getFirst()
+                .isEmpty())
         {
             callbacks.noText();
             return;
         }
 
-        boolean raw = paragraph.style().equals("RAW");
+        boolean raw = paragraph
+                .style()
+                .equals("RAW");
         int previousStyle = 0;
-        for (int index = 0; index < paragraph.words().size(); index++)
+        for (int index = 0;
+                index < paragraph
+                        .words()
+                        .size();
+                index++)
         {
-            var runs = Word.parseWord(paragraph.words().get(index), 0);
+            var runs = Word.parseWord(paragraph
+                    .words()
+                    .get(index), 0);
             boolean wordBreak = index > 0;
             if (runs.isEmpty())
                 previousStyle = writeRun(callbacks, raw, previousStyle, wordBreak, 0, "");
@@ -133,18 +152,46 @@ public abstract class AbstractCallbackExporter implements Exporter
             callbacks.text(text);
     }
 
-    /** Hooks for the document structure, text and inline style changes. */
+    /**
+     * Hooks for the document structure, text and inline style changes.
+     */
     protected interface Callbacks
     {
-        default void prologue() throws IOException {}
-        default void epilogue() throws IOException {}
-        default void listStart(String style) throws IOException {}
-        default void listEnd(String style) throws IOException {}
-        default void paragraphStart(Paragraph paragraph) throws IOException {}
-        default void paragraphEnd(Paragraph paragraph) throws IOException {}
-        default void noText() throws IOException {}
-        default void styleStart(int style) throws IOException {}
-        default void styleEnd(int style) throws IOException {}
+        default void prologue() throws IOException
+        {
+        }
+
+        default void epilogue() throws IOException
+        {
+        }
+
+        default void listStart(String style) throws IOException
+        {
+        }
+
+        default void listEnd(String style) throws IOException
+        {
+        }
+
+        default void paragraphStart(Paragraph paragraph) throws IOException
+        {
+        }
+
+        default void paragraphEnd(Paragraph paragraph) throws IOException
+        {
+        }
+
+        default void noText() throws IOException
+        {
+        }
+
+        default void styleStart(int style) throws IOException
+        {
+        }
+
+        default void styleEnd(int style) throws IOException
+        {
+        }
 
         void text(String text) throws IOException;
 

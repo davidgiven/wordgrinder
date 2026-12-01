@@ -45,7 +45,9 @@ abstract class EditorAction implements Action
 
     protected static String word(Document document)
     {
-        return paragraph(document).words().get(document.cursorWord);
+        return paragraph(document)
+                .words()
+                .get(document.cursorWord);
     }
 
     /* Java word procedures take zero-based UTF-16 offsets. */
@@ -79,7 +81,9 @@ abstract class EditorAction implements Action
     /* Position the cursor after the last word of its current paragraph. */
     protected static void endOfParagraph(Document document)
     {
-        document.cursorWord = paragraph(document).words().size() - 1;
+        document.cursorWord = paragraph(document)
+                .words()
+                .size() - 1;
         document.cursorOffset = word(document).length();
     }
 
@@ -89,7 +93,9 @@ abstract class EditorAction implements Action
         boolean moved;
         if (forward)
         {
-            moved = document.cursorWord + 1 < paragraph(document).words().size();
+            moved = document.cursorWord + 1 < paragraph(document)
+                    .words()
+                    .size();
             if (moved)
             {
                 document.cursorWord++;

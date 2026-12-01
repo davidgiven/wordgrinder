@@ -29,13 +29,17 @@ public final class ConfigureHTMLExportAction implements VoidAction
     public ActionResult execute()
     {
         /* Copy the saved values into the dialogue so cancellation leaves them intact. */
-        var set = wordProcessor.getDocumentSet();
-        var settings = set.addOns.htmlexport;
-        var form = wordProcessor.ui().newForm()
+        var ds = wordProcessor.getDocumentSet();
+        var settings = ds.addOns.htmlexport;
+        var form = wordProcessor
+                .ui()
+                .newForm()
                 .setTitle("Configure HTML Export")
                 .setHeight(13)
                 .setStretchy(false)
-                .setRedraw(() -> Action.of(RedrawScreenAction.class).execute())
+                .setRedraw(() -> Action
+                        .of(RedrawScreenAction.class)
+                        .execute())
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
                 .on("KEY_RETURN", Widget.Action.CONFIRM)
                 .on("KEY_ENTER", Widget.Action.CONFIRM);
@@ -56,7 +60,7 @@ public final class ConfigureHTMLExportAction implements VoidAction
             settings.italicOff = italicOff.value;
             settings.boldOn = boldOn.value;
             settings.boldOff = boldOff.value;
-            set.touch();
+            ds.touch();
         }
         wordProcessor.queueRedraw();
         return confirmed ? SUCCEEDED : FAILED;
@@ -65,11 +69,14 @@ public final class ConfigureHTMLExportAction implements VoidAction
     /* Pair each editable tag with its label. */
     private static TextFieldWidget addTagField(Form form, int row, String label, String value)
     {
-        var field = new TextFieldWidget().setBounds(16, row, -1, row).setValue(value);
-        form.add(new LabelWidget()
-                .setBounds(1, row, 14, row)
-                .setAlign(LabelWidget.Alignment.LEFT)
-                .setValue(label))
+        var field = new TextFieldWidget()
+                .setBounds(16, row, -1, row)
+                .setValue(value);
+        form
+                .add(new LabelWidget()
+                        .setBounds(1, row, 14, row)
+                        .setAlign(LabelWidget.Alignment.LEFT)
+                        .setValue(label))
                 .add(field);
         return field;
     }

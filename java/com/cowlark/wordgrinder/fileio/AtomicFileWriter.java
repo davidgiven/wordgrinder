@@ -8,7 +8,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-/** Writes a file before replacing its destination. */
+/**
+ * Writes a file before replacing its destination.
+ */
 public final class AtomicFileWriter
 {
     private AtomicFileWriter()

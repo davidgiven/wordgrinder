@@ -16,7 +16,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/** Reconstructs the table and cache format shared by the two legacy streams. */
+/**
+ * Reconstructs the table and cache format shared by the two legacy streams.
+ */
 abstract class LegacyStreamDecoder
 {
     /* Class tags are independent of their representation in either stream. */
@@ -97,12 +99,12 @@ abstract class LegacyStreamDecoder
     private static DocumentSet toDocumentSet(Table root) throws IOException
     {
         /* Restore set preferences, including search text saved as a list in older files. */
-        var set = new DocumentSet();
-        set.fileFormat = integer(root, "fileformat", 1);
-        DocumentSetLoader.validateVersion(set.fileFormat);
-        set.statusBar = bool(root, "statusbar", true);
-        set.findText = searchText(root.get("findtext"));
-        set.replaceText = searchText(root.get("replacetext"));
+        var ds = new DocumentSet();
+        ds.fileFormat = integer(root, "fileformat", 1);
+        DocumentSetLoader.validateVersion(ds.fileFormat);
+        ds.statusBar = bool(root, "statusbar", true);
+        ds.findText = searchText(root.get("findtext"));
+        ds.replaceText = searchText(root.get("replacetext"));
         if (root.get("addons") != null)
         {
             /* Apply the same typed fields and preserve the same unknown paths as streamt. */
@@ -110,7 +112,7 @@ abstract class LegacyStreamDecoder
             copyAddOns(table(root.get("addons"), TableKind.TABLE), addOns, 0);
             var metadata = new StringWriter();
             new Dumper().dump(Map.of("addons", addOns), new PrintWriter(metadata));
-            new Undumper().undump(set, new BufferedReader(new StringReader(metadata.toString())));
+            new Undumper().undump(ds, new BufferedReader(new StringReader(metadata.toString())));
         }
         if (root.get("menu") != null)
         {
@@ -119,30 +121,30 @@ abstract class LegacyStreamDecoder
             {
                 Table bindings = table(menu.get("accelerators"), TableKind.TABLE);
                 for (var entry : bindings.entries.entrySet())
-                    set.menu.accelerators.put(string(entry.getKey()), string(entry.getValue()));
+                    ds.menu.accelerators.put(string(entry.getKey()), string(entry.getValue()));
             }
         }
 
         /* Restore the ordered documents, using the saved table identity to select the current one. */
         Table documents = table(root.get("documents"), TableKind.TABLE);
         Table selected = table(root.get("current"), TableKind.DOCUMENT);
-        set.documents.clear();
-        set.documentIndex.clear();
+        ds.documents.clear();
+        ds.documentIndex.clear();
         for (int index = 1; documents.get(index) != null; index++)
         {
             Table saved = table(documents.get(index), TableKind.DOCUMENT);
             Document document = toDocument(saved);
-            set.documents.add(document);
+            ds.documents.add(document);
             if (document.name != null)
-                set.documentIndex.put(document.name, document);
+                ds.documentIndex.put(document.name, document);
             if (saved == selected)
-                set.current = document;
+                ds.current = document;
         }
-        if (!set.documents.contains(set.current))
+        if (!ds.documents.contains(ds.current))
             throw new IOException("Invalid current document reference.");
         if (root.get("clipboard") != null)
-            set.clipboard = toDocument(table(root.get("clipboard"), TableKind.DOCUMENT));
-        return set;
+            ds.clipboard = toDocument(table(root.get("clipboard"), TableKind.DOCUMENT));
+        return ds;
     }
 
     private static Document toDocument(Table saved) throws IOException
@@ -192,12 +194,18 @@ abstract class LegacyStreamDecoder
             {
                 var values = new LinkedHashMap<String, Object>();
                 copyAddOns(child, values, depth + 1);
-                target.put(entry.getKey().toString(), values);
+                target.put(entry
+                        .getKey()
+                        .toString(), values);
             }
             else if (entry.getValue() instanceof Integer value)
-                target.put(entry.getKey().toString(), value.longValue());
+                target.put(entry
+                        .getKey()
+                        .toString(), value.longValue());
             else if (entry.getValue() != null)
-                target.put(entry.getKey().toString(), entry.getValue());
+                target.put(entry
+                        .getKey()
+                        .toString(), entry.getValue());
         }
     }
 

@@ -372,21 +372,38 @@ public class NavigationActions
             int lineNumber = layout.lineOfWord(document.cursorWord);
             if (lineNumber < 0)
                 return FAILED;
-            var line = layout.lines().get(lineNumber);
+            var line = layout
+                    .lines()
+                    .get(lineNumber);
             int column = Math.max(0, position - layout.getIndentOfLine(lineNumber));
-            int index = line.words().size() - 1;
-            while (index > 0 && layout.xs().get(line.words().get(index)) > column)
+            int index = line
+                    .words()
+                    .size() - 1;
+            while (index > 0 && layout
+                    .xs()
+                    .get(line
+                            .words()
+                            .get(index)) > column)
                 index--;
 
             /* Returns the offset into a string needed for a screen width. */
-            int wordIndex = line.words().get(index);
-            String word = paragraph.words().get(wordIndex);
-            int remaining = Math.max(0, column - layout.xs().get(wordIndex));
+            int wordIndex = line
+                    .words()
+                    .get(index);
+            String word = paragraph
+                    .words()
+                    .get(wordIndex);
+            int remaining = Math.max(0,
+                    column - layout
+                            .xs()
+                            .get(wordIndex));
             int offset = 0;
             while (offset < word.length() && remaining > 0)
             {
                 int end = offset + Character.charCount(word.codePointAt(offset));
-                int cells = wordProcessor.screen().getStringWidth(word.substring(offset, end));
+                int cells = wordProcessor
+                        .screen()
+                        .getStringWidth(word.substring(offset, end));
                 if (cells > remaining)
                     break;
                 remaining -= cells;
@@ -403,8 +420,12 @@ public class NavigationActions
         {
             if (line < 0)
                 return 0;
-            return layout.getIndentOfLine(line) + layout.xs().get(document.cursorWord)
-                    + wordProcessor.screen().getStringWidth(word(document).substring(0, document.cursorOffset));
+            return layout.getIndentOfLine(line) + layout
+                    .xs()
+                    .get(document.cursorWord)
+                    + wordProcessor
+                    .screen()
+                    .getStringWidth(word(document).substring(0, document.cursorOffset));
         }
 
         /* Keep the same column on the adjacent line or paragraph. */
@@ -415,10 +436,16 @@ public class NavigationActions
             int line = layout.lineOfWord(document.cursorWord);
             int x = cursorX(document, layout, line);
             int destination = line + (forward ? 1 : -1);
-            if (line >= 0 && destination >= 0 && destination < layout.lines().size())
+            if (line >= 0 && destination >= 0 && destination < layout
+                    .lines()
+                    .size())
             {
-                var target = layout.lines().get(destination);
-                if (!target.words().isEmpty())
+                var target = layout
+                        .lines()
+                        .get(destination);
+                if (!target
+                        .words()
+                        .isEmpty())
                 {
                     document.cursorWord = target.firstWord();
                     return gotoX(document, x);
@@ -428,7 +455,9 @@ public class NavigationActions
             /* At the edge of the document, move to the start or end of its text. */
             if (!moveParagraph(document, forward ? 1 : -1))
             {
-                if (forward && !paragraph(document).words().isEmpty())
+                if (forward && !paragraph(document)
+                        .words()
+                        .isEmpty())
                     endOfParagraph(document);
                 else
                 {
@@ -437,7 +466,9 @@ public class NavigationActions
                 }
                 return SUCCEEDED;
             }
-            if (!forward && !paragraph(document).words().isEmpty())
+            if (!forward && !paragraph(document)
+                    .words()
+                    .isEmpty())
                 endOfParagraph(document);
             return gotoX(document, x);
         }
@@ -454,7 +485,9 @@ public class NavigationActions
             var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
             int x = cursorX(document, layout, layout.lineOfWord(document.cursorWord));
             document.cursorParagraph = paragraph;
-            document.cursorWord = clamp(paragraph(document).words().size() - 1, 0, word);
+            document.cursorWord = clamp(paragraph(document)
+                    .words()
+                    .size() - 1, 0, word);
             document.cursorOffset = 0;
             return gotoX(document, x);
         }
@@ -497,7 +530,9 @@ public class NavigationActions
             if (position.paragraph() >= document.paragraphs.size())
                 return FAILED;
             document.cursorParagraph = position.paragraph();
-            document.cursorWord = clamp(paragraph(document).words().size() - 1, 0, position.word());
+            document.cursorWord = clamp(paragraph(document)
+                    .words()
+                    .size() - 1, 0, position.word());
             document.cursorOffset = 0;
             return gotoX(document, x - position.x());
         }
@@ -567,7 +602,10 @@ public class NavigationActions
         @Override
         public ActionResult execute()
         {
-            return gotoX(getCurrentDocument(), wordProcessor.screen().getScreenSize()[0]);
+            return gotoX(getCurrentDocument(),
+                    wordProcessor
+                            .screen()
+                            .getScreenSize()[0]);
         }
     }
 

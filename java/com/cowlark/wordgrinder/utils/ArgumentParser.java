@@ -37,8 +37,11 @@ public final class ArgumentParser
     /* Model Lua's unpacked arguments with a stable snapshot, including an implicit first value. */
     private static ImmutableList<String> prepend(String first, ImmutableList<String> remaining)
     {
-        return ImmutableList.<String>builder()
-                .add(first).addAll(remaining).build();
+        return ImmutableList
+                .<String>builder()
+                .add(first)
+                .addAll(remaining)
+                .build();
     }
 
     /**
@@ -109,7 +112,8 @@ public final class ArgumentParser
                     consumed = callback.applyAsInt(remaining);
                 else
                     consumed = callback.applyAsInt(prepend(attached, remaining)) - 1L;
-            } else
+            }
+            else
                 consumed = filenameCallback.applyAsInt(prepend(option, remaining)) - 1L;
 
             /* Callback counts refer to arguments after the option token, excluding attachments. */

@@ -8,9 +8,12 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import org.junit.After;
 import org.junit.Before;
+
 import static org.mockito.Mockito.mock;
 
-/** Shared paragraph injector setup for the importer tests. */
+/**
+ * Shared paragraph injector setup for the importer tests.
+ */
 public abstract class ImporterTestFixture
 {
     /* Construct paragraphs without a terminal. */

@@ -8,7 +8,10 @@ import com.cowlark.wordgrinder.fileio.Dumpable;
 public class DebugGlobalSettings
 {
     /* Initialise the defaults used when registering the Lua addon. */
-    @Dumpable public boolean memory = false;
-    @Dumpable public boolean location = false;
-    @Dumpable public boolean currentword = false;
+    @Dumpable
+    public boolean memory = false;
+    @Dumpable
+    public boolean location = false;
+    @Dumpable
+    public boolean currentword = false;
 }

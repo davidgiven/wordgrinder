@@ -8,7 +8,6 @@ import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-
 import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;

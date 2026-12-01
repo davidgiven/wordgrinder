@@ -16,17 +16,24 @@ public final class DumpableReflectionPolicy extends SimpleReflectionPolicy
 
         /* Keep NavigationActions' implicit constructor available to the injector. */
         selectClass("com.cowlark.wordgrinder.app.NavigationActions")
-                .reflectableMethods(withParameterCount(0).and(named("<init>")).and(PUBLIC));
+                .reflectableMethods(withParameterCount(0)
+                        .and(named("<init>"))
+                        .and(PUBLIC));
 
         /* Preserve serialised fields and constructors for nested values. */
         var dumpable = withAnnotation("com.cowlark.wordgrinder.fileio.Dumpable");
         var remaining = withAnnotation("com.cowlark.wordgrinder.fileio.RemainingDumpables");
         var enumValue = withAnnotation("com.cowlark.wordgrinder.fileio.DumpableValue");
-        allClasses().reflectableFields(dumpable.or(remaining).or(enumValue));
+        allClasses().reflectableFields(dumpable
+                .or(remaining)
+                .or(enumValue));
         selectClasses(cls -> {
             for (var current = cls; current != null; current = current.superclass())
             {
-                if (current.declaredFields().stream().anyMatch(dumpable.or(remaining)))
+                if (current
+                        .declaredFields()
+                        .stream()
+                        .anyMatch(dumpable.or(remaining)))
                     return true;
             }
             return false;

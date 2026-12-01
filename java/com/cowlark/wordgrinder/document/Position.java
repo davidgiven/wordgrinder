@@ -1,6 +1,8 @@
 package com.cowlark.wordgrinder.document;
 
-/** A zero-based document position with a UTF-16 offset into its word. */
+/**
+ * A zero-based document position with a UTF-16 offset into its word.
+ */
 public record Position(int paragraph, int word, int offset) implements Comparable<Position>
 {
     @Override

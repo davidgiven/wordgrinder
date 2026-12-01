@@ -20,14 +20,18 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import org.teavm.vm.BuildTarget;
 
-/** Captures generated resources and writes self-contained C translation units. */
+/**
+ * Captures generated resources and writes self-contained C translation units.
+ */
 final class ShardedCOutput implements BuildTarget
 {
     /* Recognise the generated directives that affect include expansion. */
     private static final Pattern DIRECTIVE = Pattern.compile("^\\s*#\\s*(\\w+)\\s*(.*)");
     private static final Pattern QUOTED_HEADER = Pattern.compile("^\"([^\"]+)\"");
     private static final Pattern INNER_CLASS = Pattern.compile("@d|\\$");
-    private static final HexFormat HEX = HexFormat.of().withUpperCase();
+    private static final HexFormat HEX = HexFormat
+            .of()
+            .withUpperCase();
 
     private final Map<Path, ByteArrayOutputStream> resources = new HashMap<>();
     private final MessageDigest digest = sha256();
@@ -37,7 +41,9 @@ final class ShardedCOutput implements BuildTarget
     public OutputStream createResource(String name)
     {
         var output = new ByteArrayOutputStream();
-        resources.put(Path.of(name).normalize(), output);
+        resources.put(Path
+                .of(name)
+                .normalize(), output);
         return output;
     }
 
@@ -50,8 +56,12 @@ final class ShardedCOutput implements BuildTarget
             if (line.startsWith("#define "))
             {
                 String name = line.split("\\s+", 3)[1];
-                prologue.append("#ifndef ").append(name).append('\n')
-                        .append(line).append("\n#endif\n");
+                prologue
+                        .append("#ifndef ")
+                        .append(name)
+                        .append('\n')
+                        .append(line)
+                        .append("\n#endif\n");
             }
         }
 
@@ -59,11 +69,17 @@ final class ShardedCOutput implements BuildTarget
         var shards = new ArrayList<List<Path>>(outputs.size());
         for (Path output : outputs)
             shards.add(new ArrayList<>());
-        for (String name : lines(Path.of("all.txt")).stream().filter(s -> !s.isEmpty()).sorted().toList())
+        for (String name : lines(Path.of("all.txt"))
+                .stream()
+                .filter(s -> !s.isEmpty())
+                .sorted()
+                .toList())
         {
             Path source = Path.of(name);
             int index = Byte.toUnsignedInt(hash(shardKey(source))[0]) % shards.size();
-            shards.get(index).add(source);
+            shards
+                    .get(index)
+                    .add(source);
         }
 
         /* Keep include tracking local to each translation unit. */
@@ -86,7 +102,9 @@ final class ShardedCOutput implements BuildTarget
         if (!source.startsWith("classes"))
             return portableName(source);
 
-        String filename = source.getFileName().toString();
+        String filename = source
+                .getFileName()
+                .toString();
         int extension = filename.lastIndexOf('.');
         var inner = INNER_CLASS.matcher(filename.substring(0, extension));
         if (inner.find())
@@ -102,7 +120,11 @@ final class ShardedCOutput implements BuildTarget
             return;
 
         List<String> lines = lines(source);
-        boolean once = lines.stream().anyMatch(line -> line.strip().equals("#pragma once"));
+        boolean once = lines
+                .stream()
+                .anyMatch(line -> line
+                        .strip()
+                        .equals("#pragma once"));
         if (!active.add(source))
         {
             if (once)
@@ -132,11 +154,15 @@ final class ShardedCOutput implements BuildTarget
                 {
                     case "if", "ifdef", "ifndef" -> depth++;
                     case "endif" -> depth--;
-                    case "pragma" -> {
-                        if (argument.strip().equals("once"))
+                    case "pragma" ->
+                    {
+                        if (argument
+                                .strip()
+                                .equals("once"))
                             line = "";
                     }
-                    case "include" -> {
+                    case "include" ->
+                    {
                         var header = QUOTED_HEADER.matcher(argument);
                         if (header.find())
                         {
@@ -149,7 +175,9 @@ final class ShardedCOutput implements BuildTarget
                             }
                         }
                     }
-                    default -> { }
+                    default ->
+                    {
+                    }
                 }
             }
             writer.write(line);
@@ -165,7 +193,9 @@ final class ShardedCOutput implements BuildTarget
     /* Search beside the includer first, then in the generated root. */
     private Path resolveInclude(Path source, Path header)
     {
-        Path adjacent = source.resolveSibling(header).normalize();
+        Path adjacent = source
+                .resolveSibling(header)
+                .normalize();
         if (resources.containsKey(adjacent))
             return adjacent;
         Path relative = header.normalize();
@@ -175,7 +205,9 @@ final class ShardedCOutput implements BuildTarget
     /* Keep the original file and line visible in diagnostics and debugging information. */
     private static void writeLineMarker(BufferedWriter writer, int line, String name) throws IOException
     {
-        String quoted = name.replace("\\", "\\\\").replace("\"", "\\\"")
+        String quoted = name
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
                 .replace("\t", "\\t");
         writer.write("#line " + line + " \"" + quoted + "\"\n");
     }
@@ -185,12 +217,17 @@ final class ShardedCOutput implements BuildTarget
         var data = resources.get(source);
         if (data == null)
             throw new IOException("Missing generated resource " + source);
-        return data.toString(UTF_8).lines().toList();
+        return data
+                .toString(UTF_8)
+                .lines()
+                .toList();
     }
 
     private static String portableName(Path source)
     {
-        return source.toString().replace(java.io.File.separatorChar, '/');
+        return source
+                .toString()
+                .replace(java.io.File.separatorChar, '/');
     }
 
     private byte[] hash(String text)

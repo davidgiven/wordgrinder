@@ -178,9 +178,13 @@ public final class Form
             /* Handle backend lifecycle events before user bindings. */
             if (event instanceof KeyInputEvent key)
             {
-                if (key.key().equals("KEY_RESIZE"))
+                if (key
+                        .key()
+                        .equals("KEY_RESIZE"))
                     draw();
-                if (key.key().equals("KEY_QUIT"))
+                if (key
+                        .key()
+                        .equals("KEY_QUIT"))
                 {
                     ui.requestQuit();
                     return false;

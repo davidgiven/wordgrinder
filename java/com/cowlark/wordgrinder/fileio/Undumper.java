@@ -102,7 +102,9 @@ public class Undumper
 
             /* Build the nested property tree, rejecting scalar/container conflicts. */
             Node node = root;
-            for (String part : path.substring(1).split("\\.", -1))
+            for (String part : path
+                    .substring(1)
+                    .split("\\.", -1))
             {
                 if (part.isEmpty() || part.indexOf(':') >= 0 || node.raw != null)
                     throw new IllegalArgumentException("Conflicting dump path " + path);
@@ -268,7 +270,9 @@ public class Undumper
                 /* Convert on the file side of the integral range check. */
                 Node child = entry.getValue();
                 Object value;
-                if (field.getAnnotation(Dumpable.class).oneOffset())
+                if (field
+                        .getAnnotation(Dumpable.class)
+                        .oneOffset())
                 {
                     if (child.raw == null)
                         throw new IllegalArgumentException("Expected an integer value at " + childPath);
@@ -285,7 +289,8 @@ public class Undumper
                 }
             }
             return target;
-        } catch (ReflectiveOperationException e)
+        }
+        catch (ReflectiveOperationException e)
         {
             /* Add the dump path to reflection failures for easier diagnosis. */
             throw new IllegalArgumentException("Cannot populate dump object at " + path, e);
@@ -319,7 +324,11 @@ public class Undumper
         {
             if (remaining == null)
                 throw new IllegalArgumentException("Unmapped dump path " + path);
-            remaining.values().put(path.substring(remaining.path().length()), node.raw);
+            remaining
+                    .values()
+                    .put(path.substring(remaining
+                            .path()
+                            .length()), node.raw);
             return;
         }
 
@@ -351,7 +360,9 @@ public class Undumper
     {
         /* Reject zero, negative indices, and noncanonical spellings such as 01. */
         int index = Integer.parseInt(key);
-        if (index < 1 || !Integer.toString(index).equals(key))
+        if (index < 1 || !Integer
+                .toString(index)
+                .equals(key))
             throw new IllegalArgumentException("Invalid one-based dump index " + key);
         return index - 1;
     }

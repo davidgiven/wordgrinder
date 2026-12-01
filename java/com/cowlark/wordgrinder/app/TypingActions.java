@@ -18,7 +18,9 @@ import java.util.regex.Pattern;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Commands that edit document text or styles. */
+/**
+ * Commands that edit document text or styles.
+ */
 public final class TypingActions
 {
     /* Share document mutation helpers across editing actions. */
@@ -38,7 +40,9 @@ public final class TypingActions
 
             Paragraph paragraph = paragraph(document);
             var words = new ArrayList<>(paragraph.words());
-            words.addAll(document.paragraphs.get(index + 1).words());
+            words.addAll(document.paragraphs
+                    .get(index + 1)
+                    .words());
             document.paragraphs.set(index, paragraph.withWords(words));
             document.paragraphs.remove(index + 1);
             textChanged();
@@ -49,7 +53,9 @@ public final class TypingActions
         protected boolean joinWord(Document document)
         {
             Paragraph paragraph = paragraph(document);
-            if (document.cursorWord + 1 == paragraph.words().size())
+            if (document.cursorWord + 1 == paragraph
+                    .words()
+                    .size())
             {
                 if (!joinParagraph(document))
                     return false;
@@ -57,10 +63,19 @@ public final class TypingActions
             }
 
             int index = document.cursorWord;
-            if (index + 1 >= paragraph.words().size())
+            if (index + 1 >= paragraph
+                    .words()
+                    .size())
                 return false;
             Word.InsertResult joined = Word.insertIntoWord(
-                    paragraph.words().get(index + 1), paragraph.words().get(index), 0, 0);
+                    paragraph
+                            .words()
+                            .get(index + 1),
+                    paragraph
+                            .words()
+                            .get(index),
+                    0,
+                    0);
             if (joined.endOffset() < 0)
                 return false;
 
@@ -113,7 +128,9 @@ public final class TypingActions
             Document document = getCurrentDocument();
             Paragraph paragraph = paragraph(document);
             Word.InsertResult inserted = Word.insertIntoWord(word(document), text, document.cursorOffset,
-                    wordProcessor.charStyle().getCurrentStyleHint());
+                    wordProcessor
+                            .charStyle()
+                            .getCurrentStyleHint());
             if (inserted.endOffset() < 0)
                 return FAILED;
 
@@ -183,7 +200,9 @@ public final class TypingActions
             /* Prime the new word so moving the cursor doesn't lose the user's style hint. */
             if (document.markParagraph < 0)
             {
-                int hint = wordProcessor.charStyle().getCurrentStyleHint();
+                int hint = wordProcessor
+                        .charStyle()
+                        .getCurrentStyleHint();
                 String prime = Word.createStyleByte(hint);
 
                 /* Follow the prime code with an unprime code to preserve the existing text style. */
@@ -380,7 +399,9 @@ public final class TypingActions
         {
             Document document = getCurrentDocument();
             Paragraph paragraph = paragraph(document);
-            if (!paragraph.words().isEmpty() && (document.cursorWord == 0 || document.cursorOffset > 0))
+            if (!paragraph
+                    .words()
+                    .isEmpty() && (document.cursorWord == 0 || document.cursorOffset > 0))
             {
                 /* At the beginning of a paragraph, split to give the new empty paragraph a word.
                  * Otherwise, only split if we're not at the beginning of a word. */
@@ -399,7 +420,9 @@ public final class TypingActions
             var left = paragraph.sub(0, word);
             var right = paragraph.sub(word);
             Paragraph first = paragraph.withWords(left.isEmpty() ? List.of("") : left);
-            Paragraph second = paragraph.withWords(right.isEmpty() ? List.of("") : right).withStyle(nextStyle);
+            Paragraph second = paragraph
+                    .withWords(right.isEmpty() ? List.of("") : right)
+                    .withStyle(nextStyle);
 
             /* Insert the split and move the cursor to the beginning of the second paragraph. */
             document.paragraphs.set(index, first);
@@ -500,7 +523,9 @@ public final class TypingActions
             int mask = styleMask(style);
             if (mask < 0)
                 return FAILED;
-            wordProcessor.charStyle().setCurrentStyleHint(mask, mask == 0 ? 0 : Word.STYLE_ALL);
+            wordProcessor
+                    .charStyle()
+                    .setCurrentStyleHint(mask, mask == 0 ? 0 : Word.STYLE_ALL);
             wordProcessor.queueRedraw();
             return SUCCEEDED;
         }
@@ -518,7 +543,9 @@ public final class TypingActions
 
         public ActionResult execute(String style)
         {
-            DocumentStyle replacement = wordProcessor.getDocumentStyles().get(style);
+            DocumentStyle replacement = wordProcessor
+                    .getDocumentStyles()
+                    .get(style);
             if (replacement == null)
             {
                 wordProcessor.modalMessage("Unknown paragraph style",
@@ -536,7 +563,10 @@ public final class TypingActions
                 last = Math.max(last, document.markParagraph);
             }
             for (int index = first; index <= last; index++)
-                document.paragraphs.set(index, document.paragraphs.get(index).withStyle(replacement.name()));
+                document.paragraphs.set(index,
+                        document.paragraphs
+                                .get(index)
+                                .withStyle(replacement.name()));
 
             /* Mark the document set dirty and clear the selection. */
             textChanged();
@@ -593,9 +623,13 @@ public final class TypingActions
             /* Split at the beginning and end of the selection, retaining the styles of both areas. */
             Paragraph first = document.paragraphs.get(start.paragraph());
             Paragraph last = document.paragraphs.get(end.paragraph());
-            String firstWord = first.words().get(start.word());
+            String firstWord = first
+                    .words()
+                    .get(start.word());
             String left = Word.deleteFromWord(firstWord, start.offset(), firstWord.length());
-            String right = Word.deleteFromWord(last.words().get(end.word()), 0, end.offset());
+            String right = Word.deleteFromWord(last
+                    .words()
+                    .get(end.word()), 0, end.offset());
             var words = new ArrayList<>(first.sub(0, start.word()));
 
             /* Merge the two areas together again. Preserve a word boundary at the start. */
@@ -606,7 +640,9 @@ public final class TypingActions
 
             /* Delete the selected paragraphs and replace their surviving parts with the merged paragraph. */
             document.paragraphs.set(start.paragraph(), replacement);
-            document.paragraphs.subList(start.paragraph() + 1, end.paragraph() + 1).clear();
+            document.paragraphs
+                    .subList(start.paragraph() + 1, end.paragraph() + 1)
+                    .clear();
             document.cursorParagraph = start.paragraph();
             document.cursorWord = start.word();
             document.cursorOffset = joined.endOffset();

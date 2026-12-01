@@ -14,7 +14,9 @@ import java.util.Comparator;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/** Opens or saves a file through the directory browser from browser.lua. */
+/**
+ * Opens or saves a file through the directory browser from browser.lua.
+ */
 public final class FileBrowser
 {
     private final Ui ui;
@@ -30,26 +32,34 @@ public final class FileBrowser
         this.browser = browser;
     }
 
-    /** Returns an absolute filename, or null if the browser was cancelled. */
+    /**
+     * Returns an absolute filename, or null if the browser was cancelled.
+     */
     public @Nullable String run(String title, String message, boolean saving)
     {
         return run(title, message, saving, null, null);
     }
 
-    /** Opens the browser with an optional initial filename and backdrop redraw. */
+    /**
+     * Opens the browser with an optional initial filename and backdrop redraw.
+     */
     public @Nullable String run(String title, String message, boolean saving, @Nullable String defaultName,
             @Nullable Runnable redraw)
     {
         return run(title, message, saving, defaultName, redraw, "");
     }
 
-    /** Chooses a save destination and applies the extension before confirming an overwrite. */
+    /**
+     * Chooses a save destination and applies the extension before confirming an overwrite.
+     */
     public @Nullable String runForSave(String title, String message, String extension, Runnable redraw)
     {
         return runForSave(title, message, null, extension, redraw);
     }
 
-    /** Chooses a save destination with an initial filename. */
+    /**
+     * Chooses a save destination with an initial filename.
+     */
     public @Nullable String runForSave(String title, String message, @Nullable String defaultName,
             String extension, Runnable redraw)
     {
@@ -113,7 +123,9 @@ public final class FileBrowser
             }
 
             /* Apply the default extension before checking the actual destination. */
-            if (saving && !extension.isEmpty() && file.getName().indexOf('.') < 0)
+            if (saving && !extension.isEmpty() && file
+                    .getName()
+                    .indexOf('.') < 0)
             {
                 name += extension;
                 file = new File(file.getPath() + extension);
@@ -145,7 +157,9 @@ public final class FileBrowser
     /* Hide dotfiles and list directories before files, each in filename order. */
     private List<Item> items(File[] entries)
     {
-        String marker = ui.getScreen().useUnicode() ? "◇ " : "* ";
+        String marker = ui
+                .getScreen()
+                .useUnicode() ? "◇ " : "* ";
         var directories = new ArrayList<Item>();
         var files = new ArrayList<Item>();
         for (File entry : entries)
@@ -200,8 +214,14 @@ public final class FileBrowser
     /* Use the same wrapped message layout for errors and confirmations. */
     private Form messageForm(String title, String message, @Nullable Runnable redraw)
     {
-        var form = ui.newForm().setTitle(title).setHeight(2).setStretchy(true)
-                .add(new WrappedLabelWidget().setBounds(1, 1, -1, -3).setValue(message));
+        var form = ui
+                .newForm()
+                .setTitle(title)
+                .setHeight(2)
+                .setStretchy(true)
+                .add(new WrappedLabelWidget()
+                        .setBounds(1, 1, -1, -3)
+                        .setValue(message));
         if (redraw != null)
             form.setRedraw(redraw);
         return form;

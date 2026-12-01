@@ -15,37 +15,46 @@ public final class MarkdownImporterTest extends ImporterTestFixture
     {
         var document = new MarkdownImporter().importDocument(utf8("""
                 ##### Heading
-
+                
                 **bold *both*** and <u>underline</u> with `code here` &amp; [link](https://example.com).
-
+                
                 > quote
-
+                
                 - bullet
-
+                
                 1. numbered
-
+                
                 ~~~
                 two  spaces
-
+                
                 last
                 ~~~
-
+                
                 <div>raw HTML</div>
-
+                
                 ---
-
+                
                 Final.
                 """));
-        assertThat(document.paragraphs).extracting(Paragraph::style)
+        assertThat(document.paragraphs)
+                .extracting(Paragraph::style)
                 .containsExactly("P", "H4", "P", "Q", "LB", "LN", "PRE", "PRE", "PRE", "RAW", "P", "P");
-        assertThat(document.paragraphs.get(2).words()).containsExactly(
+        assertThat(document.paragraphs
+                .get(2)
+                .words()).containsExactly(
                 Word.createStyleByte(Word.BOLD) + "bold",
                 Word.createStyleByte(Word.BOLD | Word.ITALIC) + "both",
                 "and", Word.createStyleByte(Word.UNDERLINE) + "underline", "with",
                 Word.createStyleByte(Word.UNDERLINE) + "code",
                 Word.createStyleByte(Word.UNDERLINE) + "here", "&", "link.");
-        assertThat(document.paragraphs.get(6).words()).containsExactly("two", "", "spaces");
-        assertThat(document.paragraphs.get(7).words()).containsExactly("");
-        assertThat(document.paragraphs.get(9).toString()).isEqualTo("<div>raw HTML</div>");
+        assertThat(document.paragraphs
+                .get(6)
+                .words()).containsExactly("two", "", "spaces");
+        assertThat(document.paragraphs
+                .get(7)
+                .words()).containsExactly("");
+        assertThat(document.paragraphs
+                .get(9)
+                .toString()).isEqualTo("<div>raw HTML</div>");
     }
 }

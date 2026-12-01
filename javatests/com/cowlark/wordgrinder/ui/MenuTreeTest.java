@@ -20,11 +20,19 @@ public class MenuTreeTest
     {
         Fixture fixture = new Fixture();
         Menu child = new Menu("Child", List.of(
-                Menu.Item.builder("run", "Run").setKey("R")
-                        .setAction(() -> new Action.ActionResult("child")).build()));
+                Menu.Item
+                        .builder("run", "Run")
+                        .setKey("R")
+                        .setAction(() -> new Action.ActionResult("child"))
+                        .build()));
         VoidAction open = () -> new Action.ActionResult(child);
         Menu root = new Menu("Root",
-                Menu.Item.builder("open", "Open").setKey("O").setAccelerator("O").setAction(open).build());
+                Menu.Item
+                        .builder("open", "Open")
+                        .setKey("O")
+                        .setAccelerator("O")
+                        .setAction(open)
+                        .build());
 
         /* Visit the returned submenu, go back, then run its first command on the second visit. */
         fixture.keys("o", "KEY_LEFT", "o", "KEY_RETURN");
@@ -44,7 +52,12 @@ public class MenuTreeTest
         Fixture fixture = new Fixture();
         VoidAction action = () -> Action.ActionResult.SUCCEEDED;
         Menu root = new Menu("Root",
-                Menu.Item.builder("run", "Run").setKey("R").setAccelerator("^R").setAction(action).build());
+                Menu.Item
+                        .builder("run", "Run")
+                        .setKey("R")
+                        .setAccelerator("^R")
+                        .setAction(action)
+                        .build());
 
         /* Bind a new key and verify the old key no longer resolves. */
         fixture.keys("KEY_^V", "KEY_^B", "KEY_ESCAPE");

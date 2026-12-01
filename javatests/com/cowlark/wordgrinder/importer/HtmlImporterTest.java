@@ -23,17 +23,26 @@ public final class HtmlImporterTest extends ImporterTestFixture
                 three<br/>four</pre>
                 </BODY></html>
                 """));
-        assertThat(document.paragraphs).extracting(Paragraph::style)
+        assertThat(document.paragraphs)
+                .extracting(Paragraph::style)
                 .containsExactly("P", "H1", "LB", "LN", "PRE", "PRE", "PRE");
-        var words = document.paragraphs.getFirst().words();
+        var words = document.paragraphs
+                .getFirst()
+                .words();
         assertThat(words).containsExactly("four",
                 Word.createStyleByte(Word.BOLD) + "bold"
                         + Word.createStyleByte(Word.BOLD | Word.ITALIC) + "italic"
                         + Word.createStyleByte(Word.BOLD | Word.UNDERLINE) + "underline",
                 "&", "😀", "é");
-        assertThat(document.paragraphs.get(4).words()).containsExactly("one", "", "two");
-        assertThat(document.paragraphs.get(5).words()).containsExactly("three");
-        assertThat(document.paragraphs.get(6).words()).containsExactly("four");
+        assertThat(document.paragraphs
+                .get(4)
+                .words()).containsExactly("one", "", "two");
+        assertThat(document.paragraphs
+                .get(5)
+                .words()).containsExactly("three");
+        assertThat(document.paragraphs
+                .get(6)
+                .words()).containsExactly("four");
     }
 
     /* A trailing literal ampersand is retained and style state resets between imports. */
@@ -42,9 +51,13 @@ public final class HtmlImporterTest extends ImporterTestFixture
     {
         var importer = new HtmlImporter();
         var first = importer.importDocument(utf8("<body><b>last &"));
-        assertThat(first.paragraphs.getFirst().words()).containsExactly(Word.createStyleByte(Word.BOLD) + "last",
+        assertThat(first.paragraphs
+                .getFirst()
+                .words()).containsExactly(Word.createStyleByte(Word.BOLD) + "last",
                 Word.createStyleByte(Word.BOLD) + "&");
         var second = importer.importDocument(utf8("<body>plain"));
-        assertThat(second.paragraphs.getFirst().words()).containsExactly("plain");
+        assertThat(second.paragraphs
+                .getFirst()
+                .words()).containsExactly("plain");
     }
 }

@@ -15,10 +15,8 @@ import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.ui.WrappedLabelWidget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-
 import java.util.ArrayList;
 import java.util.Collections;
-
 import org.jspecify.annotations.Nullable;
 
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
@@ -43,12 +41,12 @@ public final class DocumentSetActions
 
         public ActionResult execute(String name)
         {
-            var set = getDocumentSet();
-            Document next = set.documentIndex.get(name);
+            var ds = getDocumentSet();
+            Document next = ds.documentIndex.get(name);
             if (next == null)
             {
                 /* Recover a document which exists in the list but is missing from the index. */
-                for (Document document : set.documents)
+                for (Document document : ds.documents)
                 {
                     if (name.equals(document.name))
                     {
@@ -60,7 +58,7 @@ public final class DocumentSetActions
                     return FAILED;
                 wordProcessor.modalMessage("Document index inconsistency corrected",
                         "Something freaky happened to '" + name + "'.");
-                set.documentIndex.put(name, next);
+                ds.documentIndex.put(name, next);
             }
 
             return select(next);
@@ -69,15 +67,15 @@ public final class DocumentSetActions
         /* Select by identity when the caller already has the document. */
         private ActionResult select(Document next)
         {
-            var set = getDocumentSet();
+            var ds = getDocumentSet();
             /* Ensure any housekeeping on the current document gets done. */
-            if (set.current.changed)
+            if (ds.current.changed)
                 wordProcessor
                         .eventBus()
                         .fireEvent(new ChangedEvent());
 
             /* Select, renumber and resize the requested document before repainting. */
-            set.current = next;
+            ds.current = next;
             next.renumber(wordProcessor.getDocumentStyles());
             Action
                     .of(WordProcessor.ResizeScreenAction.class)
@@ -108,16 +106,16 @@ public final class DocumentSetActions
             /* Check the name before changing either the list or the index. */
             if (name == null || name.isEmpty())
                 return FAILED;
-            var set = getDocumentSet();
+            var ds = getDocumentSet();
             if (nameInUse(wordProcessor, name))
                 return FAILED;
 
             /* Append the new document and run the normal selection housekeeping. */
             var document = new Document();
             document.name = name;
-            set.documents.add(document);
-            set.documentIndex.put(name, document);
-            set.touch();
+            ds.documents.add(document);
+            ds.documentIndex.put(name, document);
+            ds.touch();
             return Action
                     .of(ChangeDocumentAction.class)
                     .select(document);
@@ -137,14 +135,14 @@ public final class DocumentSetActions
         public ActionResult execute()
         {
             /* Switch the document behind the dialogue whenever the selection changes. */
-            DocumentSet set = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             ChangeDocumentAction changeDocument = Action.of(ChangeDocumentAction.class);
             BrowserWidget browser = new BrowserWidget()
             {
                 @Override
                 public Widget.Action changed()
                 {
-                    changeDocument.select(set.documents.get(cursor));
+                    changeDocument.select(ds.documents.get(cursor));
                     return Widget.Action.REDRAW;
                 }
             }.setBounds(1, 2, -1, -4);
@@ -182,11 +180,11 @@ public final class DocumentSetActions
             do
             {
                 var items = new ArrayList<BrowserWidget.Item>();
-                for (Document document : set.documents)
+                for (Document document : ds.documents)
                     items.add(new BrowserWidget.Item("", displayName(document), null));
                 browser
                         .setData(items)
-                        .setCursor(set.documents.indexOf(set.current));
+                        .setCursor(ds.documents.indexOf(ds.current));
             }
             while (form.run());
 
@@ -197,29 +195,29 @@ public final class DocumentSetActions
         /* Move the current document by one slot, stopping at either end. */
         private Widget.Action move(int direction)
         {
-            var set = getDocumentSet();
-            int from = set.documents.indexOf(set.current);
+            var ds = getDocumentSet();
+            int from = ds.documents.indexOf(ds.current);
             int to = from + direction;
-            if (to < 0 || to >= set.documents.size())
+            if (to < 0 || to >= ds.documents.size())
                 return Widget.Action.NOP;
-            Collections.swap(set.documents, from, to);
-            set.touch();
+            Collections.swap(ds.documents, from, to);
+            ds.touch();
             return CONFIRM;
         }
 
         /* Update both the document and its name index after a confirmed rename. */
         private Widget.Action rename()
         {
-            var set = getDocumentSet();
-            var document = set.current;
+            var ds = getDocumentSet();
+            var document = ds.current;
             String name = promptForName(wordProcessor, "Change name of current document",
                     "Please enter the new document name:", document.name == null ? "" : document.name);
             if (name != null && !name.equals(document.name) && !nameInUse(wordProcessor, name))
             {
-                set.documentIndex.remove(document.name, document);
+                ds.documentIndex.remove(document.name, document);
                 document.name = name;
-                set.documentIndex.put(name, document);
-                set.touch();
+                ds.documentIndex.put(name, document);
+                ds.touch();
             }
             return CONFIRM;
         }
@@ -227,8 +225,8 @@ public final class DocumentSetActions
         /* Select the next document after deletion, or the previous one at the end. */
         private Widget.Action delete(ChangeDocumentAction changeDocument)
         {
-            var set = getDocumentSet();
-            if (set.documents.size() == 1)
+            var ds = getDocumentSet();
+            if (ds.documents.size() == 1)
             {
                 wordProcessor.modalMessage("Unable to delete document",
                         "You can't delete the last document from the document set.");
@@ -236,14 +234,14 @@ public final class DocumentSetActions
             }
 
             /* Match Lua's close behaviour when the deletion is declined. */
-            var document = set.current;
+            var document = ds.current;
             if (!confirmDeletion(wordProcessor, document))
                 return CANCEL;
-            int index = set.documents.indexOf(document);
-            set.documents.remove(index);
-            set.documentIndex.remove(document.name, document);
-            set.touch();
-            changeDocument.select(set.documents.get(Math.min(index, set.documents.size() - 1)));
+            int index = ds.documents.indexOf(document);
+            ds.documents.remove(index);
+            ds.documentIndex.remove(document.name, document);
+            ds.touch();
+            changeDocument.select(ds.documents.get(Math.min(index, ds.documents.size() - 1)));
             return CONFIRM;
         }
     }

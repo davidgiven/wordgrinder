@@ -13,7 +13,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.zip.InflaterInputStream;
 import org.jspecify.annotations.Nullable;
 
-/** Reads the compressed object graph of the streamz format. */
+/**
+ * Reads the compressed object graph of the streamz format.
+ */
 final class StreamzDecoder extends LegacyStreamDecoder
 {
     /* Match the tags in fileio.lua. */

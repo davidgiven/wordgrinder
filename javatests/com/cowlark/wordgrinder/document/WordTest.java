@@ -96,17 +96,23 @@ public final class WordTest
         assertThat(result.word()).isEqualTo("a" + BOLD + "😀" + NORMAL + "b");
         assertThat(result.startOffset()).isEqualTo(1);
         assertThat(result.endOffset()).isEqualTo(4);
-        assertThat(result.word().substring(result.startOffset(),
-                result.endOffset()))
+        assertThat(result
+                .word()
+                .substring(result.startOffset(),
+                        result.endOffset()))
                 .isEqualTo(BOLD + "😀");
     }
 
     @Test
     public void insertionHonoursExplicitStylesAndSupportsEmptyWordsAndEndOffsets()
     {
-        assertThat(Word.insertIntoWord("", BOLD + "x" + NORMAL + "y", 0, Word.UNDERLINE).word())
+        assertThat(Word
+                .insertIntoWord("", BOLD + "x" + NORMAL + "y", 0, Word.UNDERLINE)
+                .word())
                 .isEqualTo(BOLD + "x" + NORMAL + "y");
-        assertThat(Word.insertIntoWord("😀", "x", 2, 0).word()).isEqualTo("😀x");
+        assertThat(Word
+                .insertIntoWord("😀", "x", 2, 0)
+                .word()).isEqualTo("😀x");
         Word.InsertResult empty = Word.insertIntoWord("ab", "", 1, 0);
         assertThat(empty.word()).isEqualTo("ab");
         assertThat(empty.startOffset()).isEqualTo(1);
@@ -138,7 +144,9 @@ public final class WordTest
         Word.StyleResult result = Word.applyStyleToWord("a😀b", Word.BOLD, Word.STYLE_ALL, 1, 3, 1);
         assertThat(result.word()).isEqualTo("a" + BOLD + "😀" + NORMAL + "b");
         assertThat(result.cursorOffset()).isEqualTo(2);
-        assertThat(Word.applyStyleToWord("a😀b", Word.BOLD, Word.STYLE_ALL, 1, 3, 3).cursorOffset()).isEqualTo(5);
+        assertThat(Word
+                .applyStyleToWord("a😀b", Word.BOLD, Word.STYLE_ALL, 1, 3, 3)
+                .cursorOffset()).isEqualTo(5);
     }
 
     @Test
@@ -156,8 +164,12 @@ public final class WordTest
     {
         String messy = NORMAL + BOLD + BOLD + "😀" + NORMAL + BOLD;
         assertThat(Word.deleteFromWord(messy, 0, 0)).isEqualTo(BOLD + "😀");
-        assertThat(Word.insertIntoWord(messy, "", 0, 0).word()).isEqualTo(BOLD + "😀");
-        assertThat(Word.applyStyleToWord(messy, 0, -1, 0, 0, 0).word()).isEqualTo(BOLD + "😀");
+        assertThat(Word
+                .insertIntoWord(messy, "", 0, 0)
+                .word()).isEqualTo(BOLD + "😀");
+        assertThat(Word
+                .applyStyleToWord(messy, 0, -1, 0, 0, 0)
+                .word()).isEqualTo(BOLD + "😀");
     }
 
     @Test
@@ -200,7 +212,12 @@ public final class WordTest
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Word.prevCharInWord("😀", 1));
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Word.insertIntoWord("😀", "x", 1, 0));
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Word.deleteFromWord("😀", 0, 1));
-        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Word.applyStyleToWord("😀", 0, -1, 0, 2, 1));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Word.applyStyleToWord("😀",
+                0,
+                -1,
+                0,
+                2,
+                1));
         assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> Word.getStyleFromWord("a", 2));
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Word.deleteFromWord("a", 1, 0));
     }
@@ -211,22 +228,31 @@ public final class WordTest
     {
         RecordingRenderer renderer = new RecordingRenderer();
         Display display = mock(Display.class, invocation -> {
-            throw new AssertionError("Unexpected display call: " + invocation.getMethod().getName());
+            throw new AssertionError("Unexpected display call: " + invocation
+                    .getMethod()
+                    .getName());
         });
 
         /* Forward the renderer calls while checking the attributes mask. */
         doAnswer(invocation -> {
-            assertThat(invocation.<Integer>getArgument(0).intValue()).isEqualTo(0);
+            assertThat(invocation
+                    .<Integer>getArgument(0)
+                    .intValue()).isEqualTo(0);
             renderer.setAttributes(invocation.getArgument(1));
             return null;
-        }).when(display).dpy_setattr(anyInt(), anyInt());
+        })
+                .when(display)
+                .dpy_setattr(anyInt(), anyInt());
         doAnswer(invocation -> {
             renderer.writeCodePoint(invocation.getArgument(0), invocation.getArgument(1),
                     invocation.getArgument(2));
             return null;
-        }).when(display).dpy_writechar(anyInt(), anyInt(), anyInt());
+        })
+                .when(display)
+                .dpy_writechar(anyInt(), anyInt(), anyInt());
         doAnswer(invocation -> renderer.width(invocation.getArgument(0)))
-                .when(display).getCharacterWidth(anyInt());
+                .when(display)
+                .getCharacterWidth(anyInt());
 
         /* Draw the styled text and check the glyphs and final attributes. */
         Word word = new Word(display);

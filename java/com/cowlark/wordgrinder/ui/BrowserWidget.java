@@ -132,7 +132,11 @@ public class BrowserWidget extends Widget<BrowserWidget>
             else
                 screen.setNormal();
             screen.write(x + 1, y + 1 + i, space);
-            screen.write(x + 2, y + 1 + i, screen.getBoundedString(data.get(index).label(), w - 4));
+            screen.write(x + 2,
+                    y + 1 + i,
+                    screen.getBoundedString(data
+                            .get(index)
+                            .label(), w - 4));
             if (data.size() > h - 2)
             {
                 screen.setNormal();

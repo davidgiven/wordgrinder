@@ -62,9 +62,22 @@ public final class HtmlExporterTest
 
         /* Use Lua's settings keys to replace one pair of inline tags. */
         var styles = Map.of(
-                "LB", DocumentStyle.builder("Bullet", "LB").setList(true).build(),
-                "L", DocumentStyle.builder("List", "L").setList(true).build(),
-                "LN", DocumentStyle.builder("Numbered", "LN").setList(true).setNumbered(true).build());
+                "LB",
+                DocumentStyle
+                        .builder("Bullet", "LB")
+                        .setList(true)
+                        .build(),
+                "L",
+                DocumentStyle
+                        .builder("List", "L")
+                        .setList(true)
+                        .build(),
+                "LN",
+                DocumentStyle
+                        .builder("Numbered", "LN")
+                        .setList(true)
+                        .setNumbered(true)
+                        .build());
         var settings = new HtmlExportDocumentSetSettings();
         settings.boldOn = "<strong>";
         settings.boldOff = "</strong>";
@@ -77,7 +90,7 @@ public final class HtmlExporterTest
                 <meta name="generator" content="WordGrinder %s"/>
                 <title>&lt;Title &amp; text&gt;</title>
                 </head><body>
-
+                
                 <h1>A&amp;B</h1>
                 <p><u>first</u> second <i><strong>&lt;third&gt;</strong></i></p>
                 <ul>
@@ -87,7 +100,7 @@ public final class HtmlExporterTest
                 <li style="list-style-type: decimal;" value=2>again</li>
                 </ul>
                 <pre>  one
-
+                
                 two</pre>
                 <hr/>
                 <p><br/></p>
@@ -108,7 +121,12 @@ public final class HtmlExporterTest
         document.paragraphs.add(paragraph("LN", "second"));
 
         /* Install the numbered style after constructing the exporter. */
-        styles.set(Map.of("LN", DocumentStyle.builder("Numbered", "LN").setList(true).setNumbered(true).build()));
+        styles.set(Map.of("LN",
+                DocumentStyle
+                        .builder("Numbered", "LN")
+                        .setList(true)
+                        .setNumbered(true)
+                        .build()));
         var output = new StringWriter();
         exporter.exportDocument(document, output);
         assertThat(output.toString()).contains("value=1>first", "value=2>second");
@@ -117,6 +135,10 @@ public final class HtmlExporterTest
     /* Build paragraphs directly so the test can include raw style controls. */
     private static Paragraph paragraph(String style, String... words)
     {
-        return Paragraph.builder().setDocumentStyle(style).setWords(words).build();
+        return Paragraph
+                .builder()
+                .setDocumentStyle(style)
+                .setWords(words)
+                .build();
     }
 }

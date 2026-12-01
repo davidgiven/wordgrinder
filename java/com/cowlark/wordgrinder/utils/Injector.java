@@ -30,28 +30,36 @@ public final class Injector
         objects.put(type, instance);
     }
 
-    /** Clears all bindings and cached instances before setting up a test. */
+    /**
+     * Clears all bindings and cached instances before setting up a test.
+     */
     @VisibleForTesting
     public static void resetForTesting()
     {
         objects.clear();
     }
 
-    /** Removes a test binding so the next lookup can resolve the type normally. */
+    /**
+     * Removes a test binding so the next lookup can resolve the type normally.
+     */
     @VisibleForTesting
     public static void removeBindingForTesting(Class<?> type)
     {
         objects.remove(type);
     }
 
-    /** Annotates a constructor as being eligible for injection. */
+    /**
+     * Annotates a constructor as being eligible for injection.
+     */
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.CONSTRUCTOR)
     public @interface Inject
     {
     }
 
-    /** Looks up a dependency on demand using the shared instance cache. */
+    /**
+     * Looks up a dependency on demand using the shared instance cache.
+     */
     @FunctionalInterface
     public interface Provider<T>
     {
@@ -71,7 +79,9 @@ public final class Injector
         return create(theClass, new LinkedHashSet<>(), true);
     }
 
-    /** Constructs a fresh instance while resolving its dependencies through the usual cache. */
+    /**
+     * Constructs a fresh instance while resolving its dependencies through the usual cache.
+     */
     public static <T> T createFresh(Class<T> type)
     {
         return create(type, new LinkedHashSet<>(), false);
@@ -93,8 +103,12 @@ public final class Injector
         {
             StringBuilder message = new StringBuilder("Recursive constructor dependency: ");
             for (Class<?> dependency : resolving)
-                message.append(dependency.getName()).append(" -> ");
-            throw new IllegalStateException(message.append(theClass.getName()).toString());
+                message
+                        .append(dependency.getName())
+                        .append(" -> ");
+            throw new IllegalStateException(message
+                    .append(theClass.getName())
+                    .toString());
         }
 
         /* Resolve the constructor arguments before creating and caching the instance. */

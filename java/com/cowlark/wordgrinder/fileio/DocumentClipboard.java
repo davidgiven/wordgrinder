@@ -14,7 +14,9 @@ import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import org.jspecify.annotations.Nullable;
 
-/** Exchanges styled document fragments and plain text with the system clipboard. */
+/**
+ * Exchanges styled document fragments and plain text with the system clipboard.
+ */
 public final class DocumentClipboard
 {
     private final Clipboard clipboard;
@@ -40,21 +42,25 @@ public final class DocumentClipboard
         if (contents.wordgrinderData() != null)
             return decode(contents.wordgrinderData());
         if (contents.text() != null)
-            return new TextImporter().importDocument(new ByteArrayInputStream(contents.text().getBytes(StandardCharsets.UTF_8)));
+            return new TextImporter().importDocument(new ByteArrayInputStream(contents
+                    .text()
+                    .getBytes(StandardCharsets.UTF_8)));
         return null;
     }
 
     /* Save the copied document as the only document in a headerless streamt set. */
     private static byte[] encode(Document document) throws IOException
     {
-        var set = new DocumentSet();
-        set.current.name = "clipboard";
-        set.current.paragraphs.clear();
-        set.current.paragraphs.addAll(document.paragraphs);
-        set.current.wordCount = document.wordCount;
+        var ds = new DocumentSet();
+        ds.current.name = "clipboard";
+        ds.current.paragraphs.clear();
+        ds.current.paragraphs.addAll(document.paragraphs);
+        ds.current.wordCount = document.wordCount;
         var output = new StringWriter();
-        StreamtEncoder.write(set, output, false);
-        return output.toString().getBytes(StandardCharsets.UTF_8);
+        StreamtEncoder.write(ds, output, false);
+        return output
+                .toString()
+                .getBytes(StandardCharsets.UTF_8);
     }
 
     /* Read the first document of the headerless clipboard set, matching Lua. */

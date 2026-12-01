@@ -8,17 +8,19 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import java.io.IOException;
 import java.nio.file.Path;
 
-/** Saves document sets in the UTF-8 streamt format. */
+/**
+ * Saves document sets in the UTF-8 streamt format.
+ */
 public final class DocumentSetSaver
 {
-    public static void save(String filename, DocumentSet set) throws IOException
+    public static void save(String filename, DocumentSet ds) throws IOException
     {
         /* Write the v3 header before the streamt metadata and text. */
         try
         {
             AtomicFileWriter.write(Path.of(filename), writer -> {
                 writer.write(TMagic.TMAGIC + "\n");
-                StreamtEncoder.write(set, writer, true);
+                StreamtEncoder.write(ds, writer, true);
             });
         }
         catch (IllegalArgumentException e)

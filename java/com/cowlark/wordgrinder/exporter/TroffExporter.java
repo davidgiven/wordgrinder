@@ -13,7 +13,9 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Locale;
 
-/** Writes troff using the ms macro package, as in export/troff.lua. */
+/**
+ * Writes troff using the ms macro package, as in export/troff.lua.
+ */
 public final class TroffExporter extends AbstractCallbackExporter
 {
     @Inject
@@ -45,7 +47,9 @@ public final class TroffExporter extends AbstractCallbackExporter
             public void paragraphStart(Paragraph paragraph) throws IOException
             {
                 /* Keep adjacent preformatted paragraphs in the same display. */
-                boolean nextPreformatted = paragraph.style().equals("PRE");
+                boolean nextPreformatted = paragraph
+                        .style()
+                        .equals("PRE");
                 if (!preformatted || !nextPreformatted)
                 {
                     if (preformatted)
@@ -108,7 +112,9 @@ public final class TroffExporter extends AbstractCallbackExporter
                         writer.write(c);
                     else
                     {
-                        String hex = Integer.toHexString(c).toUpperCase(Locale.ROOT);
+                        String hex = Integer
+                                .toHexString(c)
+                                .toUpperCase(Locale.ROOT);
                         writer.write("\\[u" + "0".repeat(Math.max(0, 4 - hex.length())) + hex + "]");
                     }
                 }

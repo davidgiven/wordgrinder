@@ -50,8 +50,12 @@ public final class OpenDocumentImporterTest extends ImporterTestFixture
         }
         Importer importer = new OpenDocumentImporter();
         var document = importer.importDocument(new ByteArrayInputStream(archive.toByteArray()));
-        assertThat(document.paragraphs).extracting(Paragraph::style).containsExactly("H4", "Q", "LN");
-        assertThat(document.paragraphs.get(1).words()).containsExactly(
+        assertThat(document.paragraphs)
+                .extracting(Paragraph::style)
+                .containsExactly("H4", "Q", "LN");
+        assertThat(document.paragraphs
+                .get(1)
+                .words()).containsExactly(
                 Word.createStyleByte(Word.ITALIC | Word.BOLD) + "bold", "plain", "&", "😀");
     }
 
@@ -65,8 +69,9 @@ public final class OpenDocumentImporterTest extends ImporterTestFixture
             part(zip, "styles.xml", "<styles/>");
             part(zip, "content.xml", "<!DOCTYPE doc><doc/>");
         }
-        assertThatExceptionOfType(IOException.class).isThrownBy(() ->
-                new OpenDocumentImporter().importDocument(new ByteArrayInputStream(archive.toByteArray())))
+        assertThatExceptionOfType(IOException.class)
+                .isThrownBy(() ->
+                        new OpenDocumentImporter().importDocument(new ByteArrayInputStream(archive.toByteArray())))
                 .withMessageContaining("DTD");
     }
 

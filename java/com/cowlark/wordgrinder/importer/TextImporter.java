@@ -9,7 +9,9 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
-/** Reads one plain-text paragraph per line, as in import/text.lua. */
+/**
+ * Reads one plain-text paragraph per line, as in import/text.lua.
+ */
 public final class TextImporter implements Importer
 {
     /* Match Lua's control-character class after the input has been decoded. */
@@ -28,9 +30,12 @@ public final class TextImporter implements Importer
         /* Discard controls before splitting each line into normal paragraph words. */
         while (line != null)
         {
-            document.paragraphs.add(Paragraph.builder()
+            document.paragraphs.add(Paragraph
+                    .builder()
                     .setDocumentStyle("P")
-                    .setText(CONTROLS.matcher(line).replaceAll(""))
+                    .setText(CONTROLS
+                            .matcher(line)
+                            .replaceAll(""))
                     .build());
             line = lines.readLine();
         }

@@ -10,7 +10,9 @@ import java.io.EOFException;
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
 
-/** Reads the line-based tokens of the original document-set stream. */
+/**
+ * Reads the line-based tokens of the original document-set stream.
+ */
 final class StreamDecoder extends LegacyStreamDecoder
 {
     /* Read tokens and string contents from the same line stream. */

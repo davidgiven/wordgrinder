@@ -45,7 +45,9 @@ public class Main
         Injector.bindInstance(Display.class, display);
         Injector.bindInstance(Screen.class, new ScreenImpl(display));
         Injector.bindInstance(System.class, new SystemImpl());
-        Injector.create(Main.class).run(args);
+        Injector
+                .create(Main.class)
+                .run(args);
     }
 
     /* Preserve the Lua help text, including its configuration-file placeholder. */
@@ -67,20 +69,20 @@ public class Main
                    -r    --recent              Automatically load the most recently used file
                    -8    --no-unicode          Use ISO-8859-1 characters only
                          --no-ncurses-colour   Don't use colours on the terminal
-
+                
                 Only one filename may be specified, which is the name of a WordGrinder
                 file to load on startup. If not given, you get a blank document instead.
-
+                
                 To convert documents, use --convert. The file type is autodetected from the
                 extension. To specify a document name, use :name as a suffix. e.g.:
-
+                
                     wordgrinder --convert filename.wg:"Chapter 1" chapter1.odt
-
+                
                 The user config file is a Lua file which is loaded and executed before
                 the program starts up (but after any --lua files). It defaults to:
-
+                
                     %s
-
+                
                 """.formatted(configFile));
         requestExit();
         return args.size();
@@ -154,7 +156,8 @@ public class Main
     /* Register all Lua command-line options and aliases before processing the input. */
     void parseArguments(ImmutableList<String> args)
     {
-        ArgumentParser.builder()
+        ArgumentParser
+                .builder()
                 .onOption("h", this::doHelp)
                 .onOption("help", this::doHelp)
                 .onOption("lua", this::doLua)
@@ -181,7 +184,8 @@ public class Main
         try
         {
             parseArguments(ImmutableList.copyOf(args));
-        } catch (IllegalArgumentException e)
+        }
+        catch (IllegalArgumentException e)
         {
             err.println("wordgrinder: " + e.getMessage());
             system.exit(1);
@@ -210,12 +214,16 @@ public class Main
             screen.initScreen();
             try
             {
-                Injector.create(WordProcessor.class).run();
-            } finally
+                Injector
+                        .create(WordProcessor.class)
+                        .run();
+            }
+            finally
             {
                 screen.deinitScreen();
             }
-        } catch (Exception e)
+        }
+        catch (Exception e)
         {
             e.printStackTrace();
             system.exit(1);

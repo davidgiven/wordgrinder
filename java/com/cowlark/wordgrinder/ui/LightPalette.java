@@ -5,7 +5,6 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.nativeinterface.Colour;
-
 import com.google.common.collect.ImmutableMap;
 
 /**

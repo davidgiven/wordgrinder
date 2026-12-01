@@ -37,20 +37,20 @@ public class MainTest
                    -r    --recent              Automatically load the most recently used file
                    -8    --no-unicode          Use ISO-8859-1 characters only
                          --no-ncurses-colour   Don't use colours on the terminal
-
+                
                 Only one filename may be specified, which is the name of a WordGrinder
                 file to load on startup. If not given, you get a blank document instead.
-
+                
                 To convert documents, use --convert. The file type is autodetected from the
                 extension. To specify a document name, use :name as a suffix. e.g.:
-
+                
                     wordgrinder --convert filename.wg:"Chapter 1" chapter1.odt
-
+                
                 The user config file is a Lua file which is loaded and executed before
                 the program starts up (but after any --lua files). It defaults to:
-
+                
                     /config/startup.lua
-
+                
                 """;
         for (String option : List.of("-h", "--help"))
         {
@@ -134,7 +134,8 @@ public class MainTest
         {
             java.lang.System.setErr(err);
             fixture.main.run(args);
-        } finally
+        }
+        finally
         {
             java.lang.System.setErr(previous);
         }
@@ -145,7 +146,9 @@ public class MainTest
     private static <T> T unusedBackend(Class<T> type)
     {
         return mock(type, invocation -> {
-            throw new AssertionError("Unexpected backend call: " + invocation.getMethod().getName());
+            throw new AssertionError("Unexpected backend call: " + invocation
+                    .getMethod()
+                    .getName());
         });
     }
 
@@ -164,7 +167,9 @@ public class MainTest
             doAnswer(invocation -> {
                 exits.add(invocation.getArgument(0));
                 return null;
-            }).when(system).exit(anyInt());
+            })
+                    .when(system)
+                    .exit(anyInt());
             Injector.bindInstance(System.class, system);
             return Injector.create(Main.class);
         }

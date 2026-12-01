@@ -4,7 +4,9 @@ import com.cowlark.wordgrinder.document.Paragraph;
 import java.io.IOException;
 import java.io.Writer;
 
-/** Shared paragraph transitions for the Markdown and Org formats. */
+/**
+ * Shared paragraph transitions for the Markdown and Org formats.
+ */
 abstract class OutlineCallbacks implements AbstractCallbackExporter.Callbacks
 {
     protected final Writer writer;

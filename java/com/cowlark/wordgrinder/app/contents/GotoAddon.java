@@ -18,7 +18,9 @@ import java.util.Arrays;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** The table of contents from goto.lua. */
+/**
+ * The table of contents from goto.lua.
+ */
 public final class GotoAddon
 {
     /* Open the heading browser for the active document. */
@@ -57,16 +59,22 @@ public final class GotoAddon
                 Arrays.fill(levelCounts, level + 1, levelCounts.length, 0);
                 var label = new StringBuilder();
                 for (int count = 0; count <= level; count++)
-                    label.append(levelCounts[count]).append('.');
+                    label
+                            .append(levelCounts[count])
+                            .append('.');
                 for (String word : paragraph.words())
-                    label.append(' ').append(Word.getWordText(word));
+                    label
+                            .append(' ')
+                            .append(Word.getWordText(word));
                 items.add(new BrowserWidget.Item(Integer.toString(index), label.toString(), null));
                 if (index <= document.cursorParagraph)
                     currentHeading = items.size() - 1;
             }
 
             /* Give a message when the document has no headings to jump to. */
-            Runnable redraw = () -> Action.of(RedrawScreenAction.class).execute();
+            Runnable redraw = () -> Action
+                    .of(RedrawScreenAction.class)
+                    .execute();
             if (items.isEmpty())
             {
                 ui.showModalMessage("No contents available",
@@ -80,21 +88,26 @@ public final class GotoAddon
                     .setBounds(1, 2, -1, -1)
                     .setData(items)
                     .setCursor(currentHeading);
-            boolean confirmed = ui.newForm()
+            boolean confirmed = ui
+                    .newForm()
                     .setTitle("Table of Contents")
                     .setStretchy(false)
                     .setRedraw(redraw)
                     .setHelpText("RETURN to select item, ESCAPE to cancel")
                     .on("KEY_RETURN", Widget.Action.CONFIRM)
                     .on("KEY_ENTER", Widget.Action.CONFIRM)
-                    .add(new LabelWidget().setBounds(1, 1, -1, 1).setValue("Select heading to jump to:"))
+                    .add(new LabelWidget()
+                            .setBounds(1, 1, -1, 1)
+                            .setValue("Select heading to jump to:"))
                     .add(browser)
                     .run();
 
             /* Jump to the start of the selected paragraph and repaint the editor. */
             if (confirmed)
             {
-                document.cursorParagraph = Integer.parseInt(items.get(browser.cursor).data());
+                document.cursorParagraph = Integer.parseInt(items
+                        .get(browser.cursor)
+                        .data());
                 document.cursorWord = 0;
                 document.cursorOffset = 0;
             }

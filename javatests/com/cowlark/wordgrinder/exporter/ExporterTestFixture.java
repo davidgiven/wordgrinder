@@ -17,7 +17,9 @@ import org.junit.Before;
 
 import static org.mockito.Mockito.mock;
 
-/** Shared injector setup and document builders for the format tests. */
+/**
+ * Shared injector setup and document builders for the format tests.
+ */
 public abstract class ExporterTestFixture
 {
     /* Bind the active style supplier and the paragraph's layout collaborators. */
@@ -28,8 +30,15 @@ public abstract class ExporterTestFixture
         Injector.bindInstance(Screen.class, mock(Screen.class));
         Injector.bindInstance(Word.class, mock(Word.class));
         Injector.bindInstance(EventBus.class, new EventBus());
-        var numbered = DocumentStyle.builder("Numbered", "LN").setList(true).setNumbered(true).build();
-        var bullet = DocumentStyle.builder("Bullet", "LB").setList(true).build();
+        var numbered = DocumentStyle
+                .builder("Numbered", "LN")
+                .setList(true)
+                .setNumbered(true)
+                .build();
+        var bullet = DocumentStyle
+                .builder("Bullet", "LB")
+                .setList(true)
+                .build();
         Injector.bindInstance(DocumentStylesSupplier.class, () -> Map.of("LN", numbered, "LB", bullet));
     }
 
@@ -43,7 +52,9 @@ public abstract class ExporterTestFixture
     protected static String export(Class<? extends Exporter> type, Document document) throws IOException
     {
         var output = new StringWriter();
-        Injector.create(type).exportDocument(document, output);
+        Injector
+                .create(type)
+                .exportDocument(document, output);
         return output.toString();
     }
 
@@ -59,6 +70,10 @@ public abstract class ExporterTestFixture
 
     protected static Paragraph paragraph(String style, String... words)
     {
-        return Paragraph.builder().setDocumentStyle(style).setWords(words).build();
+        return Paragraph
+                .builder()
+                .setDocumentStyle(style)
+                .setWords(words)
+                .build();
     }
 }

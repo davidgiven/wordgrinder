@@ -14,20 +14,26 @@ import java.io.IOException;
 import java.io.Writer;
 import org.jspecify.annotations.Nullable;
 
-/** Writes HTML using the paragraph and inline markup from export/html.lua. */
+/**
+ * Writes HTML using the paragraph and inline markup from export/html.lua.
+ */
 public final class HtmlExporter extends AbstractCallbackExporter
 {
     /* Read inline tags from the active document set. */
     private final HtmlExportDocumentSetSettings settings;
 
-    /** Uses the editor's style definitions and Lua's default inline tags. */
+    /**
+     * Uses the editor's style definitions and Lua's default inline tags.
+     */
     @Inject
     public HtmlExporter(DocumentStylesSupplier documentStylesSupplier)
     {
         this(documentStylesSupplier, new HtmlExportDocumentSetSettings());
     }
 
-    /** Accepts the Lua htmlexport settings, with defaults for omitted tags. */
+    /**
+     * Accepts the Lua htmlexport settings, with defaults for omitted tags.
+     */
     public HtmlExporter(DocumentStylesSupplier documentStylesSupplier, HtmlExportDocumentSetSettings settings)
     {
         super(documentStylesSupplier);
@@ -43,7 +49,10 @@ public final class HtmlExporter extends AbstractCallbackExporter
     /* Escape text and titles, leaving raw paragraphs and configured tags alone. */
     private static String escape(String text)
     {
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        return text
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
     }
 
     /* Map the WordGrinder paragraph styles to their HTML elements. */

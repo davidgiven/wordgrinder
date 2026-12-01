@@ -12,7 +12,9 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import java.io.Writer;
 
-/** Writes the XeLaTeX article format from export/latex.lua. */
+/**
+ * Writes the XeLaTeX article format from export/latex.lua.
+ */
 public final class LatexExporter extends AbstractCallbackExporter
 {
     @Inject
@@ -30,8 +32,13 @@ public final class LatexExporter extends AbstractCallbackExporter
             char c = text.charAt(i);
             switch (c)
             {
-                case '#', '$', '&', '{', '}', '%' -> escaped.append('\\').append(c);
-                case '_', '^', '~' -> escaped.append('\\').append(c).append("{}");
+                case '#', '$', '&', '{', '}', '%' -> escaped
+                        .append('\\')
+                        .append(c);
+                case '_', '^', '~' -> escaped
+                        .append('\\')
+                        .append(c)
+                        .append("{}");
                 case '<' -> escaped.append("$\\langle$");
                 case '>' -> escaped.append("$\\rangle$");
                 case '\\' -> escaped.append("$\\backslash$");

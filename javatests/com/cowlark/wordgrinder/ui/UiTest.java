@@ -118,7 +118,9 @@ public class UiTest
     public void drawsAsciiBox()
     {
         TestScreen screen = TestScreen.create();
-        doReturn(false).when(screen).useUnicode();
+        doReturn(false)
+                .when(screen)
+                .useUnicode();
         new Ui(screen).drawBox(0, 0, 1, 0);
         assertThat(screen.writes).containsExactly("-1,0: +", "2,0:+ ", "-1,1: +", "2,1:+ ", "1,0:-", "1,1:-");
     }

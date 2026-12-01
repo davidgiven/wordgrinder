@@ -21,7 +21,9 @@ import org.jspecify.annotations.Nullable;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Actions that load and save WordGrinder files. */
+/**
+ * Actions that load and save WordGrinder files.
+ */
 public final class FileIO
 {
     private FileIO()
@@ -63,8 +65,12 @@ public final class FileIO
             }
 
             /* Report progress before blocking on I/O. */
-            wordProcessor.ui().drawStatusLine("Loading " + filename + "...");
-            wordProcessor.screen().sync();
+            wordProcessor
+                    .ui()
+                    .drawStatusLine("Loading " + filename + "...");
+            wordProcessor
+                    .screen()
+                    .sync();
             DocumentSet loaded;
             try
             {
@@ -97,17 +103,23 @@ public final class FileIO
         /* A negative answer or cancellation leaves the active document set in place. */
         private boolean confirmDiscard()
         {
-            return wordProcessor.ui().newForm()
+            return wordProcessor
+                    .ui()
+                    .newForm()
                     .setTitle("Document set not saved!")
                     .setHeight(2)
                     .setStretchy(true)
                     .setRedraw(FileIO::redraw)
                     .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
-                    .on("y", Widget.Action.CONFIRM).on("Y", Widget.Action.CONFIRM)
-                    .on("n", Widget.Action.CANCEL).on("N", Widget.Action.CANCEL)
-                    .add(new WrappedLabelWidget().setBounds(1, 1, -1, -3).setValue(
-                            "Some of the documents in this document set contain unsaved edits. "
-                                    + "Are you sure you want to discard them, without saving first?"))
+                    .on("y", Widget.Action.CONFIRM)
+                    .on("Y", Widget.Action.CONFIRM)
+                    .on("n", Widget.Action.CANCEL)
+                    .on("N", Widget.Action.CANCEL)
+                    .add(new WrappedLabelWidget()
+                            .setBounds(1, 1, -1, -3)
+                            .setValue(
+                                    "Some of the documents in this document set contain unsaved edits. "
+                                            + "Are you sure you want to discard them, without saving first?"))
                     .run();
         }
     }
@@ -162,12 +174,16 @@ public final class FileIO
             }
 
             /* Report progress before blocking on I/O. */
-            wordProcessor.ui().drawStatusLine("Saving...");
-            wordProcessor.screen().sync();
-            DocumentSet set = wordProcessor.getDocumentSet();
+            wordProcessor
+                    .ui()
+                    .drawStatusLine("Saving...");
+            wordProcessor
+                    .screen()
+                    .sync();
+            DocumentSet ds = wordProcessor.getDocumentSet();
             try
             {
-                DocumentSetSaver.save(filename, set);
+                DocumentSetSaver.save(filename, ds);
             }
             catch (IOException e)
             {
@@ -177,9 +193,9 @@ public final class FileIO
             }
 
             /* Commit the new name and clean state once the file has been replaced. */
-            set.name = filename;
-            set.changed = false;
-            set.justChanged = false;
+            ds.name = filename;
+            ds.changed = false;
+            ds.justChanged = false;
             wordProcessor.nonmodalMessage("Save succeeded.");
             return SUCCEEDED;
         }
@@ -188,6 +204,8 @@ public final class FileIO
     /* Restore the editor backdrop behind a file dialogue. */
     private static void redraw()
     {
-        Action.of(RedrawScreenAction.class).execute();
+        Action
+                .of(RedrawScreenAction.class)
+                .execute();
     }
 }

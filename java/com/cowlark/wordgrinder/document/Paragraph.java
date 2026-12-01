@@ -55,19 +55,25 @@ public final class Paragraph implements Iterable<String>
         this.words = words;
     }
 
-    /** Creates a builder backed by the application injector. */
+    /**
+     * Creates a builder backed by the application injector.
+     */
     public static Builder builder()
     {
         return new Builder();
     }
 
-    /** Returns the immutable words in document order. */
+    /**
+     * Returns the immutable words in document order.
+     */
     public ImmutableList<String> words()
     {
         return words;
     }
 
-    /** Returns the paragraph style name. */
+    /**
+     * Returns the paragraph style name.
+     */
     public String style()
     {
         return style;
@@ -92,7 +98,9 @@ public final class Paragraph implements Iterable<String>
         return withWords(words);
     }
 
-    /** Replaces the words while preserving paragraph style and rendering collaborators. */
+    /**
+     * Replaces the words while preserving paragraph style and rendering collaborators.
+     */
     public Paragraph withWords(Iterable<String> replacement)
     {
         /* Rebuild the paragraph so its cached layout is recalculated for the new text. */
@@ -101,7 +109,9 @@ public final class Paragraph implements Iterable<String>
         return paragraph;
     }
 
-    /** Changes the style while retaining the words and invalidating the cached layout. */
+    /**
+     * Changes the style while retaining the words and invalidating the cached layout.
+     */
     public Paragraph withStyle(String replacement)
     {
         Paragraph paragraph = new Paragraph(screen, wordRenderer, eventBus);
@@ -121,7 +131,9 @@ public final class Paragraph implements Iterable<String>
         return wrap(width, fullStopSpaces, 0, 0);
     }
 
-    /** Wraps the paragraph with indentation resolved by the caller. */
+    /**
+     * Wraps the paragraph with indentation resolved by the caller.
+     */
     public WrapData wrap(int width, boolean fullStopSpaces, int firstIndent, int indent)
     {
         /* All layout inputs participate in the cache because they can change line breaks. */
@@ -246,7 +258,12 @@ public final class Paragraph implements Iterable<String>
             if (fireDrawWord)
             {
                 DrawWordEvent payload =
-                        new DrawWordEvent(word, oldStyle, currentStyle, layout.sentences().contains(wn));
+                        new DrawWordEvent(word,
+                                oldStyle,
+                                currentStyle,
+                                layout
+                                        .sentences()
+                                        .contains(wn));
                 eventBus.fireEvent(payload);
                 if (!word.equals(payload.word))
                 {
@@ -259,7 +276,9 @@ public final class Paragraph implements Iterable<String>
                 wordStyle = payload.currentStyle;
             }
             oldStyle = wordRenderer.writeStyled(
-                    x + layout.xs().get(wn),
+                    x + layout
+                            .xs()
+                            .get(wn),
                     y,
                     word,
                     oldStyle,
@@ -377,7 +396,8 @@ public final class Paragraph implements Iterable<String>
                 {
                     words.add(text.substring(start, i));
                     start = -1;
-                } else if (!separator && start < 0)
+                }
+                else if (!separator && start < 0)
                     start = i;
             }
 
@@ -416,7 +436,9 @@ public final class Paragraph implements Iterable<String>
                            ImmutableSet<Integer> sentences,
                            ImmutableList<Line> lines, ImmutableList<Integer> xs)
     {
-        /** Returns the indentation in character cells for a zero-based line index. */
+        /**
+         * Returns the indentation in character cells for a zero-based line index.
+         */
         public int getIndentOfLine(int line)
         {
             if (line < 0)
@@ -424,12 +446,16 @@ public final class Paragraph implements Iterable<String>
             return line == 0 ? firstIndent : indent;
         }
 
-        /** Returns the zero-based line containing a word, or -1 if it is absent. */
+        /**
+         * Returns the zero-based line containing a word, or -1 if it is absent.
+         */
         public int lineOfWord(int word)
         {
             for (int line = 0; line < lines.size(); line++)
             {
-                for (int index : lines.get(line).words())
+                for (int index : lines
+                        .get(line)
+                        .words())
                     if (index == word)
                         return line;
             }

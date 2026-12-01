@@ -29,10 +29,14 @@ public class ParagraphRenderTest
         Drawing drawing = new Drawing();
         Paragraph paragraph = drawing.paragraph("P", "界", "a", "😀");
         Paragraph.WrapData layout = paragraph.wrap(6, false);
-        paragraph.renderLine(layout.lines().get(0), 5, 7, false, 0);
+        paragraph.renderLine(layout
+                .lines()
+                .get(0), 5, 7, false, 0);
         assertThat(drawing.glyphs).containsExactly(new Glyph(5, 7, '界', 0), new Glyph(8, 7, 'a', 0));
         drawing.glyphs.clear();
-        paragraph.renderLine(layout.lines().get(1), 5, 8, false, 0);
+        paragraph.renderLine(layout
+                .lines()
+                .get(1), 5, 8, false, 0);
         assertThat(drawing.glyphs).containsExactly(new Glyph(5, 8, 0x1f600, 0));
         assertThat(drawing.attributes).isEqualTo(0);
     }
@@ -43,7 +47,10 @@ public class ParagraphRenderTest
     {
         Drawing drawing = new Drawing();
         Paragraph paragraph = drawing.paragraph("P", "long", "a😀b");
-        var line = paragraph.wrap(7, false).lines().get(1);
+        var line = paragraph
+                .wrap(7, false)
+                .lines()
+                .get(1);
         List<String> events = new ArrayList<>();
         drawing.events.addEventListener(DrawWordEvent.class, event -> events.add(event.word));
 
@@ -52,7 +59,7 @@ public class ParagraphRenderTest
         assertThat(events).containsExactly("a😀b");
         assertThat(drawing.glyphs)
                 .containsExactly(new Glyph(3, 4, 'a', 0), new Glyph(4, 4, 0x1f600, Word.REVERSE),
-                new Glyph(6, 4, 'b', 0));
+                        new Glyph(6, 4, 'b', 0));
     }
 
     /* Highlight a selection across the inter-word space and into the next paragraph. */
@@ -65,13 +72,19 @@ public class ParagraphRenderTest
         var start = new Position(0, 0, 1);
         var end = new Position(1, 0, 1);
 
-        first.renderMarkedLine(first.wrap(80, false).lines().get(0), 0, 0, 0, 0, start, end);
-        last.renderMarkedLine(last.wrap(80, false).lines().get(0), 0, 1, 0, 1, start, end);
+        first.renderMarkedLine(first
+                .wrap(80, false)
+                .lines()
+                .get(0), 0, 0, 0, 0, start, end);
+        last.renderMarkedLine(last
+                .wrap(80, false)
+                .lines()
+                .get(0), 0, 1, 0, 1, start, end);
         assertThat(drawing.glyphs)
                 .containsExactly(new Glyph(0, 0, 'a', 0), new Glyph(1, 0, 'b', Word.REVERSE),
-                new Glyph(2, 0, 160, Word.REVERSE), new Glyph(3, 0, 'c', Word.REVERSE),
-                new Glyph(4, 0, 'd', Word.REVERSE), new Glyph(0, 1, 'e', Word.REVERSE),
-                new Glyph(1, 1, 'f', 0));
+                        new Glyph(2, 0, 160, Word.REVERSE), new Glyph(3, 0, 'c', Word.REVERSE),
+                        new Glyph(4, 0, 'd', Word.REVERSE), new Glyph(0, 1, 'e', Word.REVERSE),
+                        new Glyph(1, 1, 'f', 0));
     }
 
     /* Heading markup is applied afresh to every word, alongside embedded word styles. */
@@ -90,8 +103,14 @@ public class ParagraphRenderTest
             Drawing drawing = new Drawing();
             Paragraph paragraph =
                     drawing.paragraph(styles[i], Word.createStyleByte(Word.REVERSE) + "a");
-            paragraph.renderLine(paragraph.wrap(80, false).lines().get(0), 0, 0, false,
-                    DocumentStyle.builder(styles[i], styles[i]).build().cstyle());
+            paragraph.renderLine(paragraph
+                            .wrap(80, false)
+                            .lines()
+                            .get(0), 0, 0, false,
+                    DocumentStyle
+                            .builder(styles[i], styles[i])
+                            .build()
+                            .cstyle());
             assertThat(drawing.glyphs).containsExactly(new Glyph(0, 0, 'a', expected[i] | Word.REVERSE));
             assertThat(drawing.attributes).isEqualTo(0);
         }
@@ -113,14 +132,17 @@ public class ParagraphRenderTest
                     {
                         event.word = "A";
                         event.currentStyle = Word.UNDERLINE;
-                    } else if (event.word.equals("b"))
+                    }
+                    else if (event.word.equals("b"))
                     {
                         event.word = Word.createStyleByte(Word.UNDERLINE) + "B";
                         event.oldStyle = 0;
                     }
                 });
         Paragraph.WrapData layout = paragraph.wrap(80, false);
-        paragraph.renderLine(layout.lines().get(0), 10, 2, true, 0);
+        paragraph.renderLine(layout
+                .lines()
+                .get(0), 10, 2, true, 0);
         assertThat(payloads).containsExactly("a:0:0:true", "b:2:0:false", "c:2:0:true");
         assertThat(drawing.glyphs)
                 .containsExactly(
@@ -138,7 +160,10 @@ public class ParagraphRenderTest
         Drawing drawing = new Drawing();
         drawing.events.addEventListener(DrawWordEvent.class, event -> fail("DrawWord is disabled"));
         Paragraph paragraph = drawing.paragraph("P", "a", "b");
-        paragraph.renderLine(paragraph.wrap(80, false).lines().get(0), 3, 4, false, 0);
+        paragraph.renderLine(paragraph
+                .wrap(80, false)
+                .lines()
+                .get(0), 3, 4, false, 0);
         assertThat(drawing.glyphs).containsExactly(new Glyph(3, 4, 'a', 0), new Glyph(5, 4, 'b', 0));
     }
 
@@ -151,8 +176,12 @@ public class ParagraphRenderTest
         Paragraph paragraph =
                 drawing.paragraph("P", underlined + "a", underlined + "b", underlined + "c");
         Paragraph.WrapData layout = paragraph.wrap(6, false);
-        paragraph.renderLine(layout.lines().get(0), 0, 0, false, 0);
-        paragraph.renderLine(layout.lines().get(1), 0, 1, false, 0);
+        paragraph.renderLine(layout
+                .lines()
+                .get(0), 0, 0, false, 0);
+        paragraph.renderLine(layout
+                .lines()
+                .get(1), 0, 1, false, 0);
         assertThat(drawing.glyphs)
                 .containsExactly(
                         new Glyph(0, 0, 'a', Word.UNDERLINE),
@@ -168,9 +197,16 @@ public class ParagraphRenderTest
         Drawing drawing = new Drawing();
         Paragraph paragraph = drawing.paragraph("P", "long");
         Paragraph.Line empty = new Paragraph.Line(0, com.google.common.collect.ImmutableList.of());
-        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> paragraph.renderLine(empty, 0, 0, false, 0));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> paragraph.renderLine(empty,
+                0,
+                0,
+                false,
+                0));
         drawing.events.addEventListener(DrawWordEvent.class, event -> fail("The line is empty"));
-        paragraph.renderLine(paragraph.wrap(2, false).lines().get(0), 0, 0, true, 0);
+        paragraph.renderLine(paragraph
+                .wrap(2, false)
+                .lines()
+                .get(0), 0, 0, true, 0);
         assertThat(drawing.glyphs).isEmpty();
     }
 
@@ -192,12 +228,18 @@ public class ParagraphRenderTest
         private Screen createScreen()
         {
             Screen backend = mock(Screen.class, invocation -> {
-                throw new AssertionError("Unexpected screen operation: " + invocation.getMethod().getName());
+                throw new AssertionError("Unexpected screen operation: " + invocation
+                        .getMethod()
+                        .getName());
             });
-            doAnswer(invocation -> invocation.<String>getArgument(0).codePoints()
+            doAnswer(invocation -> invocation
+                    .<String>getArgument(0)
+                    .codePoints()
                     .filter(cp -> !Character.isISOControl(cp))
                     .map(Drawing::width)
-                    .sum()).when(backend).getStringWidth(anyString());
+                    .sum())
+                    .when(backend)
+                    .getStringWidth(anyString());
             return backend;
         }
 
@@ -211,20 +253,27 @@ public class ParagraphRenderTest
         private Display createDisplay()
         {
             Display backend = mock(Display.class, invocation -> {
-                throw new AssertionError("Unexpected display call: " + invocation.getMethod().getName());
+                throw new AssertionError("Unexpected display call: " + invocation
+                        .getMethod()
+                        .getName());
             });
             doAnswer(invocation -> {
                 attributes = (attributes & invocation.<Integer>getArgument(0))
                         | invocation.<Integer>getArgument(1);
                 return null;
-            }).when(backend).dpy_setattr(anyInt(), anyInt());
+            })
+                    .when(backend)
+                    .dpy_setattr(anyInt(), anyInt());
             doAnswer(invocation -> {
                 glyphs.add(new Glyph(invocation.getArgument(0), invocation.getArgument(1),
                         invocation.getArgument(2), attributes));
                 return null;
-            }).when(backend).dpy_writechar(anyInt(), anyInt(), anyInt());
+            })
+                    .when(backend)
+                    .dpy_writechar(anyInt(), anyInt(), anyInt());
             doAnswer(invocation -> width(invocation.getArgument(0)))
-                    .when(backend).getCharacterWidth(anyInt());
+                    .when(backend)
+                    .getCharacterWidth(anyInt());
             return backend;
         }
 
@@ -234,7 +283,8 @@ public class ParagraphRenderTest
             Injector.bindInstance(Screen.class, screen);
             Injector.bindInstance(Word.class, new Word(display));
             Injector.bindInstance(EventBus.class, events);
-            return Paragraph.builder()
+            return Paragraph
+                    .builder()
                     .setDocumentStyle(style)
                     .setWords(words)
                     .build();

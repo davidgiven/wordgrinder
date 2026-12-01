@@ -26,13 +26,36 @@ public final class ParagraphTest
     {
         var builder = builder();
         var document = new Document();
-        var numbered = DocumentStyle.builder("Numbered", "N").setList(true).setNumbered(true).build();
-        var bulleted = DocumentStyle.builder("Bulleted", "B").setList(true).setBullet("*").build();
-        var first = builder.setDocumentStyle(numbered.name()).setWords("one", "two").build();
-        var bullet = builder.setDocumentStyle(bulleted.name()).setWords("three").build();
-        var second = builder.setDocumentStyle(numbered.name()).setWords("four").build();
-        var plain = builder.setDocumentStyle("P").setWords("five").build();
-        var restarted = builder.setDocumentStyle(numbered.name()).setWords("six").build();
+        var numbered = DocumentStyle
+                .builder("Numbered", "N")
+                .setList(true)
+                .setNumbered(true)
+                .build();
+        var bulleted = DocumentStyle
+                .builder("Bulleted", "B")
+                .setList(true)
+                .setBullet("*")
+                .build();
+        var first = builder
+                .setDocumentStyle(numbered.name())
+                .setWords("one", "two")
+                .build();
+        var bullet = builder
+                .setDocumentStyle(bulleted.name())
+                .setWords("three")
+                .build();
+        var second = builder
+                .setDocumentStyle(numbered.name())
+                .setWords("four")
+                .build();
+        var plain = builder
+                .setDocumentStyle("P")
+                .setWords("five")
+                .build();
+        var restarted = builder
+                .setDocumentStyle(numbered.name())
+                .setWords("six")
+                .build();
         document.paragraphs = List.of(first, bullet, second, plain, restarted);
 
         /* Verify the visible list numbers and the total across all paragraphs. */
@@ -49,18 +72,24 @@ public final class ParagraphTest
     private static Screen screen()
     {
         Screen backend = mock(Screen.class, invocation -> {
-            throw new AssertionError("Unexpected screen operation: " + invocation.getMethod().getName());
+            throw new AssertionError("Unexpected screen operation: " + invocation
+                    .getMethod()
+                    .getName());
         });
         doAnswer(invocation -> {
             String text = invocation.getArgument(0);
             int width = 0;
-            for (int cp : text.codePoints().toArray())
+            for (int cp : text
+                    .codePoints()
+                    .toArray())
             {
                 if (!Character.isISOControl(cp) && cp != 0x0301)
                     width += cp == '界' || cp == 0x1f600 ? 2 : 1;
             }
             return width;
-        }).when(backend).getStringWidth(anyString());
+        })
+                .when(backend)
+                .getStringWidth(anyString());
         return backend;
     }
 
@@ -68,7 +97,9 @@ public final class ParagraphTest
     private static Word wordRenderer()
     {
         Display display = mock(Display.class, invocation -> {
-            throw new AssertionError("Unexpected display operation: " + invocation.getMethod().getName());
+            throw new AssertionError("Unexpected display operation: " + invocation
+                    .getMethod()
+                    .getName());
         });
         return new Word(display);
     }
@@ -86,7 +117,11 @@ public final class ParagraphTest
     private static DocumentStyle style(int indent, @Nullable Integer firstIndent)
     {
         /* Only indentation fields matter for these paragraph queries. */
-        return DocumentStyle.builder("Paragraph", "P").setIndent(indent).setFirstIndent(firstIndent).build();
+        return DocumentStyle
+                .builder("Paragraph", "P")
+                .setIndent(indent)
+                .setFirstIndent(firstIndent)
+                .build();
     }
 
     @Test
@@ -107,9 +142,10 @@ public final class ParagraphTest
             iterated.add(word);
         assertThat(iterated).containsExactly("one", "two");
         assertThat(builder()
-                        .setDocumentStyle("P")
-                        .setWords("one", "two")
-                        .build().words())
+                .setDocumentStyle("P")
+                .setWords("one", "two")
+                .build()
+                .words())
                 .isEqualTo(paragraph.words());
     }
 
@@ -130,7 +166,10 @@ public final class ParagraphTest
         Paragraph.WrapData layout = original.wrap(20, false);
         String replacementStyle = "H1";
         Paragraph replacement =
-                builder.setDocumentStyle(replacementStyle).setWords("replacement").build();
+                builder
+                        .setDocumentStyle(replacementStyle)
+                        .setWords("replacement")
+                        .build();
         assertThat(original.style()).isEqualTo(originalStyle);
         assertThat(replacement.style()).isEqualTo(replacementStyle);
         assertThat(original.words()).containsExactly("original");
@@ -144,7 +183,10 @@ public final class ParagraphTest
         /* Omitted required configuration fails before constructing an incomplete paragraph. */
         Paragraph.Builder builder = builder();
         assertThatExceptionOfType(IllegalStateException.class).isThrownBy(builder::build);
-        assertThat(builder.setDocumentStyle("P").build().words()).isEmpty();
+        assertThat(builder
+                .setDocumentStyle("P")
+                .build()
+                .words()).isEmpty();
     }
 
     @Test
@@ -166,13 +208,25 @@ public final class ParagraphTest
                 .setDocumentStyle("P")
                 .setWords("original");
         Paragraph original = builder.build();
-        assertThat(builder.setText("one two").build().words()).containsExactly("one", "two");
-        assertThat(builder.setWords("explicit").build().words()).containsExactly("explicit");
+        assertThat(builder
+                .setText("one two")
+                .build()
+                .words()).containsExactly("one", "two");
+        assertThat(builder
+                .setWords("explicit")
+                .build()
+                .words()).containsExactly("explicit");
         assertThat(original.words()).containsExactly("original");
 
         /* Unlike an omitted word list, empty text deliberately contains one empty word. */
-        assertThat(builder.setText("").build().words()).containsExactly("");
-        assertThat(builder.setText(" \t\r\n").build().words()).containsExactly("");
+        assertThat(builder
+                .setText("")
+                .build()
+                .words()).containsExactly("");
+        assertThat(builder
+                .setText(" \t\r\n")
+                .build()
+                .words()).containsExactly("");
     }
 
     @Test
@@ -189,9 +243,15 @@ public final class ParagraphTest
         assertThat(copy.number).isEqualTo(0);
 
         /* Both instances reject edits to their word lists. */
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> copy.words().set(0, "changed"));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> original.words().add("changed"));
-        assertThat(original.words().get(0)).isEqualTo("first");
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> copy
+                .words()
+                .set(0, "changed"));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> original
+                .words()
+                .add("changed"));
+        assertThat(original
+                .words()
+                .get(0)).isEqualTo("first");
         assertThat(original.style()).isEqualTo("P");
     }
 
@@ -208,8 +268,13 @@ public final class ParagraphTest
         assertThat(paragraph.words()).containsExactly("first", "second");
 
         /* Public list access, sublists, and iteration must all reject mutation. */
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> paragraph.words().clear());
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> paragraph.words().subList(0, 1).clear());
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> paragraph
+                .words()
+                .clear());
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> paragraph
+                .words()
+                .subList(0, 1)
+                .clear());
         var iterator = paragraph.iterator();
         iterator.next();
         assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(iterator::remove);
@@ -226,7 +291,9 @@ public final class ParagraphTest
         assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph.sub(-1));
         assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph.sub(2));
         assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph.sub(0, -1));
-        assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph.wrap(80, false).getIndentOfLine(-1));
+        assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> paragraph
+                .wrap(80, false)
+                .getIndentOfLine(-1));
     }
 
     @Test
@@ -239,9 +306,9 @@ public final class ParagraphTest
                 .build();
         assertThat(paragraph.toString()).isEqualTo("Héllo 😀world");
         assertThat(builder()
-                        .setDocumentStyle("P")
-                        .build()
-                        .toString())
+                .setDocumentStyle("P")
+                .build()
+                .toString())
                 .isEqualTo("");
     }
 
@@ -255,10 +322,18 @@ public final class ParagraphTest
         assertThat(zeroOverride.getIndentOfLine(1)).isEqualTo(4);
 
         /* Missing indentation values fall back in the same order as Lua. */
-        assertThat(document.wrapParagraph(0, Map.of("P", style(4, 7))).getIndentOfLine(0)).isEqualTo(7);
-        assertThat(document.wrapParagraph(0, Map.of("P", style(4, null))).getIndentOfLine(0)).isEqualTo(4);
-        assertThat(document.wrapParagraph(0, Map.of("P", style(0, null))).getIndentOfLine(0)).isZero();
-        assertThat(document.wrapParagraph(0, Map.of("P", style(0, 7))).getIndentOfLine(2)).isZero();
+        assertThat(document
+                .wrapParagraph(0, Map.of("P", style(4, 7)))
+                .getIndentOfLine(0)).isEqualTo(7);
+        assertThat(document
+                .wrapParagraph(0, Map.of("P", style(4, null)))
+                .getIndentOfLine(0)).isEqualTo(4);
+        assertThat(document
+                .wrapParagraph(0, Map.of("P", style(0, null)))
+                .getIndentOfLine(0)).isZero();
+        assertThat(document
+                .wrapParagraph(0, Map.of("P", style(0, 7)))
+                .getIndentOfLine(2)).isZero();
     }
 
     /* Preserve all three wrapping fixtures from tests/line-wrapping.lua with zero-based indices. */
@@ -271,10 +346,18 @@ public final class ParagraphTest
                 .setWords(words)
                 .build()
                 .wrap(20, false);
-        assertThat(ordinary.lines().stream().map(Paragraph.Line::words).toList())
+        assertThat(ordinary
+                .lines()
+                .stream()
+                .map(Paragraph.Line::words)
+                .toList())
                 .isEqualTo(List.of(List.of(0, 1, 2), List.of(3, 4, 5, 6), List.of(7, 8)));
         assertThat(ordinary.xs()).containsExactly(0, 4, 10, 0, 4, 10, 15, 0, 5);
-        assertThat(ordinary.lines().stream().map(Paragraph.Line::firstWord).toList()).containsExactly(0, 3, 7);
+        assertThat(ordinary
+                .lines()
+                .stream()
+                .map(Paragraph.Line::firstWord)
+                .toList()).containsExactly(0, 3, 7);
 
         /* Ordinary indentation affects every line, while the first-line override affects only
         one. */
@@ -283,7 +366,11 @@ public final class ParagraphTest
                 .setWords(words)
                 .build()
                 .wrap(20, false, 4, 4);
-        assertThat(indented.lines().stream().map(Paragraph.Line::words).toList())
+        assertThat(indented
+                .lines()
+                .stream()
+                .map(Paragraph.Line::words)
+                .toList())
                 .isEqualTo(List.of(List.of(0, 1), List.of(2, 3), List.of(4, 5, 6), List.of(7, 8)));
         assertThat(indented.xs()).containsExactly(0, 4, 0, 6, 0, 6, 11, 0, 5);
         Paragraph.WrapData firstIndent = builder()
@@ -291,7 +378,11 @@ public final class ParagraphTest
                 .setWords(words)
                 .build()
                 .wrap(20, false, 15, 0);
-        assertThat(firstIndent.lines().stream().map(Paragraph.Line::words).toList())
+        assertThat(firstIndent
+                .lines()
+                .stream()
+                .map(Paragraph.Line::words)
+                .toList())
                 .isEqualTo(List.of(List.of(0), List.of(1, 2, 3), List.of(4, 5, 6), List.of(7, 8)));
         assertThat(firstIndent.xs()).containsExactly(0, 0, 6, 12, 0, 6, 11, 0, 5);
     }
@@ -310,7 +401,11 @@ public final class ParagraphTest
         Paragraph.WrapData doubled = paragraph.wrap(11, true);
         assertThat(doubled).isNotSameAs(single);
         assertThat(paragraph.wrap(11, true)).isSameAs(doubled);
-        assertThat(doubled.lines().stream().map(Paragraph.Line::words).toList())
+        assertThat(doubled
+                .lines()
+                .stream()
+                .map(Paragraph.Line::words)
+                .toList())
                 .isEqualTo(List.of(List.of(0), List.of(1), List.of(2)));
         assertThat(doubled.wrapWidth()).isEqualTo(11);
         assertThat(doubled.fullStopSpaces()).isTrue();
@@ -330,12 +425,29 @@ public final class ParagraphTest
                 .setWords("abc")
                 .build();
         Paragraph.WrapData exact = paragraph.wrap(4, false);
-        assertThat(exact.lines().stream().map(Paragraph.Line::words).toList())
+        assertThat(exact
+                .lines()
+                .stream()
+                .map(Paragraph.Line::words)
+                .toList())
                 .isEqualTo(List.of(List.of(), List.of(0)));
-        assertThat(exact.lines().stream().map(Paragraph.Line::firstWord).toList()).containsExactly(0, 0);
-        assertThat(paragraph.wrap(2, false).lines()).isEqualTo(exact.lines());
-        assertThat(paragraph.wrap(0, false).lines()).isEqualTo(exact.lines());
-        assertThat(paragraph.wrap(5, false).lines().stream().map(Paragraph.Line::words).toList())
+        assertThat(exact
+                .lines()
+                .stream()
+                .map(Paragraph.Line::firstWord)
+                .toList()).containsExactly(0, 0);
+        assertThat(paragraph
+                .wrap(2, false)
+                .lines()).isEqualTo(exact.lines());
+        assertThat(paragraph
+                .wrap(0, false)
+                .lines()).isEqualTo(exact.lines());
+        assertThat(paragraph
+                .wrap(5, false)
+                .lines()
+                .stream()
+                .map(Paragraph.Line::words)
+                .toList())
                 .isEqualTo(List.of(List.of(0)));
     }
 
@@ -348,7 +460,11 @@ public final class ParagraphTest
                 .setWords("\u0018界", "e\u0301", "😀")
                 .build();
         Paragraph.WrapData wrapped = paragraph.wrap(6, false);
-        assertThat(wrapped.lines().stream().map(Paragraph.Line::words).toList())
+        assertThat(wrapped
+                .lines()
+                .stream()
+                .map(Paragraph.Line::words)
+                .toList())
                 .isEqualTo(List.of(List.of(0, 1), List.of(2)));
         assertThat(wrapped.xs()).containsExactly(0, 3, 0);
     }
@@ -361,13 +477,19 @@ public final class ParagraphTest
                 .setDocumentStyle("P")
                 .setWords("Hello", "world", "Stop.", "Next", "é", "tail", "")
                 .build();
-        assertThat(paragraph.wrap(80, false).sentences()).isEqualTo(Set.of(0, 3, 5, 6));
+        assertThat(paragraph
+                .wrap(80, false)
+                .sentences()).isEqualTo(Set.of(0, 3, 5, 6));
         Paragraph styled = builder()
                 .setDocumentStyle("P")
                 .setWords("One.\u0010", "two", "three")
                 .build();
-        assertThat(styled.wrap(80, true).sentences()).isEqualTo(Set.of(0, 1, 2));
-        assertThat(styled.wrap(80, true).xs()).containsExactly(0, 5, 9);
+        assertThat(styled
+                .wrap(80, true)
+                .sentences()).isEqualTo(Set.of(0, 1, 2));
+        assertThat(styled
+                .wrap(80, true)
+                .xs()).containsExactly(0, 5, 9);
     }
 
     /* Empty content and an explicit empty word remain distinct, and layouts stay immutable. */
@@ -386,15 +508,29 @@ public final class ParagraphTest
                 .setWords("")
                 .build();
         Paragraph.WrapData oneWord = paragraph.wrap(20, false);
-        assertThat(oneWord.lines().stream().map(Paragraph.Line::words).toList()).isEqualTo(List.of(List.of(0)));
+        assertThat(oneWord
+                .lines()
+                .stream()
+                .map(Paragraph.Line::words)
+                .toList()).isEqualTo(List.of(List.of(0)));
         assertThat(oneWord.sentences()).isEqualTo(Set.of(0));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord.lines().clear());
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord.lines().get(0).words()
-                        .add(1));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord.sentences()
-                        .add(1));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord.xs().set(0, 9));
-        assertThat(paragraph.copy().wrap(20, false)).isEqualTo(oneWord);
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord
+                .lines()
+                .clear());
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord
+                .lines()
+                .get(0)
+                .words()
+                .add(1));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord
+                .sentences()
+                .add(1));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord
+                .xs()
+                .set(0, 9));
+        assertThat(paragraph
+                .copy()
+                .wrap(20, false)).isEqualTo(oneWord);
     }
 
 }

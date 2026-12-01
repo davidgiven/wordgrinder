@@ -8,6 +8,8 @@ import com.cowlark.wordgrinder.fileio.Dumpable;
 public class StatusbarPageCountDocumentSetSettings
 {
     /* Initialise the defaults used when registering the Lua addon. */
-    @Dumpable public boolean enabled = false;
-    @Dumpable public int wordsperpage = 250;
+    @Dumpable
+    public boolean enabled = false;
+    @Dumpable
+    public int wordsperpage = 250;
 }

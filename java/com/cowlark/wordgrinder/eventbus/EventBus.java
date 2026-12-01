@@ -147,8 +147,12 @@ public final class EventBus
     {
         while (!batched.isEmpty())
         {
-            var iterator = batched.entrySet().iterator();
-            Event event = iterator.next().getValue();
+            var iterator = batched
+                    .entrySet()
+                    .iterator();
+            Event event = iterator
+                    .next()
+                    .getValue();
             // Remove before dispatch so a handler can queue this event class again.
             iterator.remove();
             fireEvent(event);

@@ -8,11 +8,9 @@ import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.BrowserWidget.Item;
 import com.cowlark.wordgrinder.ui.Widget.Action;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -54,7 +52,10 @@ public final class Browser
             File directory, @Nullable String initialValue, @Nullable Runnable redraw)
     {
         /* Keep typing focus in the text field while the browser tracks the selected item. */
-        var browser = new BrowserWidget().setBounds(1, 2, -1, -5).setFocusable(false).setData(items);
+        var browser = new BrowserWidget()
+                .setBounds(1, 2, -1, -5)
+                .setFocusable(false)
+                .setData(items);
         int promptWidth = screen.getStringWidth(bottomMessage);
         var text = new TextFieldWidget()
         {
@@ -66,30 +67,45 @@ public final class Browser
                     return Action.NOP;
                 for (int index = 0; index < items.size(); index++)
                 {
-                    String key = items.get(index).key();
+                    String key = items
+                            .get(index)
+                            .key();
                     if (key != null && key.regionMatches(WINDOWS, 0, value, 0, value.length()))
                     {
-                        browser.setCursor(index).draw();
+                        browser
+                                .setCursor(index)
+                                .draw();
                         break;
                     }
                 }
                 return Action.NOP;
             }
         }.setBounds(promptWidth + 3, -3, -1, -2);
-        String initialText = initialValue != null ? initialValue : items.isEmpty() ? "" : items.getFirst().data();
-        text.setValue(initialText).setTransientValue(true);
+        String initialText = initialValue != null ? initialValue : items.isEmpty() ? "" : items
+                .getFirst()
+                .data();
+        text
+                .setValue(initialText)
+                .setTransientValue(true);
 
         /* Build the large browser form and bind confirmation and parent navigation. */
-        var form = ui.newForm()
+        var form = ui
+                .newForm()
                 .setTitle(title)
                 .setHelpText("RETURN to confirm, ESCAPE to cancel, CTRL+P to go to parent dir")
-                .add(new LabelWidget().setBounds(1, 1, -1, 1).setValue(topMessage))
+                .add(new LabelWidget()
+                        .setBounds(1, 1, -1, 1)
+                        .setValue(topMessage))
                 .add(text)
                 .add(browser)
-                .add(new LabelWidget().setBounds(1, -3, promptWidth + 1, -3).setValue(bottomMessage))
-                .add(new LabelWidget().setBounds(1, -1, -1, -1).setValue(WINDOWS
-                        ? "enter a path or drive letter ('c:') to go there; TAB completes"
-                        : "enter a path to go there; TAB completes"))
+                .add(new LabelWidget()
+                        .setBounds(1, -3, promptWidth + 1, -3)
+                        .setValue(bottomMessage))
+                .add(new LabelWidget()
+                        .setBounds(1, -1, -1, -1)
+                        .setValue(WINDOWS
+                                ? "enter a path or drive letter ('c:') to go there; TAB completes"
+                                : "enter a path to go there; TAB completes"))
                 .on("KEY_RETURN", Action.CONFIRM)
                 .on("KEY_ENTER", Action.CONFIRM)
                 .on("KEY_^P", (dialogue, key) -> {
@@ -105,9 +121,18 @@ public final class Browser
             form.on(key, (dialogue, pressed) -> {
                 if (items.isEmpty())
                     return Action.NOP;
-                Action action = browser.keybindings.get(pressed).apply(pressed);
-                String value = items.get(browser.cursor).data();
-                text.setValue(value).setCursor(value.length()).setOffset(0).setTransientValue(true).draw();
+                Action action = browser.keybindings
+                        .get(pressed)
+                        .apply(pressed);
+                String value = items
+                        .get(browser.cursor)
+                        .data();
+                text
+                        .setValue(value)
+                        .setCursor(value.length())
+                        .setOffset(0)
+                        .setTransientValue(true)
+                        .draw();
                 return action;
             });
         }
@@ -117,7 +142,12 @@ public final class Browser
         {
             form.on(key, (dialogue, pressed) -> {
                 String value = autocomplete(directory, text.value, text.realx1 - 1, text.realx2 - 1, text.realy1);
-                text.setValue(value).setCursor(value.length()).setOffset(0).setTransientValue(false).draw();
+                text
+                        .setValue(value)
+                        .setCursor(value.length())
+                        .setOffset(0)
+                        .setTransientValue(false)
+                        .draw();
                 dialogue.invalidate();
                 return Action.NOP;
             });

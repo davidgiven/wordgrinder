@@ -15,7 +15,9 @@ public class WidgetTest
     /* Dispatch through the public binding map just as a form runner would. */
     private static Widget.Action press(Widget<?> widget, String key)
     {
-        return widget.keybindings.get(key).apply(key);
+        return widget.keybindings
+                .get(key)
+                .apply(key);
     }
 
     /* Navigation and deletion must never split a supplementary code point. */

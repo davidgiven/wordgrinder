@@ -13,16 +13,18 @@ import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import org.jspecify.annotations.Nullable;
 
-/** Writes the headerless metadata and paragraph sections of the streamt format. */
+/**
+ * Writes the headerless metadata and paragraph sections of the streamt format.
+ */
 final class StreamtEncoder
 {
-    static void write(DocumentSet set, Writer writer, boolean includeAddOns) throws IOException
+    static void write(DocumentSet ds, Writer writer, boolean includeAddOns) throws IOException
     {
         /* Save the selection as a one-based index rather than duplicating its metadata. */
         int current = 0;
-        for (int index = 0; index < set.documents.size(); index++)
+        for (int index = 0; index < ds.documents.size(); index++)
         {
-            if (set.current != null && set.documents.get(index) == set.current)
+            if (ds.current != null && ds.documents.get(index) == ds.current)
             {
                 current = index + 1;
                 break;
@@ -33,16 +35,16 @@ final class StreamtEncoder
 
         /* Save metadata in alphabetical order, so we get repeatable files. */
         var metadata = new PrintWriter(writer);
-        new MetadataDumper(includeAddOns).dump(set, metadata);
+        new MetadataDumper(includeAddOns).dump(ds, metadata);
         if (metadata.checkError())
             throw new IOException("Could not write document-set metadata.");
         writer.write(".current: " + current + "\n");
 
         /* Write the numbered document sections with raw styled words. */
-        for (int index = 0; index < set.documents.size(); index++)
+        for (int index = 0; index < ds.documents.size(); index++)
         {
             writer.write("#" + (index + 1) + "\n");
-            writeParagraphs(set.documents.get(index), writer);
+            writeParagraphs(ds.documents.get(index), writer);
             writer.write(".\n");
         }
     }
@@ -88,7 +90,11 @@ final class StreamtEncoder
         {
             /* Clipboard fragments carry only document content and their set wrapper. */
             if (owner instanceof DocumentSet
-                    && (field.getName().equals("current") || (!includeAddOns && field.getName().equals("addOns"))))
+                    && (field
+                    .getName()
+                    .equals("current") || (!includeAddOns && field
+                    .getName()
+                    .equals("addOns"))))
                 return null;
             if (owner instanceof Document document)
             {
@@ -112,11 +118,19 @@ final class StreamtEncoder
         if (offset == -1)
             return -1;
         if (paragraph < 0 || paragraph >= document.paragraphs.size()
-                || word < 0 || word >= document.paragraphs.get(paragraph).words().size() || offset < 0)
+                || word < 0 || word >= document.paragraphs
+                .get(paragraph)
+                .words()
+                .size() || offset < 0)
             throw new IllegalArgumentException("Invalid cursor or mark position.");
-        String text = document.paragraphs.get(paragraph).words().get(word);
+        String text = document.paragraphs
+                .get(paragraph)
+                .words()
+                .get(word);
         if (offset > text.length() || (offset < text.length() && Character.isLowSurrogate(text.charAt(offset))))
             throw new IllegalArgumentException("Invalid UTF-16 cursor or mark offset.");
-        return text.substring(0, offset).getBytes(StandardCharsets.UTF_8).length;
+        return text
+                .substring(0, offset)
+                .getBytes(StandardCharsets.UTF_8).length;
     }
 }

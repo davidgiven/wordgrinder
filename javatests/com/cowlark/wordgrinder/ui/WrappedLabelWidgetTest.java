@@ -27,7 +27,8 @@ import java.util.List;
  */
 public class WrappedLabelWidgetTest
 {
-    @Rule public final TemporaryFolder files = new TemporaryFolder();
+    @Rule
+    public final TemporaryFolder files = new TemporaryFolder();
 
     /* The file browser completes relative to the directory it is displaying. */
     @Test
@@ -56,7 +57,9 @@ public class WrappedLabelWidgetTest
         Drawing drawing = new Drawing();
         Ui ui = new Ui(drawing.screen);
         FileBrowser browser = new FileBrowser(ui, new Browser(ui));
-        String document = files.newFile("existing.wg").getCanonicalPath();
+        String document = files
+                .newFile("existing.wg")
+                .getCanonicalPath();
 
         drawing.screen.events.add(new KeyInputEvent("KEY_RETURN"));
         drawing.screen.events.add(new KeyInputEvent("y"));
@@ -145,8 +148,12 @@ public class WrappedLabelWidgetTest
                 .setBounds(1, 1, -1, -1)
                 .setValue("The quick brown fox jumps over the lazy dog.");
         drawing.screen.events.add(new KeyInputEvent("KEY_ESCAPE"));
-        assertThat(new Ui(drawing.screen).newForm().setSize(22, 2).setStretchy(true)
-                .add(label).run())
+        assertThat(new Ui(drawing.screen)
+                .newForm()
+                .setSize(22, 2)
+                .setStretchy(true)
+                .add(label)
+                .run())
                 .isFalse();
         assertThat(label.realwidth).isEqualTo(20);
         assertThat(label.realheight).isEqualTo(3);
@@ -188,20 +195,27 @@ public class WrappedLabelWidgetTest
         private Display createDisplay()
         {
             Display backend = mock(Display.class, invocation -> {
-                throw new AssertionError("Unexpected display call: " + invocation.getMethod().getName());
+                throw new AssertionError("Unexpected display call: " + invocation
+                        .getMethod()
+                        .getName());
             });
             doAnswer(invocation -> {
                 attributes = (attributes & invocation.<Integer>getArgument(0))
                         | invocation.<Integer>getArgument(1);
                 return null;
-            }).when(backend).dpy_setattr(anyInt(), anyInt());
+            })
+                    .when(backend)
+                    .dpy_setattr(anyInt(), anyInt());
             doAnswer(invocation -> {
                 glyphs.add(new Glyph(invocation.getArgument(0), invocation.getArgument(1),
                         invocation.getArgument(2), attributes));
                 return null;
-            }).when(backend).dpy_writechar(anyInt(), anyInt(), anyInt());
+            })
+                    .when(backend)
+                    .dpy_writechar(anyInt(), anyInt(), anyInt());
             doAnswer(invocation -> screen.getStringWidth(Character.toString(invocation.<Integer>getArgument(0))))
-                    .when(backend).getCharacterWidth(anyInt());
+                    .when(backend)
+                    .getCharacterWidth(anyInt());
             return backend;
         }
 
@@ -209,7 +223,8 @@ public class WrappedLabelWidgetTest
         WrappedLabelWidget label(String text, int width)
         {
             WrappedLabelWidget label = new WrappedLabelWidget().setValue(text);
-            new Ui(screen).newForm()
+            new Ui(screen)
+                    .newForm()
                     .add(label);
             label.realwidth = width;
             return label;

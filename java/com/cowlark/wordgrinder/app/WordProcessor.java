@@ -38,7 +38,6 @@ import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableMap;
 import org.jspecify.annotations.Nullable;
-
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
@@ -120,14 +119,16 @@ public class WordProcessor
         return getDocumentSet().current;
     }
 
-    /** Installs a prepared document set and refreshes its editor state. */
-    public void changeDocumentSet(DocumentSet set)
+    /**
+     * Installs a prepared document set and refreshes its editor state.
+     */
+    public void changeDocumentSet(DocumentSet ds)
     {
         /* Install the set before notifying listeners so they see its selected document. */
-        documentSet = set;
-        set.documentIndex.clear();
-        for (Document document : set.documents)
-            set.documentIndex.put(document.name, document);
+        documentSet = ds;
+        ds.documentIndex.clear();
+        for (Document document : ds.documents)
+            ds.documentIndex.put(document.name, document);
         lineIndex = new LinePosition[0];
 
         /* Register add-ons against the new set and prepare the current document for display. */
@@ -159,7 +160,8 @@ public class WordProcessor
         /* Dense paragraphs trade blank lines for a first-line indent. */
         boolean dense = globalSettings.lookandfeel.denseparagraphs;
         int spacing = dense ? 0 : 1;
-        var plainText = DocumentStyle.builder("Plain text", "P")
+        var plainText = DocumentStyle
+                .builder("Plain text", "P")
                 .setAbove(spacing)
                 .setBelow(spacing)
                 .setFirstIndent(dense ? 4 : 0)
@@ -168,34 +170,70 @@ public class WordProcessor
         /* Keep the order and names used by the Lua paragraph styles menu. */
         var styles = ImmutableMap.<String, DocumentStyle>builder();
         for (DocumentStyle style : List.of(plainText,
-                DocumentStyle.builder("Heading #1", "H1").setAbove(3).setBelow(1).setNextStyle("P").build(),
-                DocumentStyle.builder("Heading #2", "H2").setAbove(2).setBelow(1).setNextStyle("P").build(),
-                DocumentStyle.builder("Heading #3", "H3").setAbove(1).setBelow(1).setNextStyle("P").build(),
-                DocumentStyle.builder("Heading #4", "H4").setAbove(1).setBelow(1).setNextStyle("P").build(),
-                DocumentStyle.builder("Indented text", "Q").setAbove(1).setBelow(1).setIndent(4).build(),
-                DocumentStyle.builder("List item with bullet", "LB")
+                DocumentStyle
+                        .builder("Heading #1", "H1")
+                        .setAbove(3)
+                        .setBelow(1)
+                        .setNextStyle("P")
+                        .build(),
+                DocumentStyle
+                        .builder("Heading #2", "H2")
+                        .setAbove(2)
+                        .setBelow(1)
+                        .setNextStyle("P")
+                        .build(),
+                DocumentStyle
+                        .builder("Heading #3", "H3")
+                        .setAbove(1)
+                        .setBelow(1)
+                        .setNextStyle("P")
+                        .build(),
+                DocumentStyle
+                        .builder("Heading #4", "H4")
+                        .setAbove(1)
+                        .setBelow(1)
+                        .setNextStyle("P")
+                        .build(),
+                DocumentStyle
+                        .builder("Indented text", "Q")
+                        .setAbove(1)
+                        .setBelow(1)
+                        .setIndent(4)
+                        .build(),
+                DocumentStyle
+                        .builder("List item with bullet", "LB")
                         .setAbove(1)
                         .setBelow(1)
                         .setIndent(4)
                         .setBullet("-")
                         .setList(true)
                         .build(),
-                DocumentStyle.builder("List item with number", "LN")
+                DocumentStyle
+                        .builder("List item with number", "LN")
                         .setAbove(1)
                         .setBelow(1)
                         .setIndent(4)
                         .setNumbered(true)
                         .setList(true)
                         .build(),
-                DocumentStyle.builder("List item without bullet", "L")
+                DocumentStyle
+                        .builder("List item without bullet", "L")
                         .setAbove(1)
                         .setBelow(1)
                         .setIndent(4)
                         .setList(true)
                         .build(),
-                DocumentStyle.builder("Indented text, run together", "V").setIndent(4).build(),
-                DocumentStyle.builder("Preformatted text", "PRE").setIndent(4).build(),
-                DocumentStyle.builder("Raw data exported to output file", "RAW").build()))
+                DocumentStyle
+                        .builder("Indented text, run together", "V")
+                        .setIndent(4)
+                        .build(),
+                DocumentStyle
+                        .builder("Preformatted text", "PRE")
+                        .setIndent(4)
+                        .build(),
+                DocumentStyle
+                        .builder("Raw data exported to output file", "RAW")
+                        .build()))
             styles.put(style.name(), style);
         documentStyles = styles.buildOrThrow();
     }
@@ -309,7 +347,9 @@ public class WordProcessor
         document.margin = switch (document.viewMode)
         {
             case PARAGRAPH_STYLES -> styleMarginWidth();
-            case PARAGRAPH_NUMBERS -> Integer.toString(document.paragraphs.size()).length();
+            case PARAGRAPH_NUMBERS -> Integer
+                    .toString(document.paragraphs.size())
+                    .length();
             case WORD_COUNTS -> 3;
             case HIDDEN -> 0;
         };
@@ -372,13 +412,21 @@ public class WordProcessor
             action.execute();
         else if (!key.startsWith("KEY_"))
         {
-            Action.of(CheckpointAction.class).execute();
-            Action.of(TypeWhileSelectedAction.class).execute();
+            Action
+                    .of(CheckpointAction.class)
+                    .execute();
+            Action
+                    .of(TypeWhileSelectedAction.class)
+                    .execute();
             KeyTypedEvent payload = new KeyTypedEvent(key);
             eventBus.fireEvent(payload);
-            Action.of(InsertStringIntoWordAction.class).execute(payload.value);
+            Action
+                    .of(InsertStringIntoWordAction.class)
+                    .execute(payload.value);
         }
-        else if (!Action.of(ActivateMenuAction.class).executeAccelerator(key))
+        else if (!Action
+                .of(ActivateMenuAction.class)
+                .executeAccelerator(key))
         {
             nonmodalMessage(key.substring(4) + " is not bound --- try ESCAPE for a menu");
         }
@@ -393,18 +441,28 @@ public class WordProcessor
             {
                 oldMouseX = mouse.x();
                 oldMouseY = mouse.y();
-                Action.of(UnsetMarkAction.class).execute();
-                Action.of(GotoXYPositionAction.class).execute(mouse.x(), mouse.y());
-                Action.of(SetMarkAction.class).execute();
+                Action
+                        .of(UnsetMarkAction.class)
+                        .execute();
+                Action
+                        .of(GotoXYPositionAction.class)
+                        .execute(mouse.x(), mouse.y());
+                Action
+                        .of(SetMarkAction.class)
+                        .execute();
             }
             else
             {
-                Action.of(GotoXYPositionAction.class).execute(mouse.x(), mouse.y());
+                Action
+                        .of(GotoXYPositionAction.class)
+                        .execute(mouse.x(), mouse.y());
             }
         }
         if (!mouse.b() && oldMouseButton && mouse.x() == oldMouseX && mouse.y() == oldMouseY)
         {
-            Action.of(UnsetMarkAction.class).execute();
+            Action
+                    .of(UnsetMarkAction.class)
+                    .execute();
         }
         oldMouseButton = mouse.b();
     }
@@ -437,7 +495,9 @@ public class WordProcessor
             if (ui.isQuitting())
             {
                 ui.cancelQuit();
-                Action.of(TerminateProgramAction.class).execute();
+                Action
+                        .of(TerminateProgramAction.class)
+                        .execute();
             }
         }
     }
@@ -445,7 +505,11 @@ public class WordProcessor
     /* Use the existing form widgets for the recoverable internal-error dialogue. */
     protected void modalMessage(String title, String text)
     {
-        ui.showModalMessage(title, text, () -> Action.of(RedrawScreenAction.class).execute());
+        ui.showModalMessage(title,
+                text,
+                () -> Action
+                        .of(RedrawScreenAction.class)
+                        .execute());
         eventBus.fireEvent(RedrawEvent.INSTANCE);
     }
 
@@ -456,19 +520,25 @@ public class WordProcessor
     {
         /* Update word counts and numbered paragraph styles when the document changes. */
         eventBus.addEventListener(ChangedEvent.class, e -> getCurrentDocument().renumber(documentStyles));
-        eventBus.addEventListener(RedrawEvent.class, e -> Action.of(RedrawScreenAction.class).execute());
+        eventBus.addEventListener(RedrawEvent.class,
+                e -> Action
+                        .of(RedrawScreenAction.class)
+                        .execute());
 
         /* Prepare the initial document set once the screen is active. */
         changeDocumentSet(getDocumentSet());
 
         /* Resolve master bindings through the injector when their keys are pressed. */
-        ImmutableMap<String, VoidAction> masterKeymap = ImmutableMap.<String, VoidAction>builder()
+        ImmutableMap<String, VoidAction> masterKeymap = ImmutableMap
+                .<String, VoidAction>builder()
                 .put("KEY_RESIZE", Action.of(ResizeScreenAction.class, RedrawScreenAction.class))
                 .put("KEY_REDRAW", Action.of(RedrawScreenAction.class))
                 .put(" ",
                         Action.of(CheckpointAction.class, TypeWhileSelectedAction.class, SplitCurrentWordAction.class))
                 .put("KEY_RETURN",
-                        Action.of(CheckpointAction.class, TypeWhileSelectedAction.class, SplitCurrentParagraphAction.class))
+                        Action.of(CheckpointAction.class,
+                                TypeWhileSelectedAction.class,
+                                SplitCurrentParagraphAction.class))
                 .put("KEY_ESCAPE", Action.of(ActivateMenuAction.class))
                 .put("KEY_MENU", Action.of(ActivateMenuAction.class))
                 .put("KEY_QUIT", Action.of(TerminateProgramAction.class))

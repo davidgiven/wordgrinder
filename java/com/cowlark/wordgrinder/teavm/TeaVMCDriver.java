@@ -11,7 +11,9 @@ import org.teavm.tooling.TeaVMProblemRenderer;
 import org.teavm.vm.TeaVMBuilder;
 import org.teavm.vm.TeaVMOptimizationLevel;
 
-/** Generates C for the native WordGrinder build. */
+/**
+ * Generates C for the native WordGrinder build.
+ */
 public final class TeaVMCDriver
 {
     public static void main(String[] args) throws IOException
@@ -23,7 +25,9 @@ public final class TeaVMCDriver
         var target = new CTarget(new CNameProvider());
         target.setFileNames(new SimpleFileNameProvider());
         target.setObfuscated(false);
-        var vm = new TeaVMBuilder(target).setObfuscated(false).build();
+        var vm = new TeaVMBuilder(target)
+                .setObfuscated(false)
+                .build();
         vm.setOptimizationLevel(TeaVMOptimizationLevel.SIMPLE);
 
         /* Discover the compiler extensions on the driver classpath and emit C. */
@@ -34,10 +38,17 @@ public final class TeaVMCDriver
 
         /* Report compiler diagnostics and fail the build on errors. */
         TeaVMProblemRenderer.describeProblems(vm, new ConsoleTeaVMToolLog(false));
-        if (!vm.getProblemProvider().getSevereProblems().isEmpty())
+        if (!vm
+                .getProblemProvider()
+                .getSevereProblems()
+                .isEmpty())
             System.exit(1);
 
         /* Write the declared shards after successful code generation. */
-        output.writeShards(Arrays.stream(args).skip(1).map(Path::of).toList());
+        output.writeShards(Arrays
+                .stream(args)
+                .skip(1)
+                .map(Path::of)
+                .toList());
     }
 }

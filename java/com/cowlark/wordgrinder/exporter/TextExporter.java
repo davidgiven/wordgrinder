@@ -4,7 +4,9 @@ import com.cowlark.wordgrinder.document.Document;
 import java.io.IOException;
 import java.io.Writer;
 
-/** Writes plain text as in export/text.lua. */
+/**
+ * Writes plain text as in export/text.lua.
+ */
 public final class TextExporter implements Exporter
 {
     @Override

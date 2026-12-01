@@ -13,9 +13,17 @@ public final class TextImporterTest extends ImporterTestFixture
     public void importsPlainParagraphs() throws IOException
     {
         var document = new TextImporter().importDocument(utf8("one  two\r\n\r\n😀\u0018three\n"));
-        assertThat(document.paragraphs).extracting(Paragraph::style).containsExactly("P", "P", "P");
-        assertThat(document.paragraphs.get(0).words()).containsExactly("one", "two");
-        assertThat(document.paragraphs.get(1).words()).containsExactly("");
-        assertThat(document.paragraphs.get(2).words()).containsExactly("😀three");
+        assertThat(document.paragraphs)
+                .extracting(Paragraph::style)
+                .containsExactly("P", "P", "P");
+        assertThat(document.paragraphs
+                .get(0)
+                .words()).containsExactly("one", "two");
+        assertThat(document.paragraphs
+                .get(1)
+                .words()).containsExactly("");
+        assertThat(document.paragraphs
+                .get(2)
+                .words()).containsExactly("😀three");
     }
 }
