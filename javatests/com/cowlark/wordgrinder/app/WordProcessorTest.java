@@ -1268,6 +1268,30 @@ public class WordProcessorTest
     {
     }
 
+    /* Browse numbered headings from the Edit menu, starting at the preceding heading. */
+    @Test
+    public void jumpsToAHeadingFromTheTableOfContents()
+    {
+        var fixture = new Fixture();
+        var document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("First").withStyle("H1"));
+        document.paragraphs.add(fixture.paragraph(Word.createStyleByte(Word.BOLD) + "Section").withStyle("H2"));
+        document.paragraphs.add(fixture.paragraph("Body text"));
+        document.paragraphs.add(fixture.paragraph("Second").withStyle("H1"));
+        document.paragraphs.add(fixture.paragraph("Next", "section").withStyle("H2"));
+        document.cursorParagraph = 2;
+        document.cursorOffset = 2;
+
+        /* Confirm the heading after the initially selected subsection. */
+        fixture.keys("KEY_ESCAPE", "e", "g", "KEY_DOWN", "KEY_RETURN");
+        fixture.run();
+        assertThat(document.cursorParagraph).isEqualTo(3);
+        assertThat(document.cursorWord).isZero();
+        assertThat(document.cursorOffset).isZero();
+        assertThat(fixture.writes).anySatisfy(write -> assertThat(write.text()).contains("1.1. Section"));
+        assertThat(fixture.writes).anySatisfy(write -> assertThat(write.text()).contains("2.1. Next section"));
+    }
+
     /* Script input independently of cursor blink periods; idle listeners end simulated timeouts. */
     private static class Fixture
     {
