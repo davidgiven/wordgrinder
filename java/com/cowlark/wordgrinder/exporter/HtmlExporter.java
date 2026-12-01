@@ -17,6 +17,37 @@ import org.jspecify.annotations.Nullable;
 /** Writes HTML using the paragraph and inline markup from export/html.lua. */
 public final class HtmlExporter extends AbstractCallbackExporter
 {
+    /* Share the Lua setting keys and defaults with the configuration dialogue. */
+    public enum Tag
+    {
+        UNDERLINE_ON("underline_on", "<u>"),
+        UNDERLINE_OFF("underline_off", "</u>"),
+        ITALIC_ON("italic_on", "<i>"),
+        ITALIC_OFF("italic_off", "</i>"),
+        BOLD_ON("bold_on", "<b>"),
+        BOLD_OFF("bold_off", "</b>");
+
+        private final String key;
+        private final String fallback;
+
+        Tag(String key, String fallback)
+        {
+            this.key = key;
+            this.fallback = fallback;
+        }
+
+        public String key()
+        {
+            return key;
+        }
+
+        public String value(Map<?, ?> settings)
+        {
+            Object configured = settings.get(key);
+            return configured instanceof String text ? text : fallback;
+        }
+    }
+
     private final Map<?, ?> settings;
 
     /** Uses the editor's style definitions and Lua's default inline tags. */
@@ -152,29 +183,26 @@ public final class HtmlExporter extends AbstractCallbackExporter
         @Override
         public void styleStart(int style) throws IOException
         {
-            writeStyle(style, "_on", "<");
+            writeStyle(style, true);
         }
 
         @Override
         public void styleEnd(int style) throws IOException
         {
-            writeStyle(style, "_off", "</");
+            writeStyle(style, false);
         }
 
         /* Read the same six tag overrides as the Lua HTML exporter. */
-        private void writeStyle(int style, String suffix, String prefix) throws IOException
+        private void writeStyle(int style, boolean opening) throws IOException
         {
-            String key;
-            String element;
-            switch (style)
+            Tag tag = switch (style)
             {
-                case Word.ITALIC -> { key = "italic"; element = "i"; }
-                case Word.BOLD -> { key = "bold"; element = "b"; }
-                case Word.UNDERLINE -> { key = "underline"; element = "u"; }
+                case Word.ITALIC -> opening ? Tag.ITALIC_ON : Tag.ITALIC_OFF;
+                case Word.BOLD -> opening ? Tag.BOLD_ON : Tag.BOLD_OFF;
+                case Word.UNDERLINE -> opening ? Tag.UNDERLINE_ON : Tag.UNDERLINE_OFF;
                 default -> throw new IllegalArgumentException("Unsupported HTML export style: " + style);
-            }
-            Object configured = settings.get(key + suffix);
-            writer.write(configured instanceof String tag ? tag : prefix + element + ">");
+            };
+            writer.write(tag.value(settings));
         }
     }
 }

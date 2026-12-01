@@ -130,6 +130,37 @@ public class WordProcessorTest
         assertThat(set.changed).isFalse();
     }
 
+    /* Configure HTML tags through the menu and use them on the next export. */
+    @Test
+    public void configuresHtmlExportFromTheMenu() throws IOException
+    {
+        var fixture = new Fixture();
+        var set = fixture.processor.getDocumentSet();
+        set.current.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.UNDERLINE) + "hello"));
+        var original = Map.of("bold_on", "<strong>", "future", "preserve");
+        set.addOns.put("htmlexport", original);
+
+        /* Cancel an edit, then reopen the dialogue and confirm new underline tags. */
+        fixture.keys("KEY_ESCAPE", "f", "t", "h", "KEY_^U", "<discard>", "KEY_ESCAPE");
+        fixture.run();
+        assertThat(set.addOns.get("htmlexport")).isSameAs(original);
+        assertThat(set.changed).isFalse();
+
+        /* Export using the newly saved settings. */
+        var output = files.getRoot().toPath().resolve("configured.html");
+        fixture.keys("KEY_ESCAPE", "f", "t", "h", "KEY_^U", "<ins>",
+                "KEY_DOWN", "KEY_^U", "</ins>", "KEY_RETURN",
+                "KEY_ESCAPE", "f", "e", "h", output.toString(), "KEY_RETURN");
+        fixture.run();
+        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(set.addOns.get("htmlexport")).isEqualTo(Map.of(
+                "underline_on", "<ins>", "underline_off", "</ins>",
+                "italic_on", "<i>", "italic_off", "</i>",
+                "bold_on", "<strong>", "bold_off", "</b>", "future", "preserve"));
+        assertThat(set.changed).isTrue();
+        assertThat(Files.readString(output)).contains("<p><ins>hello</ins></p>");
+    }
+
     /* Export ODT as a binary package that the import action can read back. */
     @Test
     public void exportsAndImportsAnOpenDocumentPackage() throws IOException

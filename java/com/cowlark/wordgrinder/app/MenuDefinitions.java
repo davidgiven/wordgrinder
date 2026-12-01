@@ -14,6 +14,7 @@ import com.cowlark.wordgrinder.app.ClipboardActions.PasteAction;
 import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAction;
 import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
+import com.cowlark.wordgrinder.app.ImportExportActions.ConfigureHTMLExportAction;
 import com.cowlark.wordgrinder.app.ImportExportActions.ExportFileAction;
 import com.cowlark.wordgrinder.app.ImportExportActions.Format;
 import com.cowlark.wordgrinder.app.ImportExportActions.ImportFileAction;
@@ -183,7 +184,7 @@ public class MenuDefinitions
                         .build(),
                 Item.builder("FSHTMLExport", "HTML export...")
                         .setKey("H")
-                        .setAction(unimplemented("ConfigureHTMLExport"))
+                        .setAction(Action.of(ConfigureHTMLExportAction.class))
                         .build(),
                 Item.builder("FSPageCount", "Page count...")
                         .setKey("P")
