@@ -14,6 +14,9 @@ import com.cowlark.wordgrinder.app.ClipboardActions.PasteAction;
 import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAction;
 import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
+import com.cowlark.wordgrinder.app.ImportExportActions.ExportFileAction;
+import com.cowlark.wordgrinder.app.ImportExportActions.Format;
+import com.cowlark.wordgrinder.app.ImportExportActions.ImportFileAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoBeginningOfDocumentAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoBeginningOfLineAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoEndOfDocumentAction;
@@ -115,19 +118,19 @@ public class MenuDefinitions
         return new Menu("Import new document",
                 Item.builder("FIodt", "Import ODT file...")
                         .setKey("O")
-                        .setAction(unimplemented("ImportODTFile"))
+                        .setAction(() -> Action.of(ImportFileAction.class).execute(Format.ODT))
                         .build(),
                 Item.builder("FIhtml", "Import HTML file...")
                         .setKey("H")
-                        .setAction(unimplemented("ImportHTMLFile"))
+                        .setAction(() -> Action.of(ImportFileAction.class).execute(Format.HTML))
                         .build(),
                 Item.builder("FImd", "Import Markdown file...")
                         .setKey("M")
-                        .setAction(unimplemented("ImportMarkdownFile"))
+                        .setAction(() -> Action.of(ImportFileAction.class).execute(Format.MARKDOWN))
                         .build(),
                 Item.builder("FItxt", "Import text file...")
                         .setKey("T")
-                        .setAction(unimplemented("ImportTextFile"))
+                        .setAction(() -> Action.of(ImportFileAction.class).execute(Format.TEXT))
                         .build());
     }
 
@@ -136,30 +139,33 @@ public class MenuDefinitions
     {
         /* RTF export was disabled in the Lua menu. */
         return new Menu("Export current document",
-                Item.builder("FEodt", "Export to ODT...").setKey("O").setAction(unimplemented("ExportODTFile")).build(),
+                Item.builder("FEodt", "Export to ODT...")
+                        .setKey("O")
+                        .setAction(() -> Action.of(ExportFileAction.class).execute(Format.ODT))
+                        .build(),
                 Item.builder("FEhtml", "Export to HTML...")
                         .setKey("H")
-                        .setAction(unimplemented("ExportHTMLFile"))
+                        .setAction(() -> Action.of(ExportFileAction.class).execute(Format.HTML))
                         .build(),
                 Item.builder("FEmd", "Export to Markdown...")
                         .setKey("M")
-                        .setAction(unimplemented("ExportMarkdownFile"))
+                        .setAction(() -> Action.of(ExportFileAction.class).execute(Format.MARKDOWN))
                         .build(),
                 Item.builder("FEtxt", "Export to plain text...")
                         .setKey("T")
-                        .setAction(unimplemented("ExportTextFile"))
+                        .setAction(() -> Action.of(ExportFileAction.class).execute(Format.TEXT))
                         .build(),
                 Item.builder("FEtex", "Export to LaTeX...")
                         .setKey("L")
-                        .setAction(unimplemented("ExportLatexFile"))
+                        .setAction(() -> Action.of(ExportFileAction.class).execute(Format.LATEX))
                         .build(),
                 Item.builder("FEtr", "Export to Troff...")
                         .setKey("F")
-                        .setAction(unimplemented("ExportTroffFile"))
+                        .setAction(() -> Action.of(ExportFileAction.class).execute(Format.TROFF))
                         .build(),
                 Item.builder("FEorg", "Export to Emacs Org...")
                         .setKey("E")
-                        .setAction(unimplemented("ExportOrgFile"))
+                        .setAction(() -> Action.of(ExportFileAction.class).execute(Format.ORG))
                         .build());
     }
 

@@ -46,7 +46,14 @@ public final class FileBrowser
     /** Chooses a save destination and applies the extension before confirming an overwrite. */
     public @Nullable String runForSave(String title, String message, String extension, Runnable redraw)
     {
-        return run(title, message, true, null, redraw, extension);
+        return runForSave(title, message, null, extension, redraw);
+    }
+
+    /** Chooses a save destination with an initial filename. */
+    public @Nullable String runForSave(String title, String message, @Nullable String defaultName,
+            String extension, Runnable redraw)
+    {
+        return run(title, message, true, defaultName, redraw, extension);
     }
 
     /* Resolve the browsing directory before accepting a filename. */

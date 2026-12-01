@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 /** Writes HTML using the paragraph and inline markup from export/html.lua. */
 public final class HtmlExporter extends AbstractCallbackExporter
 {
-    private final Map<String, ?> settings;
+    private final Map<?, ?> settings;
 
     /** Uses the editor's style definitions and Lua's default inline tags. */
     @Inject
@@ -27,7 +27,7 @@ public final class HtmlExporter extends AbstractCallbackExporter
     }
 
     /** Accepts the Lua htmlexport settings, with defaults for omitted tags. */
-    public HtmlExporter(DocumentStylesSupplier documentStylesSupplier, Map<String, ?> settings)
+    public HtmlExporter(DocumentStylesSupplier documentStylesSupplier, Map<?, ?> settings)
     {
         super(documentStylesSupplier);
         this.settings = settings;

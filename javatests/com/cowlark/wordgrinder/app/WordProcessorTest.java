@@ -87,6 +87,67 @@ public class WordProcessorTest
         assertThat(set.changed).isFalse();
     }
 
+    /* Import via the File menu and preserve the active set when a name collides. */
+    @Test
+    public void importsIntoTheCurrentSetFromTheMenu() throws IOException
+    {
+        var fixture = new Fixture();
+        var set = fixture.processor.getDocumentSet();
+        var file = files.newFile("notes.md").toPath();
+        Files.writeString(file, "# Imported heading\n");
+        fixture.keys("KEY_ESCAPE", "f", "i", "m", file.toString(), "KEY_RETURN");
+        fixture.run();
+        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(fixture.processor.getDocumentSet()).isSameAs(set);
+        assertThat(set.current.name).isEqualTo("notes.md");
+        assertThat(set.current.paragraphs.getLast().style()).isEqualTo("H1");
+        assertThat(set.changed).isTrue();
+
+        /* A second import keeps the first document and assigns a unique name. */
+        var first = set.current;
+        var importer = Action.of(ImportExportActions.ImportFileAction.class);
+        assertThat(importer.execute(ImportExportActions.Format.MARKDOWN, file.toString())).isSameAs(ActionResult.SUCCEEDED);
+        assertThat(set.documents).hasSize(3);
+        assertThat(set.documentIndex).containsEntry("notes.md", first).containsEntry("notes.md-1", set.current);
+    }
+
+    /* Export the active document through the File menu using its HTML settings. */
+    @Test
+    public void exportsHtmlFromTheMenu() throws IOException
+    {
+        var fixture = new Fixture();
+        var set = fixture.processor.getDocumentSet();
+        set.current.name = "notes.wg";
+        set.current.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é<&"));
+        set.addOns.put("htmlexport", Map.of("bold_on", "<strong>", "bold_off", "</strong>"));
+        var chosen = files.getRoot().toPath().resolve("output");
+        fixture.keys("KEY_ESCAPE", "f", "e", "h", chosen.toString(), "KEY_RETURN");
+        fixture.run();
+        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(Files.readString(chosen.resolveSibling("output.html")))
+                .contains("<title>notes.wg</title>", "<p><strong>é&lt;&amp;</strong></p>");
+        assertThat(set.current.name).isEqualTo("notes.wg");
+        assertThat(set.changed).isFalse();
+    }
+
+    /* Export ODT as a binary package that the import action can read back. */
+    @Test
+    public void exportsAndImportsAnOpenDocumentPackage() throws IOException
+    {
+        var fixture = new Fixture();
+        var set = fixture.processor.getDocumentSet();
+        set.current.paragraphs.set(0, fixture.paragraph("hello", "😀"));
+        var file = files.newFile("notes.odt").toPath();
+        var exporter = Action.of(ImportExportActions.ExportFileAction.class);
+        assertThat(exporter.execute(ImportExportActions.Format.ODT, file.toString())).isSameAs(ActionResult.SUCCEEDED);
+
+        /* Import the exported file through the same application action as the menu. */
+        var importer = Action.of(ImportExportActions.ImportFileAction.class);
+        assertThat(importer.execute(ImportExportActions.Format.ODT, file.toString())).isSameAs(ActionResult.SUCCEEDED);
+        assertThat(set.current.paragraphs.getFirst().words()).containsExactly("hello", "😀");
+        assertThat(set.current.name).isEqualTo("notes.odt");
+    }
+
     /* Save an unnamed set through the menu, then reuse the chosen file on the next save. */
     @Test
     public void savesToTheChosenFileAndReusesIt() throws IOException
