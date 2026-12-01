@@ -425,6 +425,30 @@ public class WordProcessorTest
         assertThat(saved.autosaves).isNull();
     }
 
+    /* Enable all debug fields through the menu and verify the saved options and status bar. */
+    @Test
+    public void configuresDebuggingOptionsFromTheMenu() throws IOException
+    {
+        var fixture = new Fixture();
+        var document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é"));
+        document.cursorOffset = 2;
+        fixture.keys("KEY_ESCAPE", "f", "g", "x", " ", "KEY_DOWN", " ", "KEY_DOWN", " ", "KEY_RETURN");
+        fixture.run();
+
+        var saved = GlobalSettings.loadGlobalSettings(files.getRoot().toPath().resolve("config").toString()).debug;
+        assertThat(saved.memory).isTrue();
+        assertThat(saved.location).isTrue();
+        assertThat(saved.currentword).isTrue();
+
+        /* Show zero-based UTF-16 offsets and escape the style marker as in a Java string. */
+        var event = new BuildStatusBarEvent();
+        fixture.bus.fireEvent(event);
+        assertThat(event.fields).extracting(BuildStatusBarEvent.Field::value)
+                .contains("0.0.2 / 1.1.2", "\"\\u0018é\"")
+                .anyMatch(text -> text.matches("[0-9]+kB"));
+    }
+
     /* Apply look and feel through the Global settings menu and persist it for the next run. */
     @Test
     public void configuresAndSavesLookAndFeel() throws IOException

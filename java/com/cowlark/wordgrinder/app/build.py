@@ -19,6 +19,7 @@ javalibrary(
             "TypingActions.java",
             "WordProcessor.java",
             "contents/GotoAddon.java",
+            "debug/DebugAddon.java",
             "directories/ConfigureDirectoriesAction.java",
             "htmlexport/ConfigureHTMLExportAction.java",
             "lookandfeel/LookAndFeelAddon.java",

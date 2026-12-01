@@ -45,6 +45,7 @@ import com.cowlark.wordgrinder.app.TypingActions.SetStyleAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.app.contents.GotoAddon.GotoAction;
+import com.cowlark.wordgrinder.app.debug.DebugAddon.ConfigureDebugAction;
 import com.cowlark.wordgrinder.app.directories.ConfigureDirectoriesAction;
 import com.cowlark.wordgrinder.app.htmlexport.ConfigureHTMLExportAction;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
@@ -287,7 +288,7 @@ public class MenuDefinitions
                 Item
                         .builder("FSDebug", "Debugging options...")
                         .setKey("X")
-                        .setAction(unimplemented("ConfigureDebug"))
+                        .setAction(Action.of(ConfigureDebugAction.class))
                         .build());
     }
 
