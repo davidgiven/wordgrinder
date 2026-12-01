@@ -21,6 +21,7 @@ javalibrary(
             "htmlexport/ConfigureHTMLExportAction.java",
             "lookandfeel/LookAndFeelAddon.java",
             "statusbar_charstyle/StatusbarCharStyleAddon.java",
+            "statusbar_pagecount/StatusbarPageCountAddon.java",
             "undo/UndoAddon.java",
         ]
     },

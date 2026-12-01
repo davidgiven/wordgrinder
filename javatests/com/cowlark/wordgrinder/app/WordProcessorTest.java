@@ -148,6 +148,26 @@ public class WordProcessorTest
         assertThat(ds.changed).isFalse();
     }
 
+    /* Configure page count through the menu and render it from the active document. */
+    @Test
+    public void configuresPageCountFromTheMenu()
+    {
+        var fixture = new Fixture();
+        var ds = fixture.processor.getDocumentSet();
+        ds.current.paragraphs.set(0, fixture.paragraph("one", "two", "three", "four", "five"));
+
+        /* Reject zero, then confirm a page size of two words. */
+        fixture.keys("KEY_ESCAPE", "f", "t", "p", " ", "KEY_DOWN",
+                "KEY_^U", "0", "KEY_RETURN", " ", "KEY_^U", "2", "KEY_RETURN");
+        fixture.run();
+
+        assertThat(ds.addOns.pagecount.enabled).isTrue();
+        assertThat(ds.addOns.pagecount.wordsperpage).isEqualTo(2);
+        assertThat(ds.changed).isTrue();
+        assertThat(fixture.writes).anyMatch(write -> write.text().contains("Parameter error"));
+        assertThat(fixture.writes).anyMatch(write -> write.text().contains("2 pages"));
+    }
+
     /* Configure HTML tags through the menu and use them on the next export. */
     @Test
     public void configuresHtmlExportFromTheMenu() throws IOException

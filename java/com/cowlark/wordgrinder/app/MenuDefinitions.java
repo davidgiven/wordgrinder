@@ -43,6 +43,7 @@ import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.app.contents.GotoAddon.GotoAction;
 import com.cowlark.wordgrinder.app.htmlexport.ConfigureHTMLExportAction;
+import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon.ConfigurePageCountAction;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.RedoAction;
@@ -236,7 +237,7 @@ public class MenuDefinitions
                 Item
                         .builder("FSPageCount", "Page count...")
                         .setKey("P")
-                        .setAction(unimplemented("ConfigurePageCount"))
+                        .setAction(Action.of(ConfigurePageCountAction.class))
                         .build(),
                 Item
                         .builder("FSSmartquotes", "Smart quotes...")

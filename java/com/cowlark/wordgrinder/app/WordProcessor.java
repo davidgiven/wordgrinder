@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon;
 import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
+import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ActivateMenuAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
@@ -101,6 +102,7 @@ public class WordProcessor
         /* Attach the character style add-on to this editor's events. */
         lastCursorDocument = documentSet.current;
         charStyleAddon = new StatusbarCharStyleAddon(eventBus, this);
+        StatusbarPageCountAddon.register(eventBus, this);
     }
 
     /**
