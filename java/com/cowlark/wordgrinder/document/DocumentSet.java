@@ -15,32 +15,21 @@ import java.util.regex.Pattern;
 public class DocumentSet
 {
     /* Store the document collection and its current selection. Match FILEFORMAT in config.py. */
-    @Dumpable("fileformat")
-    public int fileFormat = 8;
-    @Dumpable
-    public String name;
-    @Dumpable
-    public List<Document> documents = new ArrayList<>();
-    @Dumpable
-    public Document current;
-    @Dumpable
-    public Document clipboard;
+    @Dumpable("fileformat") public int fileFormat = 8;
+    @Dumpable public String name;
+    @Dumpable public List<Document> documents = new ArrayList<>();
+    @Dumpable public Document current;
+    @Dumpable public Document clipboard;
 
     /* Store per-set preferences, add-on state and the most recent search and replacement text. */
-    @Dumpable
-    public MenuSettings menu = new MenuSettings();
-    @Dumpable("statusbar")
-    public boolean statusBar = true;
-    @Dumpable("addons")
-    public final DocumentSetAddOns addOns = new DocumentSetAddOns();
-    @Dumpable("findtext")
-    public String findText;
-    @Dumpable("replacetext")
-    public String replaceText;
+    @Dumpable public MenuSettings menu = new MenuSettings();
+    @Dumpable("statusbar") public boolean statusBar = true;
+    @Dumpable("addons") public final DocumentSetAddOns addOns = new DocumentSetAddOns();
+    @Dumpable("findtext") public String findText;
+    @Dumpable("replacetext") public String replaceText;
 
     /* Retain legacy and add-on metadata for which Java has no named fields. */
-    @RemainingDumpables
-    public Map<String, String> remaining = new LinkedHashMap<>();
+    @RemainingDumpables public Map<String, String> remaining = new LinkedHashMap<>();
 
     /* Keep lookup, change tracking and compiled search patterns in memory. */
     public Map<String, Document> documentIndex = new LinkedHashMap<>();

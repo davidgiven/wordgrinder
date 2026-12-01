@@ -30,34 +30,22 @@ public class Document
                     .build();
 
     /* Store the document's paragraphs and view settings. */
-    @Dumpable
-    public List<Paragraph> paragraphs = new ArrayList<>();
-    @Dumpable
-    public String name;
-    @Dumpable("wordcount")
-    public int wordCount;
-    @Dumpable("viewmode")
-    public ViewMode viewMode = ViewMode.HIDDEN;
-    @Dumpable
-    public int margin;
+    @Dumpable public List<Paragraph> paragraphs = new ArrayList<>();
+    @Dumpable public String name;
+    @Dumpable("wordcount") public int wordCount;
+    @Dumpable("viewmode") public ViewMode viewMode = ViewMode.HIDDEN;
+    @Dumpable public int margin;
 
     /* Store the cursor and selection mode. */
-    @Dumpable(value = "cp", oneOffset = true)
-    public int cursorParagraph;
-    @Dumpable(value = "cw", oneOffset = true)
-    public int cursorWord;
-    @Dumpable(value = "co", oneOffset = true)
-    public int cursorOffset;
-    @Dumpable("sticky_selection")
-    public boolean stickySelection;
+    @Dumpable(value = "cp", oneOffset = true) public int cursorParagraph;
+    @Dumpable(value = "cw", oneOffset = true) public int cursorWord;
+    @Dumpable(value = "co", oneOffset = true) public int cursorOffset;
+    @Dumpable("sticky_selection") public boolean stickySelection;
 
     /* Use -1 for an unset mark and zero-based coordinates for a set mark. */
-    @Dumpable(value = "mp", oneOffset = true)
-    public int markParagraph = -1;
-    @Dumpable(value = "mw", oneOffset = true)
-    public int markWord = -1;
-    @Dumpable(value = "mo", oneOffset = true)
-    public int markOffset = -1;
+    @Dumpable(value = "mp", oneOffset = true) public int markParagraph = -1;
+    @Dumpable(value = "mw", oneOffset = true) public int markWord = -1;
+    @Dumpable(value = "mo", oneOffset = true) public int markOffset = -1;
 
     /* Keep change tracking and undo history in memory. */
     public boolean changed;

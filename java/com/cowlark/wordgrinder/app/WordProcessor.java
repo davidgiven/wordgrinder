@@ -291,7 +291,9 @@ public class WordProcessor
             lastCursorPosition = position;
             eventBus.fireEvent(new MovedEvent());
         }
-        Action.of(RedrawScreenAction.class).execute();
+        Action
+                .of(RedrawScreenAction.class)
+                .execute();
     }
 
     /* Allow editing commands to read or override the current typing style. */

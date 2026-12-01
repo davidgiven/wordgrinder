@@ -262,10 +262,8 @@ public final class UndumperTest
 
     private static class Parent
     {
-        @Dumpable("renamed")
-        private String name;
-        @RemainingDumpables
-        private Map<String, String> remaining = new LinkedHashMap<>();
+        @Dumpable("renamed") private String name;
+        @RemainingDumpables private Map<String, String> remaining = new LinkedHashMap<>();
     }
 
     private static final class Data extends Parent

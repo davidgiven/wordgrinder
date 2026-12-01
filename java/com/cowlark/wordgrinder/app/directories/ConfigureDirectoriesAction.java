@@ -21,7 +21,9 @@ import java.nio.file.Path;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Configuration user interface from directories.lua. */
+/**
+ * Configuration user interface from directories.lua.
+ */
 public final class ConfigureDirectoriesAction implements VoidAction
 {
     private final GlobalSettings settings;
@@ -51,7 +53,8 @@ public final class ConfigureDirectoriesAction implements VoidAction
         var autosaves = new TextFieldWidget()
                 .setBounds(27, 3, -1, 3)
                 .setValue(directories.autosaves == null ? "" : directories.autosaves);
-        var form = ui.newForm()
+        var form = ui
+                .newForm()
                 .setTitle("Configure Templates")
                 .setHeight(6)
                 .setStretchy(false)
@@ -135,7 +138,8 @@ public final class ConfigureDirectoriesAction implements VoidAction
     /* Follow the Lua yes/no dialogue for missing directories. */
     private boolean confirmCreation(String directory)
     {
-        return ui.newForm()
+        return ui
+                .newForm()
                 .setTitle("Directory does not exist")
                 .setHeight(2)
                 .setStretchy(true)

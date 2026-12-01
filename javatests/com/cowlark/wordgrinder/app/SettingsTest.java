@@ -98,19 +98,14 @@ public final class SettingsTest
     /* Model only the document addon container needed to check saved field paths. */
     public static class Addons
     {
-        @Dumpable
-        public AutosaveDocumentSetSettings autosave = new AutosaveDocumentSetSettings();
-        @Dumpable
-        public ScrapbookDocumentSetSettings scrapbook =
+        @Dumpable public AutosaveDocumentSetSettings autosave = new AutosaveDocumentSetSettings();
+        @Dumpable public ScrapbookDocumentSetSettings scrapbook =
                 new ScrapbookDocumentSetSettings();
-        @Dumpable
-        public SmartQuotesDocumentSetSettings smartquotes =
+        @Dumpable public SmartQuotesDocumentSetSettings smartquotes =
                 new SmartQuotesDocumentSetSettings();
-        @Dumpable
-        public SpillchockerDocumentSetSettings spellchecker =
+        @Dumpable public SpillchockerDocumentSetSettings spellchecker =
                 new SpillchockerDocumentSetSettings();
-        @Dumpable
-        public StatusbarPageCountDocumentSetSettings pagecount =
+        @Dumpable public StatusbarPageCountDocumentSetSettings pagecount =
                 new StatusbarPageCountDocumentSetSettings();
     }
 }

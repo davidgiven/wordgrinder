@@ -20,7 +20,9 @@ import java.io.IOException;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Debugging options from debug.lua. */
+/**
+ * Debugging options from debug.lua.
+ */
 public final class DebugAddon
 {
     /* Build the status bar. */
@@ -39,7 +41,9 @@ public final class DebugAddon
 
             /* Read the current word, including its inline style markers. */
             var document = wordProcessor.getCurrentDocument();
-            var words = document.paragraphs.get(document.cursorParagraph).words();
+            var words = document.paragraphs
+                    .get(document.cursorParagraph)
+                    .words();
             String word = words.get(document.cursorWord);
             if (settings.location)
             {
@@ -68,12 +72,15 @@ public final class DebugAddon
                 case '\n' -> text.append("\\n");
                 case '\f' -> text.append("\\f");
                 case '\r' -> text.append("\\r");
-                case '\\', '"' -> text.append('\\').append(character);
+                case '\\', '"' -> text
+                        .append('\\')
+                        .append(character);
                 default ->
                 {
                     /* Other ISO controls fit in the low byte of a Unicode escape. */
                     if (Character.isISOControl(character))
-                        text.append("\\u00")
+                        text
+                                .append("\\u00")
                                 .append(Character.forDigit(character >> 4, 16))
                                 .append(Character.forDigit(character & 15, 16));
                     else
@@ -81,7 +88,9 @@ public final class DebugAddon
                 }
             }
         }
-        return text.append('"').toString();
+        return text
+                .append('"')
+                .toString();
     }
 
     /* Configuration user interface. */
@@ -110,7 +119,8 @@ public final class DebugAddon
             var location = checkbox(5, "Show detailed location on status bar", debug.location);
             var currentWord = checkbox(7, "Show word representation on status bar", debug.currentword);
             Runnable redraw = () -> AbstractEditorAction.redrawNow(eventBus);
-            boolean confirmed = ui.newForm()
+            boolean confirmed = ui
+                    .newForm()
                     .setTitle("Configure Debugging Options")
                     .setHeight(9)
                     .setStretchy(false)
@@ -150,7 +160,10 @@ public final class DebugAddon
         /* Position each checkbox on its own row. */
         private static CheckboxWidget checkbox(int row, String label, boolean value)
         {
-            return new CheckboxWidget().setBounds(1, row, -1, row).setLabel(label).setValue(value);
+            return new CheckboxWidget()
+                    .setBounds(1, row, -1, row)
+                    .setLabel(label)
+                    .setValue(value);
         }
     }
 }

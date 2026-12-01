@@ -17,7 +17,9 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Shows the approximate page count for the active document. */
+/**
+ * Shows the approximate page count for the active document.
+ */
 public final class StatusbarPageCountAddon
 {
     /* Build the status bar using the settings of the active document set. */
@@ -58,7 +60,8 @@ public final class StatusbarPageCountAddon
             var count = new TextFieldWidget()
                     .setBounds(-11, 3, -1, 3)
                     .setValue(Integer.toString(settings.wordsperpage));
-            var form = ui.newForm()
+            var form = ui
+                    .newForm()
                     .setTitle("Configure Page Count")
                     .setHeight(5)
                     .setStretchy(false)

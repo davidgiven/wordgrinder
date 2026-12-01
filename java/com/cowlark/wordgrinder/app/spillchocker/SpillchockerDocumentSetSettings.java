@@ -8,10 +8,7 @@ import com.cowlark.wordgrinder.fileio.Dumpable;
 public class SpillchockerDocumentSetSettings
 {
     /* Initialise the defaults used when registering the Lua addon. */
-    @Dumpable
-    public boolean enabled = false;
-    @Dumpable
-    public boolean usesystemdictionary = true;
-    @Dumpable
-    public boolean useuserdictionary = true;
+    @Dumpable public boolean enabled = false;
+    @Dumpable public boolean usesystemdictionary = true;
+    @Dumpable public boolean useuserdictionary = true;
 }

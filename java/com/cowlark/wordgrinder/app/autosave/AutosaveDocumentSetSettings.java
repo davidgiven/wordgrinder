@@ -9,12 +9,9 @@ import org.jspecify.annotations.Nullable;
 public class AutosaveDocumentSetSettings
 {
     /* Initialise the defaults used when registering the Lua addon. */
-    @Dumpable
-    public boolean enabled = false;
-    @Dumpable
-    public int period = 10;
-    @Dumpable
-    public String pattern = "%F.autosave.%T.wg";
+    @Dumpable public boolean enabled = false;
+    @Dumpable public int period = 10;
+    @Dumpable public String pattern = "%F.autosave.%T.wg";
     @Dumpable
     public @Nullable Long lastsaved;
 }

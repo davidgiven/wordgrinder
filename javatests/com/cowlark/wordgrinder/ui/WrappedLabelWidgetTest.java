@@ -27,8 +27,7 @@ import java.util.List;
  */
 public class WrappedLabelWidgetTest
 {
-    @Rule
-    public final TemporaryFolder files = new TemporaryFolder();
+    @Rule public final TemporaryFolder files = new TemporaryFolder();
 
     /* The file browser completes relative to the directory it is displaying. */
     @Test

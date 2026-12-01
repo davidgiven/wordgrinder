@@ -15,9 +15,14 @@ public class DirectoriesGlobalSettings
     @Dumpable
     public @Nullable String autosaves;
 
-    /** Returns the Lua default for an unsupplied template directory. */
+    /**
+     * Returns the Lua default for an unsupplied template directory.
+     */
     public static String defaultTemplates(String configDirectory)
     {
-        return Path.of(configDirectory).resolve("templates").toString();
+        return Path
+                .of(configDirectory)
+                .resolve("templates")
+                .toString();
     }
 }

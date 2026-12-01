@@ -22,7 +22,9 @@ import java.nio.file.Path;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Commands for saving and creating document sets from templates. */
+/**
+ * Commands for saving and creating document sets from templates.
+ */
 public final class TemplateActions
 {
     /* Share the directory lookup between the template commands. */

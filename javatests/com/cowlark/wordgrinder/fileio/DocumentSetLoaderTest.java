@@ -25,8 +25,7 @@ import org.junit.rules.TemporaryFolder;
 
 public final class DocumentSetLoaderTest
 {
-    @Rule
-    public final TemporaryFolder files = new TemporaryFolder();
+    @Rule public final TemporaryFolder files = new TemporaryFolder();
 
     /* Supply the paragraph dependencies without starting the terminal backend. */
     @Before

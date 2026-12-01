@@ -271,7 +271,9 @@ public final class ParagraphTest
         List<String> words = paragraph.words();
         assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(words::clear);
         assertThatExceptionOfType(UnsupportedOperationException.class)
-                .isThrownBy(() -> words.subList(0, 1).clear());
+                .isThrownBy(() -> words
+                        .subList(0, 1)
+                        .clear());
         var iterator = paragraph.iterator();
         iterator.next();
         assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(iterator::remove);
@@ -513,7 +515,9 @@ public final class ParagraphTest
         assertThat(oneWord.sentences()).isEqualTo(Set.of(0));
         /* Attempt mutation through the collection interfaces exposed by the layout. */
         List<Paragraph.Line> lines = oneWord.lines();
-        List<Integer> words = lines.getFirst().words();
+        List<Integer> words = lines
+                .getFirst()
+                .words();
         Set<Integer> sentences = oneWord.sentences();
         List<Integer> xs = oneWord.xs();
         assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(lines::clear);

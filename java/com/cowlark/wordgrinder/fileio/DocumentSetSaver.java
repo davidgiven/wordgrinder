@@ -18,7 +18,9 @@ public final class DocumentSetSaver
         save(filename, ds, true);
     }
 
-    /** Writes a template without storing the active set's filename. */
+    /**
+     * Writes a template without storing the active set's filename.
+     */
     public static void saveTemplate(String filename, DocumentSet ds) throws IOException
     {
         save(filename, ds, false);

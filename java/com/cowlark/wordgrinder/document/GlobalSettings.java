@@ -25,22 +25,15 @@ import java.util.Map;
 public class GlobalSettings
 {
     /* Global addon settings depend only on their separate settings libraries. */
-    @Dumpable
-    public DebugGlobalSettings debug = new DebugGlobalSettings();
-    @Dumpable
-    public DirectoriesGlobalSettings directories = new DirectoriesGlobalSettings();
-    @Dumpable
-    public GuiGlobalSettings gui = new GuiGlobalSettings();
-    @Dumpable
-    public LookAndFeelGlobalSettings lookandfeel = new LookAndFeelGlobalSettings();
-    @Dumpable
-    public RecentsGlobalSettings recents = new RecentsGlobalSettings();
-    @Dumpable
-    public SpillchockerGlobalSettings systemdictionary = new SpillchockerGlobalSettings();
+    @Dumpable public DebugGlobalSettings debug = new DebugGlobalSettings();
+    @Dumpable public DirectoriesGlobalSettings directories = new DirectoriesGlobalSettings();
+    @Dumpable public GuiGlobalSettings gui = new GuiGlobalSettings();
+    @Dumpable public LookAndFeelGlobalSettings lookandfeel = new LookAndFeelGlobalSettings();
+    @Dumpable public RecentsGlobalSettings recents = new RecentsGlobalSettings();
+    @Dumpable public SpillchockerGlobalSettings systemdictionary = new SpillchockerGlobalSettings();
 
     /* Preserve settings which have not yet been given Java definitions. */
-    @RemainingDumpables
-    public Map<String, String> remaining;
+    @RemainingDumpables public Map<String, String> remaining;
 
     /**
      * Loads settings from the backend configuration directory, or uses the defaults on first run.
@@ -106,7 +99,6 @@ public class GlobalSettings
 
     private static class Wrapper
     {
-        @Dumpable
-        public GlobalSettings globalSettings = new GlobalSettings();
+        @Dumpable public GlobalSettings globalSettings = new GlobalSettings();
     }
 }

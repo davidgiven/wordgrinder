@@ -20,8 +20,7 @@ import java.util.List;
  */
 public class FormTest
 {
-    @Rule
-    public final TemporaryFolder files = new TemporaryFolder();
+    @Rule public final TemporaryFolder files = new TemporaryFolder();
 
     /* Typing changes the highlighted item, and list navigation updates the filename. */
     @Test

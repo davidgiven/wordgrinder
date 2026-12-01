@@ -20,7 +20,9 @@ import java.util.ArrayList;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
-/** Smart quotes for typed text and selections. */
+/**
+ * Smart quotes for typed text and selections.
+ */
 public final class SmartQuotesAddon
 {
     /* Process incoming key events before the editor inserts the text. */
@@ -36,9 +38,13 @@ public final class SmartQuotesAddon
             /* Opening quotes and inline style controls can precede another opening quote. */
             var document = ds.current;
             var paragraph = document.paragraphs.get(document.cursorParagraph);
-            if (settings.notinraw && paragraph.style().equals("RAW"))
+            if (settings.notinraw && paragraph
+                    .style()
+                    .equals("RAW"))
                 return;
-            String word = paragraph.words().get(document.cursorWord);
+            String word = paragraph
+                    .words()
+                    .get(document.cursorWord);
             boolean opening = openingPrefixLength(word.substring(0, document.cursorOffset), settings)
                     == document.cursorOffset;
             event.value = quote(event.value.charAt(0), opening, settings);
@@ -133,10 +139,14 @@ public final class SmartQuotesAddon
             {
                 /* Skip raw paragraphs when requested and convert only the selected portions. */
                 var paragraph = document.paragraphs.get(p);
-                if (settings.notinraw && paragraph.style().equals("RAW"))
+                if (settings.notinraw && paragraph
+                        .style()
+                        .equals("RAW"))
                     continue;
                 int first = p == start.paragraph() ? start.word() : 0;
-                int last = p == end.paragraph() ? end.word() : paragraph.words().size() - 1;
+                int last = p == end.paragraph() ? end.word() : paragraph
+                        .words()
+                        .size() - 1;
                 var words = new ArrayList<>(paragraph.words());
                 for (int w = first; w <= last; w++)
                 {
@@ -214,7 +224,9 @@ public final class SmartQuotesAddon
             var raw = checkbox(9, "Don't convert in RAW paragraphs:", settings.notinraw);
 
             /* Lay out the controls in Lua's tab order. */
-            boolean confirmed = wordProcessor.ui().newForm()
+            boolean confirmed = wordProcessor
+                    .ui()
+                    .newForm()
                     .setTitle("Configure Smart Quotes")
                     .setHeight(13)
                     .setStretchy(false)
@@ -222,14 +234,19 @@ public final class SmartQuotesAddon
                     .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
                     .on("KEY_RETURN", Widget.Action.CONFIRM)
                     .on("KEY_ENTER", Widget.Action.CONFIRM)
-                    .add(single).add(doubles)
-                    .add(leftSingle).add(rightSingle)
-                    .add(leftDouble).add(rightDouble)
+                    .add(single)
+                    .add(doubles)
+                    .add(leftSingle)
+                    .add(rightSingle)
+                    .add(leftDouble)
+                    .add(rightDouble)
                     .add(raw)
                     .add(label(1, 5, 32, "Text used for single quotes:"))
-                    .add(label(-19, 5, -17, "L:")).add(label(-9, 5, -7, "R:"))
+                    .add(label(-19, 5, -17, "L:"))
+                    .add(label(-9, 5, -7, "R:"))
                     .add(label(1, 7, 32, "Text used for double quotes:"))
-                    .add(label(-19, 7, -17, "L:")).add(label(-9, 7, -7, "R:"))
+                    .add(label(-19, 7, -17, "L:"))
+                    .add(label(-9, 7, -7, "R:"))
                     .add(label(1, 11, -1, "To apply to existing text, use Smartquotify selection.")
                             .setAlign(LabelWidget.Alignment.CENTRE))
                     .run();
@@ -252,18 +269,25 @@ public final class SmartQuotesAddon
 
         private static CheckboxWidget checkbox(int row, String label, boolean value)
         {
-            return new CheckboxWidget().setBounds(1, row, -1, row).setLabel(label).setValue(value);
+            return new CheckboxWidget()
+                    .setBounds(1, row, -1, row)
+                    .setLabel(label)
+                    .setValue(value);
         }
 
         private static TextFieldWidget field(int x, int row, String value)
         {
-            return new TextFieldWidget().setBounds(x, row, x + 5, row).setValue(value);
+            return new TextFieldWidget()
+                    .setBounds(x, row, x + 5, row)
+                    .setValue(value);
         }
 
         private static LabelWidget label(int x, int row, int right, String text)
         {
-            return new LabelWidget().setBounds(x, row, right, row)
-                    .setAlign(LabelWidget.Alignment.LEFT).setValue(text);
+            return new LabelWidget()
+                    .setBounds(x, row, right, row)
+                    .setAlign(LabelWidget.Alignment.LEFT)
+                    .setValue(text);
         }
     }
 }

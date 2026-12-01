@@ -45,8 +45,7 @@ import java.util.Queue;
 
 public class WordProcessorTest
 {
-    @Rule
-    public final TemporaryFolder files = new TemporaryFolder();
+    @Rule public final TemporaryFolder files = new TemporaryFolder();
 
     /* Enable smart quotes from the menu and use opening and closing quotes while typing. */
     @Test
@@ -59,7 +58,9 @@ public class WordProcessorTest
 
         assertThat(ds.addOns.smartquotes.singlequotes).isTrue();
         assertThat(ds.changed).isTrue();
-        assertThat(ds.current.paragraphs.getFirst().words()).containsExactly("‘hello’");
+        assertThat(ds.current.paragraphs
+                .getFirst()
+                .words()).containsExactly("‘hello’");
     }
 
     /* Convert the selection in place, preserving styles and skipping raw paragraphs. */
@@ -70,7 +71,9 @@ public class WordProcessorTest
         var document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
         document.paragraphs.set(0, fixture.paragraph(bold + "'styled'"));
-        document.paragraphs.add(fixture.paragraph("'raw'").withStyle("RAW"));
+        document.paragraphs.add(fixture
+                .paragraph("'raw'")
+                .withStyle("RAW"));
         document.markParagraph = 0;
         document.markWord = 0;
         document.markOffset = 0;
@@ -79,8 +82,12 @@ public class WordProcessorTest
         fixture.keys("KEY_ESCAPE", "e", "q");
         fixture.run();
 
-        assertThat(document.paragraphs.getFirst().words()).containsExactly(bold + "‘styled’");
-        assertThat(document.paragraphs.getLast().words()).containsExactly("'raw'");
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly(bold + "‘styled’");
+        assertThat(document.paragraphs
+                .getLast()
+                .words()).containsExactly("'raw'");
         assertThat(document.markParagraph).isEqualTo(-1);
 
         /* Convert back through the other menu entry, then undo that edit. */
@@ -89,12 +96,18 @@ public class WordProcessorTest
         document.markOffset = 0;
         fixture.keys("KEY_ESCAPE", "e", "w");
         fixture.run();
-        assertThat(document.paragraphs.getFirst().words()).containsExactly(bold + "'styled'");
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly(bold + "'styled'");
 
         fixture.keys("KEY_^Z");
         fixture.run();
-        assertThat(document.paragraphs.getFirst().words()).containsExactly(bold + "‘styled’");
-        assertThat(document.paragraphs.getLast().words()).containsExactly("'raw'");
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly(bold + "‘styled’");
+        assertThat(document.paragraphs
+                .getLast()
+                .words()).containsExactly("'raw'");
     }
 
     /* Search literally across paragraphs, replace the selection and find the next occurrence. */
@@ -119,7 +132,10 @@ public class WordProcessorTest
         fixture.keys("KEY_^R");
         fixture.run();
         assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs.getFirst().words()).extracting(Word::getWordText)
+        assertThat(document.paragraphs
+                .getFirst()
+                .words())
+                .extracting(Word::getWordText)
                 .containsExactly("new", "", "words", "a.", "B‘😀");
         assertThat(document.markWord).isEqualTo(3);
         assertThat(document.cursorWord).isEqualTo(4);
@@ -136,23 +152,31 @@ public class WordProcessorTest
     public void reopensAndRecordsRecentDocuments() throws IOException
     {
         var fixture = new Fixture();
-        var directory = files.getRoot().toPath();
+        var directory = files
+                .getRoot()
+                .toPath();
         var first = directory.resolve("first.wg");
         var second = directory.resolve("second.wg");
         DocumentSetSaver.save(first.toString(), new DocumentSet());
         DocumentSetSaver.save(second.toString(), new DocumentSet());
         fixture.settings.recents.addAll(List.of(first.toString(), second.toString(), first.toString()));
         for (int index = 0; index < 9; index++)
-            fixture.settings.recents.add(directory.resolve("old" + index + ".wg").toString());
+            fixture.settings.recents.add(directory
+                    .resolve("old" + index + ".wg")
+                    .toString());
 
         /* Open the second entry, then select the previous first entry at its new position. */
         fixture.keys("KEY_ESCAPE", "f", "r", "2", "KEY_ESCAPE", "f", "r", "2");
         fixture.run();
 
         assertThat(fixture.processor.getDocumentSet().name).isEqualTo(first.toString());
-        assertThat(fixture.settings.recents).hasSize(9).doesNotHaveDuplicates()
+        assertThat(fixture.settings.recents)
+                .hasSize(9)
+                .doesNotHaveDuplicates()
                 .startsWith(first.toString(), second.toString());
-        var saved = GlobalSettings.loadGlobalSettings(directory.resolve("config").toString());
+        var saved = GlobalSettings.loadGlobalSettings(directory
+                .resolve("config")
+                .toString());
         assertThat(saved.recents).containsExactlyElementsOf(fixture.settings.recents);
     }
 
@@ -273,8 +297,12 @@ public class WordProcessorTest
         assertThat(ds.addOns.pagecount.enabled).isTrue();
         assertThat(ds.addOns.pagecount.wordsperpage).isEqualTo(2);
         assertThat(ds.changed).isTrue();
-        assertThat(fixture.writes).anyMatch(write -> write.text().contains("Parameter error"));
-        assertThat(fixture.writes).anyMatch(write -> write.text().contains("2 pages"));
+        assertThat(fixture.writes).anyMatch(write -> write
+                .text()
+                .contains("Parameter error"));
+        assertThat(fixture.writes).anyMatch(write -> write
+                .text()
+                .contains("2 pages"));
     }
 
     /* Configure HTML tags through the menu and use them on the next export. */
@@ -418,7 +446,10 @@ public class WordProcessorTest
     public void savesATemplateCopyFromTheMenu() throws IOException
     {
         var fixture = new Fixture();
-        var directory = files.getRoot().toPath().resolve("templates");
+        var directory = files
+                .getRoot()
+                .toPath()
+                .resolve("templates");
         fixture.settings.directories.templates = directory.toString();
         var ds = fixture.processor.getDocumentSet();
         ds.name = "original.wg";
@@ -442,11 +473,15 @@ public class WordProcessorTest
             throws IOException
     {
         var fixture = new Fixture();
-        var directory = files.getRoot().toPath();
+        var directory = files
+                .getRoot()
+                .toPath();
         fixture.settings.directories.templates = directory.toString();
         var template = new DocumentSet();
         template.current.paragraphs.set(0, fixture.paragraph("from", "template"));
-        DocumentSetSaver.saveTemplate(directory.resolve("example.wg").toString(), template);
+        DocumentSetSaver.saveTemplate(directory
+                .resolve("example.wg")
+                .toString(), template);
         var original = fixture.processor.getDocumentSet();
         original.touch();
 
@@ -457,7 +492,9 @@ public class WordProcessorTest
         var ds = fixture.processor.getDocumentSet();
         assertThat(ds.name).isNull();
         assertThat(ds.changed).isFalse();
-        assertThat(ds.current.paragraphs.getFirst().words()).containsExactly("from", "template");
+        assertThat(ds.current.paragraphs
+                .getFirst()
+                .words()).containsExactly("from", "template");
         assertThat(original.changed).isTrue();
     }
 
@@ -466,7 +503,9 @@ public class WordProcessorTest
     public void createsFromTheDefaultTemplateOrStartsBlank() throws IOException
     {
         var fixture = new Fixture();
-        var directory = files.getRoot().toPath();
+        var directory = files
+                .getRoot()
+                .toPath();
         fixture.settings.directories.templates = directory.toString();
         var template = new DocumentSet();
         template.current.paragraphs.set(0, fixture.paragraph("default", "text"));
@@ -477,14 +516,18 @@ public class WordProcessorTest
         fixture.run();
         var ds = fixture.processor.getDocumentSet();
         assertThat(ds.name).isNull();
-        assertThat(ds.current.paragraphs.getFirst().words()).containsExactly("default", "text");
+        assertThat(ds.current.paragraphs
+                .getFirst()
+                .words()).containsExactly("default", "text");
 
         Files.delete(filename);
         var action = Action.of(TemplateActions.LoadDefaultTemplateAction.class);
         assertThat(action.execute()).isSameAs(ActionResult.SUCCEEDED);
         ds = fixture.processor.getDocumentSet();
         assertThat(ds.name).isNull();
-        assertThat(ds.current.paragraphs.getFirst().words()).containsExactly("");
+        assertThat(ds.current.paragraphs
+                .getFirst()
+                .words()).containsExactly("");
     }
 
     /* Create the platform's default template directory and clear a saved autosave override. */
@@ -492,10 +535,17 @@ public class WordProcessorTest
     public void configuresDirectoriesFromTheGlobalSettingsMenu() throws IOException
     {
         var fixture = new Fixture();
-        var config = files.getRoot().toPath().resolve("config");
+        var config = files
+                .getRoot()
+                .toPath()
+                .resolve("config");
         var templates = config.resolve("templates");
-        doReturn(config.toString()).when(Injector.create(System.class)).getConfigDirectory();
-        fixture.settings.directories.autosaves = config.resolve("old-autosaves").toString();
+        doReturn(config.toString())
+                .when(Injector.create(System.class))
+                .getConfigDirectory();
+        fixture.settings.directories.autosaves = config
+                .resolve("old-autosaves")
+                .toString();
 
         /* Decline creation once, then confirm it after clearing the optional field. */
         fixture.keys("KEY_ESCAPE", "f", "g", "r", "KEY_RETURN", "n",
@@ -519,7 +569,11 @@ public class WordProcessorTest
         fixture.keys("KEY_ESCAPE", "f", "g", "x", " ", "KEY_DOWN", " ", "KEY_DOWN", " ", "KEY_RETURN");
         fixture.run();
 
-        var saved = GlobalSettings.loadGlobalSettings(files.getRoot().toPath().resolve("config").toString()).debug;
+        var saved = GlobalSettings.loadGlobalSettings(files
+                .getRoot()
+                .toPath()
+                .resolve("config")
+                .toString()).debug;
         assertThat(saved.memory).isTrue();
         assertThat(saved.location).isTrue();
         assertThat(saved.currentword).isTrue();
@@ -527,7 +581,8 @@ public class WordProcessorTest
         /* Show zero-based UTF-16 offsets and escape the style marker as in a Java string. */
         var event = new BuildStatusBarEvent();
         fixture.bus.fireEvent(event);
-        assertThat(event.fields).extracting(BuildStatusBarEvent.Field::value)
+        assertThat(event.fields)
+                .extracting(BuildStatusBarEvent.Field::value)
                 .contains("0.0.2 / 1.1.2", "\"\\u0018é\"")
                 .anyMatch(text -> text.matches("[0-9]+kB"));
     }
@@ -1933,7 +1988,13 @@ public class WordProcessorTest
             })
                     .when(system)
                     .exit(anyInt());
-            doReturn(files.getRoot().toPath().resolve("config").toString()).when(system).getConfigDirectory();
+            doReturn(files
+                    .getRoot()
+                    .toPath()
+                    .resolve("config")
+                    .toString())
+                    .when(system)
+                    .getConfigDirectory();
             Injector.bindInstance(System.class, system);
             return new RecordingProcessor(ui, screen, bus, settings, system);
         }

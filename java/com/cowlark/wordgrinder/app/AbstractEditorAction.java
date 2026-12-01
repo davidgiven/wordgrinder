@@ -28,7 +28,9 @@ public abstract class AbstractEditorAction implements Action
         queueAsyncRedraw(wordProcessor.eventBus());
     }
 
-    /** Schedules a repaint for actions that only need the event bus. */
+    /**
+     * Schedules a repaint for actions that only need the event bus.
+     */
     public static void queueAsyncRedraw(EventBus eventBus)
     {
         eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
@@ -40,7 +42,9 @@ public abstract class AbstractEditorAction implements Action
         redrawNow(wordProcessor.eventBus());
     }
 
-    /** Repaints synchronously for actions that only need the event bus. */
+    /**
+     * Repaints synchronously for actions that only need the event bus.
+     */
     public static void redrawNow(EventBus eventBus)
     {
         eventBus.fireEvent(RedrawEvent.INSTANCE);

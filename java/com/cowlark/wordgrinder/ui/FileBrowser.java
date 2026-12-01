@@ -66,7 +66,9 @@ public final class FileBrowser
         return run(title, message, true, defaultName, redraw, extension);
     }
 
-    /** Browses from a supplied directory and restores the normal browser location afterwards. */
+    /**
+     * Browses from a supplied directory and restores the normal browser location afterwards.
+     */
     public @Nullable String runFromDirectory(File initialDirectory, String title, String message, boolean saving,
             String extension, Runnable redraw)
     {
