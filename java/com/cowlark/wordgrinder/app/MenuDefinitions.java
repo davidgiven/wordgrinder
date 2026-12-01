@@ -42,6 +42,7 @@ import com.cowlark.wordgrinder.app.TypingActions.SetStyleAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.app.contents.GotoAddon.GotoAction;
+import com.cowlark.wordgrinder.app.directories.ConfigureDirectoriesAction;
 import com.cowlark.wordgrinder.app.htmlexport.ConfigureHTMLExportAction;
 import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon.ConfigurePageCountAction;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
@@ -273,7 +274,7 @@ public class MenuDefinitions
                 Item
                         .builder("FSdirectories", "Change directories...")
                         .setKey("R")
-                        .setAction(unimplemented("ConfigureDirectories"))
+                        .setAction(Action.of(ConfigureDirectoriesAction.class))
                         .build(),
                 Item.SEPARATOR,
                 Item

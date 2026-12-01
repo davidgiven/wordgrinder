@@ -50,8 +50,11 @@ public class GlobalSettings
         Path path = Path
                 .of(configDirectory)
                 .resolve("settings.dat");
+        /* Supply the platform default before applying any saved directory overrides. */
+        var wrapper = new Wrapper();
+        wrapper.globalSettings.directories.templates = DirectoriesGlobalSettings.defaultTemplates(configDirectory);
         if (Files.notExists(path))
-            return new GlobalSettings();
+            return wrapper.globalSettings;
 
         /* Accept the wrapper written by Lua and the original unwrapped settings. */
         try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8))
@@ -73,7 +76,6 @@ public class GlobalSettings
 
             /* Populate a fresh object so partially read settings never become active. */
             var input = new BufferedReader(new StringReader(metadata.toString()));
-            var wrapper = new Wrapper();
             var undumper = new Undumper();
             undumper.undump(wrapped ? wrapper : wrapper.globalSettings, input);
             return wrapper.globalSettings;

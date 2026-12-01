@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.app.directories;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
+import java.nio.file.Path;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -13,4 +14,10 @@ public class DirectoriesGlobalSettings
     public @Nullable String templates;
     @Dumpable
     public @Nullable String autosaves;
+
+    /** Returns the Lua default for an unsupplied template directory. */
+    public static String defaultTemplates(String configDirectory)
+    {
+        return Path.of(configDirectory).resolve("templates").toString();
+    }
 }

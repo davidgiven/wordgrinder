@@ -18,6 +18,7 @@ javalibrary(
             "TypingActions.java",
             "WordProcessor.java",
             "contents/GotoAddon.java",
+            "directories/ConfigureDirectoriesAction.java",
             "htmlexport/ConfigureHTMLExportAction.java",
             "lookandfeel/LookAndFeelAddon.java",
             "statusbar_charstyle/StatusbarCharStyleAddon.java",

@@ -304,6 +304,27 @@ public class WordProcessorTest
         assertThat(fixture.processor.dialogues.getLast()).contains("The document could not be saved");
     }
 
+    /* Create the platform's default template directory and clear a saved autosave override. */
+    @Test
+    public void configuresDirectoriesFromTheGlobalSettingsMenu() throws IOException
+    {
+        var fixture = new Fixture();
+        var config = files.getRoot().toPath().resolve("config");
+        var templates = config.resolve("templates");
+        doReturn(config.toString()).when(Injector.create(System.class)).getConfigDirectory();
+        fixture.settings.directories.autosaves = config.resolve("old-autosaves").toString();
+
+        /* Decline creation once, then confirm it after clearing the optional field. */
+        fixture.keys("KEY_ESCAPE", "f", "g", "r", "KEY_RETURN", "n",
+                "KEY_DOWN", "KEY_^U", "KEY_RETURN", "y");
+        fixture.run();
+
+        assertThat(templates).isDirectory();
+        var saved = GlobalSettings.loadGlobalSettings(config.toString()).directories;
+        assertThat(saved.templates).isEqualTo(templates.toString());
+        assertThat(saved.autosaves).isNull();
+    }
+
     /* Apply look and feel through the Global settings menu and persist it for the next run. */
     @Test
     public void configuresAndSavesLookAndFeel() throws IOException
