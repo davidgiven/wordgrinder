@@ -22,6 +22,7 @@ javalibrary(
             "directories/ConfigureDirectoriesAction.java",
             "htmlexport/ConfigureHTMLExportAction.java",
             "lookandfeel/LookAndFeelAddon.java",
+            "recents/RecentsAddon.java",
             "statusbar_charstyle/StatusbarCharStyleAddon.java",
             "statusbar_pagecount/StatusbarPageCountAddon.java",
             "undo/UndoAddon.java",

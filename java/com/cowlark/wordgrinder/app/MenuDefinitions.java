@@ -47,6 +47,7 @@ import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.app.contents.GotoAddon.GotoAction;
 import com.cowlark.wordgrinder.app.directories.ConfigureDirectoriesAction;
 import com.cowlark.wordgrinder.app.htmlexport.ConfigureHTMLExportAction;
+import com.cowlark.wordgrinder.app.recents.RecentsAddon;
 import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon.ConfigurePageCountAction;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
@@ -66,6 +67,7 @@ import org.jspecify.annotations.Nullable;
 public class MenuDefinitions
 {
     /* Keep these submenu objects while their entries are rebuilt. */
+    private final Menu recentDocumentsMenu = new Menu("Recent documents");
     private final Menu documentsMenu = new Menu("Documents");
     private final Menu paragraphStylesMenu = new Menu("Paragraph Styles");
 
@@ -80,7 +82,7 @@ public class MenuDefinitions
         return topLevel;
     }
 
-    /* Rebuild document and paragraph style entries from the current editor state. */
+    /* Rebuild menu entries that depend on the current editor state. */
     private void refreshDynamicMenus(WordProcessor wordProcessor)
     {
         var documents = new ArrayList<Item>();
@@ -98,6 +100,8 @@ public class MenuDefinitions
                     .build());
         }
         documentsMenu.replace("Documents", documents);
+
+        RecentsAddon.refreshMenu(recentDocumentsMenu, wordProcessor.recentDocuments());
 
         /* Use the Lua registry order and its numbered and lettered keys. */
         var styles = new ArrayList<Item>();
@@ -288,7 +292,7 @@ public class MenuDefinitions
     }
 
     /* File menu from menu.lua. */
-    private static Menu fileMenu()
+    private Menu fileMenu()
     {
         return new Menu("File",
                 Item
@@ -316,7 +320,7 @@ public class MenuDefinitions
                 Item
                         .builder("FR", "Load recent document >")
                         .setKey("R")
-                        .setAction(unimplemented("LoadRecentDocument"))
+                        .setSubmenu(recentDocumentsMenu)
                         .build(),
                 Item.SEPARATOR,
                 Item

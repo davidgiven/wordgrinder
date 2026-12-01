@@ -48,6 +48,31 @@ public class WordProcessorTest
     @Rule
     public final TemporaryFolder files = new TemporaryFolder();
 
+    /* Reopen a named document through the recent-files menu and persist its new position. */
+    @Test
+    public void reopensAndRecordsRecentDocuments() throws IOException
+    {
+        var fixture = new Fixture();
+        var directory = files.getRoot().toPath();
+        var first = directory.resolve("first.wg");
+        var second = directory.resolve("second.wg");
+        DocumentSetSaver.save(first.toString(), new DocumentSet());
+        DocumentSetSaver.save(second.toString(), new DocumentSet());
+        fixture.settings.recents.addAll(List.of(first.toString(), second.toString(), first.toString()));
+        for (int index = 0; index < 9; index++)
+            fixture.settings.recents.add(directory.resolve("old" + index + ".wg").toString());
+
+        /* Open the second entry, then select the previous first entry at its new position. */
+        fixture.keys("KEY_ESCAPE", "f", "r", "2", "KEY_ESCAPE", "f", "r", "2");
+        fixture.run();
+
+        assertThat(fixture.processor.getDocumentSet().name).isEqualTo(first.toString());
+        assertThat(fixture.settings.recents).hasSize(9).doesNotHaveDuplicates()
+                .startsWith(first.toString(), second.toString());
+        var saved = GlobalSettings.loadGlobalSettings(directory.resolve("config").toString());
+        assertThat(saved.recents).containsExactlyElementsOf(fixture.settings.recents);
+    }
+
     /* Restore the selected document, styled words and Lua's UTF-8 cursor and mark offsets. */
     @Test
     public void loadsAStreamtDocumentSetFromTheMenu() throws IOException
@@ -1559,10 +1584,10 @@ public class WordProcessorTest
         private final EventBus bus;
 
         /* Register the recording subclass under the type used by injected actions. */
-        RecordingProcessor(Ui ui, Screen screen, EventBus bus, GlobalSettings settings)
+        RecordingProcessor(Ui ui, Screen screen, EventBus bus, GlobalSettings settings, System system)
         {
             /* NavigationActions is unused by the input-loop scenarios in this fixture. */
-            super(ui, screen, bus, null, settings);
+            super(ui, screen, bus, null, settings, system);
             this.bus = bus;
 
             /* Let actions resolve this fixture's editor. */
@@ -1641,7 +1666,7 @@ public class WordProcessorTest
     }
 
     /* Script input independently of cursor blink periods; idle listeners end simulated timeouts. */
-    private static class Fixture
+    private class Fixture
     {
         final Queue<InputEvent> input = new ArrayDeque<>();
         final List<ScreenWrite> writes = new ArrayList<>();
@@ -1797,8 +1822,9 @@ public class WordProcessorTest
             })
                     .when(system)
                     .exit(anyInt());
+            doReturn(files.getRoot().toPath().resolve("config").toString()).when(system).getConfigDirectory();
             Injector.bindInstance(System.class, system);
-            return new RecordingProcessor(ui, screen, bus, settings);
+            return new RecordingProcessor(ui, screen, bus, settings, system);
         }
 
         /* Message-only assertions exclude the visible status bar's bottom row. */
