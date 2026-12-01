@@ -8,16 +8,42 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.ui.Action;
 
 /* Share the active editor and cursor operations with navigation and typing commands. */
-abstract class EditorAction implements Action
+public abstract class AbstractEditorAction implements Action
 {
     protected final WordProcessor wordProcessor;
 
-    protected EditorAction(WordProcessor wordProcessor)
+    protected AbstractEditorAction(WordProcessor wordProcessor)
     {
         this.wordProcessor = wordProcessor;
+    }
+
+    /* Schedule a repaint through the editor's event bus. */
+    protected final void queueAsyncRedraw()
+    {
+        queueAsyncRedraw(wordProcessor.eventBus());
+    }
+
+    /** Schedules a repaint for actions that only need the event bus. */
+    public static void queueAsyncRedraw(EventBus eventBus)
+    {
+        eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
+    }
+
+    /* Repaint synchronously before a dialogue draws over the editor. */
+    protected final void redrawNow()
+    {
+        redrawNow(wordProcessor.eventBus());
+    }
+
+    /** Repaints synchronously for actions that only need the event bus. */
+    public static void redrawNow(EventBus eventBus)
+    {
+        eventBus.fireEvent(RedrawEvent.INSTANCE);
     }
 
     /* Read the active set and selection from the editor when a command needs them. */
@@ -60,7 +86,7 @@ abstract class EditorAction implements Action
             return false;
 
         document.cursorOffset = next;
-        wordProcessor.queueRedraw();
+        queueAsyncRedraw();
         return true;
     }
 
@@ -68,7 +94,7 @@ abstract class EditorAction implements Action
     protected boolean moveParagraph(Document document, int delta)
     {
         int next = document.cursorParagraph + delta;
-        wordProcessor.queueRedraw();
+        queueAsyncRedraw();
         if (next < 0 || next >= document.paragraphs.size())
             return false;
 
@@ -118,7 +144,7 @@ abstract class EditorAction implements Action
         }
 
         /* Wrap to the adjacent paragraph if movement within this one failed. */
-        wordProcessor.queueRedraw();
+        queueAsyncRedraw();
         if (!moved && wrap && moveParagraph(document, forward ? 1 : -1))
         {
             if (!forward)
@@ -145,7 +171,7 @@ abstract class EditorAction implements Action
         document.markParagraph = -1;
         document.markWord = -1;
         document.markOffset = -1;
-        wordProcessor.queueRedraw();
+        queueAsyncRedraw();
     }
 
     /* Match Lua's fallback from character movement to word and paragraph movement. */
@@ -157,7 +183,7 @@ abstract class EditorAction implements Action
             return false;
 
         document.cursorOffset = forward ? 0 : word(document).length();
-        wordProcessor.queueRedraw();
+        queueAsyncRedraw();
         return true;
     }
 }

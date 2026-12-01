@@ -12,7 +12,6 @@ import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
-import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -115,19 +114,17 @@ public final class TemplateActions
             try
             {
                 filename = browser.runFromDirectory(templateDirectory().toFile(), "Create Document Set from template",
-                        "Select template:", false, "", () -> Action
-                .of(RedrawScreenAction.class)
-                .execute());
+                        "Select template:", false, "", this::redrawNow);
             }
             catch (IllegalArgumentException e)
             {
                 wordProcessor.modalMessage("Directory inaccessible", e.getMessage());
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
             if (filename == null)
             {
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
             return loadDocumentSet(filename, true);
@@ -156,19 +153,17 @@ public final class TemplateActions
             {
                 Path directory = Files.createDirectories(templateDirectory());
                 filename = browser.runFromDirectory(directory.toFile(), "Save Document Set as template",
-                        "New template:", true, ".wg", () -> Action
-                .of(RedrawScreenAction.class)
-                .execute());
+                        "New template:", true, ".wg", this::redrawNow);
             }
             catch (IOException | IllegalArgumentException e)
             {
                 wordProcessor.modalMessage("Directory inaccessible", e.getMessage());
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
             if (filename == null)
             {
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
 
@@ -181,7 +176,7 @@ public final class TemplateActions
             catch (IOException e)
             {
                 wordProcessor.modalMessage("Save failed", "The document could not be saved: " + e.getMessage());
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
             wordProcessor.nonmodalMessage("Save succeeded.");

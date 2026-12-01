@@ -67,7 +67,7 @@ public final class ImportExportActions
     }
 
     /* Import a document from a supplied filename or the file browser. */
-    public static class ImportFileAction extends EditorAction
+    public static class ImportFileAction extends AbstractEditorAction
     {
         private final FileBrowser browser;
 
@@ -91,9 +91,7 @@ public final class ImportExportActions
             {
                 filename = browser.run("Import " + format.label + " File", "Import from:", false,
                         null,
-                        () -> Action
-                                .of(RedrawScreenAction.class)
-                                .execute());
+                        this::redrawNow);
                 if (filename == null)
                     return FAILED;
             }
@@ -120,7 +118,7 @@ public final class ImportExportActions
             catch (IOException | IllegalArgumentException e)
             {
                 wordProcessor.modalMessage("Import failed", "The document could not be imported: " + e.getMessage());
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
 
@@ -141,7 +139,7 @@ public final class ImportExportActions
     }
 
     /* Export only the current document, with a filename derived from its name. */
-    public static class ExportFileAction extends EditorAction
+    public static class ExportFileAction extends AbstractEditorAction
     {
         private final FileBrowser browser;
         private final DocumentStylesSupplier styles;
@@ -166,9 +164,7 @@ public final class ImportExportActions
             {
                 filename = browser.runForSave("Export " + format.label + " File", "Export as:",
                         suggestedName(document, format.extension), format.extension,
-                        () -> Action
-                                .of(RedrawScreenAction.class)
-                                .execute());
+                        this::redrawNow);
                 if (filename == null)
                     return FAILED;
             }
@@ -194,10 +190,10 @@ public final class ImportExportActions
             catch (IOException | IllegalArgumentException e)
             {
                 wordProcessor.modalMessage("Export failed", "The document could not be exported: " + e.getMessage());
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
 

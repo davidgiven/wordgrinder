@@ -30,7 +30,7 @@ import static com.cowlark.wordgrinder.ui.Widget.Action.CONFIRM;
 public final class DocumentSetActions
 {
     /* Represent Cmd.ChangeDocument from navigate.lua. */
-    public static class ChangeDocumentAction extends EditorAction
+    public static class ChangeDocumentAction extends AbstractEditorAction
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
@@ -80,13 +80,13 @@ public final class DocumentSetActions
             Action
                     .of(WordProcessor.ResizeScreenAction.class)
                     .execute();
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
     }
 
     /* Add a blank document and make it current, as in docsetman.lua. */
-    public static class AddBlankDocumentAction extends EditorAction implements VoidAction
+    public static class AddBlankDocumentAction extends AbstractEditorAction implements VoidAction
     {
         @Inject
         public AddBlankDocumentAction(WordProcessor wordProcessor)
@@ -123,7 +123,7 @@ public final class DocumentSetActions
     }
 
     /* Browse and edit the ordered document list in a modal form. */
-    public static class ManageDocumentsAction extends EditorAction implements VoidAction
+    public static class ManageDocumentsAction extends AbstractEditorAction implements VoidAction
     {
         @Inject
         public ManageDocumentsAction(WordProcessor wordProcessor)
@@ -152,7 +152,7 @@ public final class DocumentSetActions
                     .ui()
                     .newForm()
                     .setTitle("Document Manager")
-                    .setRedraw(DocumentSetActions::redraw)
+                    .setRedraw(this::redrawNow)
                     .on("KEY_RETURN", CANCEL)
                     .on("KEY_ENTER", CANCEL)
                     .add(label(1, "Select document:"))
@@ -188,7 +188,7 @@ public final class DocumentSetActions
             }
             while (form.run());
 
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
 
@@ -246,14 +246,6 @@ public final class DocumentSetActions
         }
     }
 
-    /* Use the same redraw callback for the manager and its nested dialogues. */
-    private static void redraw()
-    {
-        Action
-                .of(RedrawScreenAction.class)
-                .execute();
-    }
-
     private static LabelWidget label(int row, String text)
     {
         return new LabelWidget()
@@ -289,7 +281,7 @@ public final class DocumentSetActions
                 .setTitle(title)
                 .setHeight(4)
                 .setStretchy(true)
-                .setRedraw(DocumentSetActions::redraw)
+                .setRedraw(() -> AbstractEditorAction.redrawNow(wordProcessor.eventBus()))
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
                 .on("KEY_RETURN", CONFIRM)
                 .on("KEY_ENTER", CONFIRM)
@@ -298,7 +290,7 @@ public final class DocumentSetActions
                         .setValue(message))
                 .add(field)
                 .run();
-        wordProcessor.queueRedraw();
+        AbstractEditorAction.queueAsyncRedraw(wordProcessor.eventBus());
         return confirmed ? field.value : null;
     }
 
@@ -311,7 +303,7 @@ public final class DocumentSetActions
                 .setTitle("Delete this document?")
                 .setHeight(2)
                 .setStretchy(true)
-                .setRedraw(DocumentSetActions::redraw)
+                .setRedraw(() -> AbstractEditorAction.redrawNow(wordProcessor.eventBus()))
                 .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
                 .on("y", CONFIRM)
                 .on("Y", CONFIRM)

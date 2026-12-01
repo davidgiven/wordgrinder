@@ -8,7 +8,6 @@ import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.EventBus;
-import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -28,19 +27,17 @@ import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 public final class ApplicationActions
 {
     /* Open the top-level menu from a key binding or activate a supplied menu. */
-    public static class ActivateMenuAction extends EditorAction implements VoidAction
+    public static class ActivateMenuAction extends AbstractEditorAction implements VoidAction
     {
         /* Keep the lazily constructed menus with this editor action. */
         private final MenuDefinitions menus = new MenuDefinitions();
         private final MenuTree menuTree;
-        private final EventBus eventBus;
 
         @Inject
-        public ActivateMenuAction(WordProcessor wordProcessor, MenuTree menuTree, EventBus eventBus)
+        public ActivateMenuAction(WordProcessor wordProcessor, MenuTree menuTree)
         {
             super(wordProcessor);
             this.menuTree = menuTree;
-            this.eventBus = eventBus;
         }
 
         @Override
@@ -53,7 +50,7 @@ public final class ApplicationActions
         boolean executeAccelerator(String key)
         {
             VoidAction action = menuTree.lookupAccelerator(menus.getTopLevel(wordProcessor), getDocumentSet().menu,
-                    key, () -> eventBus.fireEvent(RedrawEvent.INSTANCE), wordProcessor::nonmodalMessage);
+                    key, this::redrawNow, wordProcessor::nonmodalMessage);
             if (action == null)
                 return false;
 
@@ -68,13 +65,13 @@ public final class ApplicationActions
         public ActionResult execute(Menu menu)
         {
             return menuTree.activate(menu, getDocumentSet().menu,
-                    () -> eventBus.fireEvent(RedrawEvent.INSTANCE),
+                    this::redrawNow,
                     wordProcessor::nonmodalMessage);
         }
     }
 
     /* Represent Cmd.ToggleMark from navigate.lua. */
-    public static class ToggleMarkAction extends EditorAction implements VoidAction
+    public static class ToggleMarkAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
@@ -95,14 +92,14 @@ public final class ApplicationActions
             else
             {
                 setMark(document, true);
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
             }
             return SUCCEEDED;
         }
     }
 
     /* Represent Cmd.SetMark from navigate.lua. */
-    public static class SetMarkAction extends EditorAction implements VoidAction
+    public static class SetMarkAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
@@ -122,7 +119,7 @@ public final class ApplicationActions
     }
 
     /* Represent Cmd.UnsetMark from navigate.lua. */
-    public static class UnsetMarkAction extends EditorAction implements VoidAction
+    public static class UnsetMarkAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
@@ -141,7 +138,7 @@ public final class ApplicationActions
     }
 
     /* Represent Cmd.MoveWhileSelected from navigate.lua. */
-    public static class MoveWhileSelectedAction extends EditorAction implements VoidAction
+    public static class MoveWhileSelectedAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
@@ -161,7 +158,7 @@ public final class ApplicationActions
     }
 
     /* Represent Cmd.SelectWord from navigate.lua. */
-    public static class SelectWordAction extends EditorAction implements VoidAction
+    public static class SelectWordAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
@@ -178,13 +175,13 @@ public final class ApplicationActions
             document.cursorOffset = 0;
             setMark(document, false);
             document.cursorOffset = word(document).length();
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
     }
 
     /* Represent Cmd.SetViewMode from margin.lua. */
-    public static class SetViewModeAction extends EditorAction
+    public static class SetViewModeAction extends AbstractEditorAction
     {
         @Inject
         public SetViewModeAction(WordProcessor wordProcessor)
@@ -215,7 +212,7 @@ public final class ApplicationActions
     }
 
     /* Represent Cmd.ToggleStatusBar from navigate.lua. */
-    public static class ToggleStatusBarAction extends EditorAction implements VoidAction
+    public static class ToggleStatusBarAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
@@ -260,9 +257,7 @@ public final class ApplicationActions
                     .setTitle("About WordGrinder")
                     .setHeight(12)
                     .setHelpText("press SPACE to continue")
-                    .setRedraw(() -> Action
-                            .of(RedrawScreenAction.class)
-                            .execute())
+                    .setRedraw(() -> AbstractEditorAction.redrawNow(eventBus))
                     .on("KEY_RETURN", Widget.Action.CONFIRM)
                     .on("KEY_ENTER", Widget.Action.CONFIRM)
                     .on(" ", Widget.Action.CONFIRM)
@@ -274,7 +269,7 @@ public final class ApplicationActions
                     .add(label(8, "    down and do some real writing.                   "))
                     .add(label(10, "For more information, see http://cowlark.com/wordgrinder."))
                     .run();
-            eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
+            AbstractEditorAction.queueAsyncRedraw(eventBus);
             return SUCCEEDED;
         }
 

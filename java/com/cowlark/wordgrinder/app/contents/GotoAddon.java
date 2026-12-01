@@ -3,10 +3,9 @@
  */
 package com.cowlark.wordgrinder.app.contents;
 
-import com.cowlark.wordgrinder.app.RedrawScreenAction;
+import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Word;
-import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -24,14 +23,12 @@ import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 public final class GotoAddon
 {
     /* Open the heading browser for the active document. */
-    public static final class GotoAction implements VoidAction
+    public static final class GotoAction extends AbstractEditorAction implements VoidAction
     {
-        private final WordProcessor wordProcessor;
-
         @Inject
         public GotoAction(WordProcessor wordProcessor)
         {
-            this.wordProcessor = wordProcessor;
+            super(wordProcessor);
         }
 
         @Override
@@ -72,14 +69,12 @@ public final class GotoAddon
             }
 
             /* Give a message when the document has no headings to jump to. */
-            Runnable redraw = () -> Action
-                    .of(RedrawScreenAction.class)
-                    .execute();
+            Runnable redraw = this::redrawNow;
             if (items.isEmpty())
             {
                 ui.showModalMessage("No contents available",
                         "You must have some heading paragraphs in your document to use the table of contents.", redraw);
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
 
@@ -111,7 +106,7 @@ public final class GotoAddon
                 document.cursorWord = 0;
                 document.cursorOffset = 0;
             }
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return confirmed ? SUCCEEDED : FAILED;
         }
     }

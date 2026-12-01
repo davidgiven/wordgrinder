@@ -3,11 +3,10 @@
  */
 package com.cowlark.wordgrinder.app.statusbar_pagecount;
 
-import com.cowlark.wordgrinder.app.RedrawScreenAction;
+import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
-import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
@@ -36,14 +35,12 @@ public final class StatusbarPageCountAddon
     }
 
     /* Configuration user interface. */
-    public static final class ConfigurePageCountAction implements VoidAction
+    public static final class ConfigurePageCountAction extends AbstractEditorAction implements VoidAction
     {
-        private final WordProcessor wordProcessor;
-
         @Inject
         public ConfigurePageCountAction(WordProcessor wordProcessor)
         {
-            this.wordProcessor = wordProcessor;
+            super(wordProcessor);
         }
 
         @Override
@@ -53,7 +50,7 @@ public final class StatusbarPageCountAddon
             var ds = wordProcessor.getDocumentSet();
             var settings = ds.addOns.pagecount;
             var ui = wordProcessor.ui();
-            Runnable redraw = () -> Action.of(RedrawScreenAction.class).execute();
+            Runnable redraw = this::redrawNow;
             var enabled = new CheckboxWidget()
                     .setBounds(1, 1, -1, 1)
                     .setLabel("Show approximate page count")
@@ -99,10 +96,10 @@ public final class StatusbarPageCountAddon
                 settings.enabled = enabled.value;
                 settings.wordsperpage = wordsPerPage;
                 ds.touch();
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return SUCCEEDED;
             }
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return FAILED;
         }
     }

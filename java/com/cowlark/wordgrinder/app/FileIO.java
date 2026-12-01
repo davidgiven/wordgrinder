@@ -9,7 +9,6 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
-import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.MenuSettings;
 import com.cowlark.wordgrinder.ui.Ui;
@@ -33,7 +32,7 @@ public final class FileIO
     }
 
     /* Share the editor and its file dialogue helpers with file and template commands. */
-    abstract static class FileAction extends EditorAction implements VoidAction
+    abstract static class FileAction extends AbstractEditorAction implements VoidAction
     {
         /* Keep the display services available to file and template commands. */
         protected final Ui ui;
@@ -60,7 +59,7 @@ public final class FileIO
             catch (IOException e)
             {
                 wordProcessor.modalMessage("Load failed", e.getMessage());
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
 
@@ -94,9 +93,7 @@ public final class FileIO
                     .setTitle("Document set not saved!")
                     .setHeight(2)
                     .setStretchy(true)
-                    .setRedraw(() -> Action
-                            .of(RedrawScreenAction.class)
-                            .execute())
+                    .setRedraw(this::redrawNow)
                     .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
                     .on("y", Widget.Action.CONFIRM)
                     .on("Y", Widget.Action.CONFIRM)
@@ -109,7 +106,7 @@ public final class FileIO
                                             + "Are you sure you want to discard them, without saving first?"))
                     .run();
             if (!confirmed)
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
             return confirmed;
         }
     }
@@ -139,9 +136,7 @@ public final class FileIO
                 return FAILED;
             if (filename == null)
             {
-                filename = browser.run("Load Document Set", "Load file:", false, null, () -> Action
-                        .of(RedrawScreenAction.class)
-                        .execute());
+                filename = browser.run("Load Document Set", "Load file:", false, null, this::redrawNow);
                 if (filename == null)
                     return FAILED;
             }
@@ -192,9 +187,7 @@ public final class FileIO
             /* Add .wg to browser selections without an extension. */
             if (filename == null)
             {
-                filename = browser.runForSave("Save Document Set", "Save as:", ".wg", () -> Action
-                        .of(RedrawScreenAction.class)
-                        .execute());
+                filename = browser.runForSave("Save Document Set", "Save as:", ".wg", this::redrawNow);
                 if (filename == null)
                     return FAILED;
             }
@@ -210,7 +203,7 @@ public final class FileIO
             catch (IOException e)
             {
                 wordProcessor.modalMessage("Save failed", "The document could not be saved: " + e.getMessage());
-                wordProcessor.queueRedraw();
+                queueAsyncRedraw();
                 return FAILED;
             }
 

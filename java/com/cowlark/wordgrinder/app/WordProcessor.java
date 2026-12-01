@@ -108,6 +108,7 @@ public class WordProcessor
         StatusbarPageCountAddon.register(eventBus, this);
         RecentsAddon.register(eventBus, this, globalSettings, system);
         DebugAddon.register(eventBus, this, globalSettings.debug);
+        eventBus.addEventListener(RedrawEvent.class, event -> handleRedraw());
     }
 
     /**
@@ -154,7 +155,7 @@ public class WordProcessor
         /* Reset the old typing override and let the normal redraw path track the new cursor. */
         charStyleAddon.setCurrentStyleHint(0, 0);
         eventBus.fireEvent(new DocumentLoadedEvent());
-        queueRedraw();
+        eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
     }
 
     /**
@@ -257,7 +258,7 @@ public class WordProcessor
         LookAndFeelAddon.applyTheme(ui, globalSettings.lookandfeel);
         updateDocumentStyles();
         resize(screen.getScreenSize()[0], globalSettings);
-        queueRedraw();
+        eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
     }
 
     /* Update the active document's derived data and display after a text edit. */
@@ -265,7 +266,7 @@ public class WordProcessor
     {
         documentSet.touch();
         getCurrentDocument().renumber(documentStyles);
-        queueRedraw();
+        eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
     }
 
     /**
@@ -274,11 +275,11 @@ public class WordProcessor
     public void nonmodalMessage(String text)
     {
         messages.add(text);
-        queueRedraw();
+        eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
     }
 
-    /* Schedule a repaint on the next pass through the input loop. */
-    public void queueRedraw()
+    /* Notify movement before painting so the status bar uses the latest typing style. */
+    private void handleRedraw()
     {
         var document = getCurrentDocument();
         var position = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
@@ -288,7 +289,7 @@ public class WordProcessor
             lastCursorPosition = position;
             eventBus.fireEvent(new MovedEvent());
         }
-        eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
+        Action.of(RedrawScreenAction.class).execute();
     }
 
     /* Allow editing commands to read or override the current typing style. */
@@ -520,9 +521,7 @@ public class WordProcessor
     {
         ui.showModalMessage(title,
                 text,
-                () -> Action
-                        .of(RedrawScreenAction.class)
-                        .execute());
+                () -> eventBus.fireEvent(RedrawEvent.INSTANCE));
         eventBus.fireEvent(RedrawEvent.INSTANCE);
     }
 
@@ -533,10 +532,6 @@ public class WordProcessor
     {
         /* Update word counts and numbered paragraph styles when the document changes. */
         eventBus.addEventListener(ChangedEvent.class, e -> getCurrentDocument().renumber(documentStyles));
-        eventBus.addEventListener(RedrawEvent.class,
-                e -> Action
-                        .of(RedrawScreenAction.class)
-                        .execute());
 
         /* Prepare the initial document set once the screen is active. */
         changeDocumentSet(getDocumentSet());

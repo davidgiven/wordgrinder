@@ -17,7 +17,7 @@ import static java.lang.Math.clamp;
 public class NavigationActions
 {
     /* Represent Cmd.GotoBeginningOfWord from navigate.lua. */
-    public static class GotoBeginningOfWordAction extends EditorAction implements VoidAction
+    public static class GotoBeginningOfWordAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -31,13 +31,13 @@ public class NavigationActions
         {
             Document document = getCurrentDocument();
             document.cursorOffset = 0;
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
     }
 
     /* Represent Cmd.GotoEndOfWord from navigate.lua. */
-    public static class GotoEndOfWordAction extends EditorAction implements VoidAction
+    public static class GotoEndOfWordAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -51,13 +51,13 @@ public class NavigationActions
         {
             Document document = getCurrentDocument();
             document.cursorOffset = word(document).length();
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
     }
 
     /* Represent Cmd.GotoBeginningOfParagraph from navigate.lua. */
-    public static class GotoBeginningOfParagraphAction extends EditorAction implements VoidAction
+    public static class GotoBeginningOfParagraphAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -72,13 +72,13 @@ public class NavigationActions
             Document document = getCurrentDocument();
             document.cursorWord = 0;
             document.cursorOffset = 0;
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
     }
 
     /* Represent Cmd.GotoEndOfParagraph from navigate.lua. */
-    public static class GotoEndOfParagraphAction extends EditorAction implements VoidAction
+    public static class GotoEndOfParagraphAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -92,13 +92,13 @@ public class NavigationActions
         {
             Document document = getCurrentDocument();
             endOfParagraph(document);
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
     }
 
     /* Represent Cmd.GotoBeginningOfDocument from navigate.lua. */
-    public static class GotoBeginningOfDocumentAction extends EditorAction implements VoidAction
+    public static class GotoBeginningOfDocumentAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -114,13 +114,13 @@ public class NavigationActions
             document.cursorParagraph = 0;
             document.cursorWord = 0;
             document.cursorOffset = 0;
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
     }
 
     /* Represent Cmd.GotoEndOfDocument from navigate.lua. */
-    public static class GotoEndOfDocumentAction extends EditorAction implements VoidAction
+    public static class GotoEndOfDocumentAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -135,13 +135,13 @@ public class NavigationActions
             Document document = getCurrentDocument();
             document.cursorParagraph = document.paragraphs.size() - 1;
             endOfParagraph(document);
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
     }
 
     /* Represent Cmd.GotoPreviousParagraph from navigate.lua. */
-    public static class GotoPreviousParagraphAction extends EditorAction implements VoidAction
+    public static class GotoPreviousParagraphAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -159,7 +159,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoNextParagraph from navigate.lua. */
-    public static class GotoNextParagraphAction extends EditorAction implements VoidAction
+    public static class GotoNextParagraphAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -177,7 +177,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoPreviousParagraphW from navigate.lua. */
-    public static class GotoPreviousParagraphWAction extends EditorAction implements VoidAction
+    public static class GotoPreviousParagraphWAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -195,7 +195,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoNextParagraphW from navigate.lua. */
-    public static class GotoNextParagraphWAction extends EditorAction implements VoidAction
+    public static class GotoNextParagraphWAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -213,7 +213,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoPreviousWord from navigate.lua. */
-    public static class GotoPreviousWordAction extends EditorAction implements VoidAction
+    public static class GotoPreviousWordAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -231,7 +231,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoNextWord from navigate.lua. */
-    public static class GotoNextWordAction extends EditorAction implements VoidAction
+    public static class GotoNextWordAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -249,7 +249,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoPreviousWordW from navigate.lua. */
-    public static class GotoPreviousWordWAction extends EditorAction implements VoidAction
+    public static class GotoPreviousWordWAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -267,7 +267,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoNextWordW from navigate.lua. */
-    public static class GotoNextWordWAction extends EditorAction implements VoidAction
+    public static class GotoNextWordWAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -285,7 +285,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoPreviousChar from navigate.lua. */
-    public static class GotoPreviousCharAction extends EditorAction implements VoidAction
+    public static class GotoPreviousCharAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -303,7 +303,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoNextChar from navigate.lua. */
-    public static class GotoNextCharAction extends EditorAction implements VoidAction
+    public static class GotoNextCharAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -321,7 +321,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoPreviousCharW from navigate.lua. */
-    public static class GotoPreviousCharWAction extends EditorAction implements VoidAction
+    public static class GotoPreviousCharWAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -339,7 +339,7 @@ public class NavigationActions
     }
 
     /* Represent Cmd.GotoNextCharW from navigate.lua. */
-    public static class GotoNextCharWAction extends EditorAction implements VoidAction
+    public static class GotoNextCharWAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
@@ -357,7 +357,7 @@ public class NavigationActions
     }
 
     /* Share column mapping and movement across wrapped lines. */
-    private abstract static class ViewportAction extends EditorAction
+    private abstract static class ViewportAction extends AbstractEditorAction
     {
         ViewportAction(WordProcessor wordProcessor)
         {
@@ -411,7 +411,7 @@ public class NavigationActions
             }
             document.cursorWord = wordIndex;
             document.cursorOffset = offset;
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return FAILED; /* Lua returns false even when it successfully positions the cursor. */
         }
 

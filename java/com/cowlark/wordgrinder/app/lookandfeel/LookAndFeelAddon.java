@@ -6,10 +6,10 @@ package com.cowlark.wordgrinder.app.lookandfeel;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
+import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.EventBus;
-import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -129,7 +129,7 @@ public final class LookAndFeelAddon
     /* Repaint the editor synchronously behind the dialogue. */
     private void redraw()
     {
-        eventBus.fireEvent(RedrawEvent.INSTANCE);
+        AbstractEditorAction.redrawNow(eventBus);
     }
 
     /* Restore the backdrop after dismissing an error. */

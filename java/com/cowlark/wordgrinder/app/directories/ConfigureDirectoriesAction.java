@@ -3,9 +3,9 @@
  */
 package com.cowlark.wordgrinder.app.directories;
 
+import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.EventBus;
-import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
@@ -87,13 +87,13 @@ public final class ConfigureDirectoriesAction implements VoidAction
             catch (IOException | IllegalArgumentException e)
             {
                 showError("Settings could not be saved", e.getMessage());
-                eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
+                AbstractEditorAction.queueAsyncRedraw(eventBus);
                 return FAILED;
             }
-            eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
+            AbstractEditorAction.queueAsyncRedraw(eventBus);
             return SUCCEEDED;
         }
-        eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
+        AbstractEditorAction.queueAsyncRedraw(eventBus);
         return FAILED;
     }
 
@@ -163,7 +163,7 @@ public final class ConfigureDirectoriesAction implements VoidAction
     /* Draw the editor behind prompts and validation errors. */
     private void redraw()
     {
-        eventBus.fireEvent(RedrawEvent.INSTANCE);
+        AbstractEditorAction.redrawNow(eventBus);
     }
 
     private void showError(String title, String text)

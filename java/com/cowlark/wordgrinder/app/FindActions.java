@@ -9,7 +9,6 @@ import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Position;
-import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -29,7 +28,7 @@ import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 public final class FindActions
 {
     /* Ask for literal search and replacement text, then find the first match. */
-    public static class FindAction extends EditorAction implements VoidAction
+    public static class FindAction extends AbstractEditorAction implements VoidAction
     {
         @Inject
         public FindAction(WordProcessor wordProcessor)
@@ -48,9 +47,7 @@ public final class FindActions
                     .newForm()
                     .setTitle("Find and Replace")
                     .setHeight(5)
-                    .setRedraw(() -> Action
-                            .of(RedrawScreenAction.class)
-                            .execute())
+                    .setRedraw(this::redrawNow)
                     .setHelpText("RETURN to confirm, ESCAPE to cancel")
                     .on("KEY_RETURN", Widget.Action.CONFIRM)
                     .on("KEY_ENTER", Widget.Action.CONFIRM)
@@ -63,7 +60,7 @@ public final class FindActions
                     .add(find)
                     .add(replace)
                     .run();
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return confirmed ? execute(find.value, replace.value) : FAILED;
         }
 
@@ -82,7 +79,7 @@ public final class FindActions
     }
 
     /* Find the next occurrence and select it using offsets into the original styled words. */
-    public static class FindNextAction extends EditorAction implements VoidAction
+    public static class FindNextAction extends AbstractEditorAction implements VoidAction
     {
         /* Match Lua's control bytes between visible characters. */
         private static final String CONTROLS = "[\\x00-\\x1f\\x7f]*";
@@ -267,7 +264,7 @@ public final class FindActions
     }
 
     /* Represent Cmd.ReplaceThenFind from navigate.lua. */
-    public static class ReplaceThenFindAction extends EditorAction implements VoidAction
+    public static class ReplaceThenFindAction extends AbstractEditorAction implements VoidAction
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject

@@ -3,11 +3,11 @@
  */
 package com.cowlark.wordgrinder.app.debug;
 
+import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
-import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -109,7 +109,7 @@ public final class DebugAddon
             var memory = checkbox(3, "Show memory usage on status bar", debug.memory);
             var location = checkbox(5, "Show detailed location on status bar", debug.location);
             var currentWord = checkbox(7, "Show word representation on status bar", debug.currentword);
-            Runnable redraw = () -> eventBus.fireEvent(RedrawEvent.INSTANCE);
+            Runnable redraw = () -> AbstractEditorAction.redrawNow(eventBus);
             boolean confirmed = ui.newForm()
                     .setTitle("Configure Debugging Options")
                     .setHeight(9)
@@ -143,7 +143,7 @@ public final class DebugAddon
                     confirmed = false;
                 }
             }
-            eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
+            AbstractEditorAction.queueAsyncRedraw(eventBus);
             return confirmed ? SUCCEEDED : FAILED;
         }
 

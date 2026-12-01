@@ -1044,7 +1044,8 @@ public class WordProcessorTest
         String normal = Word.createStyleByte(0);
         document.paragraphs.set(0, fixture.paragraph("a" + italic + "bc", "tail"));
         document.cursorOffset = 1;
-        fixture.processor.queueRedraw();
+        fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
+        fixture.bus.flushAsyncEvents();
         Action
                 .of(TypingActions.SetStyleAction.class)
                 .execute("b");
@@ -1088,21 +1089,24 @@ public class WordProcessorTest
 
         /* Moving to the start of the next word uses the style on the left. */
         document.cursorWord = 1;
-        fixture.processor.queueRedraw();
+        fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
+        fixture.bus.flushAsyncEvents();
         assertThat(fixture.processor
                 .charStyle()
                 .getCurrentStyleHint()).isEqualTo(Word.BOLD);
 
         /* An ordinary redraw leaves the manual override in place. */
         assertThat(setStyle.execute("i")).isSameAs(ActionResult.SUCCEEDED);
-        fixture.processor.queueRedraw();
+        fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
+        fixture.bus.flushAsyncEvents();
         var statusBar = new BuildStatusBarEvent();
         fixture.bus.fireEvent(statusBar);
         assertThat(statusBar.fields).containsExactly(new BuildStatusBarEvent.Field(110, "IB."));
 
         /* Another cursor move replaces the override with the document style. */
         document.cursorOffset = 1;
-        fixture.processor.queueRedraw();
+        fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
+        fixture.bus.flushAsyncEvents();
         assertThat(fixture.processor
                 .charStyle()
                 .getCurrentStyleHint()).isEqualTo(0);

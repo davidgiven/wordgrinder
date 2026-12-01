@@ -24,7 +24,7 @@ import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 public final class TypingActions
 {
     /* Share document mutation helpers across editing actions. */
-    private abstract static class TypingAction extends EditorAction
+    private abstract static class TypingAction extends AbstractEditorAction
     {
         protected TypingAction(WordProcessor wordProcessor)
         {
@@ -526,7 +526,7 @@ public final class TypingActions
             wordProcessor
                     .charStyle()
                     .setCurrentStyleHint(mask, mask == 0 ? 0 : Word.STYLE_ALL);
-            wordProcessor.queueRedraw();
+            queueAsyncRedraw();
             return SUCCEEDED;
         }
     }

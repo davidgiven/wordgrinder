@@ -6,10 +6,10 @@ javalibrary(
     srcitems={
         f"com/cowlark/wordgrinder/app/{f}": f"./{f}"
         for f in [
+            "AbstractEditorAction.java",
             "ApplicationActions.java",
             "ClipboardActions.java",
             "DocumentSetActions.java",
-            "EditorAction.java",
             "FileIO.java",
             "FindActions.java",
             "ImportExportActions.java",

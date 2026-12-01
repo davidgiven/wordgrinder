@@ -1,8 +1,7 @@
 package com.cowlark.wordgrinder.app.htmlexport;
 
-import com.cowlark.wordgrinder.app.RedrawScreenAction;
+import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
-import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
@@ -14,15 +13,14 @@ import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
 import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /* Configure the tags used for inline HTML formatting. */
-public final class ConfigureHTMLExportAction implements VoidAction
+public final class ConfigureHTMLExportAction extends AbstractEditorAction implements VoidAction
 {
     /* Work with the active editor and its current document set. */
-    private final WordProcessor wordProcessor;
 
     @Inject
     public ConfigureHTMLExportAction(WordProcessor wordProcessor)
     {
-        this.wordProcessor = wordProcessor;
+        super(wordProcessor);
     }
 
     @Override
@@ -37,9 +35,7 @@ public final class ConfigureHTMLExportAction implements VoidAction
                 .setTitle("Configure HTML Export")
                 .setHeight(13)
                 .setStretchy(false)
-                .setRedraw(() -> Action
-                        .of(RedrawScreenAction.class)
-                        .execute())
+                .setRedraw(this::redrawNow)
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
                 .on("KEY_RETURN", Widget.Action.CONFIRM)
                 .on("KEY_ENTER", Widget.Action.CONFIRM);
@@ -62,7 +58,7 @@ public final class ConfigureHTMLExportAction implements VoidAction
             settings.boldOff = boldOff.value;
             ds.touch();
         }
-        wordProcessor.queueRedraw();
+        queueAsyncRedraw();
         return confirmed ? SUCCEEDED : FAILED;
     }
 

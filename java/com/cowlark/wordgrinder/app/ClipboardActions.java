@@ -24,7 +24,7 @@ import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 public final class ClipboardActions
 {
     /* Represent Cmd.Copy from navigate.lua. */
-    public static class CopyAction extends EditorAction implements VoidAction
+    public static class CopyAction extends AbstractEditorAction implements VoidAction
     {
         private final DocumentClipboard clipboard;
 
@@ -100,7 +100,7 @@ public final class ClipboardActions
     }
 
     /* Represent Cmd.Cut from navigate.lua. */
-    public static class CutAction extends EditorAction implements VoidAction
+    public static class CutAction extends AbstractEditorAction implements VoidAction
     {
         private final CopyAction copy;
 
@@ -121,7 +121,7 @@ public final class ClipboardActions
     }
 
     /* Represent Cmd.Paste from navigate.lua. */
-    public static class PasteAction extends EditorAction implements VoidAction
+    public static class PasteAction extends AbstractEditorAction implements VoidAction
     {
         private final DocumentClipboard clipboard;
 
