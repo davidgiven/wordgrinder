@@ -4,7 +4,13 @@ javalibrary(
     name="importer",
     srcitems={
         f"com/cowlark/wordgrinder/importer/{f}": f"./{f}"
-        for f in ["Importer.java", "TextImporter.java"]
+        for f in [
+            "AbstractImporter.java",
+            "HtmlEntities.java",
+            "HtmlImporter.java",
+            "Importer.java",
+            "TextImporter.java",
+        ]
     },
     deps=["java/com/cowlark/wordgrinder/document"],
 )

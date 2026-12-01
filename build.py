@@ -29,6 +29,7 @@ export(
         "javatests/com/cowlark/wordgrinder/app+settings-test",
         "javatests/com/cowlark/wordgrinder/fileio+document-set-loader-test",
         "javatests/com/cowlark/wordgrinder/exporter+html-exporter-test",
+        "javatests/com/cowlark/wordgrinder/importer+html-importer-test",
         "javatests/com/cowlark/wordgrinder/exporter+latex-exporter-test",
         "javatests/com/cowlark/wordgrinder/exporter+markdown-exporter-test",
         "javatests/com/cowlark/wordgrinder/exporter+opendocument-exporter-test",
