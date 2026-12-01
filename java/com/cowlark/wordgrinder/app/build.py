@@ -11,6 +11,7 @@ javalibrary(
             "DocumentSetActions.java",
             "EditorAction.java",
             "FileIO.java",
+            "FindActions.java",
             "ImportExportActions.java",
             "MenuDefinitions.java",
             "NavigationActions.java",

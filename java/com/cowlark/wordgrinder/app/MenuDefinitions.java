@@ -1,5 +1,8 @@
 package com.cowlark.wordgrinder.app;
 
+import com.cowlark.wordgrinder.app.FindActions.FindAction;
+import com.cowlark.wordgrinder.app.FindActions.FindNextAction;
+import com.cowlark.wordgrinder.app.FindActions.ReplaceThenFindAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.AboutWordGrinderAction;
 import com.cowlark.wordgrinder.app.DocumentSetActions.AddBlankDocumentAction;
 import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
@@ -464,19 +467,19 @@ public class MenuDefinitions
                         .builder("EF", "Find and replace...")
                         .setKey("F")
                         .setAccelerator("^F")
-                        .setAction(unimplemented("Find"))
+                        .setAction(Action.of(FindAction.class))
                         .build(),
                 Item
                         .builder("EN", "Find next")
                         .setKey("N")
                         .setAccelerator("^K")
-                        .setAction(unimplemented("FindNext"))
+                        .setAction(Action.of(FindNextAction.class))
                         .build(),
                 Item
                         .builder("ER", "Replace then find")
                         .setKey("R")
                         .setAccelerator("^R")
-                        .setAction(unimplemented("ReplaceThenFind"))
+                        .setAction(Action.of(CheckpointAction.class, ReplaceThenFindAction.class))
                         .build(),
                 Item
                         .builder("Esq", "Smartquotify selection")

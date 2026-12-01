@@ -652,21 +652,4 @@ public final class TypingActions
             return SUCCEEDED;
         }
     }
-
-    /* Represent Cmd.ReplaceThenFind from navigate.lua. */
-    public static class ReplaceThenFindAction extends TypingAction implements VoidAction
-    {
-        /* Pass the injected processor to the shared typing action. */
-        @Inject
-        public ReplaceThenFindAction(WordProcessor wordProcessor)
-        {
-            super(wordProcessor);
-        }
-
-        @Override
-        public ActionResult execute()
-        {
-            throw new UnsupportedOperationException("ReplaceThenFind is not implemented");
-        }
-    }
 }

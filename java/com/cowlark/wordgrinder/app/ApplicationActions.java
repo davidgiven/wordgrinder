@@ -183,39 +183,6 @@ public final class ApplicationActions
         }
     }
 
-    /* Represent Cmd.Find from navigate.lua. */
-    public static class FindAction extends EditorAction
-    {
-        /* Pass the injected processor to the shared editor action. */
-        @Inject
-        public FindAction(WordProcessor wordProcessor)
-        {
-            super(wordProcessor);
-        }
-
-        public ActionResult execute(String findText, String replaceText)
-        {
-            throw new UnsupportedOperationException("Find is not implemented");
-        }
-    }
-
-    /* Represent Cmd.FindNext from navigate.lua. */
-    public static class FindNextAction extends EditorAction implements VoidAction
-    {
-        /* Pass the injected processor to the shared editor action. */
-        @Inject
-        public FindNextAction(WordProcessor wordProcessor)
-        {
-            super(wordProcessor);
-        }
-
-        @Override
-        public ActionResult execute()
-        {
-            throw new UnsupportedOperationException("FindNext is not implemented");
-        }
-    }
-
     /* Represent Cmd.SetViewMode from margin.lua. */
     public static class SetViewModeAction extends EditorAction
     {

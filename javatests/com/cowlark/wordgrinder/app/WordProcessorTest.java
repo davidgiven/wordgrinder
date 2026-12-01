@@ -48,6 +48,40 @@ public class WordProcessorTest
     @Rule
     public final TemporaryFolder files = new TemporaryFolder();
 
+    /* Search literally across paragraphs, replace the selection and find the next occurrence. */
+    @Test
+    public void findsAndReplacesStyledPhrasesFromTheMenu()
+    {
+        var fixture = new Fixture();
+        var document = fixture.processor.getCurrentDocument();
+        String bold = Word.createStyleByte(Word.BOLD);
+        document.paragraphs.set(0, fixture.paragraph("A" + bold + "."));
+        document.paragraphs.add(fixture.paragraph("b’😀", "a.", "B‘😀"));
+        fixture.keys("KEY_ESCAPE", "e", "f", "A. b'😀", "KEY_DOWN", "new  words", "KEY_RETURN");
+        fixture.run();
+
+        /* Match styled punctuation literally and report the original UTF-16 offsets. */
+        assertThat(document.markParagraph).isZero();
+        assertThat(document.markOffset).isZero();
+        assertThat(document.cursorParagraph).isEqualTo(1);
+        assertThat(document.cursorOffset).isEqualTo(4);
+
+        /* Replace across the paragraph boundary and select the next match. */
+        fixture.keys("KEY_^R");
+        fixture.run();
+        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.paragraphs.getFirst().words()).extracting(Word::getWordText)
+                .containsExactly("new", "", "words", "a.", "B‘😀");
+        assertThat(document.markWord).isEqualTo(3);
+        assertThat(document.cursorWord).isEqualTo(4);
+
+        /* Search wraps past the end of the document and reselects the remaining phrase. */
+        fixture.keys("KEY_^K");
+        fixture.run();
+        assertThat(document.markWord).isEqualTo(3);
+        assertThat(document.cursorOffset).isEqualTo(4);
+    }
+
     /* Reopen a named document through the recent-files menu and persist its new position. */
     @Test
     public void reopensAndRecordsRecentDocuments() throws IOException
