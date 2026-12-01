@@ -8,6 +8,7 @@ javalibrary(
         for f in [
             "ApplicationActions.java",
             "ClipboardActions.java",
+            "DocumentSetActions.java",
             "EditorAction.java",
             "FileIO.java",
             "ImportExportActions.java",

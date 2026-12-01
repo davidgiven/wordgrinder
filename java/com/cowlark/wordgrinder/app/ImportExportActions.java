@@ -3,7 +3,7 @@
  */
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.ApplicationActions.ChangeDocumentAction;
+import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.exporter.Exporter;

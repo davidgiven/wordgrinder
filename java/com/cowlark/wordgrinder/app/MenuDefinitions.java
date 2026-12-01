@@ -1,7 +1,9 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.ApplicationActions.AboutWordGrinderAction;
-import com.cowlark.wordgrinder.app.ApplicationActions.ChangeDocumentAction;
+import com.cowlark.wordgrinder.app.DocumentSetActions.AddBlankDocumentAction;
+import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
+import com.cowlark.wordgrinder.app.DocumentSetActions.ManageDocumentsAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.MoveWhileSelectedAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SelectWordAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
@@ -263,13 +265,13 @@ public class MenuDefinitions
                 Item.SEPARATOR,
                 Item.builder("FB", "Add new blank document")
                         .setKey("B")
-                        .setAction(unimplemented("AddBlankDocument"))
+                        .setAction(Action.of(AddBlankDocumentAction.class))
                         .build(),
                 Item.builder("FI", "Import new document >").setKey("I").setSubmenu(importMenu()).build(),
                 Item.builder("FE", "Export current document >").setKey("E").setSubmenu(exportMenu()).build(),
                 Item.builder("Fdocman", "Manage documents...")
                         .setKey("D")
-                        .setAction(unimplemented("ManageDocumentsUI"))
+                        .setAction(Action.of(ManageDocumentsAction.class))
                         .build(),
                 Item.SEPARATOR,
                 Item.builder("Fsettings", "Document settings >").setKey("T").setSubmenu(documentSettingsMenu()).build(),

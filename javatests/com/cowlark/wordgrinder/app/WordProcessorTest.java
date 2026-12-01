@@ -805,7 +805,7 @@ public class WordProcessorTest
         set.documents.add(next);
         set.documentIndex.put(next.name, next);
 
-        var action = Action.of(ApplicationActions.ChangeDocumentAction.class);
+        var action = Action.of(DocumentSetActions.ChangeDocumentAction.class);
         assertThat(action.execute("notes")).isSameAs(ActionResult.SUCCEEDED);
         assertThat(set.current).isSameAs(next);
         assertThat(next.wordCount).isEqualTo(2);
@@ -1266,6 +1266,27 @@ public class WordProcessorTest
     /* Retain cell coordinates so tests can distinguish the message and status rows. */
     private record ScreenWrite(int x, int y, String text)
     {
+    }
+
+    /* Exercise both File menu entries and keep document order, names and selection in sync. */
+    @Test
+    public void managesDocumentsFromTheFileMenu()
+    {
+        var fixture = new Fixture();
+        var set = fixture.processor.getDocumentSet();
+
+        /* Add from the File menu and manager, then move, rename and delete in the manager. */
+        fixture.keys("KEY_ESCAPE", "f", "b", "First", "KEY_RETURN",
+                "KEY_ESCAPE", "f", "d", "n", "Second", "KEY_RETURN",
+                "u", "r", "KEY_^U", "Renamed", "KEY_RETURN",
+                "KEY_DOWN", "x", "y", "KEY_RETURN");
+        fixture.run();
+
+        assertThat(set.documents).extracting(document -> document.name).containsExactly("main", "Renamed");
+        assertThat(set.current).isSameAs(set.documents.getLast());
+        assertThat(set.documentIndex).hasSize(2).containsEntry("Renamed", set.current);
+        assertThat(set.changed).isTrue();
+        assertThat(fixture.processor.dialogues).isEmpty();
     }
 
     /* Browse numbered headings from the Edit menu, starting at the preceding heading. */
