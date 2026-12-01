@@ -18,7 +18,7 @@ public final class DocumentSetSaver
         {
             AtomicFileWriter.write(Path.of(filename), writer -> {
                 writer.write(TMagic.TMAGIC + "\n");
-                StreamtEncoder.write(set, writer);
+                StreamtEncoder.write(set, writer, true);
             });
         }
         catch (IllegalArgumentException e)

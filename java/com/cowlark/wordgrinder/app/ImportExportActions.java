@@ -8,7 +8,6 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.exporter.Exporter;
 import com.cowlark.wordgrinder.exporter.HtmlExporter;
-import com.cowlark.wordgrinder.exporter.HtmlExporter.Tag;
 import com.cowlark.wordgrinder.exporter.LatexExporter;
 import com.cowlark.wordgrinder.exporter.MarkdownExporter;
 import com.cowlark.wordgrinder.exporter.OpenDocumentExporter;
@@ -24,18 +23,12 @@ import com.cowlark.wordgrinder.importer.OpenDocumentImporter;
 import com.cowlark.wordgrinder.importer.TextImporter;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FileBrowser;
-import com.cowlark.wordgrinder.ui.LabelWidget;
-import com.cowlark.wordgrinder.ui.TextFieldWidget;
-import com.cowlark.wordgrinder.ui.VoidAction;
-import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
@@ -215,7 +208,7 @@ public final class ImportExportActions
         {
             if (format == Format.HTML)
             {
-                return new HtmlExporter(styles, htmlSettings(getDocumentSet().addOns));
+                return new HtmlExporter(styles, getDocumentSet().addOns.htmlexport);
             }
             if (format == Format.TEXT)
                 return new TextExporter();
@@ -232,74 +225,5 @@ public final class ImportExportActions
             int dot = leaf.lastIndexOf('.');
             return (dot > 0 ? leaf.substring(0, dot) : leaf) + extension;
         }
-    }
-
-    /* Configure the tags used for inline HTML formatting. */
-    public static class ConfigureHTMLExportAction extends EditorAction implements VoidAction
-    {
-        @Inject
-        public ConfigureHTMLExportAction(WordProcessor wordProcessor)
-        {
-            super(wordProcessor);
-        }
-
-        @Override
-        public ActionResult execute()
-        {
-            /* Copy the saved values into the dialogue so cancellation leaves them intact. */
-            var set = getDocumentSet();
-            var saved = htmlSettings(set.addOns);
-            var form = wordProcessor.ui().newForm()
-                    .setTitle("Configure HTML Export")
-                    .setHeight(13)
-                    .setStretchy(false)
-                    .setRedraw(() -> Action.of(RedrawScreenAction.class).execute())
-                    .setHelpText("RETURN to confirm, ESCAPE to cancel")
-                    .on("KEY_RETURN", Widget.Action.CONFIRM)
-                    .on("KEY_ENTER", Widget.Action.CONFIRM);
-            var fields = new LinkedHashMap<Tag, TextFieldWidget>();
-            int row = 1;
-            for (Tag tag : Tag.values())
-            {
-                String label = switch (tag)
-                {
-                    case UNDERLINE_ON -> "Underline on:";
-                    case UNDERLINE_OFF -> "Underline off:";
-                    case ITALIC_ON -> "Italics on:";
-                    case ITALIC_OFF -> "Italics off:";
-                    case BOLD_ON -> "Bold on:";
-                    case BOLD_OFF -> "Bold off:";
-                };
-                var field = new TextFieldWidget()
-                        .setBounds(16, row, -1, row)
-                        .setValue(tag.value(saved));
-                form.add(new LabelWidget()
-                        .setBounds(1, row, 14, row)
-                        .setAlign(LabelWidget.Alignment.LEFT)
-                        .setValue(label))
-                        .add(field);
-                fields.put(tag, field);
-                row += 2;
-            }
-
-            /* Preserve any unrecognised keys alongside the six confirmed tag values. */
-            boolean confirmed = form.run();
-            if (confirmed)
-            {
-                var settings = new LinkedHashMap<Object, Object>(saved);
-                fields.forEach((tag, field) -> settings.put(tag.key(), field.value));
-                set.addOns.put("htmlexport", settings);
-                set.touch();
-            }
-            wordProcessor.queueRedraw();
-            return confirmed ? SUCCEEDED : FAILED;
-        }
-    }
-
-    /* Use the per-set map exported by Lua and read by HtmlExporter. */
-    private static Map<?, ?> htmlSettings(Map<String, Object> addOns)
-    {
-        Object settings = addOns.get("htmlexport");
-        return settings instanceof Map<?, ?> tags ? tags : Map.of();
     }
 }

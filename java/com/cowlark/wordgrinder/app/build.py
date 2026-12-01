@@ -16,6 +16,7 @@ javalibrary(
             "RedrawScreenAction.java",
             "TypingActions.java",
             "WordProcessor.java",
+            "htmlexport/ConfigureHTMLExportAction.java",
             "lookandfeel/LookAndFeelAddon.java",
             "statusbar_charstyle/StatusbarCharStyleAddon.java",
             "undo/UndoAddon.java",

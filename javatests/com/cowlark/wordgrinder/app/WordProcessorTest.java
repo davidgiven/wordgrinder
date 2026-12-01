@@ -119,7 +119,8 @@ public class WordProcessorTest
         var set = fixture.processor.getDocumentSet();
         set.current.name = "notes.wg";
         set.current.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é<&"));
-        set.addOns.put("htmlexport", Map.of("bold_on", "<strong>", "bold_off", "</strong>"));
+        set.addOns.htmlexport.boldOn = "<strong>";
+        set.addOns.htmlexport.boldOff = "</strong>";
         var chosen = files.getRoot().toPath().resolve("output");
         fixture.keys("KEY_ESCAPE", "f", "e", "h", chosen.toString(), "KEY_RETURN");
         fixture.run();
@@ -137,13 +138,13 @@ public class WordProcessorTest
         var fixture = new Fixture();
         var set = fixture.processor.getDocumentSet();
         set.current.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.UNDERLINE) + "hello"));
-        var original = Map.of("bold_on", "<strong>", "future", "preserve");
-        set.addOns.put("htmlexport", original);
+        var settings = set.addOns.htmlexport;
+        settings.boldOn = "<strong>";
 
         /* Cancel an edit, then reopen the dialogue and confirm new underline tags. */
         fixture.keys("KEY_ESCAPE", "f", "t", "h", "KEY_^U", "<discard>", "KEY_ESCAPE");
         fixture.run();
-        assertThat(set.addOns.get("htmlexport")).isSameAs(original);
+        assertThat(settings.underlineOn).isEqualTo("<u>");
         assertThat(set.changed).isFalse();
 
         /* Export using the newly saved settings. */
@@ -153,10 +154,9 @@ public class WordProcessorTest
                 "KEY_ESCAPE", "f", "e", "h", output.toString(), "KEY_RETURN");
         fixture.run();
         assertThat(fixture.processor.dialogues).isEmpty();
-        assertThat(set.addOns.get("htmlexport")).isEqualTo(Map.of(
-                "underline_on", "<ins>", "underline_off", "</ins>",
-                "italic_on", "<i>", "italic_off", "</i>",
-                "bold_on", "<strong>", "bold_off", "</b>", "future", "preserve"));
+        assertThat(settings.underlineOn).isEqualTo("<ins>");
+        assertThat(settings.underlineOff).isEqualTo("</ins>");
+        assertThat(settings.boldOn).isEqualTo("<strong>");
         assertThat(set.changed).isTrue();
         assertThat(Files.readString(output)).contains("<p><ins>hello</ins></p>");
     }

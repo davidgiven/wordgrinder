@@ -158,6 +158,9 @@ public final class DocumentSetLoaderTest
         set.current = selected;
         set.menu.accelerators.put("^O", "FO");
         set.remaining.put(".future.flag", "true");
+        set.remaining.put(".addons.htmlexport.future", "true");
+        set.addOns.autosave.period = 5;
+        set.addOns.htmlexport.boldOn = "<strong>";
 
         /* The style byte and the supplementary character both count towards the saved offset. */
         String styled = Word.createStyleByte(Word.BOLD) + "😀a";
@@ -177,6 +180,7 @@ public final class DocumentSetLoaderTest
                 .startsWith("WordGrinder dumpfile v3: this is a text file; diff me!\n")
                 .contains(".current: 2\n", ".documents.2.co: 6\n", ".documents.2.mo: 2\n",
                         ".documents.1.viewmode: 1\n", ".documents.2.viewmode: 4\n",
+                        ".addons.autosave.period: 5\n", ".addons.htmlexport.bold_on: \"<strong>\"\n",
                         "#2\nCustom " + styled + "  tail\n.\n")
                 .doesNotContain(".current.", ".documents.1.mo:");
         var loaded = DocumentSetLoader.load(file.toString());
@@ -189,6 +193,9 @@ public final class DocumentSetLoaderTest
         assertThat(loaded.current.markOffset).isEqualTo(1);
         assertThat(loaded.menu.accelerators).containsEntry("^O", "FO");
         assertThat(loaded.remaining).containsEntry(".future.flag", "true");
+        assertThat(loaded.remaining).containsEntry(".addons.htmlexport.future", "true");
+        assertThat(loaded.addOns.autosave.period).isEqualTo(5);
+        assertThat(loaded.addOns.htmlexport.boldOn).isEqualTo("<strong>");
         assertThat(selected.cursorOffset).isEqualTo(3);
     }
 

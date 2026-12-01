@@ -6,7 +6,11 @@ package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -100,7 +104,14 @@ abstract class LegacyStreamDecoder
         set.findText = searchText(root.get("findtext"));
         set.replaceText = searchText(root.get("replacetext"));
         if (root.get("addons") != null)
-            copyAddOns(table(root.get("addons"), TableKind.TABLE), set.addOns, 0);
+        {
+            /* Apply the same typed fields and preserve the same unknown paths as streamt. */
+            var addOns = new LinkedHashMap<String, Object>();
+            copyAddOns(table(root.get("addons"), TableKind.TABLE), addOns, 0);
+            var metadata = new StringWriter();
+            new Dumper().dump(Map.of("addons", addOns), new PrintWriter(metadata));
+            new Undumper().undump(set, new BufferedReader(new StringReader(metadata.toString())));
+        }
         if (root.get("menu") != null)
         {
             Table menu = table(root.get("menu"), TableKind.MENU);

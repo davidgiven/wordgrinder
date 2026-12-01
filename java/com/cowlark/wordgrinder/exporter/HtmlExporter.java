@@ -4,6 +4,7 @@
 package com.cowlark.wordgrinder.exporter;
 
 import com.cowlark.wordgrinder.BuildInfo;
+import com.cowlark.wordgrinder.app.htmlexport.HtmlExportDocumentSetSettings;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.document.Paragraph;
@@ -11,54 +12,23 @@ import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import java.io.Writer;
-import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /** Writes HTML using the paragraph and inline markup from export/html.lua. */
 public final class HtmlExporter extends AbstractCallbackExporter
 {
-    /* Share the Lua setting keys and defaults with the configuration dialogue. */
-    public enum Tag
-    {
-        UNDERLINE_ON("underline_on", "<u>"),
-        UNDERLINE_OFF("underline_off", "</u>"),
-        ITALIC_ON("italic_on", "<i>"),
-        ITALIC_OFF("italic_off", "</i>"),
-        BOLD_ON("bold_on", "<b>"),
-        BOLD_OFF("bold_off", "</b>");
-
-        private final String key;
-        private final String fallback;
-
-        Tag(String key, String fallback)
-        {
-            this.key = key;
-            this.fallback = fallback;
-        }
-
-        public String key()
-        {
-            return key;
-        }
-
-        public String value(Map<?, ?> settings)
-        {
-            Object configured = settings.get(key);
-            return configured instanceof String text ? text : fallback;
-        }
-    }
-
-    private final Map<?, ?> settings;
+    /* Read inline tags from the active document set. */
+    private final HtmlExportDocumentSetSettings settings;
 
     /** Uses the editor's style definitions and Lua's default inline tags. */
     @Inject
     public HtmlExporter(DocumentStylesSupplier documentStylesSupplier)
     {
-        this(documentStylesSupplier, Map.of());
+        this(documentStylesSupplier, new HtmlExportDocumentSetSettings());
     }
 
     /** Accepts the Lua htmlexport settings, with defaults for omitted tags. */
-    public HtmlExporter(DocumentStylesSupplier documentStylesSupplier, Map<?, ?> settings)
+    public HtmlExporter(DocumentStylesSupplier documentStylesSupplier, HtmlExportDocumentSetSettings settings)
     {
         super(documentStylesSupplier);
         this.settings = settings;
@@ -195,14 +165,14 @@ public final class HtmlExporter extends AbstractCallbackExporter
         /* Read the same six tag overrides as the Lua HTML exporter. */
         private void writeStyle(int style, boolean opening) throws IOException
         {
-            Tag tag = switch (style)
+            String tag = switch (style)
             {
-                case Word.ITALIC -> opening ? Tag.ITALIC_ON : Tag.ITALIC_OFF;
-                case Word.BOLD -> opening ? Tag.BOLD_ON : Tag.BOLD_OFF;
-                case Word.UNDERLINE -> opening ? Tag.UNDERLINE_ON : Tag.UNDERLINE_OFF;
+                case Word.ITALIC -> opening ? settings.italicOn : settings.italicOff;
+                case Word.BOLD -> opening ? settings.boldOn : settings.boldOff;
+                case Word.UNDERLINE -> opening ? settings.underlineOn : settings.underlineOff;
                 default -> throw new IllegalArgumentException("Unsupported HTML export style: " + style);
             };
-            writer.write(tag.value(settings));
+            writer.write(tag);
         }
     }
 }

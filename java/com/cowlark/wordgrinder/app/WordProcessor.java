@@ -227,7 +227,7 @@ public class WordProcessor
     }
 
     /* Schedule a repaint on the next pass through the input loop. */
-    void queueRedraw()
+    public void queueRedraw()
     {
         var document = getCurrentDocument();
         var position = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
@@ -255,7 +255,7 @@ public class WordProcessor
     }
 
     /* Share the editor's display and pending messages with the redraw action. */
-    Ui ui()
+    public Ui ui()
     {
         return ui;
     }

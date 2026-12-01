@@ -53,7 +53,7 @@ public final class DocumentClipboard
         set.current.paragraphs.addAll(document.paragraphs);
         set.current.wordCount = document.wordCount;
         var output = new StringWriter();
-        StreamtEncoder.write(set, output);
+        StreamtEncoder.write(set, output, false);
         return output.toString().getBytes(StandardCharsets.UTF_8);
     }
 

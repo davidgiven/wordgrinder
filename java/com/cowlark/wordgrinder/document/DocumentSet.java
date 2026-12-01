@@ -22,7 +22,7 @@ public class DocumentSet
     /* Store per-set preferences, add-on state and the most recent search and replacement text. */
     @Dumpable public MenuSettings menu = new MenuSettings();
     @Dumpable("statusbar") public boolean statusBar = true;
-    @Dumpable("addons") public Map<String, Object> addOns = new LinkedHashMap<>();
+    @Dumpable("addons") public final DocumentSetAddOns addOns = new DocumentSetAddOns();
     @Dumpable("findtext") public String findText;
     @Dumpable("replacetext") public String replaceText;
 

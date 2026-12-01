@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.exporter;
 
 import com.cowlark.wordgrinder.BuildInfo;
+import com.cowlark.wordgrinder.app.htmlexport.HtmlExportDocumentSetSettings;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
@@ -64,7 +65,10 @@ public final class HtmlExporterTest
                 "LB", DocumentStyle.builder("Bullet", "LB").setList(true).build(),
                 "L", DocumentStyle.builder("List", "L").setList(true).build(),
                 "LN", DocumentStyle.builder("Numbered", "LN").setList(true).setNumbered(true).build());
-        var exporter = new HtmlExporter(() -> styles, Map.of("bold_on", "<strong>", "bold_off", "</strong>"));
+        var settings = new HtmlExportDocumentSetSettings();
+        settings.boldOn = "<strong>";
+        settings.boldOff = "</strong>";
+        var exporter = new HtmlExporter(() -> styles, settings);
         var output = new StringWriter();
         exporter.exportDocument(document, output);
         assertThat(output.toString()).isEqualTo("""

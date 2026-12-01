@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 /** Writes the headerless metadata and paragraph sections of the streamt format. */
 final class StreamtEncoder
 {
-    static void write(DocumentSet set, Writer writer) throws IOException
+    static void write(DocumentSet set, Writer writer, boolean includeAddOns) throws IOException
     {
         /* Save the selection as a one-based index rather than duplicating its metadata. */
         int current = 0;
@@ -33,7 +33,7 @@ final class StreamtEncoder
 
         /* Save metadata in alphabetical order, so we get repeatable files. */
         var metadata = new PrintWriter(writer);
-        new MetadataDumper().dump(set, metadata);
+        new MetadataDumper(includeAddOns).dump(set, metadata);
         if (metadata.checkError())
             throw new IOException("Could not write document-set metadata.");
         writer.write(".current: " + current + "\n");
@@ -76,10 +76,19 @@ final class StreamtEncoder
     /* Keep the live document unchanged while translating its saved metadata. */
     private static final class MetadataDumper extends Dumper
     {
+        private final boolean includeAddOns;
+
+        private MetadataDumper(boolean includeAddOns)
+        {
+            this.includeAddOns = includeAddOns;
+        }
+
         @Override
         protected @Nullable Object fieldValue(Object owner, Field field) throws IllegalAccessException
         {
-            if (owner instanceof DocumentSet && field.getName().equals("current"))
+            /* Clipboard fragments carry only document content and their set wrapper. */
+            if (owner instanceof DocumentSet
+                    && (field.getName().equals("current") || (!includeAddOns && field.getName().equals("addOns"))))
                 return null;
             if (owner instanceof Document document)
             {
