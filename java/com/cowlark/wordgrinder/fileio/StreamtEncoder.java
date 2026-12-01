@@ -20,6 +20,11 @@ final class StreamtEncoder
 {
     static void write(DocumentSet ds, Writer writer, boolean includeAddOns) throws IOException
     {
+        write(ds, writer, includeAddOns, true);
+    }
+
+    static void write(DocumentSet ds, Writer writer, boolean includeAddOns, boolean includeName) throws IOException
+    {
         /* Save the selection as a one-based index rather than duplicating its metadata. */
         int current = 0;
         for (int index = 0; index < ds.documents.size(); index++)
@@ -35,7 +40,7 @@ final class StreamtEncoder
 
         /* Save metadata in alphabetical order, so we get repeatable files. */
         var metadata = new PrintWriter(writer);
-        new MetadataDumper(includeAddOns).dump(ds, metadata);
+        new MetadataDumper(includeAddOns, includeName).dump(ds, metadata);
         if (metadata.checkError())
             throw new IOException("Could not write document-set metadata.");
         writer.write(".current: " + current + "\n");
@@ -80,22 +85,25 @@ final class StreamtEncoder
     {
         private final boolean includeAddOns;
 
-        private MetadataDumper(boolean includeAddOns)
+        private final boolean includeName;
+
+        private MetadataDumper(boolean includeAddOns, boolean includeName)
         {
             this.includeAddOns = includeAddOns;
+            this.includeName = includeName;
         }
 
         @Override
         protected @Nullable Object fieldValue(Object owner, Field field) throws IllegalAccessException
         {
             /* Clipboard fragments carry only document content and their set wrapper. */
-            if (owner instanceof DocumentSet
-                    && (field
-                    .getName()
-                    .equals("current") || (!includeAddOns && field
-                    .getName()
-                    .equals("addOns"))))
-                return null;
+            if (owner instanceof DocumentSet)
+            {
+                String name = field.getName();
+                if (name.equals("current") || (!includeAddOns && name.equals("addOns"))
+                        || (!includeName && name.equals("name")))
+                    return null;
+            }
             if (owner instanceof Document document)
             {
                 return switch (field.getName())

@@ -33,6 +33,9 @@ import com.cowlark.wordgrinder.app.NavigationActions.GotoPreviousLineAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoPreviousPageAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoPreviousParagraphWAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoPreviousWordWAction;
+import com.cowlark.wordgrinder.app.TemplateActions.CreateDocumentSetFromTemplateAction;
+import com.cowlark.wordgrinder.app.TemplateActions.LoadDefaultTemplateAction;
+import com.cowlark.wordgrinder.app.TemplateActions.SaveCurrentDocumentAsTemplateAction;
 import com.cowlark.wordgrinder.app.TypingActions.ChangeParagraphStyleAction;
 import com.cowlark.wordgrinder.app.TypingActions.DeleteAction;
 import com.cowlark.wordgrinder.app.TypingActions.DeleteSelectionOrNextCharAction;
@@ -291,7 +294,7 @@ public class MenuDefinitions
                 Item
                         .builder("FN", "New document set")
                         .setKey("N")
-                        .setAction(unimplemented("LoadDefaultTemplate"))
+                        .setAction(Action.of(LoadDefaultTemplateAction.class))
                         .build(),
                 Item
                         .builder("FO", "Load document set...")
@@ -319,12 +322,12 @@ public class MenuDefinitions
                 Item
                         .builder("FCtemplate", "Create from template...")
                         .setKey("C")
-                        .setAction(unimplemented("CreateDocumentSetFromTemplate"))
+                        .setAction(Action.of(CreateDocumentSetFromTemplateAction.class))
                         .build(),
                 Item
                         .builder("FMtemplate", "Save as template...")
                         .setKey("M")
-                        .setAction(unimplemented("SaveCurrentDocumentAsTemplate"))
+                        .setAction(Action.of(SaveCurrentDocumentAsTemplateAction.class))
                         .build(),
                 Item.SEPARATOR,
                 Item

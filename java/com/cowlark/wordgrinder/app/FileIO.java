@@ -8,9 +8,11 @@ import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
+import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.MenuSettings;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.ui.WrappedLabelWidget;
@@ -30,47 +32,26 @@ public final class FileIO
     {
     }
 
-    /* Load a document set from a supplied filename or from the file browser. */
-    public static class LoadDocumentSetAction implements VoidAction
+    /* Share the editor and its file dialogue helpers with file and template commands. */
+    abstract static class FileAction extends EditorAction implements VoidAction
     {
-        private final WordProcessor wordProcessor;
-        private final FileBrowser browser;
+        /* Keep the display services available to file and template commands. */
+        protected final Ui ui;
+        protected final Screen screen;
 
-        @Inject
-        public LoadDocumentSetAction(WordProcessor wordProcessor, FileBrowser browser)
+        protected FileAction(WordProcessor wordProcessor, Ui ui, Screen screen)
         {
-            this.wordProcessor = wordProcessor;
-            this.browser = browser;
+            super(wordProcessor);
+            this.ui = ui;
+            this.screen = screen;
         }
 
-        @Override
-        public ActionResult execute()
+        /* Load and upgrade a document set before installing it in the editor. */
+        protected final ActionResult loadDocumentSet(String filename, boolean fromTemplate)
         {
-            return execute(null);
-        }
-
-        public ActionResult execute(@Nullable String filename)
-        {
-            /* Ask before discarding unsaved edits, even when a filename was supplied. */
-            if (wordProcessor.getDocumentSet().changed && !confirmDiscard())
-            {
-                wordProcessor.queueRedraw();
-                return FAILED;
-            }
-            if (filename == null)
-            {
-                filename = browser.run("Load Document Set", "Load file:", false, null, FileIO::redraw);
-                if (filename == null)
-                    return FAILED;
-            }
-
             /* Report progress before blocking on I/O. */
-            wordProcessor
-                    .ui()
-                    .drawStatusLine("Loading " + filename + "...");
-            wordProcessor
-                    .screen()
-                    .sync();
+            ui.drawStatusLine("Loading " + filename + "...");
+            screen.sync();
             DocumentSet loaded;
             try
             {
@@ -92,6 +73,8 @@ public final class FileIO
                 loaded.fileFormat = BuildInfo.FILE_FORMAT;
                 loaded.menu = new MenuSettings();
             }
+            if (fromTemplate)
+                loaded.name = null;
             wordProcessor.changeDocumentSet(loaded);
             if (upgraded)
                 wordProcessor.modalMessage("Document upgraded",
@@ -101,15 +84,19 @@ public final class FileIO
         }
 
         /* A negative answer or cancellation leaves the active document set in place. */
-        private boolean confirmDiscard()
+        protected final boolean confirmDiscard()
         {
-            return wordProcessor
-                    .ui()
+            if (!getDocumentSet().changed)
+                return true;
+
+            boolean confirmed = ui
                     .newForm()
                     .setTitle("Document set not saved!")
                     .setHeight(2)
                     .setStretchy(true)
-                    .setRedraw(FileIO::redraw)
+                    .setRedraw(() -> Action
+                            .of(RedrawScreenAction.class)
+                            .execute())
                     .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
                     .on("y", Widget.Action.CONFIRM)
                     .on("Y", Widget.Action.CONFIRM)
@@ -121,39 +108,76 @@ public final class FileIO
                                     "Some of the documents in this document set contain unsaved edits. "
                                             + "Are you sure you want to discard them, without saving first?"))
                     .run();
+            if (!confirmed)
+                wordProcessor.queueRedraw();
+            return confirmed;
+        }
+    }
+
+    /* Load a document set from a supplied filename or from the file browser. */
+    public static class LoadDocumentSetAction extends FileAction
+    {
+        private final FileBrowser browser;
+
+        @Inject
+        public LoadDocumentSetAction(WordProcessor wordProcessor, Ui ui, Screen screen, FileBrowser browser)
+        {
+            super(wordProcessor, ui, screen);
+            this.browser = browser;
+        }
+
+        @Override
+        public ActionResult execute()
+        {
+            return execute(null);
+        }
+
+        public ActionResult execute(@Nullable String filename)
+        {
+            /* Ask before discarding unsaved edits, even when a filename was supplied. */
+            if (!confirmDiscard())
+                return FAILED;
+            if (filename == null)
+            {
+                filename = browser.run("Load Document Set", "Load file:", false, null, () -> Action
+                        .of(RedrawScreenAction.class)
+                        .execute());
+                if (filename == null)
+                    return FAILED;
+            }
+
+            return loadDocumentSet(filename, false);
         }
     }
 
     /* Save under the current name, asking for one if the set is unnamed. */
-    public static class SaveCurrentDocumentAction implements VoidAction
+    public static class SaveCurrentDocumentAction extends FileAction
     {
-        private final WordProcessor wordProcessor;
         private final SaveCurrentDocumentAsAction saveAs;
 
         @Inject
-        public SaveCurrentDocumentAction(WordProcessor wordProcessor, SaveCurrentDocumentAsAction saveAs)
+        public SaveCurrentDocumentAction(WordProcessor wordProcessor, Ui ui, Screen screen, SaveCurrentDocumentAsAction saveAs)
         {
-            this.wordProcessor = wordProcessor;
+            super(wordProcessor, ui, screen);
             this.saveAs = saveAs;
         }
 
         @Override
         public ActionResult execute()
         {
-            return saveAs.execute(wordProcessor.getDocumentSet().name);
+            return saveAs.execute(getDocumentSet().name);
         }
     }
 
     /* Save a set under a supplied filename or a destination chosen in the browser. */
-    public static class SaveCurrentDocumentAsAction implements VoidAction
+    public static class SaveCurrentDocumentAsAction extends FileAction
     {
-        private final WordProcessor wordProcessor;
         private final FileBrowser browser;
 
         @Inject
-        public SaveCurrentDocumentAsAction(WordProcessor wordProcessor, FileBrowser browser)
+        public SaveCurrentDocumentAsAction(WordProcessor wordProcessor, Ui ui, Screen screen, FileBrowser browser)
         {
-            this.wordProcessor = wordProcessor;
+            super(wordProcessor, ui, screen);
             this.browser = browser;
         }
 
@@ -168,19 +192,17 @@ public final class FileIO
             /* Add .wg to browser selections without an extension. */
             if (filename == null)
             {
-                filename = browser.runForSave("Save Document Set", "Save as:", ".wg", FileIO::redraw);
+                filename = browser.runForSave("Save Document Set", "Save as:", ".wg", () -> Action
+                        .of(RedrawScreenAction.class)
+                        .execute());
                 if (filename == null)
                     return FAILED;
             }
 
             /* Report progress before blocking on I/O. */
-            wordProcessor
-                    .ui()
-                    .drawStatusLine("Saving...");
-            wordProcessor
-                    .screen()
-                    .sync();
-            DocumentSet ds = wordProcessor.getDocumentSet();
+            ui.drawStatusLine("Saving...");
+            screen.sync();
+            DocumentSet ds = getDocumentSet();
             try
             {
                 DocumentSetSaver.save(filename, ds);
@@ -199,13 +221,5 @@ public final class FileIO
             wordProcessor.nonmodalMessage("Save succeeded.");
             return SUCCEEDED;
         }
-    }
-
-    /* Restore the editor backdrop behind a file dialogue. */
-    private static void redraw()
-    {
-        Action
-                .of(RedrawScreenAction.class)
-                .execute();
     }
 }

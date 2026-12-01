@@ -20,6 +20,7 @@ import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.*;
+import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
@@ -302,6 +303,80 @@ public class WordProcessorTest
         assertThat(ds.changed).isTrue();
         assertThat(ds.justChanged).isTrue();
         assertThat(fixture.processor.dialogues.getLast()).contains("The document could not be saved");
+    }
+
+    /* Save a template copy through the File menu without cleaning or renaming the active set. */
+    @Test
+    public void savesATemplateCopyFromTheMenu() throws IOException
+    {
+        var fixture = new Fixture();
+        var directory = files.getRoot().toPath().resolve("templates");
+        fixture.settings.directories.templates = directory.toString();
+        var ds = fixture.processor.getDocumentSet();
+        ds.name = "original.wg";
+        ds.touch();
+        ds.current.paragraphs.set(0, fixture.paragraph("template", "text"));
+
+        fixture.keys("KEY_ESCAPE", "f", "m", "example", "KEY_RETURN");
+        fixture.run();
+
+        assertThat(ds.name).isEqualTo("original.wg");
+        assertThat(ds.changed).isTrue();
+        assertThat(ds.justChanged).isTrue();
+        assertThat(Files.readString(directory.resolve("example.wg")))
+                .contains("P template text")
+                .doesNotContain("\n.name:");
+    }
+
+    /* Decline one replacement, then create an unnamed copy from a chosen template. */
+    @Test
+    public void createsFromASelectedTemplate()
+            throws IOException
+    {
+        var fixture = new Fixture();
+        var directory = files.getRoot().toPath();
+        fixture.settings.directories.templates = directory.toString();
+        var template = new DocumentSet();
+        template.current.paragraphs.set(0, fixture.paragraph("from", "template"));
+        DocumentSetSaver.saveTemplate(directory.resolve("example.wg").toString(), template);
+        var original = fixture.processor.getDocumentSet();
+        original.touch();
+
+        fixture.keys("KEY_ESCAPE", "f", "c", "n",
+                "KEY_ESCAPE", "f", "c", "y", "example.wg", "KEY_RETURN");
+        fixture.run();
+
+        var ds = fixture.processor.getDocumentSet();
+        assertThat(ds.name).isNull();
+        assertThat(ds.changed).isFalse();
+        assertThat(ds.current.paragraphs.getFirst().words()).containsExactly("from", "template");
+        assertThat(original.changed).isTrue();
+    }
+
+    /* Use default.wg when present and a fresh blank set once it is removed. */
+    @Test
+    public void createsFromTheDefaultTemplateOrStartsBlank() throws IOException
+    {
+        var fixture = new Fixture();
+        var directory = files.getRoot().toPath();
+        fixture.settings.directories.templates = directory.toString();
+        var template = new DocumentSet();
+        template.current.paragraphs.set(0, fixture.paragraph("default", "text"));
+        var filename = directory.resolve("default.wg");
+        DocumentSetSaver.saveTemplate(filename.toString(), template);
+
+        fixture.keys("KEY_ESCAPE", "f", "n");
+        fixture.run();
+        var ds = fixture.processor.getDocumentSet();
+        assertThat(ds.name).isNull();
+        assertThat(ds.current.paragraphs.getFirst().words()).containsExactly("default", "text");
+
+        Files.delete(filename);
+        var action = Action.of(TemplateActions.LoadDefaultTemplateAction.class);
+        assertThat(action.execute()).isSameAs(ActionResult.SUCCEEDED);
+        ds = fixture.processor.getDocumentSet();
+        assertThat(ds.name).isNull();
+        assertThat(ds.current.paragraphs.getFirst().words()).containsExactly("");
     }
 
     /* Create the platform's default template directory and clear a saved autosave override. */

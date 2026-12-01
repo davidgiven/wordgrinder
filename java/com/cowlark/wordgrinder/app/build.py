@@ -15,6 +15,7 @@ javalibrary(
             "MenuDefinitions.java",
             "NavigationActions.java",
             "RedrawScreenAction.java",
+            "TemplateActions.java",
             "TypingActions.java",
             "WordProcessor.java",
             "contents/GotoAddon.java",
