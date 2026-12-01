@@ -242,13 +242,13 @@ public final class ParagraphTest
         assertThat(copy.words()).isEqualTo(original.words());
         assertThat(copy.number).isEqualTo(0);
 
-        /* Both instances reject edits to their word lists. */
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> copy
-                .words()
-                .set(0, "changed"));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> original
-                .words()
-                .add("changed"));
+        /* Both instances reject edits through the List interface. */
+        List<String> copiedWords = copy.words();
+        List<String> originalWords = original.words();
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+                .isThrownBy(() -> copiedWords.set(0, "changed"));
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+                .isThrownBy(() -> originalWords.add("changed"));
         assertThat(original
                 .words()
                 .get(0)).isEqualTo("first");
@@ -268,13 +268,10 @@ public final class ParagraphTest
         assertThat(paragraph.words()).containsExactly("first", "second");
 
         /* Public list access, sublists, and iteration must all reject mutation. */
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> paragraph
-                .words()
-                .clear());
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> paragraph
-                .words()
-                .subList(0, 1)
-                .clear());
+        List<String> words = paragraph.words();
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(words::clear);
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+                .isThrownBy(() -> words.subList(0, 1).clear());
         var iterator = paragraph.iterator();
         iterator.next();
         assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(iterator::remove);
@@ -514,20 +511,15 @@ public final class ParagraphTest
                 .map(Paragraph.Line::words)
                 .toList()).isEqualTo(List.of(List.of(0)));
         assertThat(oneWord.sentences()).isEqualTo(Set.of(0));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord
-                .lines()
-                .clear());
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord
-                .lines()
-                .get(0)
-                .words()
-                .add(1));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord
-                .sentences()
-                .add(1));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> oneWord
-                .xs()
-                .set(0, 9));
+        /* Attempt mutation through the collection interfaces exposed by the layout. */
+        List<Paragraph.Line> lines = oneWord.lines();
+        List<Integer> words = lines.getFirst().words();
+        Set<Integer> sentences = oneWord.sentences();
+        List<Integer> xs = oneWord.xs();
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(lines::clear);
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> words.add(1));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> sentences.add(1));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> xs.set(0, 9));
         assertThat(paragraph
                 .copy()
                 .wrap(20, false)).isEqualTo(oneWord);

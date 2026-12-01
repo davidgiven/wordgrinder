@@ -65,7 +65,7 @@ int32_t wg_clipboard_length(void* snapshot, int32_t format)
     return data.available ? static_cast<int32_t>(data.bytes.size()) : -1;
 }
 
-const char* wg_clipboard_data(void* snapshot, int32_t format)
+char* wg_clipboard_data(void* snapshot, int32_t format)
 {
     return static_cast<ClipboardSnapshot*>(snapshot)->formats[format].bytes.data();
 }

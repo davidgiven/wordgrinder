@@ -93,9 +93,8 @@ public class ArgumentParserTest
                         List.of("a", "b", "-pvalue", "file", "tail"),
                         List.of("value", "file", "tail"),
                         List.of("file", "tail")));
-        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> supplied
-                .get(0)
-                .clear());
+        List<String> remaining = supplied.getFirst();
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(remaining::clear);
     }
 
     /* Unknown options stop immediately without changing the input. */

@@ -10,3 +10,7 @@
 - When porting Lua code, preserve the original comments wherever possible. Adapt references to match the Java code.
 - Use British English in comments, documentation, and user-facing text.
 - Run exactly one JUnit test class per `junit4()` invocation, using explicit source maps rather than `itemsof`.
+
+# C and C++ conventions
+
+- All C and C++ function prototypes must explicitly use `extern` or `static`.

@@ -7,7 +7,7 @@ extern "C" {
 #endif
 
 /* Returns a static Windows executable path; do not free. Returns NULL elsewhere or on failure. */
-char* wg_system_get_executable_path(void);
+extern char* wg_system_get_executable_path(void);
 
 #ifdef __cplusplus
 }
