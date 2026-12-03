@@ -25,6 +25,7 @@ javalibrary(
             "htmlexport/ConfigureHTMLExportAction.java",
             "lookandfeel/LookAndFeelAddon.java",
             "recents/RecentsAddon.java",
+            "scrapbook/ScrapbookAddon.java",
             "smartquotes/SmartQuotesAddon.java",
             "statusbar_charstyle/StatusbarCharStyleAddon.java",
             "statusbar_pagecount/StatusbarPageCountAddon.java",

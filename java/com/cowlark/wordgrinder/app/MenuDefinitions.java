@@ -52,6 +52,10 @@ import com.cowlark.wordgrinder.app.debug.DebugAddon.ConfigureDebugAction;
 import com.cowlark.wordgrinder.app.directories.ConfigureDirectoriesAction;
 import com.cowlark.wordgrinder.app.htmlexport.ConfigureHTMLExportAction;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
+import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.ConfigureScrapbookAction;
+import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.CopyToScrapbookAction;
+import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.CutToScrapbookAction;
+import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.PasteToScrapbookAction;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.UnsmartquotifyAction;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.SmartquotifyAction;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.ConfigureSmartQuotesAction;
@@ -242,7 +246,7 @@ public class MenuDefinitions
                 Item
                         .builder("FSscrapbook", "Scrapbook...")
                         .setKey("S")
-                        .setAction(unimplemented("ConfigureScrapbook"))
+                        .setAction(Action.of(ConfigureScrapbookAction.class))
                         .build(),
                 Item
                         .builder("FSHTMLExport", "HTML export...")
@@ -393,17 +397,17 @@ public class MenuDefinitions
                 Item
                         .builder("EScut", "Cut to scrapbook")
                         .setKey("T")
-                        .setAction(unimplemented("CutToScrapbook"))
+                        .setAction(Action.of(CutToScrapbookAction.class))
                         .build(),
                 Item
                         .builder("EScopy", "Copy to scrapbook")
                         .setKey("C")
-                        .setAction(unimplemented("CopyToScrapbook"))
+                        .setAction(Action.of(CopyToScrapbookAction.class))
                         .build(),
                 Item
                         .builder("ESpaste", "Paste to scrapbook")
                         .setKey("P")
-                        .setAction(unimplemented("PasteToScrapbook"))
+                        .setAction(Action.of(PasteToScrapbookAction.class))
                         .build());
     }
 

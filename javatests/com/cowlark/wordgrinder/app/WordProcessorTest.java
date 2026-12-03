@@ -47,6 +47,43 @@ public class WordProcessorTest
 {
     @Rule public final TemporaryFolder files = new TemporaryFolder();
 
+    /* Configure a scrapbook and append styled selections and clipboard contents through the menu. */
+    @Test
+    public void collectsStyledFragmentsInTheScrapbook()
+    {
+        var fixture = new Fixture();
+        var ds = fixture.processor.getDocumentSet();
+        var source = ds.current;
+        String bold = Word.createStyleByte(Word.BOLD);
+        source.paragraphs.set(0, fixture.paragraph(bold + "extract"));
+        source.markParagraph = 0;
+        source.markWord = 0;
+        source.markOffset = 0;
+        source.cursorOffset = 8;
+        fixture.keys("KEY_ESCAPE", "f", "t", "s", "KEY_^U", "Clippings", "KEY_RETURN",
+                "KEY_ESCAPE", "e", "s", "c",
+                "KEY_ESCAPE", "e", "s", "p");
+        fixture.run();
+
+        var scrapbook = ds.documentIndex.get("Clippings");
+        assertThat(ds.current).isSameAs(source);
+        assertThat(source.paragraphs.getFirst().words()).containsExactly(bold + "extract");
+        assertThat(scrapbook.paragraphs).extracting(Paragraph::style).containsExactly("P", "H1", "P", "H1", "P");
+        assertThat(scrapbook.paragraphs.get(1).words().getLast()).matches("[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]{4}:");
+        assertThat(scrapbook.paragraphs.getLast().words()).containsExactly(bold + "extract");
+
+        /* Cutting appends another entry and removes the original selection. */
+        source.markParagraph = 0;
+        source.markWord = 0;
+        source.markOffset = 0;
+        fixture.keys("KEY_ESCAPE", "e", "s", "t");
+        fixture.run();
+        assertThat(ds.current).isSameAs(source);
+        assertThat(source.paragraphs.getFirst().words()).containsExactly("");
+        assertThat(scrapbook.paragraphs).hasSize(7);
+        assertThat(scrapbook.paragraphs.getLast().words()).containsExactly(bold + "extract");
+    }
+
     /* Enable smart quotes from the menu and use opening and closing quotes while typing. */
     @Test
     public void configuresAndTypesSmartQuotes()
