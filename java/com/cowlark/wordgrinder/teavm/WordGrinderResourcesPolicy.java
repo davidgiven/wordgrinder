@@ -16,7 +16,10 @@ public final class WordGrinderResourcesPolicy implements ResourcesPolicy
         if (availableClassNames.contains("org.commonmark.internal.util.Html5Entities"))
             resources.add("org/commonmark/internal/util/entities.txt");
         if (BuildInfo.WINDOWS && availableClassNames.contains("com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon"))
+        {
             resources.add("extras/british.dictionary");
+            resources.add("extras/american-canadian.dictionary");
+        }
         return resources.toArray(String[]::new);
     }
 }

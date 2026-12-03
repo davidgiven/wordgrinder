@@ -46,9 +46,9 @@ javalibrary(
 if IS_WINDOWS:
     simplerule(
         name="windows-dictionary",
-        ins=["extras/british.dictionary"],
+        ins=["extras/british.dictionary", "extras/american-canadian.dictionary"],
         outs=["=windows-dictionary.jar"],
-        commands=["$(JAR) --create --file=$[outs[0]] extras/british.dictionary"],
+        commands=["$(JAR) --create --file=$[outs[0]] $[ins]"],
         label="JAR",
         traits={"javalibrary"},
     )

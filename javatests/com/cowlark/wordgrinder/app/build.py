@@ -1,4 +1,5 @@
 from build.junit4 import junit4
+from config import IS_WINDOWS
 from third_party.build import ASSERTJ_DEPS, MOCKITO_DEPS
 from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
 
@@ -17,7 +18,9 @@ junit4(
         "java/com/cowlark/wordgrinder/nativeinterface",
         "java/com/cowlark/wordgrinder/eventbus",
         "java/com/cowlark/wordgrinder/ui",
-    ],
+        "java/com/cowlark/wordgrinder+build-info",
+    ]
+    + (["java/com/cowlark/wordgrinder+windows-dictionary"] if IS_WINDOWS else []),
 )
 
 junit4(

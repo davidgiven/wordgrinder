@@ -19,6 +19,7 @@ import com.cowlark.wordgrinder.eventbus.DocumentModifiedEvent;
 import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
@@ -33,6 +34,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -42,7 +44,6 @@ import org.jspecify.annotations.Nullable;
 public final class SpellcheckerAddon
 {
     private static final String USER_DICTIONARY_NAME = "User dictionary";
-    private static final String BUNDLED_DICTIONARY = "/extras/british.dictionary";
     private static final Pattern IGNORED_PUNCTUATION = Pattern.compile("[`~#&^$\"<>]+");
     private static final Pattern OPENING_PUNCTUATION = Pattern.compile("^[.'(\\[{]+");
     private static final Pattern CLOSING_PUNCTUATION = Pattern.compile("[',.!?:;)\\]}]+$");
@@ -52,6 +53,7 @@ public final class SpellcheckerAddon
     private final WordProcessor wordProcessor;
     private final GlobalSettings globalSettings;
     private @Nullable String loadedFilename;
+    private @Nullable DictionarySource loadedSource;
     private @Nullable Set<String> systemWords;
     private @Nullable Document userDocument;
     private @Nullable Set<String> userWords;
@@ -96,22 +98,22 @@ public final class SpellcheckerAddon
     }
 
     /* Load a configured dictionary, the platform word list, or the bundled Windows resource. */
-    private static BufferedReader openSystemDictionary(@Nullable String filename) throws IOException
+    private static BufferedReader openSystemDictionary(@Nullable String filename, DictionarySource source) throws IOException
     {
-        if (filename != null || !BuildInfo.WINDOWS)
-            return Files.newBufferedReader(Path.of(filename == null ? BuildInfo.DEFAULT_DICTIONARY_PATH : filename),
+        if (source == DictionarySource.EXTERNAL)
+            return Files.newBufferedReader(Path.of(filename == null ? source.path() : filename),
                     StandardCharsets.UTF_8);
 
-        var resource = SpellcheckerAddon.class.getResourceAsStream(BUNDLED_DICTIONARY);
+        var resource = SpellcheckerAddon.class.getResourceAsStream(source.path());
         if (resource == null)
             throw new IOException("The bundled dictionary is missing.");
         return new BufferedReader(new InputStreamReader(resource, StandardCharsets.UTF_8));
     }
 
-    private static Set<String> readSystemDictionary(@Nullable String filename) throws IOException
+    private static Set<String> readSystemDictionary(@Nullable String filename, DictionarySource source) throws IOException
     {
         var words = new HashSet<String>();
-        try (var reader = openSystemDictionary(filename))
+        try (var reader = openSystemDictionary(filename, source))
         {
             String word;
             while ((word = reader.readLine()) != null)
@@ -123,13 +125,17 @@ public final class SpellcheckerAddon
     /* Load lazily and report an unreadable dictionary once per configured path. */
     private Set<String> systemDictionary()
     {
-        String filename = globalSettings.systemdictionary.filename;
-        if (systemWords == null || !Objects.equals(loadedFilename, filename))
+        var settings = globalSettings.systemdictionary;
+        String filename = settings.filename;
+        DictionarySource source = configuredSource(settings);
+        if (systemWords == null || !Objects.equals(loadedFilename, filename)
+                || loadedSource != source)
         {
             loadedFilename = filename;
+            loadedSource = source;
             try
             {
-                systemWords = readSystemDictionary(filename);
+                systemWords = readSystemDictionary(filename, source);
             }
             catch (IOException | IllegalArgumentException e)
             {
@@ -363,23 +369,32 @@ public final class SpellcheckerAddon
         @Override
         public void execute() throws FailedActionException
         {
-            String filename = browser.run("Load new system dictionary", "Select the dictionary file to load.",
-                    false, null, this::redrawNow);
-            if (filename == null)
-                throw new FailedActionException();
+            /* On Windows, offer the bundled word lists before opening the file browser. */
+            var settings = addon.globalSettings.systemdictionary;
+            DictionarySource source = BuildInfo.WINDOWS ? chooseSource(settings) : DictionarySource.EXTERNAL;
+            String filename = null;
+            if (source == DictionarySource.EXTERNAL)
+            {
+                filename = browser.run("Load new system dictionary", "Select the dictionary file to load.",
+                        false, null, this::redrawNow);
+                if (filename == null)
+                    throw new FailedActionException();
+            }
 
             /* Keep the previous dictionary if the selected file cannot be read. */
             Set<String> words;
             try
             {
-                words = readSystemDictionary(filename);
+                words = readSystemDictionary(filename, source);
             }
             catch (IOException | IllegalArgumentException e)
             {
                 throw new FailedActionException("Failed to load system dictionary: " + e.getMessage());
             }
-            addon.globalSettings.systemdictionary.filename = filename;
+            settings.filename = filename;
+            settings.source = source;
             addon.loadedFilename = filename;
+            addon.loadedSource = source;
             addon.systemWords = words;
             queueAsyncRedraw();
             try
@@ -391,5 +406,38 @@ public final class SpellcheckerAddon
                 throw new FailedActionException("Settings could not be saved: " + e.getMessage());
             }
         }
+
+        /* Start on the currently configured source. */
+        private DictionarySource chooseSource(SpillchockerGlobalSettings settings) throws FailedActionException
+        {
+            DictionarySource selected = configuredSource(settings);
+            var choices = new BrowserWidget()
+                    .setBounds(1, 1, -1, -1)
+                    .setData(List.of(
+                            new BrowserWidget.Item("", "British English", null),
+                            new BrowserWidget.Item("", "American-Canadian English", null),
+                            new BrowserWidget.Item("", "Choose a dictionary file...", null)))
+                    .setCursor(selected.ordinal());
+            boolean confirmed = wordProcessor.ui().newForm()
+                    .setTitle("Load new system dictionary")
+                    .setHeight(7)
+                    .setRedraw(this::redrawNow)
+                    .setHelpText("RETURN to confirm, ESCAPE to cancel")
+                    .on("KEY_RETURN", Widget.Action.CONFIRM)
+                    .on("KEY_ENTER", Widget.Action.CONFIRM)
+                    .add(choices)
+                    .run();
+            if (!confirmed)
+                throw new FailedActionException();
+            return DictionarySource.values()[choices.cursor];
+        }
+    }
+
+    /* Honour explicit paths and use the platform default for unset preferences. */
+    private static DictionarySource configuredSource(SpillchockerGlobalSettings settings)
+    {
+        if (settings.filename != null || !BuildInfo.WINDOWS)
+            return DictionarySource.EXTERNAL;
+        return settings.source == null ? DictionarySource.BRITISH : settings.source;
     }
 }

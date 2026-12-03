@@ -10,8 +10,11 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.junit.Assume.assumeTrue;
 
+import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
+import com.cowlark.wordgrinder.app.spillchocker.DictionarySource;
 import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
@@ -57,7 +60,10 @@ public class WordProcessorTest
         Files.writeString(dictionary, "hello\n");
         String styledMisspelling = Word.createStyleByte(Word.BOLD) + "(wrng!)";
         ds.current.paragraphs.set(0, fixture.paragraph("Hello", styledMisspelling, "123"));
-        fixture.keys("KEY_ESCAPE", "f", "g", "d", dictionary.toString(), "KEY_RETURN",
+        fixture.keys("KEY_ESCAPE", "f", "g", "d");
+        if (BuildInfo.WINDOWS)
+            fixture.keys("KEY_DOWN", "KEY_DOWN", "KEY_RETURN");
+        fixture.keys(dictionary.toString(), "KEY_RETURN",
                 "KEY_ESCAPE", "f", "t", "k", " ", "KEY_RETURN",
                 "KEY_ESCAPE", "e", "k", "f");
         fixture.run();
@@ -82,6 +88,37 @@ public class WordProcessorTest
         fixture.bus.fireEvent(rendered);
         assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC);
         assertThat(fixture.messageWrites()).contains("No misspelt words found.");
+    }
+
+    /* Switch bundled dictionaries and check both spelling and saved preferences. */
+    @Test
+    public void choosesEitherBundledDictionaryOnWindows() throws IOException
+    {
+        assumeTrue(BuildInfo.WINDOWS);
+        var fixture = new Fixture();
+        var ds = fixture.processor.getDocumentSet();
+        ds.addOns.spellchecker.enabled = true;
+        var configDirectory = files.getRoot().toPath().resolve("config").toString();
+
+        /* The American-Canadian dictionary accepts “color”. */
+        fixture.keys("KEY_ESCAPE", "f", "g", "d", "KEY_DOWN", "KEY_RETURN");
+        fixture.run();
+        var saved = GlobalSettings.loadGlobalSettings(configDirectory);
+        assertThat(saved.systemdictionary.source).isEqualTo(DictionarySource.AMERICAN_CANADIAN);
+        assertThat(saved.systemdictionary.filename).isNull();
+        var rendered = new DrawWordEvent("color", 0, Word.ITALIC, false);
+        fixture.bus.fireEvent(rendered);
+        assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC);
+
+        /* Reopening the chooser starts at the current dictionary. */
+        fixture.keys("KEY_ESCAPE", "f", "g", "d", "KEY_UP", "KEY_RETURN");
+        fixture.run();
+        saved = GlobalSettings.loadGlobalSettings(configDirectory);
+        assertThat(saved.systemdictionary.source).isEqualTo(DictionarySource.BRITISH);
+        assertThat(saved.systemdictionary.filename).isNull();
+        rendered = new DrawWordEvent("color", 0, Word.ITALIC, false);
+        fixture.bus.fireEvent(rendered);
+        assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC | Word.DIM);
     }
 
     /* Configure autosave in the menu and write a recovery copy after the idle interval. */
