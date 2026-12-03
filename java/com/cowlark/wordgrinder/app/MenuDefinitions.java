@@ -60,6 +60,10 @@ import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.PasteToScrapbookActi
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.UnsmartquotifyAction;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.SmartquotifyAction;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.ConfigureSmartQuotesAction;
+import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon.AddToUserDictionaryAction;
+import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon.ConfigureSpellcheckerAction;
+import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon.ConfigureSystemDictionaryAction;
+import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon.FindNextMisspeltWordAction;
 import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon.ConfigurePageCountAction;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
@@ -268,7 +272,7 @@ public class MenuDefinitions
                 Item
                         .builder("FSSpellchecker", "Spellchecker...")
                         .setKey("K")
-                        .setAction(unimplemented("ConfigureSpellchecker"))
+                        .setAction(Action.of(ConfigureSpellcheckerAction.class))
                         .build());
     }
 
@@ -289,7 +293,7 @@ public class MenuDefinitions
                 Item
                         .builder("FSDictionary", "Load new system dictionary...")
                         .setKey("D")
-                        .setAction(unimplemented("ConfigureSystemDictionary"))
+                        .setAction(Action.of(ConfigureSystemDictionaryAction.class))
                         .build(),
                 Item
                         .builder("FSdirectories", "Change directories...")
@@ -421,13 +425,13 @@ public class MenuDefinitions
                         .builder("ECfind", "Find next misspelt word")
                         .setKey("F")
                         .setAccelerator("^L")
-                        .setAction(unimplemented("FindNextMisspeltWord"))
+                        .setAction(Action.of(FindNextMisspeltWordAction.class))
                         .build(),
                 Item
                         .builder("ECadd", "Add current word to dictionary")
                         .setKey("A")
                         .setAccelerator("^M")
-                        .setAction(unimplemented("AddToUserDictionary"))
+                        .setAction(Action.of(AddToUserDictionaryAction.class))
                         .build());
     }
 

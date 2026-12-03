@@ -7,11 +7,12 @@ javalibrary(
     srcitems={
         f"com/cowlark/wordgrinder/teavm/{f}": f"./{f}"
         for f in [
-            "CommonMarkResourcesPolicy.java",
+            "WordGrinderResourcesPolicy.java",
             "DumpableReflectionPolicy.java",
         ]
     },
     deps=[
+        "java/com/cowlark/wordgrinder+build-info",
         "third_party+org_teavm_teavm_extension_apis",
         "third_party+org_teavm_teavm_extension_spi",
         "third_party+org_teavm_teavm_extension_spi_util",

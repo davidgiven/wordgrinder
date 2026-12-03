@@ -1,0 +1,395 @@
+/* © 2015 David Given.
+ * WordGrinder is licensed under the MIT open source licence. See COPYING.
+ */
+package com.cowlark.wordgrinder.app.spillchocker;
+
+import com.cowlark.wordgrinder.BuildInfo;
+import com.cowlark.wordgrinder.app.AbstractEditorAction;
+import com.cowlark.wordgrinder.app.WordProcessor;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesDocumentSetSettings;
+import com.cowlark.wordgrinder.app.undo.UndoAddon;
+import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.GlobalSettings;
+import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
+import com.cowlark.wordgrinder.eventbus.DocumentModifiedEvent;
+import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
+import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.ui.CheckboxWidget;
+import com.cowlark.wordgrinder.ui.FailedActionException;
+import com.cowlark.wordgrinder.ui.FileBrowser;
+import com.cowlark.wordgrinder.ui.VoidAction;
+import com.cowlark.wordgrinder.ui.Widget;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.google.common.base.Ascii;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
+
+/** Checks document words against the system and per-document-set dictionaries. */
+public final class SpellcheckerAddon
+{
+    private static final String USER_DICTIONARY_NAME = "User dictionary";
+    private static final String BUNDLED_DICTIONARY = "/extras/british.dictionary";
+    private static final Pattern IGNORED_PUNCTUATION = Pattern.compile("[`~#&^$\"<>]+");
+    private static final Pattern OPENING_PUNCTUATION = Pattern.compile("^[.'(\\[{]+");
+    private static final Pattern CLOSING_PUNCTUATION = Pattern.compile("[',.!?:;)\\]}]+$");
+    private static final Pattern ASCII_LETTER = Pattern.compile("[a-zA-Z]");
+
+    /* Cache the dictionaries separately so editing the user list never reloads the system list. */
+    private final WordProcessor wordProcessor;
+    private final GlobalSettings globalSettings;
+    private @Nullable String loadedFilename;
+    private @Nullable Set<String> systemWords;
+    private @Nullable Document userDocument;
+    private @Nullable Set<String> userWords;
+    private @Nullable QuoteSettings userQuotes;
+
+    private record QuoteSettings(String leftSingle, String rightSingle, String leftDouble, String rightDouble)
+    {
+        boolean matches(SmartQuotesDocumentSetSettings settings)
+        {
+            return leftSingle.equals(settings.leftsingle) && rightSingle.equals(settings.rightsingle)
+                    && leftDouble.equals(settings.leftdouble) && rightDouble.equals(settings.rightdouble);
+        }
+    }
+
+    public SpellcheckerAddon(WordProcessor wordProcessor, GlobalSettings globalSettings, EventBus eventBus)
+    {
+        this.wordProcessor = wordProcessor;
+        this.globalSettings = globalSettings;
+
+        /* Only document words fire DrawWord. Widgets render without spelling checks. */
+        eventBus.addEventListener(DrawWordEvent.class, event -> {
+            if (isMisspelt(event.word, event.firstWord))
+                event.currentStyle |= Word.DIM;
+        });
+        eventBus.addEventListener(DocumentLoadedEvent.class, event -> {
+            userDocument = null;
+            userWords = null;
+        });
+        eventBus.addEventListener(DocumentModifiedEvent.class, event -> {
+            if (wordProcessor.getCurrentDocument() == userDocument)
+                userWords = null;
+        });
+    }
+
+    /* Strip formatting and punctuation, and convert configured quotes back to straight quotes. */
+    private static String simpleText(String word, SmartQuotesDocumentSetSettings quotes)
+    {
+        String text = SmartQuotesAddon.unsmartquotify(Word.getWordText(word), quotes);
+        text = IGNORED_PUNCTUATION.matcher(text).replaceAll("");
+        text = OPENING_PUNCTUATION.matcher(text).replaceFirst("");
+        return CLOSING_PUNCTUATION.matcher(text).replaceFirst("");
+    }
+
+    /* Load a configured dictionary, the platform word list, or the bundled Windows resource. */
+    private static BufferedReader openSystemDictionary(@Nullable String filename) throws IOException
+    {
+        if (filename != null || !BuildInfo.WINDOWS)
+            return Files.newBufferedReader(Path.of(filename == null ? BuildInfo.DEFAULT_DICTIONARY_PATH : filename),
+                    StandardCharsets.UTF_8);
+
+        var resource = SpellcheckerAddon.class.getResourceAsStream(BUNDLED_DICTIONARY);
+        if (resource == null)
+            throw new IOException("The bundled dictionary is missing.");
+        return new BufferedReader(new InputStreamReader(resource, StandardCharsets.UTF_8));
+    }
+
+    private static Set<String> readSystemDictionary(@Nullable String filename) throws IOException
+    {
+        var words = new HashSet<String>();
+        try (var reader = openSystemDictionary(filename))
+        {
+            String word;
+            while ((word = reader.readLine()) != null)
+                words.add(word);
+        }
+        return words;
+    }
+
+    /* Load lazily and report an unreadable dictionary once per configured path. */
+    private Set<String> systemDictionary()
+    {
+        String filename = globalSettings.systemdictionary.filename;
+        if (systemWords == null || !Objects.equals(loadedFilename, filename))
+        {
+            loadedFilename = filename;
+            try
+            {
+                systemWords = readSystemDictionary(filename);
+            }
+            catch (IOException | IllegalArgumentException e)
+            {
+                systemWords = Set.of();
+                wordProcessor.nonmodalMessage("Failed to load system dictionary: " + e.getMessage());
+            }
+        }
+        return systemWords;
+    }
+
+    /* Use V paragraphs from the user dictionary, which is created on first use. */
+    private Document userDictionaryDocument(DocumentSet ds)
+    {
+        Document document = ds.documentIndex.get(USER_DICTIONARY_NAME);
+        if (document == null)
+        {
+            document = new Document();
+            document.name = USER_DICTIONARY_NAME;
+            document.paragraphs.set(0, Paragraph.builder().setDocumentStyle("P").setWords(
+                    ("This is your user dictionary --- place words, one at a time, in V paragraphs "
+                            + "and they will be considered valid in your document.").split(" ")).build());
+            ds.documents.add(document);
+            ds.documentIndex.put(document.name, document);
+            document.renumber(wordProcessor.getDocumentStyles());
+            ds.touch();
+            wordProcessor.nonmodalMessage("Creating dictionary in document '" + USER_DICTIONARY_NAME + "'.");
+        }
+        return document;
+    }
+
+    private Set<String> userDictionary(DocumentSet ds)
+    {
+        Document document = userDictionaryDocument(ds);
+        var quotes = ds.addOns.smartquotes;
+        if (userWords == null || document != userDocument || userQuotes == null || !userQuotes.matches(quotes))
+        {
+            var words = new HashSet<String>();
+            for (Paragraph paragraph : document.paragraphs)
+            {
+                if (paragraph.style().equals("V") && !paragraph.words().isEmpty())
+                    words.add(simpleText(paragraph.words().getFirst(), quotes));
+            }
+            userDocument = document;
+            userQuotes = new QuoteSettings(quotes.leftsingle, quotes.rightsingle, quotes.leftdouble, quotes.rightdouble);
+            userWords = words;
+        }
+        return userWords;
+    }
+
+    /* Compare exact capitalisation, allowing an initial capital at a sentence boundary. */
+    private boolean isMisspelt(String word, boolean firstWord)
+    {
+        var ds = wordProcessor.getDocumentSet();
+        var settings = ds.addOns.spellchecker;
+        if (!settings.enabled)
+            return false;
+
+        String text = simpleText(word, ds.addOns.smartquotes);
+        if (!ASCII_LETTER.matcher(text).find())
+            return false;
+
+        var system = settings.usesystemdictionary ? systemDictionary() : Set.<String>of();
+        var user = settings.useuserdictionary ? userDictionary(ds) : Set.<String>of();
+        if (system.contains(text) || user.contains(text))
+            return false;
+        if (firstWord && Ascii.toLowerCase(text.substring(1)).equals(text.substring(1)))
+        {
+            String lower = Ascii.toLowerCase(text);
+            return !system.contains(lower) && !user.contains(lower);
+        }
+        return true;
+    }
+
+    /* Add the cursor word to the user dictionary unless either dictionary already has it. */
+    public static final class AddToUserDictionaryAction extends AbstractEditorAction implements VoidAction
+    {
+        private final SpellcheckerAddon addon;
+
+        @Inject
+        public AddToUserDictionaryAction(WordProcessor wordProcessor, SpellcheckerAddon addon)
+        {
+            super(wordProcessor);
+            this.addon = addon;
+        }
+
+        @Override
+        public void execute()
+        {
+            var ds = getDocumentSet();
+            String text = simpleText(word(ds.current), ds.addOns.smartquotes);
+            if (text.isEmpty())
+                return;
+            if (addon.userDictionary(ds).contains(text) || addon.systemDictionary().contains(text))
+            {
+                wordProcessor.nonmodalMessage("Word '" + text + "' already in dictionary.");
+                return;
+            }
+
+            /* Append one verbatim paragraph and invalidate the cached lookup. */
+            var dictionary = addon.userDictionaryDocument(ds);
+            UndoAddon.checkpoint(dictionary);
+            dictionary.paragraphs.add(Paragraph.builder().setDocumentStyle("V").setWords(text).build());
+            dictionary.renumber(wordProcessor.getDocumentStyles());
+            ds.touch();
+            addon.userWords = null;
+            wordProcessor.nonmodalMessage("Word '" + text + "' added to user dictionary.");
+        }
+    }
+
+    /* Scan from the cursor or just after the mark, wrapping at the end of the document. */
+    public static final class FindNextMisspeltWordAction extends AbstractEditorAction implements VoidAction
+    {
+        private final SpellcheckerAddon addon;
+
+        @Inject
+        public FindNextMisspeltWordAction(WordProcessor wordProcessor, SpellcheckerAddon addon)
+        {
+            super(wordProcessor);
+            this.addon = addon;
+        }
+
+        @Override
+        public void execute() throws FailedActionException
+        {
+            var document = getCurrentDocument();
+            wordProcessor.ui().immediateMessage("Searching...");
+            int p = document.markParagraph >= 0 ? document.markParagraph : document.cursorParagraph;
+            int w = document.markParagraph >= 0 ? document.markWord + 1 : document.cursorWord;
+            if (w >= document.paragraphs.get(p).words().size())
+            {
+                p = (p + 1) % document.paragraphs.size();
+                w = 0;
+            }
+            int startParagraph = p;
+            int startWord = w;
+            do
+            {
+                /* Use the layout's sentence starts, just as live highlighting does. */
+                var paragraph = document.paragraphs.get(p);
+                var words = paragraph.words();
+                var layout = document.wrapParagraph(p, wordProcessor.getDocumentStyles());
+                while (w < words.size())
+                {
+                    String text = words.get(w);
+                    if (addon.isMisspelt(text, layout.sentences().contains(w)))
+                    {
+                        document.markParagraph = p;
+                        document.markWord = w;
+                        document.markOffset = 0;
+                        document.stickySelection = false;
+                        document.cursorParagraph = p;
+                        document.cursorWord = w;
+                        document.cursorOffset = text.length();
+                        wordProcessor.nonmodalMessage("Misspelt word found.");
+                        return;
+                    }
+                    w++;
+                    if (p == startParagraph && w == startWord)
+                        throw new FailedActionException("No misspelt words found.");
+                }
+                p = (p + 1) % document.paragraphs.size();
+                w = 0;
+            }
+            while (p != startParagraph || startWord != 0);
+            throw new FailedActionException("No misspelt words found.");
+        }
+    }
+
+    /* Per-document-set configuration user interface. */
+    public static final class ConfigureSpellcheckerAction extends AbstractEditorAction implements VoidAction
+    {
+        @Inject
+        public ConfigureSpellcheckerAction(WordProcessor wordProcessor)
+        {
+            super(wordProcessor);
+        }
+
+        @Override
+        public void execute() throws FailedActionException
+        {
+            var ds = getDocumentSet();
+            var settings = ds.addOns.spellchecker;
+            CheckboxWidget enabled;
+            CheckboxWidget system;
+            CheckboxWidget user;
+            boolean confirmed = wordProcessor.ui().newForm()
+                    .setTitle("Configure Spellchecker")
+                    .setHeight(7)
+                    .setRedraw(this::redrawNow)
+                    .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
+                    .on("KEY_RETURN", Widget.Action.CONFIRM)
+                    .on("KEY_ENTER", Widget.Action.CONFIRM)
+                    .add(enabled = checkbox(1, "Display misspelt words:", settings.enabled))
+                    .add(system = checkbox(3, "Use system dictionary:", settings.usesystemdictionary))
+                    .add(user = checkbox(5, "Use user dictionary:", settings.useuserdictionary))
+                    .run();
+            queueAsyncRedraw();
+            if (!confirmed)
+                throw new FailedActionException();
+
+            /* Apply and persist the confirmed settings with the document set. */
+            settings.enabled = enabled.value;
+            settings.usesystemdictionary = system.value;
+            settings.useuserdictionary = user.value;
+            ds.touch();
+        }
+
+        private static CheckboxWidget checkbox(int row, String label, boolean value)
+        {
+            return new CheckboxWidget().setBounds(1, row, -1, row).setLabel(label).setValue(value);
+        }
+    }
+
+    /* Choose and load a replacement system word list before updating the saved preferences. */
+    public static final class ConfigureSystemDictionaryAction extends AbstractEditorAction implements VoidAction
+    {
+        private final SpellcheckerAddon addon;
+        private final FileBrowser browser;
+        private final System system;
+
+        @Inject
+        public ConfigureSystemDictionaryAction(WordProcessor wordProcessor, SpellcheckerAddon addon,
+                FileBrowser browser, System system)
+        {
+            super(wordProcessor);
+            this.addon = addon;
+            this.browser = browser;
+            this.system = system;
+        }
+
+        @Override
+        public void execute() throws FailedActionException
+        {
+            String filename = browser.run("Load new system dictionary", "Select the dictionary file to load.",
+                    false, null, this::redrawNow);
+            if (filename == null)
+                throw new FailedActionException();
+
+            /* Keep the previous dictionary if the selected file cannot be read. */
+            Set<String> words;
+            try
+            {
+                words = readSystemDictionary(filename);
+            }
+            catch (IOException | IllegalArgumentException e)
+            {
+                throw new FailedActionException("Failed to load system dictionary: " + e.getMessage());
+            }
+            addon.globalSettings.systemdictionary.filename = filename;
+            addon.loadedFilename = filename;
+            addon.systemWords = words;
+            queueAsyncRedraw();
+            try
+            {
+                addon.globalSettings.saveGlobalSettings(system.getConfigDirectory());
+            }
+            catch (IOException | IllegalArgumentException e)
+            {
+                throw new FailedActionException("Settings could not be saved: " + e.getMessage());
+            }
+        }
+    }
+}

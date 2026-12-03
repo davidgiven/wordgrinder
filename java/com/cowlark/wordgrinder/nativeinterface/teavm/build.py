@@ -1,5 +1,6 @@
 from build.c import cxxlibrary
 from build.java import javalibrary
+from config import IS_WINDOWS
 
 # TeaVM implementations of the backend-independent native interfaces.
 javalibrary(
@@ -31,5 +32,8 @@ cxxlibrary(
         "clipboard.h": "./clipboard.h",
         "system.h": "./system.h",
     },
-    deps=["src/c/arch/ncurses", "third_party/clip+clip_none"],
+    deps=[
+        "src/c/arch/win32/console" if IS_WINDOWS else "src/c/arch/ncurses",
+        "third_party/clip+clip_none",
+    ],
 )

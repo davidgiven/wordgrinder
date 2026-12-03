@@ -1,4 +1,4 @@
-from config import FILEFORMAT, VERSION
+from config import DEFAULT_DICTIONARY_PATH, FILEFORMAT, IS_WINDOWS, VERSION
 from shlex import quote
 from build.ab import simplerule
 from build.c import clibrary, cxxprogram
@@ -23,6 +23,8 @@ simplerule(
             "public final class BuildInfo {\n"
             f'    public static final String VERSION = "{VERSION}";\n'
             f"    public static final int FILE_FORMAT = {FILEFORMAT};\n"
+            f"    public static final boolean WINDOWS = {str(IS_WINDOWS).lower()};\n"
+            f'    public static final String DEFAULT_DICTIONARY_PATH = "{DEFAULT_DICTIONARY_PATH}";\n'
             "    /* TODO: Supply a debug flag when Java debug builds are supported. */\n"
             "    static final boolean DEBUG = false;\n"
             "}\n"
@@ -39,6 +41,17 @@ javalibrary(
         for f in ["BuildInfo.java"]
     },
 )
+
+# Embed the bundled dictionary only for Windows, where there is no system word list.
+if IS_WINDOWS:
+    simplerule(
+        name="windows-dictionary",
+        ins=["extras/british.dictionary"],
+        outs=["=windows-dictionary.jar"],
+        commands=["$(JAR) --create --file=$[outs[0]] extras/british.dictionary"],
+        label="JAR",
+        traits={"javalibrary"},
+    )
 
 javalibrary(
     name="main",
@@ -60,7 +73,8 @@ javalibrary(
         "./app/lookandfeel+settings",
         "./app/recents+settings",
         "./app/spillchocker+settings",
-    ],
+    ]
+    + ([".+windows-dictionary"] if IS_WINDOWS else []),
     srcitems={
         f"com/cowlark/wordgrinder/{f}": f"./{f}"
         for f in [

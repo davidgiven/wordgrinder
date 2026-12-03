@@ -7,6 +7,7 @@ javalibrary(
         for f in [
             "BuildStatusBarEvent.java",
             "DrawWordEvent.java",
+            "DocumentModifiedEvent.java",
             "ChangedEvent.java",
             "DocumentLoadedEvent.java",
             "WaitingForUserEvent.java",

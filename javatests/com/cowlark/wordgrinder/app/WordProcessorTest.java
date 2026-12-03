@@ -47,6 +47,43 @@ public class WordProcessorTest
 {
     @Rule public final TemporaryFolder files = new TemporaryFolder();
 
+    /* Load a system word list, highlight misspellings, and add one to the user dictionary. */
+    @Test
+    public void spellchecksAndAddsWordsFromTheMenu() throws IOException
+    {
+        var fixture = new Fixture();
+        var ds = fixture.processor.getDocumentSet();
+        var dictionary = files.newFile("words").toPath();
+        Files.writeString(dictionary, "hello\n");
+        String styledMisspelling = Word.createStyleByte(Word.BOLD) + "(wrng!)";
+        ds.current.paragraphs.set(0, fixture.paragraph("Hello", styledMisspelling, "123"));
+        fixture.keys("KEY_ESCAPE", "f", "g", "d", dictionary.toString(), "KEY_RETURN",
+                "KEY_ESCAPE", "f", "t", "k", " ", "KEY_RETURN",
+                "KEY_ESCAPE", "e", "k", "f");
+        fixture.run();
+
+        /* Sentence-initial capitals are accepted and the styled word is selected in full. */
+        assertThat(ds.addOns.spellchecker.enabled).isTrue();
+        assertThat(ds.current.markWord).isEqualTo(1);
+        assertThat(ds.current.cursorOffset).isEqualTo(styledMisspelling.length());
+        var rendered = new DrawWordEvent(styledMisspelling, 0, Word.ITALIC, false);
+        fixture.bus.fireEvent(rendered);
+        assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC | Word.DIM);
+        var saved = GlobalSettings.loadGlobalSettings(files.getRoot().toPath().resolve("config").toString());
+        assertThat(saved.systemdictionary.filename).isEqualTo(dictionary.toString());
+
+        /* Adding the word strips the controls and punctuation and updates highlighting immediately. */
+        fixture.keys("KEY_ESCAPE", "e", "k", "a", "KEY_ESCAPE", "e", "k", "f");
+        fixture.run();
+        var user = ds.documentIndex.get("User dictionary");
+        assertThat(user.paragraphs.getLast().style()).isEqualTo("V");
+        assertThat(user.paragraphs.getLast().words()).containsExactly("wrng");
+        rendered = new DrawWordEvent(styledMisspelling, 0, Word.ITALIC, false);
+        fixture.bus.fireEvent(rendered);
+        assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC);
+        assertThat(fixture.messageWrites()).contains("No misspelt words found.");
+    }
+
     /* Configure autosave in the menu and write a recovery copy after the idle interval. */
     @Test
     public void writesAnAutosaveWithoutChangingTheActiveFile() throws IOException

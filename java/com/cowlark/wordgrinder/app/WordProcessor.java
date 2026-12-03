@@ -5,6 +5,7 @@ import com.cowlark.wordgrinder.app.autosave.AutosaveAddon;
 import com.cowlark.wordgrinder.app.debug.DebugAddon;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
+import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon;
 import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
 import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
@@ -26,6 +27,7 @@ import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
 import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
+import com.cowlark.wordgrinder.eventbus.DocumentModifiedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.IdleEvent;
 import com.cowlark.wordgrinder.eventbus.KeyTypedEvent;
@@ -112,6 +114,7 @@ public class WordProcessor
         DebugAddon.register(eventBus, this, globalSettings.debug);
         SmartQuotesAddon.register(eventBus, this);
         AutosaveAddon.register(eventBus, this, globalSettings);
+        Injector.bindInstance(SpellcheckerAddon.class, new SpellcheckerAddon(this, globalSettings, eventBus));
         eventBus.addEventListener(RedrawEvent.class, event -> handleRedraw());
     }
 
@@ -270,6 +273,7 @@ public class WordProcessor
     {
         documentSet.touch();
         getCurrentDocument().renumber(documentStyles);
+        eventBus.fireEvent(new DocumentModifiedEvent());
         eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
     }
 

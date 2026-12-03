@@ -28,6 +28,7 @@ javalibrary(
             "recents/RecentsAddon.java",
             "scrapbook/ScrapbookAddon.java",
             "smartquotes/SmartQuotesAddon.java",
+            "spillchocker/SpellcheckerAddon.java",
             "statusbar_charstyle/StatusbarCharStyleAddon.java",
             "statusbar_pagecount/StatusbarPageCountAddon.java",
             "undo/UndoAddon.java",

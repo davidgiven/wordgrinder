@@ -92,7 +92,7 @@ public final class SmartQuotesAddon
     }
 
     /* Undo any configured smart quotes using literal replacement. */
-    private static String unsmartquotify(String word, SmartQuotesDocumentSetSettings settings)
+    public static String unsmartquotify(String word, SmartQuotesDocumentSetSettings settings)
     {
         word = replaceQuote(word, settings.leftdouble, "\"");
         word = replaceQuote(word, settings.rightdouble, "\"");
