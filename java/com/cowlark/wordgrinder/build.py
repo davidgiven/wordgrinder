@@ -42,13 +42,18 @@ javalibrary(
     },
 )
 
-# Embed the bundled dictionary only for Windows, where there is no system word list.
+# Compress and embed the bundled dictionaries only for Windows.
 if IS_WINDOWS:
     simplerule(
         name="windows-dictionary",
         ins=["extras/british.dictionary", "extras/american-canadian.dictionary"],
         outs=["=windows-dictionary.jar"],
-        commands=["$(JAR) --create --file=$[outs[0]] $[ins]"],
+        commands=[
+            "mkdir -p $[dir]/extras",
+            "gzip -9nc $[ins[0]] > $[dir]/extras/british.dictionary.gz",
+            "gzip -9nc $[ins[1]] > $[dir]/extras/american-canadian.dictionary.gz",
+            "$(JAR) --create --no-compress --file=$[outs[0]] -C $[dir] extras",
+        ],
         label="JAR",
         traits={"javalibrary"},
     )

@@ -39,12 +39,14 @@ import org.junit.Test;
 import org.junit.Rule;
 import org.junit.rules.TemporaryFolder;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.zip.GZIPOutputStream;
 
 public class WordProcessorTest
 {
@@ -88,6 +90,34 @@ public class WordProcessorTest
         fixture.bus.fireEvent(rendered);
         assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC);
         assertThat(fixture.messageWrites()).contains("No misspelt words found.");
+    }
+
+    /* Load an external gzip word list through the same chooser as a plain file. */
+    @Test
+    public void loadsCompressedExternalDictionary() throws IOException
+    {
+        var fixture = new Fixture();
+        var ds = fixture.processor.getDocumentSet();
+        ds.addOns.spellchecker.enabled = true;
+        var dictionary = files.newFile("words.gz").toPath();
+        try (var output = new GZIPOutputStream(Files.newOutputStream(dictionary)))
+        {
+            output.write("hello\n".getBytes(StandardCharsets.UTF_8));
+        }
+
+        /* Check that the selected file supplies the spellchecker's words. */
+        fixture.keys("KEY_ESCAPE", "f", "g", "d");
+        if (BuildInfo.WINDOWS)
+            fixture.keys("KEY_DOWN", "KEY_DOWN", "KEY_RETURN");
+        fixture.keys(dictionary.toString(), "KEY_RETURN");
+        fixture.run();
+        assertThat(fixture.settings.systemdictionary.filename).isEqualTo(dictionary.toString());
+        var recognised = new DrawWordEvent("hello", 0, Word.ITALIC, false);
+        var misspelt = new DrawWordEvent("wrng", 0, Word.ITALIC, false);
+        fixture.bus.fireEvent(recognised);
+        fixture.bus.fireEvent(misspelt);
+        assertThat(recognised.currentStyle).isEqualTo(Word.ITALIC);
+        assertThat(misspelt.currentStyle).isEqualTo(Word.ITALIC | Word.DIM);
     }
 
     /* Switch bundled dictionaries and check both spelling and saved preferences. */

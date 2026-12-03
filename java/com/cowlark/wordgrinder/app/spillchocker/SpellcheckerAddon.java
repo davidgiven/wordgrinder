@@ -30,6 +30,7 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.base.Ascii;
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -38,6 +39,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
 import org.jspecify.annotations.Nullable;
 
 import static com.cowlark.wordgrinder.app.spillchocker.DictionarySource.AMERICAN_CANADIAN;
@@ -110,25 +112,30 @@ public final class SpellcheckerAddon
                 .replaceFirst("");
     }
 
-    /* Load a configured dictionary, the platform word list, or the bundled Windows resource. */
-    private static BufferedReader openSystemDictionary(@Nullable String filename, DictionarySource source)
-            throws IOException
+    /* Open a dictionary from the filesystem or the bundled Windows resources. */
+    private static InputStream openSystemDictionary(String path, DictionarySource source) throws IOException
     {
         if (source == EXTERNAL)
-            return Files.newBufferedReader(Path.of(filename == null ? source.path() : filename),
-                    StandardCharsets.UTF_8);
+            return Files.newInputStream(Path.of(path));
 
-        var resource = SpellcheckerAddon.class.getResourceAsStream(source.path());
+        var resource = SpellcheckerAddon.class.getResourceAsStream(path);
         if (resource == null)
             throw new IOException("The bundled dictionary is missing.");
-        return new BufferedReader(new InputStreamReader(resource, StandardCharsets.UTF_8));
+        return resource;
     }
 
+    /* Decode gzip dictionaries while keeping plain external word lists readable. */
     private static Set<String> readSystemDictionary(@Nullable String filename, DictionarySource source)
             throws IOException
     {
+        String path = filename == null ? source.path() : filename;
+        boolean compressed = Ascii
+                .toLowerCase(path)
+                .endsWith(".gz");
         var words = new HashSet<String>();
-        try (var reader = openSystemDictionary(filename, source))
+        try (var raw = openSystemDictionary(path, source); var reader = new BufferedReader(new InputStreamReader(
+                compressed ? new GZIPInputStream(raw) : raw,
+                StandardCharsets.UTF_8.newDecoder())))
         {
             String word;
             while ((word = reader.readLine()) != null)
