@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Ui;
@@ -16,9 +17,6 @@ import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Debugging options from debug.lua.
@@ -111,7 +109,7 @@ public final class DebugAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Copy the settings into the checkboxes so cancellation leaves them intact. */
             var debug = settings.debug;
@@ -154,7 +152,8 @@ public final class DebugAddon
                 }
             }
             AbstractEditorAction.queueAsyncRedraw(eventBus);
-            return confirmed ? SUCCEEDED : FAILED;
+            if (!confirmed)
+                throw new FailedActionException();
         }
 
         /* Position each checkbox on its own row. */

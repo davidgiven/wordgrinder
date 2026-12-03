@@ -7,15 +7,13 @@ import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Shows the approximate page count for the active document.
@@ -46,7 +44,7 @@ public final class StatusbarPageCountAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Copy the settings into the dialogue so cancellation leaves them intact. */
             var ds = wordProcessor.getDocumentSet();
@@ -100,10 +98,10 @@ public final class StatusbarPageCountAddon
                 settings.wordsperpage = wordsPerPage;
                 ds.touch();
                 queueAsyncRedraw();
-                return SUCCEEDED;
+                return;
             }
             queueAsyncRedraw();
-            return FAILED;
+            throw new FailedActionException();
         }
     }
 }

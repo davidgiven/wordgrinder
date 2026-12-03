@@ -21,6 +21,7 @@ import com.cowlark.wordgrinder.importer.Importer;
 import com.cowlark.wordgrinder.importer.MarkdownImporter;
 import com.cowlark.wordgrinder.importer.OpenDocumentImporter;
 import com.cowlark.wordgrinder.importer.TextImporter;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.utils.Injector;
@@ -30,9 +31,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Import and export commands for the current document set.
@@ -78,22 +76,22 @@ public final class ImportExportActions
             this.browser = browser;
         }
 
-        public ActionResult execute(Format format)
+        public void execute(Format format) throws FailedActionException
         {
-            return execute(format, null);
+            execute(format, null);
         }
 
-        public ActionResult execute(Format format, @Nullable String filename)
+        public void execute(Format format, @Nullable String filename) throws FailedActionException
         {
             if (format.importer == null)
-                return FAILED;
+                throw new FailedActionException();
             if (filename == null)
             {
                 filename = browser.run("Import " + format.label + " File", "Import from:", false,
                         null,
                         this::redrawNow);
                 if (filename == null)
-                    return FAILED;
+                    throw new FailedActionException();
             }
 
             /* Finish reading the file before adding anything to the active set. */
@@ -119,7 +117,7 @@ public final class ImportExportActions
             {
                 wordProcessor.modalMessage("Import failed", "The document could not be imported: " + e.getMessage());
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
 
             /* Use the leaf name, appending a numeric suffix if it is already taken. */
@@ -132,7 +130,7 @@ public final class ImportExportActions
             ds.documents.add(document);
             ds.documentIndex.put(name, document);
             ds.touch();
-            return Action
+            Action
                     .of(ChangeDocumentAction.class)
                     .execute(name);
         }
@@ -152,12 +150,12 @@ public final class ImportExportActions
             this.styles = styles;
         }
 
-        public ActionResult execute(Format format)
+        public void execute(Format format) throws FailedActionException
         {
-            return execute(format, null);
+            execute(format, null);
         }
 
-        public ActionResult execute(Format format, @Nullable String filename)
+        public void execute(Format format, @Nullable String filename) throws FailedActionException
         {
             Document document = getCurrentDocument();
             if (filename == null)
@@ -166,7 +164,7 @@ public final class ImportExportActions
                         suggestedName(document, format.extension), format.extension,
                         this::redrawNow);
                 if (filename == null)
-                    return FAILED;
+                    throw new FailedActionException();
             }
 
             /* Write to a temporary file before replacing the chosen destination. */
@@ -191,10 +189,9 @@ public final class ImportExportActions
             {
                 wordProcessor.modalMessage("Export failed", "The document could not be exported: " + e.getMessage());
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
 
         /* Read the active set's HTML tag preferences at export time. */

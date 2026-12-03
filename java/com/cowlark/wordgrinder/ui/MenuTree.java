@@ -6,7 +6,6 @@ import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
-import com.cowlark.wordgrinder.ui.Action.ActionResult;
 import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.ArrayList;
@@ -19,7 +18,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 import static java.lang.Math.*;
 
 /**
@@ -45,14 +43,14 @@ public final class MenuTree
      * The redraw callback repaints the editor immediately behind an open menu,
      * including any status bar the caller wants to show.
      */
-    public ActionResult activate(Menu root, MenuSettings settings,
+    public void activate(Menu root, MenuSettings settings,
             Runnable redraw, Consumer<String> message)
     {
-        return activate(root, root, settings, redraw, message);
+        activate(root, root, settings, redraw, message);
     }
 
     /* Keep the menu stack local to this activation. */
-    private ActionResult activate(Menu root, Menu firstMenu, MenuSettings settings,
+    private void activate(Menu root, Menu firstMenu, MenuSettings settings,
             Runnable redraw, Consumer<String> message)
     {
         initialiseBindings(root, settings);
@@ -60,7 +58,6 @@ public final class MenuTree
         try
         {
             session.run(firstMenu);
-            return SUCCEEDED;
         }
         finally
         {
@@ -83,16 +80,15 @@ public final class MenuTree
 
         Item item = indexItems(root).get(id);
         if (item == null)
-            return () -> new ActionResult("Menu item with ID " + id + " not found.");
+            return () -> {
+                throw new FailedActionException("Menu item with ID " + id + " not found.");
+            };
         if (item.action() != null)
             return item.action();
         Menu submenu = item.submenu();
         if (submenu == null)
             return null;
-        return () -> {
-            activate(root, submenu, settings, redraw, message);
-            return SUCCEEDED;
-        };
+        return () -> activate(root, submenu, settings, redraw, message);
     }
 
     /* Use the same key notation for native events and default bindings. */
@@ -313,18 +309,17 @@ public final class MenuTree
 
         void execute(VoidAction action)
         {
-            /* A returned submenu keeps the stack open. Other results close the menus. */
-            ActionResult result = action.execute();
-            Menu submenu = result.menu();
-            if (submenu != null)
-                stack.add(new Frame(submenu));
-            else
+            /* Close the menus after running a command and surface any failure message. */
+            try
             {
-                String text = result.message();
-                if (text != null)
-                    message.accept(text);
-                stack.clear();
+                action.execute();
             }
+            catch (FailedActionException e)
+            {
+                if (e.getMessage() != null)
+                    message.accept(e.getMessage());
+            }
+            stack.clear();
         }
 
         void removeBinding(Frame frame)

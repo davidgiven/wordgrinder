@@ -28,7 +28,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
-import com.cowlark.wordgrinder.ui.Action.ActionResult;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.utils.Injector;
@@ -67,10 +67,19 @@ public class WordProcessorTest
 
         var scrapbook = ds.documentIndex.get("Clippings");
         assertThat(ds.current).isSameAs(source);
-        assertThat(source.paragraphs.getFirst().words()).containsExactly(bold + "extract");
-        assertThat(scrapbook.paragraphs).extracting(Paragraph::style).containsExactly("P", "H1", "P", "H1", "P");
-        assertThat(scrapbook.paragraphs.get(1).words().getLast()).matches("[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]{4}:");
-        assertThat(scrapbook.paragraphs.getLast().words()).containsExactly(bold + "extract");
+        assertThat(source.paragraphs
+                .getFirst()
+                .words()).containsExactly(bold + "extract");
+        assertThat(scrapbook.paragraphs)
+                .extracting(Paragraph::style)
+                .containsExactly("P", "H1", "P", "H1", "P");
+        assertThat(scrapbook.paragraphs
+                .get(1)
+                .words()
+                .getLast()).matches("[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]{4}:");
+        assertThat(scrapbook.paragraphs
+                .getLast()
+                .words()).containsExactly(bold + "extract");
 
         /* Cutting appends another entry and removes the original selection. */
         source.markParagraph = 0;
@@ -79,9 +88,13 @@ public class WordProcessorTest
         fixture.keys("KEY_ESCAPE", "e", "s", "t");
         fixture.run();
         assertThat(ds.current).isSameAs(source);
-        assertThat(source.paragraphs.getFirst().words()).containsExactly("");
+        assertThat(source.paragraphs
+                .getFirst()
+                .words()).containsExactly("");
         assertThat(scrapbook.paragraphs).hasSize(7);
-        assertThat(scrapbook.paragraphs.getLast().words()).containsExactly(bold + "extract");
+        assertThat(scrapbook.paragraphs
+                .getLast()
+                .words()).containsExactly(bold + "extract");
     }
 
     /* Enable smart quotes from the menu and use opening and closing quotes while typing. */
@@ -266,7 +279,7 @@ public class WordProcessorTest
 
     /* Import via the File menu and preserve the active set when a name collides. */
     @Test
-    public void importsIntoTheCurrentSetFromTheMenu() throws IOException
+    public void importsIntoTheCurrentSetFromTheMenu() throws IOException, FailedActionException
     {
         var fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
@@ -287,8 +300,8 @@ public class WordProcessorTest
         /* A second import keeps the first document and assigns a unique name. */
         var first = ds.current;
         var importer = Action.of(ImportExportActions.ImportFileAction.class);
-        assertThat(importer.execute(ImportExportActions.Format.MARKDOWN,
-                file.toString())).isSameAs(ActionResult.SUCCEEDED);
+        importer.execute(ImportExportActions.Format.MARKDOWN,
+                file.toString());
         assertThat(ds.documents).hasSize(3);
         assertThat(ds.documentIndex)
                 .containsEntry("notes.md", first)
@@ -377,7 +390,7 @@ public class WordProcessorTest
 
     /* Export ODT as a binary package that the import action can read back. */
     @Test
-    public void exportsAndImportsAnOpenDocumentPackage() throws IOException
+    public void exportsAndImportsAnOpenDocumentPackage() throws IOException, FailedActionException
     {
         var fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
@@ -386,11 +399,11 @@ public class WordProcessorTest
                 .newFile("notes.odt")
                 .toPath();
         var exporter = Action.of(ImportExportActions.ExportFileAction.class);
-        assertThat(exporter.execute(ImportExportActions.Format.ODT, file.toString())).isSameAs(ActionResult.SUCCEEDED);
+        exporter.execute(ImportExportActions.Format.ODT, file.toString());
 
         /* Import the exported file through the same application action as the menu. */
         var importer = Action.of(ImportExportActions.ImportFileAction.class);
-        assertThat(importer.execute(ImportExportActions.Format.ODT, file.toString())).isSameAs(ActionResult.SUCCEEDED);
+        importer.execute(ImportExportActions.Format.ODT, file.toString());
         assertThat(ds.current.paragraphs
                 .getFirst()
                 .words()).containsExactly("hello", "😀");
@@ -399,7 +412,7 @@ public class WordProcessorTest
 
     /* Save an unnamed set through the menu, then reuse the chosen file on the next save. */
     @Test
-    public void savesToTheChosenFileAndReusesIt() throws IOException
+    public void savesToTheChosenFileAndReusesIt() throws IOException, FailedActionException
     {
         Fixture fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
@@ -422,9 +435,9 @@ public class WordProcessorTest
 
         /* Saving again should replace the named file without asking for a destination. */
         Files.writeString(destination, "previous text");
-        assertThat(Action
+        Action
                 .of(FileIO.SaveCurrentDocumentAction.class)
-                .execute()).isSameAs(ActionResult.SUCCEEDED);
+                .execute();
         assertThat(Files.readString(destination)).startsWith("WordGrinder dumpfile v3:");
     }
 
@@ -455,7 +468,7 @@ public class WordProcessorTest
 
     /* Keep the previous filename and dirty flags when the write fails. */
     @Test
-    public void failedSaveAsPreservesEditorState()
+    public void failedSaveAsPreservesEditorState() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
@@ -468,10 +481,9 @@ public class WordProcessorTest
                 .resolve("missing")
                 .resolve("notes.wg");
 
-        assertThat(Action
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> Action
                 .of(FileIO.SaveCurrentDocumentAsAction.class)
-                .execute(destination.toString()))
-                .isSameAs(ActionResult.FAILED);
+                .execute(destination.toString()));
         assertThat(ds.name).isEqualTo("previous.wg");
         assertThat(ds.changed).isTrue();
         assertThat(ds.justChanged).isTrue();
@@ -537,7 +549,7 @@ public class WordProcessorTest
 
     /* Use default.wg when present and a fresh blank set once it is removed. */
     @Test
-    public void createsFromTheDefaultTemplateOrStartsBlank() throws IOException
+    public void createsFromTheDefaultTemplateOrStartsBlank() throws IOException, FailedActionException
     {
         var fixture = new Fixture();
         var directory = files
@@ -559,7 +571,7 @@ public class WordProcessorTest
 
         Files.delete(filename);
         var action = Action.of(TemplateActions.LoadDefaultTemplateAction.class);
-        assertThat(action.execute()).isSameAs(ActionResult.SUCCEEDED);
+        action.execute();
         ds = fixture.processor.getDocumentSet();
         assertThat(ds.name).isNull();
         assertThat(ds.current.paragraphs
@@ -666,15 +678,14 @@ public class WordProcessorTest
 
     /* Reject an invalid width and leave the settings intact when the user cancels. */
     @Test
-    public void cancelsLookAndFeelAfterAnInvalidWidth()
+    public void cancelsLookAndFeelAfterAnInvalidWidth() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         fixture.keys(" ", "KEY_DOWN", "KEY_^U", "19", "KEY_RETURN", " ", "KEY_ESCAPE");
 
-        assertThat(Action
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> Action
                 .of(ConfigureLookAndFeelAction.class)
-                .execute())
-                .isSameAs(ActionResult.FAILED);
+                .execute());
         assertThat(fixture.writes).anyMatch(write -> write
                 .text()
                 .contains("Parameter error"));
@@ -684,7 +695,7 @@ public class WordProcessorTest
 
     /* Reject truncated v1 data without replacing the active set. */
     @Test
-    public void rejectsTruncatedVersionOneDocumentSet() throws IOException
+    public void rejectsTruncatedVersionOneDocumentSet() throws IOException, FailedActionException
     {
         Fixture fixture = new Fixture();
         DocumentSet previous = fixture.processor.getDocumentSet();
@@ -693,7 +704,7 @@ public class WordProcessorTest
                 .toPath();
         var action = Action.of(FileIO.LoadDocumentSetAction.class);
         Files.writeString(file, "WordGrinder dumpfile v1: this is not a text file!\n");
-        assertThat(action.execute(file.toString())).isSameAs(ActionResult.FAILED);
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute(file.toString()));
         assertThat(fixture.processor.getDocumentSet()).isSameAs(previous);
         assertThat(fixture.processor.dialogues.getLast()).contains("Truncated legacy document data");
     }
@@ -765,7 +776,7 @@ public class WordProcessorTest
 
     /* The second half of a heading begins in its configured next style. */
     @Test
-    public void splitsParagraphIntoItsNextStyle()
+    public void splitsParagraphIntoItsNextStyle() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -775,10 +786,9 @@ public class WordProcessorTest
                         .withStyle("H1"));
         document.cursorWord = 1;
 
-        assertThat(Action
+        Action
                 .of(TypingActions.SplitCurrentParagraphAction.class)
-                .execute())
-                .isSameAs(ActionResult.SUCCEEDED);
+                .execute();
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("heading");
@@ -798,7 +808,7 @@ public class WordProcessorTest
 
     /* A backward selection includes both endpoint paragraphs in a style change. */
     @Test
-    public void changesStylesAcrossASelection()
+    public void changesStylesAcrossASelection() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -810,10 +820,10 @@ public class WordProcessorTest
         document.markOffset = 0;
         var action = Action.of(TypingActions.ChangeParagraphStyleAction.class);
 
-        assertThat(action.execute("missing")).isSameAs(ActionResult.FAILED);
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute("missing"));
         assertThat(fixture.processor.dialogues.getFirst()).startsWith("Unknown paragraph style");
         assertThat(document.markParagraph).isEqualTo(1);
-        assertThat(action.execute("LN")).isSameAs(ActionResult.SUCCEEDED);
+        action.execute("LN");
         assertThat(document.paragraphs
                 .stream()
                 .map(paragraph -> paragraph.style())
@@ -863,7 +873,7 @@ public class WordProcessorTest
 
     /* Whitespace separates inserted words while the surrounding text stays in place. */
     @Test
-    public void insertsWhitespaceSeparatedTextIntoAParagraph()
+    public void insertsWhitespaceSeparatedTextIntoAParagraph() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -871,9 +881,9 @@ public class WordProcessorTest
         document.cursorOffset = 1;
         var insert = Action.of(TypingActions.InsertStringIntoParagraphAction.class);
 
-        assertThat(insert.execute(" \t\n")).isSameAs(ActionResult.SUCCEEDED);
+        insert.execute(" \t\n");
         assertThat(fixture.processor.getDocumentSet().changed).isFalse();
-        assertThat(insert.execute(" \tfirst\n second  ")).isSameAs(ActionResult.SUCCEEDED);
+        insert.execute(" \tfirst\n second  ");
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("afirst", "secondb");
@@ -883,7 +893,7 @@ public class WordProcessorTest
 
     /* Both delete directions consume the selection before falling back to character deletion. */
     @Test
-    public void deletesSelectionBeforeDeletingACharacterInEitherDirection()
+    public void deletesSelectionBeforeDeletingACharacterInEitherDirection() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -895,11 +905,11 @@ public class WordProcessorTest
         document.markOffset = 1;
         document.cursorOffset = 2;
 
-        assertThat(previous.execute()).isSameAs(ActionResult.SUCCEEDED);
+        previous.execute();
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("ac");
-        assertThat(previous.execute()).isSameAs(ActionResult.SUCCEEDED);
+        previous.execute();
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("c");
@@ -909,11 +919,11 @@ public class WordProcessorTest
         document.markWord = 0;
         document.markOffset = 2;
         document.cursorOffset = 1;
-        assertThat(next.execute()).isSameAs(ActionResult.SUCCEEDED);
+        next.execute();
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("ac");
-        assertThat(next.execute()).isSameAs(ActionResult.SUCCEEDED);
+        next.execute();
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("a");
@@ -921,7 +931,7 @@ public class WordProcessorTest
 
     /* Delete a backward selection across paragraphs while preserving the surviving styles. */
     @Test
-    public void deletesAcrossParagraphs()
+    public void deletesAcrossParagraphs() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -936,7 +946,7 @@ public class WordProcessorTest
         document.markOffset = 3;
 
         var action = Action.of(TypingActions.DeleteAction.class);
-        assertThat(action.execute()).isSameAs(ActionResult.SUCCEEDED);
+        action.execute();
         assertThat(document.paragraphs).hasSize(1);
         assertThat(document.paragraphs
                 .getFirst()
@@ -947,7 +957,7 @@ public class WordProcessorTest
         assertThat(document.markParagraph).isEqualTo(-1);
         assertThat(document.wordCount).isEqualTo(2);
         assertThat(fixture.processor.getDocumentSet().changed).isTrue();
-        assertThat(action.execute()).isSameAs(ActionResult.FAILED);
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute());
     }
 
     /* Cut and paste a backwards selection spanning styled paragraphs. */
@@ -1098,7 +1108,7 @@ public class WordProcessorTest
 
     /* Avoid duplicate snapshots and start a new history branch after undo. */
     @Test
-    public void checkpointIgnoresCursorMovementAndDiscardsRedoOnNewEdit()
+    public void checkpointIgnoresCursorMovementAndDiscardsRedoOnNewEdit() throws FailedActionException
     {
         var fixture = new Fixture();
         var document = fixture.processor.getCurrentDocument();
@@ -1117,9 +1127,9 @@ public class WordProcessorTest
         document.markWord = 0;
         document.markOffset = 1;
         document.stickySelection = true;
-        assertThat(Action
+        Action
                 .of(UndoAddon.UndoAction.class)
-                .execute()).isSameAs(ActionResult.SUCCEEDED);
+                .execute();
         assertThat(document.cursorOffset).isZero();
         assertThat(document.markParagraph).isEqualTo(-1);
         assertThat(document.markWord).isEqualTo(-1);
@@ -1131,9 +1141,9 @@ public class WordProcessorTest
         Action
                 .of(TypingActions.InsertStringIntoWordAction.class)
                 .execute("x");
-        assertThat(Action
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> Action
                 .of(UndoAddon.RedoAction.class)
-                .execute()).isSameAs(ActionResult.FAILED);
+                .execute());
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("xstart");
@@ -1141,7 +1151,7 @@ public class WordProcessorTest
 
     /* Typing replaces an ordinary selection and preserves the preceding word boundary. */
     @Test
-    public void typingReplacesOnlyNonStickySelections()
+    public void typingReplacesOnlyNonStickySelections() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -1154,9 +1164,9 @@ public class WordProcessorTest
 
         /* A sticky selection remains intact when the typing action runs. */
         document.stickySelection = true;
-        assertThat(Action
+        Action
                 .of(TypingActions.TypeWhileSelectedAction.class)
-                .execute()).isSameAs(ActionResult.SUCCEEDED);
+                .execute();
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("one", "discard", "three");
@@ -1176,7 +1186,7 @@ public class WordProcessorTest
 
     /* Splitting preserves the typing hint and the styles of the text on either side. */
     @Test
-    public void splitsAndInsertsWithTheCurrentTypingStyle()
+    public void splitsAndInsertsWithTheCurrentTypingStyle() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -1192,9 +1202,9 @@ public class WordProcessorTest
                 .execute("b");
 
         /* Set the cursor between the style markers before the original right-hand text. */
-        assertThat(Action
+        Action
                 .of(TypingActions.SplitCurrentWordAction.class)
-                .execute()).isSameAs(ActionResult.SUCCEEDED);
+                .execute();
         assertThat(document.paragraphs
                 .getFirst()
                 .words())
@@ -1206,10 +1216,9 @@ public class WordProcessorTest
                 .getCurrentStyleHint()).isEqualTo(Word.BOLD);
 
         /* Insertion replaces the temporary markers while keeping the original text italic. */
-        assertThat(Action
+        Action
                 .of(TypingActions.InsertStringIntoWordAction.class)
-                .execute("😀"))
-                .isSameAs(ActionResult.SUCCEEDED);
+                .execute("😀");
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("a", bold + "😀" + italic + "bc", "tail");
@@ -1220,7 +1229,7 @@ public class WordProcessorTest
 
     /* Keep typing overrides until the cursor moves and report the result in the status bar. */
     @Test
-    public void tracksTypingStyleThroughMovesAndOverrides()
+    public void tracksTypingStyleThroughMovesAndOverrides() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -1237,7 +1246,7 @@ public class WordProcessorTest
                 .getCurrentStyleHint()).isEqualTo(Word.BOLD);
 
         /* An ordinary redraw leaves the manual override in place. */
-        assertThat(setStyle.execute("i")).isSameAs(ActionResult.SUCCEEDED);
+        setStyle.execute("i");
         fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
         fixture.bus.flushAsyncEvents();
         var statusBar = new BuildStatusBarEvent();
@@ -1263,7 +1272,7 @@ public class WordProcessorTest
 
     /* Move through wrapped lines and use the actual screen row and page positions. */
     @Test
-    public void navigatesWrappedLinesAndDisplayedPageBoundaries()
+    public void navigatesWrappedLinesAndDisplayedPageBoundaries() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -1316,7 +1325,7 @@ public class WordProcessorTest
 
     /* Switching documents refreshes their layout and word count. */
     @Test
-    public void switchesToAnIndexedDocument()
+    public void switchesToAnIndexedDocument() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
@@ -1328,17 +1337,17 @@ public class WordProcessorTest
         ds.documentIndex.put(next.name, next);
 
         var action = Action.of(DocumentSetActions.ChangeDocumentAction.class);
-        assertThat(action.execute("notes")).isSameAs(ActionResult.SUCCEEDED);
+        action.execute("notes");
         assertThat(ds.current).isSameAs(next);
         assertThat(next.wordCount).isEqualTo(2);
         assertThat(next.wrapWidth).isEqualTo(74);
-        assertThat(action.execute("absent")).isSameAs(ActionResult.FAILED);
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute("absent"));
         assertThat(ds.current).isSameAs(next);
     }
 
     /* Draw the document around its scroll anchor and retain the visible row positions. */
     @Test
-    public void redrawPlacesCursorAndMarksAcrossParagraphs()
+    public void redrawPlacesCursorAndMarksAcrossParagraphs() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -1387,7 +1396,7 @@ public class WordProcessorTest
 
     /* Render ordered add-on fields and reserve the bottom row only when the bar is shown. */
     @Test
-    public void redrawBuildsStatusBarAndPositionsMessagesAboveIt()
+    public void redrawBuildsStatusBarAndPositionsMessagesAboveIt() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
@@ -1423,7 +1432,7 @@ public class WordProcessorTest
 
     /* New editors can navigate immediately with the cursor on a blank word. */
     @Test
-    public void startsWithOneSelectedDocumentAndOneBlankParagraph()
+    public void startsWithOneSelectedDocumentAndOneBlankParagraph() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
@@ -1436,23 +1445,22 @@ public class WordProcessorTest
         assertThat(current.paragraphs
                 .getFirst()
                 .words()).containsExactly("");
-        assertThat(new NavigationActions.GotoEndOfDocumentAction(fixture.processor).execute())
-                .isSameAs(ActionResult.SUCCEEDED);
+        new NavigationActions.GotoEndOfDocumentAction(fixture.processor).execute();
         assertThat(current.cursorOffset).isEqualTo(0);
     }
 
     /* A selection starting at index zero is distinct from an unset mark. */
     @Test
-    public void setsAndClearsMarkAtDocumentStart()
+    public void setsAndClearsMarkAtDocumentStart() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         assertThat(document.markParagraph).isEqualTo(-1);
-        assertThat(new ApplicationActions.SetMarkAction(fixture.processor).execute()).isSameAs(ActionResult.SUCCEEDED);
+        new ApplicationActions.SetMarkAction(fixture.processor).execute();
         assertThat(document.markParagraph).isEqualTo(0);
         assertThat(document.markWord).isEqualTo(0);
         assertThat(document.markOffset).isEqualTo(0);
-        assertThat(new ApplicationActions.UnsetMarkAction(fixture.processor).execute()).isSameAs(ActionResult.SUCCEEDED);
+        new ApplicationActions.UnsetMarkAction(fixture.processor).execute();
         assertThat(document.markParagraph).isEqualTo(-1);
         assertThat(document.markWord).isEqualTo(-1);
         assertThat(document.markOffset).isEqualTo(-1);
@@ -1460,7 +1468,7 @@ public class WordProcessorTest
 
     /* Preserve zero-based offsets while moving over supplementary Unicode characters. */
     @Test
-    public void navigationMovesOverCodePointsAndAcrossParagraphs()
+    public void navigationMovesOverCodePointsAndAcrossParagraphs() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -1469,27 +1477,25 @@ public class WordProcessorTest
         document.cursorWord = 1;
 
         /* Moving back within the second word must stay in that word. */
-        assertThat(new NavigationActions.GotoNextCharAction(fixture.processor).execute()).isSameAs(ActionResult.SUCCEEDED);
+        new NavigationActions.GotoNextCharAction(fixture.processor).execute();
         assertThat(document.cursorOffset).isEqualTo(2);
-        assertThat(new NavigationActions.GotoPreviousWordAction(fixture.processor).execute())
-                .isSameAs(ActionResult.SUCCEEDED);
+        new NavigationActions.GotoPreviousWordAction(fixture.processor).execute();
         assertThat(document.cursorWord).isEqualTo(1);
         assertThat(document.cursorOffset).isEqualTo(0);
 
         /* A wrapped character move at the end of the word enters the next paragraph. */
         new NavigationActions.GotoEndOfWordAction(fixture.processor).execute();
-        assertThat(new NavigationActions.GotoNextCharWAction(fixture.processor).execute())
-                .isSameAs(ActionResult.SUCCEEDED);
+        new NavigationActions.GotoNextCharWAction(fixture.processor).execute();
         assertThat(document.cursorParagraph).isEqualTo(1);
         assertThat(document.cursorWord).isEqualTo(0);
         assertThat(document.cursorOffset).isEqualTo(0);
-        assertThat(new NavigationActions.GotoNextParagraphAction(fixture.processor).execute())
-                .isSameAs(ActionResult.FAILED);
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> new NavigationActions.GotoNextParagraphAction(
+                fixture.processor).execute());
     }
 
     /* Join styled text across a paragraph boundary and mark the document set dirty. */
     @Test
-    public void navigationDeletesAcrossParagraphBoundaries()
+    public void navigationDeletesAcrossParagraphBoundaries() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
@@ -1499,8 +1505,7 @@ public class WordProcessorTest
         document.cursorOffset = bold.length() + "first".length();
 
         /* Delete at the word end to merge it with the first word of the next paragraph. */
-        assertThat(new TypingActions.DeleteNextCharAction(fixture.processor).execute())
-                .isSameAs(ActionResult.SUCCEEDED);
+        new TypingActions.DeleteNextCharAction(fixture.processor).execute();
         assertThat(document.paragraphs).hasSize(1);
         assertThat(document.paragraphs
                 .getFirst()
@@ -1577,7 +1582,7 @@ public class WordProcessorTest
 
     /* Check default, centred and visible document margins on an 80-column screen. */
     @Test
-    public void resizeSetsDocumentWrapWidth()
+    public void resizeSetsDocumentWrapWidth() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         var resize = Action.of(WordProcessor.ResizeScreenAction.class);
@@ -1600,7 +1605,7 @@ public class WordProcessorTest
 
     /* Select margin modes through the menu and grow the number field after editing. */
     @Test
-    public void marginModesUpdateWidthAndMarkTheSetChanged()
+    public void marginModesUpdateWidthAndMarkTheSetChanged() throws FailedActionException
     {
         var fixture = new Fixture();
         var document = fixture.processor.getCurrentDocument();
@@ -1625,18 +1630,18 @@ public class WordProcessorTest
 
         /* The style and word count modes reserve three columns. Hiding restores full width. */
         var action = Action.of(ApplicationActions.SetViewModeAction.class);
-        assertThat(action.execute(ViewMode.PARAGRAPH_STYLES)).isSameAs(ActionResult.SUCCEEDED);
+        action.execute(ViewMode.PARAGRAPH_STYLES);
         assertThat(document.margin).isEqualTo(3);
-        assertThat(action.execute(ViewMode.WORD_COUNTS)).isSameAs(ActionResult.SUCCEEDED);
+        action.execute(ViewMode.WORD_COUNTS);
         assertThat(document.margin).isEqualTo(3);
-        assertThat(action.execute(ViewMode.HIDDEN)).isSameAs(ActionResult.SUCCEEDED);
+        action.execute(ViewMode.HIDDEN);
         assertThat(document.margin).isZero();
         assertThat(document.wrapWidth).isEqualTo(80);
     }
 
     /* Verify that the injected quit action requests a successful process exit. */
     @Test
-    public void terminateProgramRequestsSuccessfulExit()
+    public void terminateProgramRequestsSuccessfulExit() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         Action
@@ -1718,7 +1723,7 @@ public class WordProcessorTest
 
     /* Mouse events bypass text dispatch, and system quit requests are cancelled after input. */
     @Test
-    public void handlesMouseAndCancelsQuitRequests()
+    public void handlesMouseAndCancelsQuitRequests() throws FailedActionException
     {
         Fixture fixture = new Fixture();
         List<String> typed = new ArrayList<>();
@@ -1733,10 +1738,12 @@ public class WordProcessorTest
         /* Record mouse dispatch independently of the unimplemented navigation command. */
         List<String> positions = new ArrayList<>();
         var gotoPosition = mock(NavigationActions.GotoXYPositionAction.class);
-        when(gotoPosition.execute(anyInt(), anyInt())).thenAnswer(invocation -> {
+        doAnswer(invocation -> {
             positions.add(invocation.getArgument(0) + "," + invocation.getArgument(1));
-            return ActionResult.SUCCEEDED;
-        });
+            return null;
+        })
+                .when(gotoPosition)
+                .execute(anyInt(), anyInt());
         Injector.bindInstance(NavigationActions.GotoXYPositionAction.class, gotoPosition);
         try
         {

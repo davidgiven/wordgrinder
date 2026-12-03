@@ -6,12 +6,11 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 import static java.lang.Math.clamp;
 
 public class NavigationActions
@@ -27,12 +26,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             document.cursorOffset = 0;
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
     }
 
@@ -47,12 +45,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             document.cursorOffset = word(document).length();
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
     }
 
@@ -67,13 +64,12 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             document.cursorWord = 0;
             document.cursorOffset = 0;
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
     }
 
@@ -88,12 +84,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             endOfParagraph(document);
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
     }
 
@@ -108,14 +103,13 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             document.cursorParagraph = 0;
             document.cursorWord = 0;
             document.cursorOffset = 0;
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
     }
 
@@ -130,13 +124,12 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             document.cursorParagraph = document.paragraphs.size() - 1;
             endOfParagraph(document);
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
     }
 
@@ -151,10 +144,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveParagraph(document, -1) ? SUCCEEDED : FAILED;
+            if (!moveParagraph(document, -1))
+                throw new FailedActionException();
         }
     }
 
@@ -169,10 +163,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveParagraph(document, 1) ? SUCCEEDED : FAILED;
+            if (!moveParagraph(document, 1))
+                throw new FailedActionException();
         }
     }
 
@@ -187,10 +182,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveParagraph(document, -1) ? SUCCEEDED : FAILED;
+            if (!moveParagraph(document, -1))
+                throw new FailedActionException();
         }
     }
 
@@ -205,10 +201,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveParagraph(document, 1) ? SUCCEEDED : FAILED;
+            if (!moveParagraph(document, 1))
+                throw new FailedActionException();
         }
     }
 
@@ -223,10 +220,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveWord(document, false, false) ? SUCCEEDED : FAILED;
+            if (!moveWord(document, false, false))
+                throw new FailedActionException();
         }
     }
 
@@ -241,10 +239,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveWord(document, true, false) ? SUCCEEDED : FAILED;
+            if (!moveWord(document, true, false))
+                throw new FailedActionException();
         }
     }
 
@@ -259,10 +258,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveWord(document, false, true) ? SUCCEEDED : FAILED;
+            if (!moveWord(document, false, true))
+                throw new FailedActionException();
         }
     }
 
@@ -277,10 +277,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveWord(document, true, true) ? SUCCEEDED : FAILED;
+            if (!moveWord(document, true, true))
+                throw new FailedActionException();
         }
     }
 
@@ -295,10 +296,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveCharacter(document, false) ? SUCCEEDED : FAILED;
+            if (!moveCharacter(document, false))
+                throw new FailedActionException();
         }
     }
 
@@ -313,10 +315,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveCharacter(document, true) ? SUCCEEDED : FAILED;
+            if (!moveCharacter(document, true))
+                throw new FailedActionException();
         }
     }
 
@@ -331,10 +334,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveCharacterAcrossWords(document, false) ? SUCCEEDED : FAILED;
+            if (!moveCharacterAcrossWords(document, false))
+                throw new FailedActionException();
         }
     }
 
@@ -349,10 +353,11 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveCharacterAcrossWords(document, true) ? SUCCEEDED : FAILED;
+            if (!moveCharacterAcrossWords(document, true))
+                throw new FailedActionException();
         }
     }
 
@@ -365,13 +370,13 @@ public class NavigationActions
         }
 
         /* Find the rightmost word which starts at or before the requested column. */
-        protected ActionResult gotoX(Document document, int position)
+        protected void gotoX(Document document, int position) throws FailedActionException
         {
             var paragraph = paragraph(document);
             var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
             int lineNumber = layout.lineOfWord(document.cursorWord);
             if (lineNumber < 0)
-                return FAILED;
+                throw new FailedActionException();
             var line = layout
                     .lines()
                     .get(lineNumber);
@@ -412,7 +417,6 @@ public class NavigationActions
             document.cursorWord = wordIndex;
             document.cursorOffset = offset;
             queueAsyncRedraw();
-            return FAILED; /* Lua returns false even when it successfully positions the cursor. */
         }
 
         /* Measure the cursor column from the start of the paper's text area. */
@@ -429,7 +433,7 @@ public class NavigationActions
         }
 
         /* Keep the same column on the adjacent line or paragraph. */
-        protected ActionResult moveLine(boolean forward)
+        protected void moveLine(boolean forward) throws FailedActionException
         {
             var document = getCurrentDocument();
             var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
@@ -448,7 +452,8 @@ public class NavigationActions
                         .isEmpty())
                 {
                     document.cursorWord = target.firstWord();
-                    return gotoX(document, x);
+                    gotoX(document, x);
+                    return;
                 }
             }
 
@@ -464,23 +469,23 @@ public class NavigationActions
                     document.cursorWord = 0;
                     document.cursorOffset = 0;
                 }
-                return SUCCEEDED;
+                return;
             }
             if (!forward && !paragraph(document)
                     .words()
                     .isEmpty())
                 endOfParagraph(document);
-            return gotoX(document, x);
+            gotoX(document, x);
         }
 
         /* Move to the displayed page boundary while keeping the cursor column. */
-        protected ActionResult movePage(boolean forward)
+        protected void movePage(boolean forward) throws FailedActionException
         {
             var document = getCurrentDocument();
             int paragraph = forward ? document.bottomParagraph : document.topParagraph;
             int word = forward ? document.bottomWord : document.topWord;
             if (paragraph < 0 || paragraph >= document.paragraphs.size() || word < 0)
-                return FAILED;
+                throw new FailedActionException();
 
             var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
             int x = cursorX(document, layout, layout.lineOfWord(document.cursorWord));
@@ -489,7 +494,7 @@ public class NavigationActions
                     .words()
                     .size() - 1, 0, word);
             document.cursorOffset = 0;
-            return gotoX(document, x);
+            gotoX(document, x);
         }
     }
 
@@ -503,9 +508,9 @@ public class NavigationActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(int position)
+        public void execute(int position) throws FailedActionException
         {
-            return gotoX(getCurrentDocument(), position);
+            gotoX(getCurrentDocument(), position);
         }
     }
 
@@ -519,22 +524,22 @@ public class NavigationActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(int x, int y)
+        public void execute(int x, int y) throws FailedActionException
         {
             var position = wordProcessor.getPositionOfLine(y);
             if (position == null)
-                return FAILED;
+                throw new FailedActionException();
 
             /* Use the paragraph and word recorded when this screen row was drawn. */
             var document = getCurrentDocument();
             if (position.paragraph() >= document.paragraphs.size())
-                return FAILED;
+                throw new FailedActionException();
             document.cursorParagraph = position.paragraph();
             document.cursorWord = clamp(paragraph(document)
                     .words()
                     .size() - 1, 0, position.word());
             document.cursorOffset = 0;
-            return gotoX(document, x - position.x());
+            gotoX(document, x - position.x());
         }
     }
 
@@ -549,9 +554,9 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return moveLine(true);
+            moveLine(true);
         }
     }
 
@@ -566,9 +571,9 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return moveLine(false);
+            moveLine(false);
         }
     }
 
@@ -583,9 +588,9 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return gotoX(getCurrentDocument(), 0);
+            gotoX(getCurrentDocument(), 0);
         }
     }
 
@@ -600,9 +605,9 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return gotoX(getCurrentDocument(),
+            gotoX(getCurrentDocument(),
                     wordProcessor
                             .screen()
                             .getScreenSize()[0]);
@@ -620,9 +625,9 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return movePage(false);
+            movePage(false);
         }
     }
 
@@ -637,9 +642,9 @@ public class NavigationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return movePage(true);
+            movePage(true);
         }
     }
 }

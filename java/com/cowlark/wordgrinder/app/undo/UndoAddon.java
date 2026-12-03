@@ -3,12 +3,10 @@ package com.cowlark.wordgrinder.app.undo;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ShadowDocument;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.List;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Keeps a bounded history of paragraph and cursor snapshots for each document.
@@ -30,10 +28,9 @@ public final class UndoAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             checkpoint(wordProcessor.getCurrentDocument());
-            return SUCCEEDED;
         }
     }
 
@@ -49,18 +46,17 @@ public final class UndoAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             var document = wordProcessor.getCurrentDocument();
             if (!undo(document))
             {
                 wordProcessor.nonmodalMessage("Nothing left to undo");
-                return FAILED;
+                throw new FailedActionException();
             }
 
             wordProcessor.textChanged();
             wordProcessor.nonmodalMessage("Undone (" + document.undoStack.size() + " left in undo buffer)");
-            return SUCCEEDED;
         }
     }
 
@@ -76,18 +72,17 @@ public final class UndoAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             var document = wordProcessor.getCurrentDocument();
             if (!redo(document))
             {
                 wordProcessor.nonmodalMessage("Nothing left to redo");
-                return FAILED;
+                throw new FailedActionException();
             }
 
             wordProcessor.textChanged();
             wordProcessor.nonmodalMessage("Redone (" + document.redoStack.size() + " left in redo buffer)");
-            return SUCCEEDED;
         }
     }
 

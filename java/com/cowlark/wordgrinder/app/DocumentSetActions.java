@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.Form;
@@ -19,8 +20,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import org.jspecify.annotations.Nullable;
 
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 import static com.cowlark.wordgrinder.ui.Widget.Action.CANCEL;
 import static com.cowlark.wordgrinder.ui.Widget.Action.CONFIRM;
 
@@ -39,7 +38,7 @@ public final class DocumentSetActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(String name)
+        public void execute(String name) throws FailedActionException
         {
             var ds = getDocumentSet();
             Document next = ds.documentIndex.get(name);
@@ -55,17 +54,17 @@ public final class DocumentSetActions
                     }
                 }
                 if (next == null)
-                    return FAILED;
+                    throw new FailedActionException();
                 wordProcessor.modalMessage("Document index inconsistency corrected",
                         "Something freaky happened to '" + name + "'.");
                 ds.documentIndex.put(name, next);
             }
 
-            return select(next);
+            select(next);
         }
 
         /* Select by identity when the caller already has the document. */
-        private ActionResult select(Document next)
+        private void select(Document next)
         {
             var ds = getDocumentSet();
             /* Ensure any housekeeping on the current document gets done. */
@@ -81,7 +80,6 @@ public final class DocumentSetActions
                     .of(WordProcessor.ResizeScreenAction.class)
                     .execute();
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
     }
 
@@ -95,20 +93,20 @@ public final class DocumentSetActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return execute(promptForName(wordProcessor, "Name of new document?",
+            execute(promptForName(wordProcessor, "Name of new document?",
                     "Please enter the new document name:", ""));
         }
 
-        public ActionResult execute(@Nullable String name)
+        public void execute(@Nullable String name) throws FailedActionException
         {
             /* Check the name before changing either the list or the index. */
             if (name == null || name.isEmpty())
-                return FAILED;
+                throw new FailedActionException();
             var ds = getDocumentSet();
             if (nameInUse(wordProcessor, name))
-                return FAILED;
+                throw new FailedActionException();
 
             /* Append the new document and run the normal selection housekeeping. */
             var document = new Document();
@@ -116,7 +114,7 @@ public final class DocumentSetActions
             ds.documents.add(document);
             ds.documentIndex.put(name, document);
             ds.touch();
-            return Action
+            Action
                     .of(ChangeDocumentAction.class)
                     .select(document);
         }
@@ -132,7 +130,7 @@ public final class DocumentSetActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             /* Switch the document behind the dialogue whenever the selection changes. */
             DocumentSet ds = getDocumentSet();
@@ -169,9 +167,17 @@ public final class DocumentSetActions
                     case 'x' -> delete(changeDocument);
                     default ->
                     {
-                        Action
-                                .of(AddBlankDocumentAction.class)
-                                .execute();
+                        try
+                        {
+                            Action
+                                    .of(AddBlankDocumentAction.class)
+                                    .execute();
+                        }
+                        catch (FailedActionException e)
+                        {
+                            if (e.getMessage() != null)
+                                wordProcessor.nonmodalMessage(e.getMessage());
+                        }
                         yield CONFIRM;
                     }
                 });
@@ -189,7 +195,6 @@ public final class DocumentSetActions
             while (form.run());
 
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
 
         /* Move the current document by one slot, stopping at either end. */

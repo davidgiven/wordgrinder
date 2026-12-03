@@ -2,15 +2,13 @@ package com.cowlark.wordgrinder.app.htmlexport;
 
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /* Configure the tags used for inline HTML formatting. */
 public final class ConfigureHTMLExportAction extends AbstractEditorAction implements VoidAction
@@ -24,7 +22,7 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
     }
 
     @Override
-    public ActionResult execute()
+    public void execute() throws FailedActionException
     {
         /* Copy the saved values into the dialogue so cancellation leaves them intact. */
         var ds = wordProcessor.getDocumentSet();
@@ -59,7 +57,8 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
             ds.touch();
         }
         queueAsyncRedraw();
-        return confirmed ? SUCCEEDED : FAILED;
+        if (!confirmed)
+            throw new FailedActionException();
     }
 
     /* Pair each editable tag with its label. */

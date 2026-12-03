@@ -21,6 +21,7 @@ javalibrary(
             "ClassicPalette.java",
             "DarkPalette.java",
             "DividerWidget.java",
+            "FailedActionException.java",
             "FileBrowser.java",
             "Browser.java",
             "Form.java",

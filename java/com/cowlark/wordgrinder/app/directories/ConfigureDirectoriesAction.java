@@ -7,6 +7,7 @@ import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.Ui;
@@ -17,9 +18,6 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Configuration user interface from directories.lua.
@@ -41,7 +39,7 @@ public final class ConfigureDirectoriesAction implements VoidAction
     }
 
     @Override
-    public ActionResult execute()
+    public void execute() throws FailedActionException
     {
         /* Use the platform's template directory and show an unset autosave directory as blank. */
         String configDirectory = system.getConfigDirectory();
@@ -91,13 +89,13 @@ public final class ConfigureDirectoriesAction implements VoidAction
             {
                 showError("Settings could not be saved", e.getMessage());
                 AbstractEditorAction.queueAsyncRedraw(eventBus);
-                return FAILED;
+                throw new FailedActionException();
             }
             AbstractEditorAction.queueAsyncRedraw(eventBus);
-            return SUCCEEDED;
+            return;
         }
         AbstractEditorAction.queueAsyncRedraw(eventBus);
-        return FAILED;
+        throw new FailedActionException();
     }
 
     /* Ask before creating missing directories, then check the resulting path. */

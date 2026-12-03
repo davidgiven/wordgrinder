@@ -3,14 +3,13 @@
  */
 package com.cowlark.wordgrinder.app.lookandfeel;
 
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Palette;
@@ -179,10 +178,10 @@ public final class LookAndFeelAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             if (!addon.configure(settings.lookandfeel))
-                return FAILED;
+                throw new FailedActionException();
 
             /* Apply the theme before the editor recomputes its layout. */
             wordProcessor.applyLookAndFeel();
@@ -195,9 +194,8 @@ public final class LookAndFeelAddon
             catch (IOException | IllegalArgumentException e)
             {
                 addon.showError("Settings could not be saved", e.getMessage());
-                return FAILED;
+                throw new FailedActionException();
             }
-            return SUCCEEDED;
         }
     }
 }

@@ -14,27 +14,26 @@ import org.junit.Test;
 
 public class MenuTreeTest
 {
-    /* An activation can open a submenu returned by an action. */
+    /* A submenu command can close the menu and report an action failure. */
     @Test
-    public void activatesInjectedTreeAndOpensReturnedSubmenu()
+    public void opensSubmenuAndReportsActionFailure()
     {
         Fixture fixture = new Fixture();
         Menu child = new Menu("Child", List.of(
                 Menu.Item
                         .builder("run", "Run")
                         .setKey("R")
-                        .setAction(() -> new Action.ActionResult("child"))
+                        .setAction(() -> {throw new FailedActionException("child");})
                         .build()));
-        VoidAction open = () -> new Action.ActionResult(child);
         Menu root = new Menu("Root",
                 Menu.Item
                         .builder("open", "Open")
                         .setKey("O")
                         .setAccelerator("O")
-                        .setAction(open)
+                        .setSubmenu(child)
                         .build());
 
-        /* Visit the returned submenu, go back, then run its first command on the second visit. */
+        /* Visit the submenu, go back, then run its first command on the second visit. */
         fixture.keys("o", "KEY_LEFT", "o", "KEY_RETURN");
         fixture.activate(root);
         assertThat(fixture.messages).containsExactly("child");
@@ -42,7 +41,7 @@ public class MenuTreeTest
         assertThat(fixture.redraws).isEqualTo(1);
         assertThat(fixture.tree.lookupAccelerator(root, fixture.settings, "KEY_O",
                 fixture::repaint, fixture.messages::add))
-                .isSameAs(open);
+                .isNotNull();
     }
 
     /* Update both directions and preserve a deliberate unbinding across activations. */
@@ -50,7 +49,7 @@ public class MenuTreeTest
     public void changesDocumentAcceleratorsWithoutRestoringRemovedDefaults()
     {
         Fixture fixture = new Fixture();
-        VoidAction action = () -> Action.ActionResult.SUCCEEDED;
+        VoidAction action = () -> {};
         Menu root = new Menu("Root",
                 Menu.Item
                         .builder("run", "Run")

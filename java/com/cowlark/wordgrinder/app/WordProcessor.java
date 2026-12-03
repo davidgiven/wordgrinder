@@ -37,6 +37,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.*;
 import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -48,7 +49,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
 
@@ -394,12 +394,11 @@ public class WordProcessor
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             /* Refresh the screen dimensions before calculating the paper margin. */
             int[] size = wordProcessor.screen.getScreenSize();
             wordProcessor.resize(size[0], globalSettings);
-            return SUCCEEDED;
         }
     }
 
@@ -415,15 +414,14 @@ public class WordProcessor
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             system.exit(0);
-            return SUCCEEDED;
         }
     }
 
     /* Master bindings take precedence over printable input and menu accelerators. */
-    private void handleKeyEvent(String key, Map<String, VoidAction> masterKeymap)
+    private void handleKeyEvent(String key, Map<String, VoidAction> masterKeymap) throws FailedActionException
     {
         VoidAction action = masterKeymap.get(key);
         if (action != null)
@@ -451,38 +449,44 @@ public class WordProcessor
     }
 
     /* Preserve click-versus-drag state while document selection commands remain unported. */
-    private void handleMouseEvent(MouseInputEvent mouse)
+    private void handleMouseEvent(MouseInputEvent mouse) throws FailedActionException
     {
-        if (mouse.b())
+        try
         {
-            if (!oldMouseButton)
+            if (mouse.b())
             {
-                oldMouseX = mouse.x();
-                oldMouseY = mouse.y();
+                if (!oldMouseButton)
+                {
+                    oldMouseX = mouse.x();
+                    oldMouseY = mouse.y();
+                    Action
+                            .of(UnsetMarkAction.class)
+                            .execute();
+                    Action
+                            .of(GotoXYPositionAction.class)
+                            .execute(mouse.x(), mouse.y());
+                    Action
+                            .of(SetMarkAction.class)
+                            .execute();
+                }
+                else
+                {
+                    Action
+                            .of(GotoXYPositionAction.class)
+                            .execute(mouse.x(), mouse.y());
+                }
+            }
+            if (!mouse.b() && oldMouseButton && mouse.x() == oldMouseX && mouse.y() == oldMouseY)
+            {
                 Action
                         .of(UnsetMarkAction.class)
                         .execute();
-                Action
-                        .of(GotoXYPositionAction.class)
-                        .execute(mouse.x(), mouse.y());
-                Action
-                        .of(SetMarkAction.class)
-                        .execute();
-            }
-            else
-            {
-                Action
-                        .of(GotoXYPositionAction.class)
-                        .execute(mouse.x(), mouse.y());
             }
         }
-        if (!mouse.b() && oldMouseButton && mouse.x() == oldMouseX && mouse.y() == oldMouseY)
+        finally
         {
-            Action
-                    .of(UnsetMarkAction.class)
-                    .execute();
+            oldMouseButton = mouse.b();
         }
-        oldMouseButton = mouse.b();
     }
 
     /* Flush deferred events before waiting, and keep servicing idle timeouts until input arrives. */
@@ -504,10 +508,19 @@ public class WordProcessor
             /* Resizes retain transient messages; all other input dismisses them. */
             if (!input.isKey("KEY_RESIZE"))
                 resetNonmodalMessages();
-            if (input instanceof MouseInputEvent mouse)
-                handleMouseEvent(mouse);
-            else if (input instanceof KeyInputEvent key)
-                handleKeyEvent(key.key(), masterKeymap);
+            /* Expected command failures may report a message before the next input. */
+            try
+            {
+                if (input instanceof MouseInputEvent mouse)
+                    handleMouseEvent(mouse);
+                else if (input instanceof KeyInputEvent(String key))
+                    handleKeyEvent(key, masterKeymap);
+            }
+            catch (FailedActionException e)
+            {
+                if (e.getMessage() != null)
+                    nonmodalMessage(e.getMessage());
+            }
 
             /* Match Lua's cancellation before attempting the eventual quit command. */
             if (ui.isQuitting())

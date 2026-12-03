@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.app.contents;
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -13,9 +14,6 @@ import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.ArrayList;
 import java.util.Arrays;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * The table of contents from goto.lua.
@@ -32,7 +30,7 @@ public final class GotoAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Show progress while scanning the active document. */
             var ui = wordProcessor.ui();
@@ -75,7 +73,7 @@ public final class GotoAddon
                 ui.showModalMessage("No contents available",
                         "You must have some heading paragraphs in your document to use the table of contents.", redraw);
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
 
             /* Start at the closest preceding heading, or the first heading before any selection. */
@@ -107,7 +105,8 @@ public final class GotoAddon
                 document.cursorOffset = 0;
             }
             queueAsyncRedraw();
-            return confirmed ? SUCCEEDED : FAILED;
+            if (!confirmed)
+                throw new FailedActionException();
         }
     }
 }

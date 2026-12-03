@@ -18,7 +18,6 @@ import java.util.Comparator;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
 
@@ -42,7 +41,7 @@ public class RedrawScreenAction implements VoidAction
     }
 
     @Override
-    public ActionResult execute()
+    public void execute()
     {
         /* We can't draw until the backend reports a usable screen size. */
         int[] size = screen.getScreenSize();
@@ -52,7 +51,7 @@ public class RedrawScreenAction implements VoidAction
         int y = height - 1;
         wordProcessor.setLineIndex(new LinePosition[0]);
         if (width <= 0 || y < 0)
-            return SUCCEEDED;
+            return;
 
         ui.setColour(null, "Desktop");
         screen.clearScreen();
@@ -84,7 +83,6 @@ public class RedrawScreenAction implements VoidAction
             screen.setNormal();
         }
 
-        return SUCCEEDED;
     }
 
     /* Draw document names and the dirty marker before collecting add-on fields. */

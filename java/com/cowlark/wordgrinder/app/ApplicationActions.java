@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Menu;
@@ -17,9 +18,6 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Commands for application controls, and selection.
@@ -41,30 +39,26 @@ public final class ApplicationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
-            return execute(menus.getTopLevel(wordProcessor));
+            execute(menus.getTopLevel(wordProcessor));
         }
 
         /* Run an editor accelerator against the same menu tree and settings as activation. */
-        boolean executeAccelerator(String key)
+        boolean executeAccelerator(String key) throws FailedActionException
         {
             VoidAction action = menuTree.lookupAccelerator(menus.getTopLevel(wordProcessor), getDocumentSet().menu,
                     key, this::redrawNow, wordProcessor::nonmodalMessage);
             if (action == null)
                 return false;
 
-            /* Surface command feedback without opening the menu for ordinary actions. */
-            ActionResult result = action.execute();
-            String message = result.message();
-            if (message != null)
-                wordProcessor.nonmodalMessage(message);
+            action.execute();
             return true;
         }
 
-        public ActionResult execute(Menu menu)
+        public void execute(Menu menu)
         {
-            return menuTree.activate(menu, getDocumentSet().menu,
+            menuTree.activate(menu, getDocumentSet().menu,
                     this::redrawNow,
                     wordProcessor::nonmodalMessage);
         }
@@ -81,7 +75,7 @@ public final class ApplicationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             if (document.markParagraph != -1)
@@ -94,7 +88,6 @@ public final class ApplicationActions
                 setMark(document, true);
                 queueAsyncRedraw();
             }
-            return SUCCEEDED;
         }
     }
 
@@ -109,12 +102,11 @@ public final class ApplicationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             if (document.markParagraph == -1)
                 setMark(document, false);
-            return SUCCEEDED;
         }
     }
 
@@ -129,11 +121,10 @@ public final class ApplicationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             unsetMark(document);
-            return SUCCEEDED;
         }
     }
 
@@ -148,12 +139,11 @@ public final class ApplicationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             if (document.markParagraph != -1 && !document.stickySelection)
                 unsetMark(document);
-            return SUCCEEDED;
         }
     }
 
@@ -168,7 +158,7 @@ public final class ApplicationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             Document document = getCurrentDocument();
             unsetMark(document);
@@ -176,7 +166,6 @@ public final class ApplicationActions
             setMark(document, false);
             document.cursorOffset = word(document).length();
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
     }
 
@@ -189,7 +178,7 @@ public final class ApplicationActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(Document.ViewMode mode)
+        public void execute(Document.ViewMode mode)
         {
             /* Describe the selected margin display. */
             String message = switch (mode)
@@ -207,7 +196,6 @@ public final class ApplicationActions
                     .of(WordProcessor.ResizeScreenAction.class)
                     .execute();
             wordProcessor.nonmodalMessage(message);
-            return SUCCEEDED;
         }
     }
 
@@ -222,12 +210,11 @@ public final class ApplicationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             DocumentSet ds = getDocumentSet();
             ds.statusBar = !ds.statusBar;
             wordProcessor.nonmodalMessage(ds.statusBar ? "Status bar enabled." : "Status bar disabled.");
-            return SUCCEEDED;
         }
     }
 
@@ -248,7 +235,7 @@ public final class ApplicationActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             /* Lay out the Lua About dialogue using the default large form width. */
             String copyright = screen.useUnicode() ? "©" : "(c)";
@@ -270,7 +257,6 @@ public final class ApplicationActions
                     .add(label(10, "For more information, see http://cowlark.com/wordgrinder."))
                     .run();
             AbstractEditorAction.queueAsyncRedraw(eventBus);
-            return SUCCEEDED;
         }
 
         /* Centre each label across the interior of the form. */

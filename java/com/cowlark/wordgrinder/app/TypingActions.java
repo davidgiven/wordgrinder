@@ -9,14 +9,12 @@ import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Commands that edit document text or styles.
@@ -122,7 +120,7 @@ public final class TypingActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(String text)
+        public void execute(String text) throws FailedActionException
         {
             /* Insert with the current typing style and preserve the surrounding text styles. */
             Document document = getCurrentDocument();
@@ -132,7 +130,7 @@ public final class TypingActions
                             .charStyle()
                             .getCurrentStyleHint());
             if (inserted.endOffset() < 0)
-                return FAILED;
+                throw new FailedActionException();
 
             /* Replace the word and leave the cursor just after the inserted text. */
             var words = new ArrayList<>(paragraph.words());
@@ -140,7 +138,6 @@ public final class TypingActions
             document.paragraphs.set(document.cursorParagraph, paragraph.withWords(words));
             document.cursorOffset = inserted.endOffset();
             textChanged();
-            return SUCCEEDED;
         }
     }
 
@@ -157,7 +154,7 @@ public final class TypingActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(String text)
+        public void execute(String text) throws FailedActionException
         {
             /* Insert the first word at the cursor, then split before each subsequent word. */
             var words = WORDS.matcher(text);
@@ -171,7 +168,6 @@ public final class TypingActions
                 insert.execute(words.group());
                 first = false;
             }
-            return SUCCEEDED;
         }
     }
 
@@ -186,7 +182,7 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Keep both halves in their original styles, including the surviving right-hand text. */
             Document document = getCurrentDocument();
@@ -220,7 +216,6 @@ public final class TypingActions
             document.paragraphs.set(document.cursorParagraph, paragraph.withWords(words));
             document.cursorOffset = newOffset;
             textChanged();
-            return SUCCEEDED;
         }
     }
 
@@ -235,10 +230,11 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return joinParagraph(document) ? SUCCEEDED : FAILED;
+            if (!joinParagraph(document))
+                throw new FailedActionException();
         }
     }
 
@@ -253,10 +249,11 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return joinWord(document) ? SUCCEEDED : FAILED;
+            if (!joinWord(document))
+                throw new FailedActionException();
         }
     }
 
@@ -271,10 +268,11 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return moveCharacterAcrossWords(document, false) && deleteNextCharacter(document) ? SUCCEEDED : FAILED;
+            if (!moveCharacterAcrossWords(document, false) || !deleteNextCharacter(document))
+                throw new FailedActionException();
         }
     }
 
@@ -289,11 +287,12 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             if (getCurrentDocument().markParagraph >= 0)
-                return new DeleteAction(wordProcessor).execute();
-            return new DeletePreviousCharAction(wordProcessor).execute();
+                new DeleteAction(wordProcessor).execute();
+            else
+                new DeletePreviousCharAction(wordProcessor).execute();
         }
     }
 
@@ -308,10 +307,11 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            return deleteNextCharacter(document) ? SUCCEEDED : FAILED;
+            if (!deleteNextCharacter(document))
+                throw new FailedActionException();
         }
     }
 
@@ -326,11 +326,12 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             if (getCurrentDocument().markParagraph >= 0)
-                return new DeleteAction(wordProcessor).execute();
-            return new DeleteNextCharAction(wordProcessor).execute();
+                new DeleteAction(wordProcessor).execute();
+            else
+                new DeleteNextCharAction(wordProcessor).execute();
         }
     }
 
@@ -345,12 +346,11 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
             deleteWordRange(document, 0, document.cursorOffset);
             document.cursorOffset = 0;
-            return SUCCEEDED;
         }
     }
 
@@ -365,13 +365,16 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
             /* At a paragraph start Lua deletes backwards across the boundary. */
             if (document.cursorOffset == 0 && document.cursorWord == 0)
-                return moveCharacterAcrossWords(document, false) && deleteNextCharacter(document)
-                        ? SUCCEEDED : FAILED;
+            {
+                if (!moveCharacterAcrossWords(document, false) || !deleteNextCharacter(document))
+                    throw new FailedActionException();
+                return;
+            }
             if (document.cursorOffset == 0 && moveCharacterAcrossWords(document, false))
                 deleteNextCharacter(document);
 
@@ -380,7 +383,6 @@ public final class TypingActions
             document.cursorOffset = 0;
             if (document.cursorWord != 0 && moveCharacterAcrossWords(document, false))
                 deleteNextCharacter(document);
-            return SUCCEEDED;
         }
     }
 
@@ -395,7 +397,7 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
             Paragraph paragraph = paragraph(document);
@@ -431,7 +433,6 @@ public final class TypingActions
             document.cursorWord = 0;
             document.cursorOffset = 0;
             textChanged();
-            return SUCCEEDED;
         }
     }
 
@@ -458,16 +459,16 @@ public final class TypingActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(String style)
+        public void execute(String style) throws FailedActionException
         {
             Document document = getCurrentDocument();
             if (document.markParagraph == -1)
-                return FAILED;
+                throw new FailedActionException();
 
             /* Resolve the Lua style masks and order the selection's endpoints. */
             int styleOr = styleMask(style);
             if (styleOr < 0)
-                return FAILED;
+                throw new FailedActionException();
             int styleAnd = style.equals("o") ? 0 : Word.STYLE_ALL;
             Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
             Position cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
@@ -500,7 +501,6 @@ public final class TypingActions
             /* Clear the selection and mark the document set dirty. */
             unsetMark(document);
             textChanged();
-            return SUCCEEDED;
         }
     }
 
@@ -514,20 +514,22 @@ public final class TypingActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(String style)
+        public void execute(String style) throws FailedActionException
         {
             if (getCurrentDocument().markParagraph >= 0)
-                return new ApplyStyleToSelectionAction(wordProcessor).execute(style);
+            {
+                new ApplyStyleToSelectionAction(wordProcessor).execute(style);
+                return;
+            }
 
             /* Toggle the requested typing style, or clear all style bits for normal. */
             int mask = styleMask(style);
             if (mask < 0)
-                return FAILED;
+                throw new FailedActionException();
             wordProcessor
                     .charStyle()
                     .setCurrentStyleHint(mask, mask == 0 ? 0 : Word.STYLE_ALL);
             queueAsyncRedraw();
-            return SUCCEEDED;
         }
     }
 
@@ -541,7 +543,7 @@ public final class TypingActions
             super(wordProcessor);
         }
 
-        public ActionResult execute(String style)
+        public void execute(String style) throws FailedActionException
         {
             DocumentStyle replacement = wordProcessor
                     .getDocumentStyles()
@@ -550,7 +552,7 @@ public final class TypingActions
             {
                 wordProcessor.modalMessage("Unknown paragraph style",
                         "Sorry! I don't recognise that style. (This user interface will be improved.)");
-                return FAILED;
+                throw new FailedActionException();
             }
 
             /* Include every paragraph touched by the selection, in either direction. */
@@ -571,7 +573,6 @@ public final class TypingActions
             /* Mark the document set dirty and clear the selection. */
             textChanged();
             unsetMark(document);
-            return SUCCEEDED;
         }
     }
 
@@ -586,13 +587,12 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Typing replaces a non-sticky selection. */
             Document document = getCurrentDocument();
             if (document.markParagraph >= 0 && !document.stickySelection)
-                return new DeleteAction(wordProcessor).execute();
-            return SUCCEEDED;
+                new DeleteAction(wordProcessor).execute();
         }
     }
 
@@ -607,11 +607,11 @@ public final class TypingActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
             if (document.markParagraph < 0)
-                return FAILED;
+                throw new FailedActionException();
 
             /* Order the selection endpoints before changing the document. */
             var mark = new Position(document.markParagraph, document.markWord, document.markOffset);
@@ -649,7 +649,6 @@ public final class TypingActions
             textChanged();
             wordProcessor.nonmodalMessage("Selected area deleted.");
             unsetMark(document);
-            return SUCCEEDED;
         }
     }
 }

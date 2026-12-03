@@ -1,9 +1,9 @@
 package com.cowlark.wordgrinder.ui;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
-import com.cowlark.wordgrinder.ui.Action.ActionResult;
+import org.jspecify.annotations.Nullable;
 import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.ArrayList;
@@ -16,52 +16,51 @@ public class ActionTest
     @Test
     public void resolvesActionAndAcceptsExecutionParameters()
     {
-        Trace trace = prepare(SUCCEEDED);
+        Trace trace = prepare(null);
         CoordinateAction action = Action.of(CoordinateAction.class);
         assertThat(Injector.create(CoordinateAction.class)).isSameAs(action);
         assertThat(trace.calls).isEmpty();
-        assertThat(action.execute(3, 7)).isSameAs(SUCCEEDED);
+        assertThat(action.execute(3, 7)).isEqualTo(10);
         assertThat(trace.calls).containsExactly("3,7");
     }
 
     /* Execute chained actions in order after each preceding action succeeds. */
     @Test
-    public void runsSuccessfulChainInOrder()
+    public void runsSuccessfulChainInOrder() throws FailedActionException
     {
-        Trace trace = prepare(SUCCEEDED);
+        Trace trace = prepare(null);
         VoidAction action = Action.of(RecordAction.class, ResultAction.class, RecordAction.class);
-        assertThat(action.execute()).isSameAs(SUCCEEDED);
+        action.execute();
         assertThat(trace.calls).containsExactly("record", "result", "record");
     }
 
-    /* Preserve failure messages and submenu results without executing the rest of the chain. */
+    /* Propagate the original exception and skip the remainder of the chain. */
     @Test
-    public void stopsOnFailureOrSubmenu()
+    public void stopsOnFailure()
     {
-        for (ActionResult result : List.of(new ActionResult("Could not finish"),
-                new ActionResult(new Menu("Child", List.of()))))
+        for (var failure : List.of(new FailedActionException(), new FailedActionException("Could not finish")))
         {
-            Trace trace = prepare(result);
+            Trace trace = prepare(failure);
             VoidAction action = Action.of(ResultAction.class, RecordAction.class);
-            assertThat(action.execute()).isSameAs(result);
+            assertThat(catchThrowable(action::execute)).isSameAs(failure);
             assertThat(trace.calls).containsExactly("result");
         }
     }
 
     /* Start each scenario with fresh dependencies and action instances. */
-    private static Trace prepare(ActionResult result)
+    private static Trace prepare(@Nullable FailedActionException failure)
     {
         Injector.resetForTesting();
         Trace trace = Injector.create(Trace.class);
-        trace.result = result;
+        trace.failure = failure;
         return trace;
     }
 
-    /* Supply a shared execution log and a configurable result. */
+    /* Supply a shared execution log and a configurable failure. */
     public static class Trace
     {
         final List<String> calls = new ArrayList<>();
-        ActionResult result = SUCCEEDED;
+        @Nullable FailedActionException failure;
     }
 
     /* Record parameters passed to a typed action at execution time. */
@@ -75,10 +74,10 @@ public class ActionTest
             this.trace = trace;
         }
 
-        public ActionResult execute(int x, int y)
+        public int execute(int x, int y)
         {
             trace.calls.add(x + "," + y);
-            return SUCCEEDED;
+            return x + y;
         }
     }
 
@@ -94,14 +93,13 @@ public class ActionTest
         }
 
         @Override
-        public ActionResult execute()
+        public void execute()
         {
             trace.calls.add("record");
-            return SUCCEEDED;
         }
     }
 
-    /* Record an action that returns the configured result. */
+    /* Record an action that can throw a configured failure. */
     public static class ResultAction implements VoidAction
     {
         private final Trace trace;
@@ -113,10 +111,11 @@ public class ActionTest
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             trace.calls.add("result");
-            return trace.result;
+            if (trace.failure != null)
+                throw trace.failure;
         }
     }
 }

@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.MenuSettings;
 import com.cowlark.wordgrinder.ui.Ui;
@@ -18,9 +19,6 @@ import com.cowlark.wordgrinder.ui.WrappedLabelWidget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Actions that load and save WordGrinder files.
@@ -46,7 +44,7 @@ public final class FileIO
         }
 
         /* Load and upgrade a document set before installing it in the editor. */
-        protected final ActionResult loadDocumentSet(String filename, boolean fromTemplate)
+        protected final void loadDocumentSet(String filename, boolean fromTemplate) throws FailedActionException
         {
             /* Report progress before blocking on I/O. */
             ui.drawStatusLine("Loading " + filename + "...");
@@ -60,7 +58,7 @@ public final class FileIO
             {
                 wordProcessor.modalMessage("Load failed", e.getMessage());
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
 
             /* Upgrade older documents and reset their menu bindings, as in Lua. */
@@ -79,7 +77,6 @@ public final class FileIO
                 wordProcessor.modalMessage("Document upgraded",
                         "This document belongs to an earlier version of WordGrinder. Saving it may make it "
                                 + "incompatible with that version. Its keybindings have been reset to their defaults.");
-            return SUCCEEDED;
         }
 
         /* A negative answer or cancellation leaves the active document set in place. */
@@ -124,24 +121,24 @@ public final class FileIO
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return execute(null);
+            execute(null);
         }
 
-        public ActionResult execute(@Nullable String filename)
+        public void execute(@Nullable String filename) throws FailedActionException
         {
             /* Ask before discarding unsaved edits, even when a filename was supplied. */
             if (!confirmDiscard())
-                return FAILED;
+                throw new FailedActionException();
             if (filename == null)
             {
                 filename = browser.run("Load Document Set", "Load file:", false, null, this::redrawNow);
                 if (filename == null)
-                    return FAILED;
+                    throw new FailedActionException();
             }
 
-            return loadDocumentSet(filename, false);
+            loadDocumentSet(filename, false);
         }
     }
 
@@ -158,9 +155,9 @@ public final class FileIO
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return saveAs.execute(getDocumentSet().name);
+            saveAs.execute(getDocumentSet().name);
         }
     }
 
@@ -177,19 +174,19 @@ public final class FileIO
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return execute(null);
+            execute(null);
         }
 
-        public ActionResult execute(@Nullable String filename)
+        public void execute(@Nullable String filename) throws FailedActionException
         {
             /* Add .wg to browser selections without an extension. */
             if (filename == null)
             {
                 filename = browser.runForSave("Save Document Set", "Save as:", ".wg", this::redrawNow);
                 if (filename == null)
-                    return FAILED;
+                    throw new FailedActionException();
             }
 
             /* Report progress before blocking on I/O. */
@@ -204,7 +201,7 @@ public final class FileIO
             {
                 wordProcessor.modalMessage("Save failed", "The document could not be saved: " + e.getMessage());
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
 
             /* Commit the new name and clean state once the file has been replaced. */
@@ -212,7 +209,6 @@ public final class FileIO
             ds.changed = false;
             ds.justChanged = false;
             wordProcessor.nonmodalMessage("Save succeeded.");
-            return SUCCEEDED;
         }
     }
 }

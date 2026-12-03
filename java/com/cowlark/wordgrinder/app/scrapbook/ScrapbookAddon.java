@@ -12,6 +12,7 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -24,9 +25,6 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Collects styled fragments in a document within the current set.
@@ -75,24 +73,22 @@ public final class ScrapbookAddon
             this.clipboard = clipboard;
         }
 
-        protected ActionResult append(boolean fromSelection, boolean cut)
+        protected void append(boolean fromSelection, boolean cut) throws FailedActionException
         {
             var ds = getDocumentSet();
             var source = ds.current;
             var settings = ds.addOns.scrapbook;
             if (settings.document.isEmpty())
-                return new ActionResult("The scrapbook document name cannot be empty.");
+                throw new FailedActionException("The scrapbook document name cannot be empty.");
 
             /* Copy the selection without clearing it until the clipboard is readable. */
             if (fromSelection)
             {
                 if (source.markParagraph < 0)
-                    return new ActionResult("There's nothing selected.");
-                var copied = Action
+                    throw new FailedActionException("There's nothing selected.");
+                Action
                         .of(CopyAction.class)
                         .execute(true);
-                if (copied != SUCCEEDED)
-                    return copied;
             }
             Document fragment;
             try
@@ -101,10 +97,10 @@ public final class ScrapbookAddon
             }
             catch (IOException | IllegalArgumentException e)
             {
-                return new ActionResult("Could not read the clipboard: " + e.getMessage());
+                throw new FailedActionException("Could not read the clipboard: " + e.getMessage());
             }
             if (fragment == null)
-                return new ActionResult("There's nothing on the clipboard.");
+                throw new FailedActionException("There's nothing on the clipboard.");
 
             /* Prepare the optional heading before mutating the selection. */
             Paragraph heading = null;
@@ -125,11 +121,9 @@ public final class ScrapbookAddon
             if (cut)
             {
                 UndoAddon.checkpoint(source);
-                var deleted = Action
+                Action
                         .of(DeleteAction.class)
                         .execute();
-                if (deleted != SUCCEEDED)
-                    return deleted;
             }
             else if (fromSelection)
                 unsetMark(source);
@@ -166,7 +160,6 @@ public final class ScrapbookAddon
             scrapbook.renumber(wordProcessor.getDocumentStyles());
             ds.touch();
             wordProcessor.nonmodalMessage("Fragment added to scrapbook.");
-            return SUCCEEDED;
         }
     }
 
@@ -179,9 +172,9 @@ public final class ScrapbookAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return append(true, true);
+            append(true, true);
         }
     }
 
@@ -194,9 +187,9 @@ public final class ScrapbookAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return append(true, false);
+            append(true, false);
         }
     }
 
@@ -209,9 +202,9 @@ public final class ScrapbookAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return append(false, false);
+            append(false, false);
         }
     }
 
@@ -225,7 +218,7 @@ public final class ScrapbookAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             TextFieldWidget destination;
             CheckboxWidget timestamp;
@@ -292,10 +285,10 @@ public final class ScrapbookAddon
                 settings.pattern = pattern.value;
                 ds.touch();
                 queueAsyncRedraw();
-                return SUCCEEDED;
+                return;
             }
             queueAsyncRedraw();
-            return FAILED;
+            throw new FailedActionException();
         }
 
         private static LabelWidget label(int row, String value)

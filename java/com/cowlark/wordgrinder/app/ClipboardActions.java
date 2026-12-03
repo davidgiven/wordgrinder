@@ -10,13 +10,11 @@ import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import java.util.ArrayList;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Commands that copy or transfer document text through the clipboard.
@@ -36,16 +34,16 @@ public final class ClipboardActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
-            return execute(false);
+            execute(false);
         }
 
-        public ActionResult execute(boolean keepSelection)
+        public void execute(boolean keepSelection) throws FailedActionException
         {
             var document = getCurrentDocument();
             if (document.markParagraph < 0)
-                return FAILED;
+                throw new FailedActionException();
 
             /* Order the selection and copy all the paragraphs from the selected area. */
             var mark = new Position(document.markParagraph, document.markWord, document.markOffset);
@@ -90,12 +88,11 @@ public final class ClipboardActions
             }
             catch (IOException | IllegalArgumentException e)
             {
-                return new ActionResult("Could not copy to the clipboard: " + e.getMessage());
+                throw new FailedActionException("Could not copy to the clipboard: " + e.getMessage());
             }
             wordProcessor.nonmodalMessage(buffer.wordCount + " words copied to clipboard.");
             if (!keepSelection)
                 unsetMark(document);
-            return SUCCEEDED;
         }
     }
 
@@ -112,11 +109,11 @@ public final class ClipboardActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Delete only after the selection has been copied successfully. */
-            ActionResult result = copy.execute(true);
-            return result == SUCCEEDED ? new DeleteAction(wordProcessor).execute() : result;
+            copy.execute(true);
+            new DeleteAction(wordProcessor).execute();
         }
     }
 
@@ -133,7 +130,7 @@ public final class ClipboardActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Read and validate the clipboard before deleting any selected text. */
             Document buffer;
@@ -143,13 +140,13 @@ public final class ClipboardActions
             }
             catch (IOException | IllegalArgumentException e)
             {
-                return new ActionResult("Could not read the clipboard: " + e.getMessage());
+                throw new FailedActionException("Could not read the clipboard: " + e.getMessage());
             }
             if (buffer == null)
-                return FAILED;
+                throw new FailedActionException();
             Document document = getCurrentDocument();
-            if (document.markParagraph >= 0 && new DeleteAction(wordProcessor).execute() != SUCCEEDED)
-                return FAILED;
+            if (document.markParagraph >= 0)
+                new DeleteAction(wordProcessor).execute();
 
             /* Split the destination word and splice in the clipboard's first word. */
             int index = document.cursorParagraph;
@@ -192,7 +189,6 @@ public final class ClipboardActions
             document.cursorOffset = joined.endOffset();
             textChanged();
             wordProcessor.nonmodalMessage("Clipboard copied to cursor position.");
-            return SUCCEEDED;
         }
     }
 }

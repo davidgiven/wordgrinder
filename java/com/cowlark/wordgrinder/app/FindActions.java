@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Position;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -18,9 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Commands for finding and replacing text in the current document.
@@ -37,7 +35,7 @@ public final class FindActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Lay out the two text fields as in Lua's FindAndReplaceDialogue. */
             var find = new TextFieldWidget().setBounds(11, 1, -1, 2);
@@ -61,20 +59,22 @@ public final class FindActions
                     .add(replace)
                     .run();
             queueAsyncRedraw();
-            return confirmed ? execute(find.value, replace.value) : FAILED;
+            if (!confirmed)
+                throw new FailedActionException();
+            execute(find.value, replace.value);
         }
 
-        public ActionResult execute(String findText, String replaceText)
+        public void execute(String findText, String replaceText) throws FailedActionException
         {
             if (findText.isEmpty())
-                return FAILED;
+                throw new FailedActionException();
 
             /* Cache the compiled patterns until the query changes. */
             var ds = getDocumentSet();
             ds.findText = findText;
             ds.replaceText = replaceText;
             ds.findPatterns = null;
-            return new FindNextAction(wordProcessor).execute();
+            new FindNextAction(wordProcessor).execute();
         }
     }
 
@@ -91,11 +91,11 @@ public final class FindActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             var ds = getDocumentSet();
             if (ds.findText == null)
-                return FAILED;
+                throw new FailedActionException();
             wordProcessor
                     .ui()
                     .immediateMessage("Searching...");
@@ -107,7 +107,7 @@ public final class FindActions
             if (patterns.isEmpty())
             {
                 wordProcessor.nonmodalMessage("Nothing to search for.");
-                return FAILED;
+                throw new FailedActionException();
             }
 
             /* Start at the current cursor position and loop until we reach its word again. */
@@ -132,7 +132,7 @@ public final class FindActions
                         document.cursorWord = end.word();
                         document.cursorOffset = end.offset();
                         wordProcessor.nonmodalMessage("Found.");
-                        return SUCCEEDED;
+                        return;
                     }
                 }
 
@@ -143,7 +143,7 @@ public final class FindActions
             } while (position.paragraph() != start.paragraph() || position.word() != start.word());
 
             wordProcessor.nonmodalMessage("Not found.");
-            return FAILED;
+            throw new FailedActionException();
         }
 
         private static @Nullable Position matchRemaining(Document document, Position position, int end, List<Pattern> patterns)
@@ -274,14 +274,13 @@ public final class FindActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Replace the marked text, then resume searching at the new cursor. */
             var ds = getDocumentSet();
             if (ds.current.markParagraph >= 0)
             {
-                if (new DeleteAction(wordProcessor).execute() != SUCCEEDED)
-                    return FAILED;
+                new DeleteAction(wordProcessor).execute();
                 /* Preserve empty words between consecutive spaces in the replacement. */
                 if (ds.replaceText != null && !ds.replaceText.isEmpty())
                 {
@@ -290,15 +289,14 @@ public final class FindActions
                     var split = new SplitCurrentWordAction(wordProcessor);
                     for (int index = 0; index < words.length; index++)
                     {
-                        if (index != 0 && split.execute() != SUCCEEDED)
-                            return FAILED;
-                        if (insert.execute(words[index]) != SUCCEEDED)
-                            return FAILED;
+                        if (index != 0)
+                            split.execute();
+                        insert.execute(words[index]);
                     }
                 }
                 wordProcessor.nonmodalMessage("Replaced text.");
             }
-            return new FindNextAction(wordProcessor).execute();
+            new FindNextAction(wordProcessor).execute();
         }
     }
 }

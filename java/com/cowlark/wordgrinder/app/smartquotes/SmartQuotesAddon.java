@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.KeyTypedEvent;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
@@ -16,9 +17,6 @@ import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.ArrayList;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Smart quotes for typed text and selections.
@@ -119,12 +117,12 @@ public final class SmartQuotesAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             var ds = getDocumentSet();
             var document = ds.current;
             if (document.markParagraph < 0)
-                return FAILED;
+                throw new FailedActionException();
 
             /* Order the selection endpoints and retain the final offset through replacements. */
             var mark = new Position(document.markParagraph, document.markWord, document.markOffset);
@@ -178,7 +176,6 @@ public final class SmartQuotesAddon
             if (changed)
                 textChanged();
             wordProcessor.nonmodalMessage(smart ? "Selection smartquotified." : "Selection unsmartquotified.");
-            return SUCCEEDED;
         }
     }
 
@@ -210,7 +207,7 @@ public final class SmartQuotesAddon
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Edit copies of the settings so cancelling the form leaves them intact. */
             var ds = getDocumentSet();
@@ -252,7 +249,7 @@ public final class SmartQuotesAddon
                     .run();
             queueAsyncRedraw();
             if (!confirmed)
-                return FAILED;
+                throw new FailedActionException();
 
             /* Save the settings and invalidate the search patterns that use quote equivalents. */
             settings.singlequotes = single.value;
@@ -264,7 +261,6 @@ public final class SmartQuotesAddon
             settings.notinraw = raw.value;
             ds.findPatterns = null;
             ds.touch();
-            return SUCCEEDED;
         }
 
         private static CheckboxWidget checkbox(int row, String label, boolean value)

@@ -12,15 +12,13 @@ import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.FAILED;
-import static com.cowlark.wordgrinder.ui.Action.ActionResult.SUCCEEDED;
 
 /**
  * Commands for saving and creating document sets from templates.
@@ -58,10 +56,10 @@ public final class TemplateActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             if (!confirmDiscard())
-                return FAILED;
+                throw new FailedActionException();
 
             /* Accept only the current format for the default template, as in Lua. */
             var ds = new DocumentSet();
@@ -88,7 +86,6 @@ public final class TemplateActions
             wordProcessor.changeDocumentSet(ds);
             if (warning != null)
                 wordProcessor.nonmodalMessage(warning);
-            return SUCCEEDED;
         }
     }
 
@@ -106,10 +103,10 @@ public final class TemplateActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             if (!confirmDiscard())
-                return FAILED;
+                throw new FailedActionException();
 
             /* Browse from the template directory without changing the normal browser location. */
             String filename;
@@ -122,14 +119,14 @@ public final class TemplateActions
             {
                 wordProcessor.modalMessage("Directory inaccessible", e.getMessage());
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
             if (filename == null)
             {
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
-            return loadDocumentSet(filename, true);
+            loadDocumentSet(filename, true);
         }
     }
 
@@ -147,7 +144,7 @@ public final class TemplateActions
         }
 
         @Override
-        public ActionResult execute()
+        public void execute() throws FailedActionException
         {
             /* Create the template directory on first use so it can be browsed. */
             String filename;
@@ -161,12 +158,12 @@ public final class TemplateActions
             {
                 wordProcessor.modalMessage("Directory inaccessible", e.getMessage());
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
             if (filename == null)
             {
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
 
             /* Save a copy with no stored filename. */
@@ -179,10 +176,9 @@ public final class TemplateActions
             {
                 wordProcessor.modalMessage("Save failed", "The document could not be saved: " + e.getMessage());
                 queueAsyncRedraw();
-                return FAILED;
+                throw new FailedActionException();
             }
             wordProcessor.nonmodalMessage("Save succeeded.");
-            return SUCCEEDED;
         }
     }
 }

@@ -66,6 +66,7 @@ import com.cowlark.wordgrinder.app.undo.UndoAddon.RedoAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.UndoAction;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -128,7 +129,7 @@ public class MenuDefinitions
                         Action
                                 .of(CheckpointAction.class)
                                 .execute();
-                        return Action
+                        Action
                                 .of(ChangeParagraphStyleAction.class)
                                 .execute(style.name());
                     })
@@ -815,21 +816,21 @@ public class MenuDefinitions
     /* Retain the Lua command name until its implementation is available. */
     private static VoidAction unimplemented(String command)
     {
-        return () -> new Action.ActionResult(command + " is not implemented yet.");
+        return () -> {
+            throw new FailedActionException(command + " is not implemented yet.");
+        };
     }
 
     /* Checkpoint before passing the selected character style to SetStyle. */
     private static VoidAction characterStyle(String style)
     {
         return () -> {
-            var result = Action
+            Action
                     .of(CheckpointAction.class)
                     .execute();
-            if (result == Action.ActionResult.SUCCEEDED)
-                return Action
-                        .of(SetStyleAction.class)
-                        .execute(style);
-            return result;
+            Action
+                    .of(SetStyleAction.class)
+                    .execute(style);
         };
     }
 }
