@@ -1,8 +1,10 @@
 package com.cowlark.wordgrinder.ui;
 
+import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
+import com.google.common.collect.ImmutableList;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import org.junit.Test;
 import java.util.List;
@@ -130,7 +132,7 @@ public class WidgetTest
     @Test
     public void browserNavigatesAndKeepsSelectionVisible()
     {
-        class Browser extends BrowserWidget
+        class Browser extends BrowserWidget<String>
         {
             int changes;
 
@@ -149,11 +151,14 @@ public class WidgetTest
         }
         Browser browser = new Browser();
         browser.realheight = 4;
+        var items = ImmutableList.<BrowserWidget.Item<String>>builder();
         for (int i = 0; i < 10; i++)
-            browser.data.add(new BrowserWidget.Item("" + i, "item", null));
+            items.add(itemOf("" + i, "item", null));
+        browser.setData(items.build());
         assertThat(press(browser, "KEY_UP")).isEqualTo(Widget.Action.NOP);
         assertThat(press(browser, "KEY_DOWN")).isEqualTo(Widget.Action.CONFIRM);
         assertThat(browser.cursor).isEqualTo(1);
+        assertThat(browser.getSelectedItem()).isEqualTo(itemOf("1", "item", null));
         assertThat(browser.offset).isEqualTo(0);
         press(browser, "KEY_PGDN");
         assertThat(browser.cursor).isEqualTo(3);
@@ -173,7 +178,7 @@ public class WidgetTest
     @Test
     public void browserAcceptsEmptyData()
     {
-        BrowserWidget browser = new BrowserWidget()
+        BrowserWidget<String> browser = new BrowserWidget<String>()
         {
             @Override
             public void draw()
@@ -181,10 +186,12 @@ public class WidgetTest
                 fail("Empty navigation must not redraw");
             }
         };
+        browser.setData();
         browser.realheight = 6;
         for (String key : List.of("KEY_UP", "KEY_DOWN", "KEY_PGUP", "KEY_PGDN"))
             assertThat(press(browser, key)).isEqualTo(Widget.Action.NOP);
         assertThat(browser.cursor).isEqualTo(0);
+        assertThat(browser.getSelectedItem()).isNull();
     }
 
     /* Replace native drawing with observations of change notifications. */

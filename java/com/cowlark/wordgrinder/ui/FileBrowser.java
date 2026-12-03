@@ -4,12 +4,15 @@
  */
 package com.cowlark.wordgrinder.ui;
 
+import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
+
 import com.cowlark.wordgrinder.ui.BrowserWidget.Item;
 import com.cowlark.wordgrinder.ui.Widget.Action;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
+import com.google.common.collect.ImmutableList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -173,30 +176,28 @@ public final class FileBrowser
     }
 
     /* Hide dotfiles and list directories before files, each in filename order. */
-    private List<Item> items(File[] entries)
+    private ImmutableList<Item<String>> items(File[] entries)
     {
         String marker = ui
                 .getScreen()
                 .useUnicode() ? "◇ " : "* ";
-        var directories = new ArrayList<Item>();
-        var files = new ArrayList<Item>();
+        Arrays.sort(entries, Comparator.comparing(File::getName));
+        var directories = ImmutableList.<Item<String>>builder();
+        var files = ImmutableList.<Item<String>>builder();
+
+        /* Keep a parent entry even when a directory contains no entries. */
+        directories.add(itemOf("..", marker + "..", ".."));
         for (File entry : entries)
         {
             String name = entry.getName();
             if (name.startsWith(".") || !entry.exists())
                 continue;
             if (entry.isDirectory())
-                directories.add(new Item(name, marker + name, name));
+                directories.add(itemOf(name, marker + name, name));
             else
-                files.add(new Item(name, "  " + name, name));
+                files.add(itemOf(name, "  " + name, name));
         }
-        directories.sort(Comparator.comparing(Item::data));
-        files.sort(Comparator.comparing(Item::data));
-
-        /* Keep a parent entry even when a directory contains no entries. */
-        directories.addFirst(new Item("..", marker + "..", ".."));
-        directories.addAll(files);
-        return directories;
+        return directories.addAll(files.build()).build();
     }
 
     private void showMessage(String title, String message, @Nullable Runnable redraw)

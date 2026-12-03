@@ -4,6 +4,7 @@
  */
 package com.cowlark.wordgrinder.ui;
 
+import com.google.common.collect.ImmutableList;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.BrowserWidget.Item;
 import com.cowlark.wordgrinder.ui.Widget.Action;
@@ -33,7 +34,7 @@ public final class Browser
     /**
      * Runs the browser and returns the confirmed filename, or null on cancellation.
      */
-    public @Nullable String run(String title, String topMessage, String bottomMessage, List<Item> items)
+    public @Nullable String run(String title, String topMessage, String bottomMessage, List<Item<String>> items)
     {
         return run(title, topMessage, bottomMessage, items, null);
     }
@@ -41,18 +42,18 @@ public final class Browser
     /**
      * Runs the browser with a callback to repaint the screen behind it and after it closes.
      */
-    public @Nullable String run(String title, String topMessage, String bottomMessage, List<Item> items,
+    public @Nullable String run(String title, String topMessage, String bottomMessage, List<Item<String>> items,
             @Nullable Runnable redraw)
     {
-        return runInDirectory(title, topMessage, bottomMessage, items, new File("."), null, redraw);
+        return runInDirectory(title, topMessage, bottomMessage, ImmutableList.copyOf(items), new File("."), null, redraw);
     }
 
     /* Resolve completion relative to the directory presented by the caller. */
-    @Nullable String runInDirectory(String title, String topMessage, String bottomMessage, List<Item> items,
+    @Nullable String runInDirectory(String title, String topMessage, String bottomMessage, ImmutableList<Item<String>> items,
             File directory, @Nullable String initialValue, @Nullable Runnable redraw)
     {
         /* Keep typing focus in the text field while the browser tracks the selected item. */
-        var browser = new BrowserWidget()
+        var browser = new BrowserWidget<String>()
                 .setBounds(1, 2, -1, -5)
                 .setFocusable(false)
                 .setData(items);
@@ -124,9 +125,10 @@ public final class Browser
                 Action action = browser.keybindings
                         .get(pressed)
                         .apply(pressed);
-                String value = items
-                        .get(browser.cursor)
-                        .data();
+                var selected = browser.getSelectedItem();
+                if (selected == null)
+                    return action;
+                String value = selected.data();
                 text
                         .setValue(value)
                         .setCursor(value.length())

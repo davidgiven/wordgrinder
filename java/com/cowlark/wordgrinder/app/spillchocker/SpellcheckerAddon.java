@@ -3,6 +3,7 @@
  */
 package com.cowlark.wordgrinder.app.spillchocker;
 
+import com.google.common.collect.ImmutableList;
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
@@ -34,13 +35,19 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
-/** Checks document words against the system and per-document-set dictionaries. */
+import static com.cowlark.wordgrinder.app.spillchocker.DictionarySource.AMERICAN_CANADIAN;
+import static com.cowlark.wordgrinder.app.spillchocker.DictionarySource.BRITISH;
+import static com.cowlark.wordgrinder.app.spillchocker.DictionarySource.EXTERNAL;
+import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
+
+/**
+ * Checks document words against the system and per-document-set dictionaries.
+ */
 public final class SpellcheckerAddon
 {
     private static final String USER_DICTIONARY_NAME = "User dictionary";
@@ -63,8 +70,8 @@ public final class SpellcheckerAddon
     {
         boolean matches(SmartQuotesDocumentSetSettings settings)
         {
-            return leftSingle.equals(settings.leftsingle) && rightSingle.equals(settings.rightsingle)
-                    && leftDouble.equals(settings.leftdouble) && rightDouble.equals(settings.rightdouble);
+            return leftSingle.equals(settings.leftsingle) && rightSingle.equals(settings.rightsingle) && leftDouble.equals(
+                    settings.leftdouble) && rightDouble.equals(settings.rightdouble);
         }
     }
 
@@ -92,15 +99,22 @@ public final class SpellcheckerAddon
     private static String simpleText(String word, SmartQuotesDocumentSetSettings quotes)
     {
         String text = SmartQuotesAddon.unsmartquotify(Word.getWordText(word), quotes);
-        text = IGNORED_PUNCTUATION.matcher(text).replaceAll("");
-        text = OPENING_PUNCTUATION.matcher(text).replaceFirst("");
-        return CLOSING_PUNCTUATION.matcher(text).replaceFirst("");
+        text = IGNORED_PUNCTUATION
+                .matcher(text)
+                .replaceAll("");
+        text = OPENING_PUNCTUATION
+                .matcher(text)
+                .replaceFirst("");
+        return CLOSING_PUNCTUATION
+                .matcher(text)
+                .replaceFirst("");
     }
 
     /* Load a configured dictionary, the platform word list, or the bundled Windows resource. */
-    private static BufferedReader openSystemDictionary(@Nullable String filename, DictionarySource source) throws IOException
+    private static BufferedReader openSystemDictionary(@Nullable String filename, DictionarySource source)
+            throws IOException
     {
-        if (source == DictionarySource.EXTERNAL)
+        if (source == EXTERNAL)
             return Files.newBufferedReader(Path.of(filename == null ? source.path() : filename),
                     StandardCharsets.UTF_8);
 
@@ -110,7 +124,8 @@ public final class SpellcheckerAddon
         return new BufferedReader(new InputStreamReader(resource, StandardCharsets.UTF_8));
     }
 
-    private static Set<String> readSystemDictionary(@Nullable String filename, DictionarySource source) throws IOException
+    private static Set<String> readSystemDictionary(@Nullable String filename, DictionarySource source)
+            throws IOException
     {
         var words = new HashSet<String>();
         try (var reader = openSystemDictionary(filename, source))
@@ -128,8 +143,7 @@ public final class SpellcheckerAddon
         var settings = globalSettings.systemdictionary;
         String filename = settings.filename;
         DictionarySource source = configuredSource(settings);
-        if (systemWords == null || !Objects.equals(loadedFilename, filename)
-                || loadedSource != source)
+        if (systemWords == null || !Objects.equals(loadedFilename, filename) || loadedSource != source)
         {
             loadedFilename = filename;
             loadedSource = source;
@@ -154,9 +168,13 @@ public final class SpellcheckerAddon
         {
             document = new Document();
             document.name = USER_DICTIONARY_NAME;
-            document.paragraphs.set(0, Paragraph.builder().setDocumentStyle("P").setWords(
-                    ("This is your user dictionary --- place words, one at a time, in V paragraphs "
-                            + "and they will be considered valid in your document.").split(" ")).build());
+            document.paragraphs.set(0,
+                    Paragraph
+                            .builder()
+                            .setDocumentStyle("P")
+                            .setWords(("This is your user dictionary --- place words, one at a time, in V paragraphs " + "and they will be considered valid in your document.").split(
+                                    " "))
+                            .build());
             ds.documents.add(document);
             ds.documentIndex.put(document.name, document);
             document.renumber(wordProcessor.getDocumentStyles());
@@ -175,11 +193,20 @@ public final class SpellcheckerAddon
             var words = new HashSet<String>();
             for (Paragraph paragraph : document.paragraphs)
             {
-                if (paragraph.style().equals("V") && !paragraph.words().isEmpty())
-                    words.add(simpleText(paragraph.words().getFirst(), quotes));
+                if (paragraph
+                        .style()
+                        .equals("V") && !paragraph
+                        .words()
+                        .isEmpty())
+                    words.add(simpleText(paragraph
+                            .words()
+                            .getFirst(), quotes));
             }
             userDocument = document;
-            userQuotes = new QuoteSettings(quotes.leftsingle, quotes.rightsingle, quotes.leftdouble, quotes.rightdouble);
+            userQuotes = new QuoteSettings(quotes.leftsingle,
+                    quotes.rightsingle,
+                    quotes.leftdouble,
+                    quotes.rightdouble);
             userWords = words;
         }
         return userWords;
@@ -194,14 +221,18 @@ public final class SpellcheckerAddon
             return false;
 
         String text = simpleText(word, ds.addOns.smartquotes);
-        if (!ASCII_LETTER.matcher(text).find())
+        if (!ASCII_LETTER
+                .matcher(text)
+                .find())
             return false;
 
         var system = settings.usesystemdictionary ? systemDictionary() : Set.<String>of();
         var user = settings.useuserdictionary ? userDictionary(ds) : Set.<String>of();
         if (system.contains(text) || user.contains(text))
             return false;
-        if (firstWord && Ascii.toLowerCase(text.substring(1)).equals(text.substring(1)))
+        if (firstWord && Ascii
+                .toLowerCase(text.substring(1))
+                .equals(text.substring(1)))
         {
             String lower = Ascii.toLowerCase(text);
             return !system.contains(lower) && !user.contains(lower);
@@ -228,7 +259,11 @@ public final class SpellcheckerAddon
             String text = simpleText(word(ds.current), ds.addOns.smartquotes);
             if (text.isEmpty())
                 return;
-            if (addon.userDictionary(ds).contains(text) || addon.systemDictionary().contains(text))
+            if (addon
+                    .userDictionary(ds)
+                    .contains(text) || addon
+                    .systemDictionary()
+                    .contains(text))
             {
                 wordProcessor.nonmodalMessage("Word '" + text + "' already in dictionary.");
                 return;
@@ -237,7 +272,11 @@ public final class SpellcheckerAddon
             /* Append one verbatim paragraph and invalidate the cached lookup. */
             var dictionary = addon.userDictionaryDocument(ds);
             UndoAddon.checkpoint(dictionary);
-            dictionary.paragraphs.add(Paragraph.builder().setDocumentStyle("V").setWords(text).build());
+            dictionary.paragraphs.add(Paragraph
+                    .builder()
+                    .setDocumentStyle("V")
+                    .setWords(text)
+                    .build());
             dictionary.renumber(wordProcessor.getDocumentStyles());
             ds.touch();
             addon.userWords = null;
@@ -261,10 +300,15 @@ public final class SpellcheckerAddon
         public void execute() throws FailedActionException
         {
             var document = getCurrentDocument();
-            wordProcessor.ui().immediateMessage("Searching...");
+            wordProcessor
+                    .ui()
+                    .immediateMessage("Searching...");
             int p = document.markParagraph >= 0 ? document.markParagraph : document.cursorParagraph;
             int w = document.markParagraph >= 0 ? document.markWord + 1 : document.cursorWord;
-            if (w >= document.paragraphs.get(p).words().size())
+            if (w >= document.paragraphs
+                    .get(p)
+                    .words()
+                    .size())
             {
                 p = (p + 1) % document.paragraphs.size();
                 w = 0;
@@ -280,7 +324,10 @@ public final class SpellcheckerAddon
                 while (w < words.size())
                 {
                     String text = words.get(w);
-                    if (addon.isMisspelt(text, layout.sentences().contains(w)))
+                    if (addon.isMisspelt(text,
+                            layout
+                                    .sentences()
+                                    .contains(w)))
                     {
                         document.markParagraph = p;
                         document.markWord = w;
@@ -298,8 +345,7 @@ public final class SpellcheckerAddon
                 }
                 p = (p + 1) % document.paragraphs.size();
                 w = 0;
-            }
-            while (p != startParagraph || startWord != 0);
+            } while (p != startParagraph || startWord != 0);
             throw new FailedActionException("No misspelt words found.");
         }
     }
@@ -321,7 +367,9 @@ public final class SpellcheckerAddon
             CheckboxWidget enabled;
             CheckboxWidget system;
             CheckboxWidget user;
-            boolean confirmed = wordProcessor.ui().newForm()
+            boolean confirmed = wordProcessor
+                    .ui()
+                    .newForm()
                     .setTitle("Configure Spellchecker")
                     .setHeight(7)
                     .setRedraw(this::redrawNow)
@@ -345,7 +393,10 @@ public final class SpellcheckerAddon
 
         private static CheckboxWidget checkbox(int row, String label, boolean value)
         {
-            return new CheckboxWidget().setBounds(1, row, -1, row).setLabel(label).setValue(value);
+            return new CheckboxWidget()
+                    .setBounds(1, row, -1, row)
+                    .setLabel(label)
+                    .setValue(value);
         }
     }
 
@@ -357,8 +408,7 @@ public final class SpellcheckerAddon
         private final System system;
 
         @Inject
-        public ConfigureSystemDictionaryAction(WordProcessor wordProcessor, SpellcheckerAddon addon,
-                FileBrowser browser, System system)
+        public ConfigureSystemDictionaryAction(WordProcessor wordProcessor, SpellcheckerAddon addon, FileBrowser browser, System system)
         {
             super(wordProcessor);
             this.addon = addon;
@@ -371,12 +421,15 @@ public final class SpellcheckerAddon
         {
             /* On Windows, offer the bundled word lists before opening the file browser. */
             var settings = addon.globalSettings.systemdictionary;
-            DictionarySource source = BuildInfo.WINDOWS ? chooseSource(settings) : DictionarySource.EXTERNAL;
+            DictionarySource source = BuildInfo.WINDOWS ? chooseSource(settings) : EXTERNAL;
             String filename = null;
-            if (source == DictionarySource.EXTERNAL)
+            if (source == EXTERNAL)
             {
-                filename = browser.run("Load new system dictionary", "Select the dictionary file to load.",
-                        false, null, this::redrawNow);
+                filename = browser.run("Load new system dictionary",
+                        "Select the dictionary file to load.",
+                        false,
+                        null,
+                        this::redrawNow);
                 if (filename == null)
                     throw new FailedActionException();
             }
@@ -411,14 +464,23 @@ public final class SpellcheckerAddon
         private DictionarySource chooseSource(SpillchockerGlobalSettings settings) throws FailedActionException
         {
             DictionarySource selected = configuredSource(settings);
-            var choices = new BrowserWidget()
+            var items = ImmutableList.of(itemOf(BRITISH, "British English", null),
+                    itemOf(AMERICAN_CANADIAN, "American-Canadian English", null),
+                    itemOf(EXTERNAL, "Choose a dictionary file...", null));
+            var choices = new BrowserWidget<DictionarySource>()
                     .setBounds(1, 1, -1, -1)
-                    .setData(List.of(
-                            new BrowserWidget.Item("", "British English", null),
-                            new BrowserWidget.Item("", "American-Canadian English", null),
-                            new BrowserWidget.Item("", "Choose a dictionary file...", null)))
-                    .setCursor(selected.ordinal());
-            boolean confirmed = wordProcessor.ui().newForm()
+                    .setData(items);
+            for (int index = 0; index < items.size(); index++)
+                if (items
+                        .get(index)
+                        .data() == selected)
+                {
+                    choices.setCursor(index);
+                    break;
+                }
+            boolean confirmed = wordProcessor
+                    .ui()
+                    .newForm()
                     .setTitle("Load new system dictionary")
                     .setHeight(7)
                     .setRedraw(this::redrawNow)
@@ -427,9 +489,10 @@ public final class SpellcheckerAddon
                     .on("KEY_ENTER", Widget.Action.CONFIRM)
                     .add(choices)
                     .run();
-            if (!confirmed)
+            var item = choices.getSelectedItem();
+            if (!confirmed || item == null)
                 throw new FailedActionException();
-            return DictionarySource.values()[choices.cursor];
+            return item.data();
         }
     }
 
@@ -437,7 +500,7 @@ public final class SpellcheckerAddon
     private static DictionarySource configuredSource(SpillchockerGlobalSettings settings)
     {
         if (settings.filename != null || !BuildInfo.WINDOWS)
-            return DictionarySource.EXTERNAL;
-        return settings.source == null ? DictionarySource.BRITISH : settings.source;
+            return EXTERNAL;
+        return settings.source == null ? BRITISH : settings.source;
     }
 }

@@ -1,9 +1,11 @@
 package com.cowlark.wordgrinder.ui;
 
+import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.doReturn;
 
+import com.google.common.collect.ImmutableList;
 import com.cowlark.wordgrinder.nativeinterface.Colour;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
@@ -28,9 +30,9 @@ public class FormTest
     {
         TestScreen screen = TestScreen.create();
         var browser = new Browser(new Ui(screen));
-        var items = List.of(new BrowserWidget.Item("apple", "apple", "apple"),
-                new BrowserWidget.Item("banana", "banana", "banana"),
-                new BrowserWidget.Item("cherry", "cherry", "cherry"));
+        var items = List.of(itemOf("apple", "apple", "apple"),
+                itemOf("banana", "banana", "banana"),
+                itemOf("cherry", "cherry", "cherry"));
         for (String key : List.of("b", "KEY_DOWN", "KEY_RETURN"))
             screen.events.add(new KeyInputEvent(key));
         assertThat(browser.run("Browse", "Directory", "File:", items)).isEqualTo("cherry");
@@ -58,13 +60,13 @@ public class FormTest
         screen.events.add(new KeyInputEvent("KEY_TAB"));
         screen.events.add(new KeyInputEvent("KEY_RETURN"));
         assertThat(browser.run("Browse", "Directory", "File:",
-                List.of(new BrowserWidget.Item(path + "a", "a", null))))
+                List.of(itemOf(path + "a", "a", null))))
                 .isEqualTo(path + "ap");
 
         screen.events.add(new KeyInputEvent("KEY_^I"));
         screen.events.add(new KeyInputEvent("KEY_ENTER"));
         assertThat(browser.run("Browse", "Directory", "File:",
-                List.of(new BrowserWidget.Item(path + "ban", "ban", null))))
+                List.of(itemOf(path + "ban", "ban", null))))
                 .isEqualTo(path + "banana/");
     }
 
@@ -390,12 +392,12 @@ public class FormTest
                 .setCursor(-1)
                 .setOffset(0)
                 .setTransientValue(true);
-        BrowserWidget browser =
-                new BrowserWidget()
+        BrowserWidget<String> browser =
+                new BrowserWidget<String>()
                         .setBounds(1, 10, -1, 13)
                         .setLabel("Items")
-                        .setData(List.of(new BrowserWidget.Item("a", "First item", null),
-                                new BrowserWidget.Item("b", "Second item", null)))
+                        .setData(ImmutableList.of(itemOf("a", "First item", null),
+                                itemOf("b", "Second item", null)))
                         .setCursor(0)
                         .setOffset(-1);
         for (String key : List.of(

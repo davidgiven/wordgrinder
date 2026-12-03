@@ -3,6 +3,9 @@
  */
 package com.cowlark.wordgrinder.app.contents;
 
+import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
+
+import com.google.common.collect.ImmutableList;
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Word;
@@ -12,7 +15,6 @@ import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-import java.util.ArrayList;
 import java.util.Arrays;
 
 /**
@@ -36,7 +38,8 @@ public final class GotoAddon
             var ui = wordProcessor.ui();
             ui.immediateMessage("Scanning document...");
             var document = wordProcessor.getCurrentDocument();
-            var items = new ArrayList<BrowserWidget.Item>();
+            var headings = ImmutableList.<BrowserWidget.Item<Integer>>builder();
+            int headingCount = 0;
             int[] levelCounts = new int[4];
             int currentHeading = 0;
             for (int index = 0; index < document.paragraphs.size(); index++)
@@ -61,14 +64,15 @@ public final class GotoAddon
                     label
                             .append(' ')
                             .append(Word.getWordText(word));
-                items.add(new BrowserWidget.Item(Integer.toString(index), label.toString(), null));
+                headings.add(itemOf(index, label.toString(), null));
                 if (index <= document.cursorParagraph)
-                    currentHeading = items.size() - 1;
+                    currentHeading = headingCount;
+                headingCount++;
             }
 
             /* Give a message when the document has no headings to jump to. */
             Runnable redraw = this::redrawNow;
-            if (items.isEmpty())
+            if (headingCount == 0)
             {
                 ui.showModalMessage("No contents available",
                         "You must have some heading paragraphs in your document to use the table of contents.", redraw);
@@ -77,9 +81,9 @@ public final class GotoAddon
             }
 
             /* Start at the closest preceding heading, or the first heading before any selection. */
-            var browser = new BrowserWidget()
+            var browser = new BrowserWidget<Integer>()
                     .setBounds(1, 2, -1, -1)
-                    .setData(items)
+                    .setData(headings.build())
                     .setCursor(currentHeading);
             boolean confirmed = ui
                     .newForm()
@@ -96,16 +100,15 @@ public final class GotoAddon
                     .run();
 
             /* Jump to the start of the selected paragraph and repaint the editor. */
-            if (confirmed)
+            var selected = browser.getSelectedItem();
+            if (confirmed && selected != null)
             {
-                document.cursorParagraph = Integer.parseInt(items
-                        .get(browser.cursor)
-                        .data());
+                document.cursorParagraph = selected.data();
                 document.cursorWord = 0;
                 document.cursorOffset = 0;
             }
             queueAsyncRedraw();
-            if (!confirmed)
+            if (!confirmed || selected == null)
                 throw new FailedActionException();
         }
     }

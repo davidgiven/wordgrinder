@@ -8,16 +8,15 @@ import static java.lang.Math.max;
 import static java.lang.Math.min;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * A scrollable list; cursor and offset are zero-based item indices.
  */
-public class BrowserWidget extends Widget<BrowserWidget>
+public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
 {
-    public List<Item> data = new ArrayList<>();
+    public ImmutableList<Item<T>> data = ImmutableList.of();
     public String label = "";
     public int cursor;
     public int offset = -1;
@@ -37,16 +36,30 @@ public class BrowserWidget extends Widget<BrowserWidget>
     /**
      * Sets the browser items.
      */
-    public BrowserWidget setData(List<Item> data)
+    public BrowserWidget<T> setData(ImmutableList<Item<T>> data)
     {
         this.data = data;
         return self();
     }
 
+    /** Sets the browser items from individual arguments. */
+    @SafeVarargs
+    public final BrowserWidget<T> setData(Item<T>... data)
+    {
+        this.data = ImmutableList.copyOf(data);
+        return self();
+    }
+
+    /** Returns the selected item, or null if the cursor does not point to an item. */
+    public @Nullable Item<T> getSelectedItem()
+    {
+        return cursor >= 0 && cursor < data.size() ? data.get(cursor) : null;
+    }
+
     /**
      * Sets the descriptive label.
      */
-    public BrowserWidget setLabel(String label)
+    public BrowserWidget<T> setLabel(String label)
     {
         this.label = label;
         return self();
@@ -55,7 +68,7 @@ public class BrowserWidget extends Widget<BrowserWidget>
     /**
      * Sets the zero-based selected item.
      */
-    public BrowserWidget setCursor(int cursor)
+    public BrowserWidget<T> setCursor(int cursor)
     {
         this.cursor = cursor;
         return self();
@@ -64,7 +77,7 @@ public class BrowserWidget extends Widget<BrowserWidget>
     /**
      * Sets the zero-based first visible item; -1 centres the initial selection.
      */
-    public BrowserWidget setOffset(int offset)
+    public BrowserWidget<T> setOffset(int offset)
     {
         this.offset = offset;
         return self();
@@ -150,8 +163,14 @@ public class BrowserWidget extends Widget<BrowserWidget>
         screen.setNormal();
     }
 
+    /* Create an item with typed data, a display label and an optional key. */
+    public static <T> Item<T> itemOf(T data, String label, @Nullable String key)
+    {
+        return new Item<>(data, label, key);
+    }
+
     /* Browser items carry application data, a display label and an optional key. */
-    public record Item(String data, String label, @Nullable String key)
+    public record Item<T>(T data, String label, @Nullable String key)
     {
     }
 }

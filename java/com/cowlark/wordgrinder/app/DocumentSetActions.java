@@ -6,9 +6,9 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
@@ -16,12 +16,13 @@ import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.ui.WrappedLabelWidget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-import java.util.ArrayList;
-import java.util.Collections;
 import org.jspecify.annotations.Nullable;
+import java.util.Collections;
 
+import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
 import static com.cowlark.wordgrinder.ui.Widget.Action.CANCEL;
 import static com.cowlark.wordgrinder.ui.Widget.Action.CONFIRM;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 
 /**
  * Commands for managing the documents in the active set.
@@ -95,8 +96,7 @@ public final class DocumentSetActions
         @Override
         public void execute() throws FailedActionException
         {
-            execute(promptForName(wordProcessor, "Name of new document?",
-                    "Please enter the new document name:", ""));
+            execute(promptForName(wordProcessor, "Name of new document?", "Please enter the new document name:", ""));
         }
 
         public void execute(@Nullable String name) throws FailedActionException
@@ -135,12 +135,15 @@ public final class DocumentSetActions
             /* Switch the document behind the dialogue whenever the selection changes. */
             DocumentSet ds = getDocumentSet();
             ChangeDocumentAction changeDocument = Action.of(ChangeDocumentAction.class);
-            BrowserWidget browser = new BrowserWidget()
+            BrowserWidget<Document> browser = new BrowserWidget<Document>()
             {
                 @Override
                 public Widget.Action changed()
                 {
-                    changeDocument.select(ds.documents.get(cursor));
+                    var selected = getSelectedItem();
+                    if (selected == null)
+                        return Widget.Action.NOP;
+                    changeDocument.select(selected.data());
                     return Widget.Action.REDRAW;
                 }
             }.setBounds(1, 2, -1, -4);
@@ -185,14 +188,13 @@ public final class DocumentSetActions
             /* Keep the current document selected across edits. */
             do
             {
-                var items = new ArrayList<BrowserWidget.Item>();
-                for (Document document : ds.documents)
-                    items.add(new BrowserWidget.Item("", displayName(document), null));
                 browser
-                        .setData(items)
+                        .setData(ds.documents
+                                .stream()
+                                .map(doc -> itemOf(doc, displayName(doc), null))
+                                .collect(toImmutableList()))
                         .setCursor(ds.documents.indexOf(ds.current));
-            }
-            while (form.run());
+            } while (form.run());
 
             queueAsyncRedraw();
         }
@@ -215,8 +217,10 @@ public final class DocumentSetActions
         {
             var ds = getDocumentSet();
             var document = ds.current;
-            String name = promptForName(wordProcessor, "Change name of current document",
-                    "Please enter the new document name:", document.name == null ? "" : document.name);
+            String name = promptForName(wordProcessor,
+                    "Change name of current document",
+                    "Please enter the new document name:",
+                    document.name == null ? "" : document.name);
             if (name != null && !name.equals(document.name) && !nameInUse(wordProcessor, name))
             {
                 ds.documentIndex.remove(document.name, document);
@@ -274,8 +278,7 @@ public final class DocumentSetActions
     }
 
     /* Prompt for a name using the layout of Lua's PromptForString. */
-    private static @Nullable String promptForName(WordProcessor wordProcessor,
-            String title, String message, String initialValue)
+    private static @Nullable String promptForName(WordProcessor wordProcessor, String title, String message, String initialValue)
     {
         var field = new TextFieldWidget()
                 .setBounds(1, -4, -1, -3)
@@ -316,9 +319,7 @@ public final class DocumentSetActions
                 .on("N", CANCEL)
                 .add(new WrappedLabelWidget()
                         .setBounds(1, 1, -1, -3)
-                        .setValue(
-                                "Are you sure you want to delete the document '" + displayName(document)
-                                        + "'? It will be removed from the current document set, and will be gone forever."))
+                        .setValue("Are you sure you want to delete the document '" + displayName(document) + "'? It will be removed from the current document set, and will be gone forever."))
                 .run();
     }
 }
