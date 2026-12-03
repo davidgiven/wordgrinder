@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon;
+import com.cowlark.wordgrinder.app.autosave.AutosaveAddon;
 import com.cowlark.wordgrinder.app.debug.DebugAddon;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
@@ -110,6 +111,7 @@ public class WordProcessor
         RecentsAddon.register(eventBus, this, globalSettings, system);
         DebugAddon.register(eventBus, this, globalSettings.debug);
         SmartQuotesAddon.register(eventBus, this);
+        AutosaveAddon.register(eventBus, this, globalSettings);
         eventBus.addEventListener(RedrawEvent.class, event -> handleRedraw());
     }
 

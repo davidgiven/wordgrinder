@@ -19,6 +19,7 @@ javalibrary(
             "TemplateActions.java",
             "TypingActions.java",
             "WordProcessor.java",
+            "autosave/AutosaveAddon.java",
             "contents/GotoAddon.java",
             "debug/DebugAddon.java",
             "directories/ConfigureDirectoriesAction.java",

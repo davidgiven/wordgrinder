@@ -47,6 +47,40 @@ public class WordProcessorTest
 {
     @Rule public final TemporaryFolder files = new TemporaryFolder();
 
+    /* Configure autosave in the menu and write a recovery copy after the idle interval. */
+    @Test
+    public void writesAnAutosaveWithoutChangingTheActiveFile() throws IOException
+    {
+        var fixture = new Fixture();
+        var ds = fixture.processor.getDocumentSet();
+        var original = files.newFile("draft%t.wg").toPath();
+        var recoveryDirectory = files.newFolder("recovery").toPath();
+        fixture.settings.directories.autosaves = recoveryDirectory.toString();
+        Files.writeString(original, "previous contents");
+        ds.name = original.toString();
+        ds.current.paragraphs.set(0, fixture.paragraph("unsaved", "text"));
+        fixture.keys("KEY_ESCAPE", "f", "t", "a", " ", "KEY_DOWN", "KEY_^U", "1",
+                "KEY_DOWN", "KEY_^U", "%F.%%.recovery.wg", "KEY_RETURN");
+        fixture.run();
+
+        /* The first idle event starts the timer, and an elapsed interval writes the copy. */
+        var settings = ds.addOns.autosave;
+        assertThat(settings.enabled).isTrue();
+        assertThat(settings.period).isEqualTo(1);
+        assertThat(settings.lastsaved).isNull();
+        var recovery = recoveryDirectory.resolve("draft%t.%.recovery.wg");
+        fixture.bus.fireEvent(new IdleEvent());
+        assertThat(recovery).doesNotExist();
+        settings.lastsaved = 1L;
+        fixture.bus.fireEvent(new IdleEvent());
+
+        assertThat(Files.readString(recovery)).contains("P unsaved text");
+        assertThat(Files.readString(original)).isEqualTo("previous contents");
+        assertThat(ds.name).isEqualTo(original.toString());
+        assertThat(ds.changed).isTrue();
+        assertThat(ds.justChanged).isTrue();
+    }
+
     /* Configure a scrapbook and append styled selections and clipboard contents through the menu. */
     @Test
     public void collectsStyledFragmentsInTheScrapbook()
