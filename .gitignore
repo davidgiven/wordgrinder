@@ -3,5 +3,6 @@ bin/
 *.swp
 .ninja_log
 compile_commands.json
-.idea/
+/.idea/*
+!/.idea/codeStyles/
 
