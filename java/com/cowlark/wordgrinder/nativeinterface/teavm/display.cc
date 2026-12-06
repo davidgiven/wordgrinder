@@ -37,9 +37,48 @@ char* wg_dpy_getkeyname(int32_t key)
 static bool displayRunning = false;
 static bool exitHandlerRegistered = false;
 
-void wg_dpy_start(void)
+/* Supply Java preferences to the GLFW backend while it creates the window and loads fonts. */
+static int windowWidth, windowHeight, configuredFontSize;
+static const char *regularFontPath, *italicFontPath, *boldFontPath, *boldItalicFontPath;
+
+extern int get_ivar(const char* name);
+extern const char* get_svar(const char* name);
+
+int get_ivar(const char* name)
 {
+    if (std::strcmp(name, "window_width") == 0)
+        return windowWidth;
+    if (std::strcmp(name, "window_height") == 0)
+        return windowHeight;
+    return configuredFontSize;
+}
+
+const char* get_svar(const char* name)
+{
+    if (std::strcmp(name, "font_regular") == 0)
+        return regularFontPath;
+    if (std::strcmp(name, "font_italic") == 0)
+        return italicFontPath;
+    if (std::strcmp(name, "font_bold") == 0)
+        return boldFontPath;
+    return boldItalicFontPath;
+}
+
+void wg_dpy_start(int32_t width, int32_t height, int32_t fontSize,
+        const char* regularFont, const char* italicFont, const char* boldFont, const char* boldItalicFont)
+{
+    /* These paths remain valid until dpy_start returns. */
+    windowWidth = width;
+    windowHeight = height;
+    configuredFontSize = fontSize;
+    regularFontPath = regularFont;
+    italicFontPath = italicFont;
+    boldFontPath = boldFont;
+    boldItalicFontPath = boldItalicFont;
     dpy_start();
+    regularFontPath = italicFontPath = boldFontPath = boldItalicFontPath = nullptr;
+
+    /* Stop the display on process exit, including exits requested from the editor. */
     displayRunning = true;
     if (!exitHandlerRegistered)
     {

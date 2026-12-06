@@ -4,6 +4,7 @@ from config import (
     VERSION,
     BUILDTYPE,
     HAS_OSX,
+    HAS_GLFW,
     HAS_XWORDGRINDER,
     HAS_HAIKU,
     IS_WINDOWS,
@@ -48,15 +49,35 @@ export(
 export(
     name="all",
     items={
-        "bin/wordgrinder$(EXT)": TEST_BINARY,
-        "bin/wordgrinder-java": "java/com/cowlark/wordgrinder+wordgrinder-c",
+        "bin/wordgrinder-lua$(EXT)": TEST_BINARY,
+        "bin/wordgrinder$(EXT)": (
+            "java/com/cowlark/wordgrinder+wordgrinder-wincon"
+            if IS_WINDOWS
+            else "java/com/cowlark/wordgrinder+wordgrinder-ncurses"
+        ),
     }
-    | ({"bin/xwordgrinder": "src/c+wordgrinder-glfw-x11"} if HAS_XWORDGRINDER else {})
-    | ({"bin/wordgrinder-haiku": "src/c+wordgrinder-glfw-haiku"} if HAS_HAIKU else {})
     | (
         {
-            "bin/wordgrinder-osx": "src/c+wordgrinder-glfw-osx",
-            "bin/wordgrinder-osx-ncurses": "src/c+wordgrinder-ncurses",
+            "bin/xwordgrinder-lua": "src/c+wordgrinder-glfw-x11",
+            "bin/xwordgrinder": "java/com/cowlark/wordgrinder+wordgrinder-glfw-x11",
+        }
+        if HAS_XWORDGRINDER
+        else {}
+    )
+    | (
+        {
+            "bin/wordgrinder-haiku-lua": "src/c+wordgrinder-glfw-haiku",
+            "bin/wordgrinder-haiku": "java/com/cowlark/wordgrinder+wordgrinder-glfw-haiku",
+        }
+        if HAS_HAIKU
+        else {}
+    )
+    | (
+        {
+            "bin/wordgrinder-osx": "java/com/cowlark/wordgrinder+wordgrinder-glfw-osx",
+            "bin/wordgrinder-osx-lua": "src/c+wordgrinder-glfw-osx",
+            "bin/wordgrinder-osx-ncurses": "java/com/cowlark/wordgrinder+wordgrinder-ncurses",
+            "bin/wordgrinder-osx-ncurses-lua": "src/c+wordgrinder-ncurses",
             "bin/wordgrinder-osx.app.zip": "src/c+wordgrinder_app",
             f"bin/WordGrinder-{VERSION}-setup.pkg": "src/c+wordgrinder_pkg",
         }
@@ -65,9 +86,17 @@ export(
     )
     | (
         {
-            "bin/wordgrinder-windows$(EXT)": "src/c+wordgrinder-glfw-windows",
-            "bin/wordgrinder-wincon$(EXT)": "src/c+wordgrinder-wincon",
+            "bin/wordgrinder-windows$(EXT)": "java/com/cowlark/wordgrinder+wordgrinder-glfw-windows",
+            "bin/wordgrinder-windows-lua$(EXT)": "src/c+wordgrinder-glfw-windows",
             f"bin/WordGrinder-{VERSION}-setup.exe": "src/c/arch/win32+installer",
+        }
+        if IS_WINDOWS and HAS_GLFW
+        else {}
+    )
+    | (
+        {
+            "bin/wordgrinder-wincon$(EXT)": "java/com/cowlark/wordgrinder+wordgrinder-wincon",
+            "bin/wordgrinder-wincon-lua$(EXT)": "src/c+wordgrinder-wincon",
         }
         if IS_WINDOWS
         else {}

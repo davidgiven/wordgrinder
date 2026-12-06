@@ -1,4 +1,14 @@
-from config import DEFAULT_DICTIONARY_PATH, FILEFORMAT, IS_WINDOWS, VERSION
+from config import (
+    DEFAULT_DICTIONARY_PATH,
+    FILEFORMAT,
+    HAS_GLFW,
+    HAS_HAIKU,
+    HAS_NCURSES,
+    HAS_OSX,
+    HAS_XWORDGRINDER,
+    IS_WINDOWS,
+    VERSION,
+)
 from shlex import quote
 from build.ab import simplerule
 from build.c import clibrary, cxxprogram
@@ -83,7 +93,6 @@ javalibrary(
     srcitems={
         f"com/cowlark/wordgrinder/{f}": f"./{f}"
         for f in [
-            "Context.java",
             "Main.java",
         ]
     },
@@ -147,7 +156,7 @@ teavm = javaprogram(
 
 # Generate self-contained TeaVM C shards for the compiler sandboxes.
 teavm_native = simplerule(
-    name="wordgrinder-teavm",
+    name="wordgrinder-teavm-lib-src",
     ins=[teavm],
     deps=TEAVM_EXTERNAL_DEPS,
     outs=[f"=wordgrinder-{index:02x}.c" for index in range(32)],
@@ -158,14 +167,68 @@ teavm_native = simplerule(
 
 # Compile each shard independently and link the archive with the native adapters.
 clibrary(
-    name="wordgrinder-teavm-c",
+    name="wordgrinder-teavm-lib",
     srcs=[teavm_native],
     deps=["./nativeinterface/teavm+native"],
     cflags=["-std=c11", "-fno-unwind-tables", "-fno-asynchronous-unwind-tables"],
 )
 
-cxxprogram(
-    name="wordgrinder-c",
-    srcs=[],
-    deps=[".+wordgrinder-teavm-c"],
-)
+
+# Link the shared TeaVM objects with the display and clipboard for each executable.
+def make_wordgrinder(name, display, clipboard, deps=(), ldflags=()):
+    cxxprogram(
+        name="wordgrinder-" + name,
+        srcs=[],
+        deps=[
+            ".+wordgrinder-teavm-lib",
+            display,
+            "third_party/clip+clip_" + clipboard,
+        ]
+        + list(deps),
+        ldflags=list(ldflags),
+    )
+
+
+if HAS_NCURSES:
+    make_wordgrinder("ncurses", "src/c/arch/ncurses", "none")
+
+if IS_WINDOWS:
+    windows_libraries = ["-lole32", "-lshlwapi", "-lwindowscodecs", "-lrpcrt4"]
+    make_wordgrinder(
+        "wincon",
+        "src/c/arch/win32/console",
+        "none",
+        deps=["src/c/arch/win32"],
+        ldflags=["-mconsole"] + windows_libraries,
+    )
+    if HAS_GLFW:
+        make_wordgrinder(
+            "glfw-windows",
+            "src/c/arch/glfw",
+            "win",
+            deps=["src/c/arch/win32"],
+            ldflags=[
+                "-static",
+                "-static-libgcc",
+                "-static-libstdc++",
+                "-lssp",
+                "-mwindows",
+                "-lopengl32",
+                "-lgdi32",
+            ]
+            + windows_libraries,
+        )
+
+if HAS_XWORDGRINDER:
+    make_wordgrinder("glfw-x11", "src/c/arch/glfw", "x11")
+
+if HAS_OSX:
+    make_wordgrinder(
+        "glfw-osx",
+        "src/c/arch/glfw",
+        "osx",
+        ldflags=["-framework Cocoa", "-framework OpenGL"],
+    )
+
+if HAS_HAIKU:
+    make_wordgrinder("glfw-haiku", "src/c/arch/glfw", "none", ldflags=["-lGL"])

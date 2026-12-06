@@ -9,7 +9,7 @@ endif
 export BUILDTYPE
 export CCACHE_DISABLE := 1
 
-ifeq ($(BUILDTYPE),windows)
+ifneq ($(filter windows wincon-only,$(BUILDTYPE)),)
 	MINGW = i686-w64-mingw32-
 	CC = $(MINGW)gcc
 	CXX = $(MINGW)g++ -std=c++17
@@ -45,7 +45,7 @@ CFLAGS += -g -Os -ffunction-sections -fdata-sections
 CXXFLAGS = $(CFLAGS) --std=c++17
 LDFLAGS += -ffunction-sections -fdata-sections
 
-ifeq ($(filter windows osx,$(BUILDTYPE)),)
+ifeq ($(filter windows wincon-only osx,$(BUILDTYPE)),)
 CFLAGS += -fno-pie
 LDFLAGS += -no-pie -Wl,-z,pack-relative-relocs -Wl,--gc-sections
 endif

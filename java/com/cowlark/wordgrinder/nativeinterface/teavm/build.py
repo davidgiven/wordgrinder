@@ -1,6 +1,6 @@
 from build.c import cxxlibrary
 from build.java import javalibrary
-from config import IS_WINDOWS
+from config import HAS_OSX, IS_WINDOWS
 
 # TeaVM implementations of the backend-independent native interfaces.
 javalibrary(
@@ -17,6 +17,9 @@ javalibrary(
     },
     deps=[
         "java/com/cowlark/wordgrinder/nativeinterface",
+        "java/com/cowlark/wordgrinder/app/gui+settings",
+        "java/com/cowlark/wordgrinder/document",
+        "java/com/cowlark/wordgrinder/utils",
         "third_party+org_jspecify_jspecify",
         "third_party+org_teavm_teavm_interop",
         "third_party+org_teavm_teavm_core",
@@ -33,7 +36,8 @@ cxxlibrary(
         "system.h": "./system.h",
     },
     deps=[
-        "src/c/arch/win32/console" if IS_WINDOWS else "src/c/arch/ncurses",
-        "third_party/clip+clip_none",
-    ],
+        "src/c+globals",
+        "third_party/clip+clip_common",
+    ]
+    + (["third_party/wcwidth"] if IS_WINDOWS or HAS_OSX else []),
 )

@@ -1,6 +1,8 @@
 package com.cowlark.wordgrinder.nativeinterface.teavm;
 
+import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.nativeinterface.Display;
+import com.cowlark.wordgrinder.utils.Injector;
 import org.teavm.interop.Address;
 import org.teavm.interop.Import;
 import org.teavm.interop.c.Include;
@@ -40,7 +42,8 @@ public final class DisplayImpl implements Display
     private static native void free(Address pointer);
 
     @Import(name = "wg_dpy_start")
-    private static native void dpy_startNative();
+    private static native void dpy_startNative(int width, int height, int fontSize,
+            Address regularFont, Address italicFont, Address boldFont, Address boldItalicFont);
 
     @Import(name = "wg_dpy_shutdown")
     private static native void dpy_shutdownNative();
@@ -155,7 +158,16 @@ public final class DisplayImpl implements Display
     @Override
     public void dpy_start()
     {
-        dpy_startNative();
+        /* Keep the font paths alive while the native backend opens them. */
+        var gui = Injector.create(GlobalSettings.class).gui;
+        try (var regular = new CString(gui.font_regular);
+             var italic = new CString(gui.font_italic);
+             var bold = new CString(gui.font_bold);
+             var boldItalic = new CString(gui.font_bolditalic))
+        {
+            dpy_startNative(gui.window_width, gui.window_height, gui.font_size,
+                    regular.getAddress(), italic.getAddress(), bold.getAddress(), boldItalic.getAddress());
+        }
     }
 
     @Override
