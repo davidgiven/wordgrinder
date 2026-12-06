@@ -64,9 +64,9 @@ void wg_clipboard_set(const char* text, int32_t text_length, const char* data, i
     }
     else
     {
+        /* Empty formats are present, with no bytes to read. */
         assert(text != NULL && text_length == 0);
-        assert(text[0] == '\0');
-        assert(data_length == 0);
+        assert(data != NULL && data_length == 0);
     }
     calls++;
 }
