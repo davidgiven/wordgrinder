@@ -1,12 +1,13 @@
 package com.cowlark.wordgrinder.nativeinterface.teavm;
 
+import java.nio.charset.StandardCharsets;
 import org.jspecify.annotations.Nullable;
 import org.teavm.backend.c.runtime.Memory;
 import org.teavm.interop.Address;
 import org.teavm.interop.Strings;
 
 /**
- * Owns a null-terminated string allocated in the C runtime's character encoding.
+ * Owns a null-terminated UTF-8 string allocated in native memory.
  */
 final class CString implements AutoCloseable
 {
@@ -15,13 +16,20 @@ final class CString implements AutoCloseable
 
     CString(String string)
     {
-        address = Strings.toC(string);
+        /* Encode in Java to preserve supplementary characters on every platform. */
+        byte[] encoded = string.getBytes(StandardCharsets.UTF_8);
+        address = Memory.malloc(encoded.length + 1);
         if (address == null)
             throw new OutOfMemoryError();
+
+        /* Copy the entire string, including any embedded NUL, before terminating it. */
+        Memory.memcpy(address, Address.ofData(encoded), encoded.length);
+        Address.pin(encoded);
+        address.add(encoded.length).putByte((byte) 0);
     }
 
     /**
-     * Copies a C string, returning null for a null pointer.
+     * Copies a string supplied in the C runtime's encoding, or returns null for a null pointer.
      */
     public static @Nullable String fromC(@Nullable Address address)
     {
