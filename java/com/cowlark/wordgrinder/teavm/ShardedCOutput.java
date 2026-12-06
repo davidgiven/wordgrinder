@@ -217,10 +217,28 @@ final class ShardedCOutput implements BuildTarget
         var data = resources.get(source);
         if (data == null)
             throw new IOException("Missing generated resource " + source);
-        return data
-                .toString(UTF_8)
-                .lines()
-                .toList();
+        String text = data.toString(UTF_8);
+
+        /* TeaVM 0.16 treats GCC as Unix. Select its Windows runtime for MinGW too. */
+        if (source.equals(Path.of("definitions.h")))
+            text = text.replace("#if defined(__GNUC__) || defined(__APPLE__)", """
+                    #if defined(__MINGW32__)
+                        #undef TEAVM_WINDOWS
+                        #define TEAVM_WINDOWS 1
+                        #include <stdalign.h>
+                    #elif defined(__GNUC__) || defined(__APPLE__)""");
+
+        /* Use the MinGW compiler intrinsic in the Windows exception path. */
+        if (source.equals(Path.of("exceptions.h")))
+            text = text.replace("#define TEAVM_UNREACHABLE __assume(0);", """
+                    #if defined(__MINGW32__)
+                        #define TEAVM_UNREACHABLE __builtin_unreachable();
+                    #else
+                        #define TEAVM_UNREACHABLE __assume(0);
+                    #endif""");
+
+        /* MinGW's Windows headers are lowercase on case-sensitive hosts. */
+        return text.replace("<Windows.h>", "<windows.h>").lines().toList();
     }
 
     private static String portableName(Path source)

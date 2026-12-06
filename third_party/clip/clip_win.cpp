@@ -4,6 +4,8 @@
 // This file is released under the terms of the MIT license.
 // Read LICENSE.txt for more information.
 
+#include <cstdint>
+
 #include "clip.h"
 #include "clip_common.h"
 #include "clip_lock_impl.h"
