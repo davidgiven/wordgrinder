@@ -34,9 +34,6 @@ public class CStringTest
 
             /* Bound failures so a broken native probe cannot stall the Java test runner. */
             ProcessBuilder command = new ProcessBuilder(executable.toString()).inheritIO();
-            command
-                    .environment()
-                    .put("WINDOWS_EXE", "not-the-executable");
             Process process = command.start();
             try
             {

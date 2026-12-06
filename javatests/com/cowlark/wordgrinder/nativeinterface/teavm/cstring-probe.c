@@ -1,3 +1,7 @@
+#ifndef _WIN32
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "cstring-probe.h"
 #include "display.h"
 #include "clipboard.h"
@@ -9,10 +13,13 @@
 #include <windows.h>
 #endif
 
-/* Make the native string encoding reproducible rather than inheriting the host locale. */
+/* Initialise the probe inside the child process, including when launched across WSL. */
 void wg_cstring_test_init(void)
 {
-#ifndef _WIN32
+#ifdef _WIN32
+    assert(_putenv("WINDOWS_EXE=not-the-executable") == 0);
+#else
+    assert(setenv("WINDOWS_EXE", "not-the-executable", 1) == 0);
     assert(setlocale(LC_CTYPE, "C.UTF-8") != NULL);
 #endif
 }
@@ -71,7 +78,7 @@ void wg_clipboard_set(const char* text, int32_t text_length, const char* data, i
     calls++;
 }
 
-/* Check OS discovery and ensure the inherited environment value remains untouched. */
+/* Check OS discovery and ensure the conflicting environment value remains untouched. */
 void wg_cstring_test_executable_path(const char* path)
 {
     const char* inherited = getenv("WINDOWS_EXE");
