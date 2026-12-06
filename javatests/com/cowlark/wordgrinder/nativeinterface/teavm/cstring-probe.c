@@ -12,9 +12,7 @@
 /* Make the native string encoding reproducible rather than inheriting the host locale. */
 void wg_cstring_test_init(void)
 {
-#ifdef _WIN32
-    assert(setlocale(LC_CTYPE, ".UTF8") != NULL);
-#else
+#ifndef _WIN32
     assert(setlocale(LC_CTYPE, "C.UTF-8") != NULL);
 #endif
 }

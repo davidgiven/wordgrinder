@@ -34,6 +34,7 @@ cxxlibrary(
         "display.h": "./display.h",
         "clipboard.h": "./clipboard.h",
         "system.h": "./system.h",
+        "mingw-uchar.h": "./mingw-uchar.h",
     },
     deps=[
         "src/c+globals",

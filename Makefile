@@ -11,9 +11,8 @@ export CCACHE_DISABLE := 1
 
 ifneq ($(filter windows wincon-only,$(BUILDTYPE)),)
 	MINGW = i686-w64-mingw32-
-	# TeaVM's Windows runtime uses the UCRT implementations of c16rtomb and mbrtoc16.
-	CC = $(MINGW)gcc -mcrtdll=ucrt
-	CXX = $(MINGW)g++ -mcrtdll=ucrt -std=c++17
+	CC = $(MINGW)gcc
+	CXX = $(MINGW)g++ -std=c++17
 	CFLAGS += \
 		-ffunction-sections \
 		-fdata-sections \

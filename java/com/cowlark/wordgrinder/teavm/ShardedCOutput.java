@@ -237,6 +237,29 @@ final class ShardedCOutput implements BuildTarget
                         #define TEAVM_UNREACHABLE __assume(0);
                     #endif""");
 
+        /* Supply UTF-8 conversion when MinGW targets the older MSVCRT. */
+        if (source.equals(Path.of("uchar.h")))
+            text = text.replace("#include <uchar.h>", """
+                    #include <uchar.h>
+                    #if defined(__MINGW32__) && !defined(_UCRT)
+                        #include <mingw-uchar.h>
+                    #endif""");
+
+        /* Count a pending low surrogate even after the last UTF-8 byte is consumed. */
+        if (source.equals(Path.of("string.c")))
+            text = text.replace(
+                    "while (count > 0) {\n"
+                            + "        size_t result = mbrtoc16(NULL, cstring, count, &state);\n"
+                            + "        if (result == (size_t) -1) {",
+                    "for (;;) {\n"
+                            + "        char16_t unit;\n"
+                            + "        size_t result = mbrtoc16(&unit, cstring, count, &state);\n"
+                            + "        if (result == (size_t) -3) {\n"
+                            + "            sz++;\n"
+                            + "            continue;\n"
+                            + "        }\n"
+                            + "        if (result == (size_t) -1 || result == (size_t) -2 || result == 0) {");
+
         /* MinGW's Windows headers are lowercase on case-sensitive hosts. */
         return text.replace("<Windows.h>", "<windows.h>").lines().toList();
     }
