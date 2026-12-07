@@ -59,8 +59,6 @@ public class Main
     private int doHelp(ImmutableList<String> args)
     {
         err.print("WordGrinder version " + BuildInfo.VERSION + " © 2007-2020 David Given\n");
-        if (BuildInfo.DEBUG)
-            err.print("(This version has been compiled with debugging enabled.)\n");
         err.print("""
                 Syntax: wordgrinder [<options...>] [<filename>]
                 Options:

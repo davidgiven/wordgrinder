@@ -36,8 +36,6 @@ simplerule(
             f"    public static final int FILE_FORMAT = {FILEFORMAT};\n"
             f"    public static final boolean WINDOWS = {str(IS_WINDOWS).lower()};\n"
             f'    public static final String DEFAULT_DICTIONARY_PATH = "{DEFAULT_DICTIONARY_PATH}";\n'
-            "    /* TODO: Supply a debug flag when Java debug builds are supported. */\n"
-            "    static final boolean DEBUG = false;\n"
             "}\n"
         )
         + " > $[outs[0]]",
