@@ -18,6 +18,7 @@ import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,7 +26,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.regex.Pattern;
-import org.jspecify.annotations.Nullable;
 
 import static java.lang.Math.min;
 import static java.lang.System.currentTimeMillis;
@@ -154,6 +154,27 @@ public final class AutosaveAddon
             this.globalSettings = globalSettings;
         }
 
+        /* Treat non-integers and values outside the supported range as invalid periods. */
+        private static int parsePeriod(String text)
+        {
+            try
+            {
+                return Integer.parseInt(text.strip());
+            }
+            catch (NumberFormatException e)
+            {
+                return 0;
+            }
+        }
+
+        private static LabelWidget label(int row, String text)
+        {
+            return new LabelWidget()
+                    .setBounds(1, row, 32, row)
+                    .setAlign(LabelWidget.Alignment.LEFT)
+                    .setValue(text);
+        }
+
         @Override
         public void execute() throws FailedActionException
         {
@@ -264,27 +285,6 @@ public final class AutosaveAddon
             }
             queueAsyncRedraw();
             throw new FailedActionException();
-        }
-
-        /* Treat non-integers and values outside the supported range as invalid periods. */
-        private static int parsePeriod(String text)
-        {
-            try
-            {
-                return Integer.parseInt(text.strip());
-            }
-            catch (NumberFormatException e)
-            {
-                return 0;
-            }
-        }
-
-        private static LabelWidget label(int row, String text)
-        {
-            return new LabelWidget()
-                    .setBounds(1, row, 32, row)
-                    .setAlign(LabelWidget.Alignment.LEFT)
-                    .setValue(text);
         }
     }
 }

@@ -5,13 +5,13 @@
 package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.DocumentSet;
+import org.jspecify.annotations.Nullable;
 import java.io.BufferedInputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.InflaterInputStream;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Reads the compressed object graph of the streamz format.

@@ -9,8 +9,8 @@ import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Palette;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
@@ -42,6 +42,25 @@ public final class LookAndFeelAddon
     public static void applyTheme(Ui ui, LookAndFeelGlobalSettings settings)
     {
         ui.setTheme(themeName(settings));
+    }
+
+    /* Use the Lua default for saved themes that are no longer available. */
+    private static String themeName(LookAndFeelGlobalSettings settings)
+    {
+        return Palette.getTheme(settings.palette) == null ? "Light" : settings.palette;
+    }
+
+    /* A width is an integer number of terminal cells. */
+    private static int parseWidth(String text)
+    {
+        try
+        {
+            return Integer.parseInt(text.trim());
+        }
+        catch (NumberFormatException e)
+        {
+            return 0;
+        }
     }
 
     /**
@@ -136,25 +155,6 @@ public final class LookAndFeelAddon
     {
         ui.showModalMessage(title, text, this::redraw);
         redraw();
-    }
-
-    /* Use the Lua default for saved themes that are no longer available. */
-    private static String themeName(LookAndFeelGlobalSettings settings)
-    {
-        return Palette.getTheme(settings.palette) == null ? "Light" : settings.palette;
-    }
-
-    /* A width is an integer number of terminal cells. */
-    private static int parseWidth(String text)
-    {
-        try
-        {
-            return Integer.parseInt(text.trim());
-        }
-        catch (NumberFormatException e)
-        {
-            return 0;
-        }
     }
 
     /* Each checkbox occupies one row across the dialogue. */

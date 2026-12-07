@@ -9,8 +9,8 @@ import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.KeyTypedEvent;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -206,6 +206,29 @@ public final class SmartQuotesAddon
             super(wordProcessor);
         }
 
+        private static CheckboxWidget checkbox(int row, String label, boolean value)
+        {
+            return new CheckboxWidget()
+                    .setBounds(1, row, -1, row)
+                    .setLabel(label)
+                    .setValue(value);
+        }
+
+        private static TextFieldWidget field(int x, int row, String value)
+        {
+            return new TextFieldWidget()
+                    .setBounds(x, row, x + 5, row)
+                    .setValue(value);
+        }
+
+        private static LabelWidget label(int x, int row, int right, String text)
+        {
+            return new LabelWidget()
+                    .setBounds(x, row, right, row)
+                    .setAlign(LabelWidget.Alignment.LEFT)
+                    .setValue(text);
+        }
+
         @Override
         public void execute() throws FailedActionException
         {
@@ -261,29 +284,6 @@ public final class SmartQuotesAddon
             settings.notinraw = raw.value;
             ds.findPatterns = null;
             ds.touch();
-        }
-
-        private static CheckboxWidget checkbox(int row, String label, boolean value)
-        {
-            return new CheckboxWidget()
-                    .setBounds(1, row, -1, row)
-                    .setLabel(label)
-                    .setValue(value);
-        }
-
-        private static TextFieldWidget field(int x, int row, String value)
-        {
-            return new TextFieldWidget()
-                    .setBounds(x, row, x + 5, row)
-                    .setValue(value);
-        }
-
-        private static LabelWidget label(int x, int row, int right, String text)
-        {
-            return new LabelWidget()
-                    .setBounds(x, row, right, row)
-                    .setAlign(LabelWidget.Alignment.LEFT)
-                    .setValue(text);
         }
     }
 }

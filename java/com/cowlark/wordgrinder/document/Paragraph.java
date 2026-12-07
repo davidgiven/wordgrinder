@@ -24,19 +24,16 @@ import java.util.List;
  */
 public final class Paragraph implements Iterable<String>
 {
-    /* Paragraph content and style remain fixed after construction. */
-    private ImmutableList<String> words;
-    private String style;
-
-    /* Cache the list number assigned by the document. */
-    public int number;
-
     /* Screen metrics remain fixed for this paragraph; only the most recent layout is cached. */
     private final Screen screen;
-
     /* Rendering uses the supplied word renderer and the application's shared event bus. */
     private final Word wordRenderer;
     private final EventBus eventBus;
+    /* Cache the list number assigned by the document. */
+    public int number;
+    /* Paragraph content and style remain fixed after construction. */
+    private ImmutableList<String> words;
+    private String style;
     private @Nullable WrapData wrapData;
 
     /* Receive the collaborators shared by layout and rendering. */
@@ -48,19 +45,27 @@ public final class Paragraph implements Iterable<String>
         this.eventBus = eventBus;
     }
 
-    /* Initialise the paragraph's immutable content before returning it to the caller. */
-    private void setContent(String style, ImmutableList<String> words)
-    {
-        this.style = style;
-        this.words = words;
-    }
-
     /**
      * Creates a builder backed by the application injector.
      */
     public static Builder builder()
     {
         return new Builder();
+    }
+
+    private static int drawableBoundary(String word, int offset)
+    {
+        if (offset >= word.length()
+                || (offset > 0 && Character.isSurrogatePair(word.charAt(offset - 1), word.charAt(offset))))
+            return -1;
+        return offset;
+    }
+
+    /* Initialise the paragraph's immutable content before returning it to the caller. */
+    private void setContent(String style, ImmutableList<String> words)
+    {
+        this.style = style;
+        this.words = words;
     }
 
     /**
@@ -286,14 +291,6 @@ public final class Paragraph implements Iterable<String>
                     reverseOff,
                     wordStyle);
         }
-    }
-
-    private static int drawableBoundary(String word, int offset)
-    {
-        if (offset >= word.length()
-                || (offset > 0 && Character.isSurrogatePair(word.charAt(offset - 1), word.charAt(offset))))
-            return -1;
-        return offset;
     }
 
     /**

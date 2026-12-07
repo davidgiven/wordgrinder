@@ -1,8 +1,8 @@
 package com.cowlark.wordgrinder.importer;
 
 import com.cowlark.wordgrinder.document.Paragraph;
-import java.io.IOException;
 import org.junit.Test;
+import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

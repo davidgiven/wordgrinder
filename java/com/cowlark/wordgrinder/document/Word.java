@@ -5,8 +5,8 @@
 
 package com.cowlark.wordgrinder.document;
 
-import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.cowlark.wordgrinder.nativeinterface.Display;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;

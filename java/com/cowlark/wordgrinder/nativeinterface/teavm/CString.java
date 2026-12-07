@@ -1,10 +1,10 @@
 package com.cowlark.wordgrinder.nativeinterface.teavm;
 
-import java.nio.charset.StandardCharsets;
 import org.jspecify.annotations.Nullable;
 import org.teavm.backend.c.runtime.Memory;
 import org.teavm.interop.Address;
 import org.teavm.interop.Strings;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Owns a null-terminated UTF-8 string allocated in native memory.
@@ -25,7 +25,9 @@ final class CString implements AutoCloseable
         /* Copy the entire string, including any embedded NUL, before terminating it. */
         Memory.memcpy(address, Address.ofData(encoded), encoded.length);
         Address.pin(encoded);
-        address.add(encoded.length).putByte((byte) 0);
+        address
+                .add(encoded.length)
+                .putByte((byte) 0);
     }
 
     /**

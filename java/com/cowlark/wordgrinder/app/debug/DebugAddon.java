@@ -9,8 +9,8 @@ import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -108,6 +108,15 @@ public final class DebugAddon
             this.eventBus = eventBus;
         }
 
+        /* Position each checkbox on its own row. */
+        private static CheckboxWidget checkbox(int row, String label, boolean value)
+        {
+            return new CheckboxWidget()
+                    .setBounds(1, row, -1, row)
+                    .setLabel(label)
+                    .setValue(value);
+        }
+
         @Override
         public void execute() throws FailedActionException
         {
@@ -154,15 +163,6 @@ public final class DebugAddon
             AbstractEditorAction.queueAsyncRedraw(eventBus);
             if (!confirmed)
                 throw new FailedActionException();
-        }
-
-        /* Position each checkbox on its own row. */
-        private static CheckboxWidget checkbox(int row, String label, boolean value)
-        {
-            return new CheckboxWidget()
-                    .setBounds(1, row, -1, row)
-                    .setLabel(label)
-                    .setValue(value);
         }
     }
 }

@@ -1,4 +1,5 @@
 from build.junit4 import junit4
+
 from third_party.build import ASSERTJ_DEPS
 
 junit4(

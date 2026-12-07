@@ -1,5 +1,6 @@
 from build.c import cxxlibrary
 from build.java import javalibrary
+
 from config import HAS_OSX, IS_WINDOWS
 
 # TeaVM implementations of the backend-independent native interfaces.

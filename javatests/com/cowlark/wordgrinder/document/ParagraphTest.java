@@ -1,73 +1,25 @@
 package com.cowlark.wordgrinder.document;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.cowlark.wordgrinder.utils.Injector;
 import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
-import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+
 public final class ParagraphTest
 {
-    /* Unnumbered list paragraphs continue numbering, while normal text resets it. */
-    @Test
-    public void renumbersDocumentListsAndCountsWords()
-    {
-        var builder = builder();
-        var document = new Document();
-        var numbered = DocumentStyle
-                .builder("Numbered", "N")
-                .setList(true)
-                .setNumbered(true)
-                .build();
-        var bulleted = DocumentStyle
-                .builder("Bulleted", "B")
-                .setList(true)
-                .setBullet("*")
-                .build();
-        var first = builder
-                .setDocumentStyle(numbered.name())
-                .setWords("one", "two")
-                .build();
-        var bullet = builder
-                .setDocumentStyle(bulleted.name())
-                .setWords("three")
-                .build();
-        var second = builder
-                .setDocumentStyle(numbered.name())
-                .setWords("four")
-                .build();
-        var plain = builder
-                .setDocumentStyle("P")
-                .setWords("five")
-                .build();
-        var restarted = builder
-                .setDocumentStyle(numbered.name())
-                .setWords("six")
-                .build();
-        document.paragraphs = List.of(first, bullet, second, plain, restarted);
-
-        /* Verify the visible list numbers and the total across all paragraphs. */
-        document.renumber(Map.of(numbered.name(), numbered, bulleted.name(), bulleted));
-        assertThat(first.number).isEqualTo(1);
-        assertThat(bullet.number).isEqualTo(0);
-        assertThat(second.number).isEqualTo(2);
-        assertThat(plain.number).isEqualTo(0);
-        assertThat(restarted.number).isEqualTo(1);
-        assertThat(document.wordCount).isEqualTo(6);
-    }
-
     /* Supply deterministic terminal widths; wrapping must not invoke any drawing operations. */
     private static Screen screen()
     {
@@ -122,6 +74,54 @@ public final class ParagraphTest
                 .setIndent(indent)
                 .setFirstIndent(firstIndent)
                 .build();
+    }
+
+    /* Unnumbered list paragraphs continue numbering, while normal text resets it. */
+    @Test
+    public void renumbersDocumentListsAndCountsWords()
+    {
+        var builder = builder();
+        var document = new Document();
+        var numbered = DocumentStyle
+                .builder("Numbered", "N")
+                .setList(true)
+                .setNumbered(true)
+                .build();
+        var bulleted = DocumentStyle
+                .builder("Bulleted", "B")
+                .setList(true)
+                .setBullet("*")
+                .build();
+        var first = builder
+                .setDocumentStyle(numbered.name())
+                .setWords("one", "two")
+                .build();
+        var bullet = builder
+                .setDocumentStyle(bulleted.name())
+                .setWords("three")
+                .build();
+        var second = builder
+                .setDocumentStyle(numbered.name())
+                .setWords("four")
+                .build();
+        var plain = builder
+                .setDocumentStyle("P")
+                .setWords("five")
+                .build();
+        var restarted = builder
+                .setDocumentStyle(numbered.name())
+                .setWords("six")
+                .build();
+        document.paragraphs = List.of(first, bullet, second, plain, restarted);
+
+        /* Verify the visible list numbers and the total across all paragraphs. */
+        document.renumber(Map.of(numbered.name(), numbered, bulleted.name(), bulleted));
+        assertThat(first.number).isEqualTo(1);
+        assertThat(bullet.number).isEqualTo(0);
+        assertThat(second.number).isEqualTo(2);
+        assertThat(plain.number).isEqualTo(0);
+        assertThat(restarted.number).isEqualTo(1);
+        assertThat(document.wordCount).isEqualTo(6);
     }
 
     @Test

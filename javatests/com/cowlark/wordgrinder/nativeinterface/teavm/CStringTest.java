@@ -1,11 +1,11 @@
 package com.cowlark.wordgrinder.teavm.impl;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import org.junit.Test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Runs the native probe through JUnit4 so the standard test target covers C string interop.

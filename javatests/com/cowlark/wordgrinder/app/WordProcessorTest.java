@@ -1,18 +1,5 @@
 package com.cowlark.wordgrinder.app;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import static org.junit.Assume.assumeTrue;
-
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.spillchocker.DictionarySource;
@@ -23,21 +10,30 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
-import com.cowlark.wordgrinder.eventbus.*;
+import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
+import com.cowlark.wordgrinder.eventbus.ChangedEvent;
+import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
+import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
+import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.eventbus.IdleEvent;
+import com.cowlark.wordgrinder.eventbus.KeyTypedEvent;
+import com.cowlark.wordgrinder.eventbus.RedrawEvent;
+import com.cowlark.wordgrinder.eventbus.RegisterAddonsEvent;
+import com.cowlark.wordgrinder.eventbus.WaitingForUserEvent;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.nativeinterface.Display;
+import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
-import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.utils.Injector;
-import org.junit.Test;
 import org.junit.Rule;
+import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -49,6 +45,18 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.zip.GZIPOutputStream;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.junit.Assume.assumeTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+
 public class WordProcessorTest
 {
     @Rule public final TemporaryFolder files = new TemporaryFolder();
@@ -58,7 +66,9 @@ public class WordProcessorTest
     public void loadsStartupDocument() throws IOException
     {
         var fixture = new Fixture();
-        var file = files.newFile("startup.wg").toPath();
+        var file = files
+                .newFile("startup.wg")
+                .toPath();
         var ds = new DocumentSet();
         ds.current.paragraphs.set(0, fixture.paragraph("startup", "content"));
         DocumentSetSaver.save(file.toString(), ds);
@@ -67,7 +77,9 @@ public class WordProcessorTest
         assertThatExceptionOfType(Stop.class)
                 .isThrownBy(() -> fixture.processor.run(file.toString(), false));
         assertThat(fixture.processor.getDocumentSet().name).isEqualTo(file.toString());
-        assertThat(fixture.processor.getCurrentDocument().paragraphs.getFirst().words())
+        assertThat(fixture.processor.getCurrentDocument().paragraphs
+                .getFirst()
+                .words())
                 .containsExactly("startup", "content");
         assertThat(fixture.settings.recents).containsExactly(file.toString());
     }
@@ -77,7 +89,10 @@ public class WordProcessorTest
     public void opensBlankDocumentAtNewStartupPath()
     {
         var fixture = new Fixture();
-        var file = files.getRoot().toPath().resolve("new.wg");
+        var file = files
+                .getRoot()
+                .toPath()
+                .resolve("new.wg");
 
         assertThatExceptionOfType(Stop.class)
                 .isThrownBy(() -> fixture.processor.run(file.toString(), true));
@@ -92,7 +107,9 @@ public class WordProcessorTest
     {
         var fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
-        var dictionary = files.newFile("words").toPath();
+        var dictionary = files
+                .newFile("words")
+                .toPath();
         Files.writeString(dictionary, "hello\n");
         String styledMisspelling = Word.createStyleByte(Word.BOLD) + "(wrng!)";
         ds.current.paragraphs.set(0, fixture.paragraph("Hello", styledMisspelling, "123"));
@@ -111,15 +128,23 @@ public class WordProcessorTest
         var rendered = new DrawWordEvent(styledMisspelling, 0, Word.ITALIC, false);
         fixture.bus.fireEvent(rendered);
         assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC | Word.DIM);
-        var saved = GlobalSettings.loadGlobalSettings(files.getRoot().toPath().resolve("config").toString());
+        var saved = GlobalSettings.loadGlobalSettings(files
+                .getRoot()
+                .toPath()
+                .resolve("config")
+                .toString());
         assertThat(saved.systemdictionary.filename).isEqualTo(dictionary.toString());
 
         /* Adding the word strips the controls and punctuation and updates highlighting immediately. */
         fixture.keys("KEY_ESCAPE", "e", "k", "a", "KEY_ESCAPE", "e", "k", "f");
         fixture.run();
         var user = ds.documentIndex.get("User dictionary");
-        assertThat(user.paragraphs.getLast().style()).isEqualTo("V");
-        assertThat(user.paragraphs.getLast().words()).containsExactly("wrng");
+        assertThat(user.paragraphs
+                .getLast()
+                .style()).isEqualTo("V");
+        assertThat(user.paragraphs
+                .getLast()
+                .words()).containsExactly("wrng");
         rendered = new DrawWordEvent(styledMisspelling, 0, Word.ITALIC, false);
         fixture.bus.fireEvent(rendered);
         assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC);
@@ -133,7 +158,9 @@ public class WordProcessorTest
         var fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
         ds.addOns.spellchecker.enabled = true;
-        var dictionary = files.newFile("words.gz").toPath();
+        var dictionary = files
+                .newFile("words.gz")
+                .toPath();
         try (var output = new GZIPOutputStream(Files.newOutputStream(dictionary)))
         {
             output.write("hello\n".getBytes(StandardCharsets.UTF_8));
@@ -162,7 +189,11 @@ public class WordProcessorTest
         var fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
         ds.addOns.spellchecker.enabled = true;
-        var configDirectory = files.getRoot().toPath().resolve("config").toString();
+        var configDirectory = files
+                .getRoot()
+                .toPath()
+                .resolve("config")
+                .toString();
 
         /* The American-Canadian dictionary accepts “color”. */
         fixture.keys("KEY_ESCAPE", "f", "g", "d", "KEY_DOWN", "KEY_RETURN");
@@ -191,8 +222,12 @@ public class WordProcessorTest
     {
         var fixture = new Fixture();
         var ds = fixture.processor.getDocumentSet();
-        var original = files.newFile("draft%t.wg").toPath();
-        var recoveryDirectory = files.newFolder("recovery").toPath();
+        var original = files
+                .newFile("draft%t.wg")
+                .toPath();
+        var recoveryDirectory = files
+                .newFolder("recovery")
+                .toPath();
         fixture.settings.directories.autosaves = recoveryDirectory.toString();
         Files.writeString(original, "previous contents");
         ds.name = original.toString();
@@ -826,10 +861,20 @@ public class WordProcessorTest
 
         /* Verify the display lifecycle and the persisted values. */
         var ordered = inOrder(fixture.screen);
-        ordered.verify(fixture.screen).deinitScreen();
-        ordered.verify(fixture.screen).initScreen();
-        ordered.verify(fixture.screen).sync();
-        var saved = GlobalSettings.loadGlobalSettings(files.getRoot().toPath().resolve("config").toString()).gui;
+        ordered
+                .verify(fixture.screen)
+                .deinitScreen();
+        ordered
+                .verify(fixture.screen)
+                .initScreen();
+        ordered
+                .verify(fixture.screen)
+                .sync();
+        var saved = GlobalSettings.loadGlobalSettings(files
+                .getRoot()
+                .toPath()
+                .resolve("config")
+                .toString()).gui;
         assertThat(saved.window_width).isEqualTo(1024);
         assertThat(saved.window_height).isEqualTo(600);
         assertThat(saved.font_bold).isEqualTo("extras/fonts/FantasqueSansMono-Bold.ttf");
@@ -1981,41 +2026,6 @@ public class WordProcessorTest
         assertThat(fixture.redraws).isEqualTo(3);
     }
 
-    /* An Error terminates the intentionally endless loop without entering its recovery handler. */
-    private static final class Stop extends Error
-    {
-    }
-
-    private static class RecordingProcessor extends WordProcessor
-    {
-        /* Record recovery dialogues and share the production redraw event path. */
-        final List<String> dialogues = new ArrayList<>();
-        private final EventBus bus;
-
-        /* Register the recording subclass under the type used by injected actions. */
-        RecordingProcessor(Ui ui, Screen screen, EventBus bus, GlobalSettings settings, System system)
-        {
-            /* NavigationActions is unused by the input-loop scenarios in this fixture. */
-            super(ui, screen, bus, null, settings, system);
-            this.bus = bus;
-
-            /* Let actions resolve this fixture's editor. */
-            Injector.bindInstance(WordProcessor.class, this);
-        }
-
-        @Override
-        protected void modalMessage(String title, String text)
-        {
-            dialogues.add(title + "\n" + text);
-            bus.fireEvent(RedrawEvent.INSTANCE);
-        }
-    }
-
-    /* Retain cell coordinates so tests can distinguish the message and status rows. */
-    private record ScreenWrite(int x, int y, String text)
-    {
-    }
-
     /* Exercise both File menu entries and keep document order, names and selection in sync. */
     @Test
     public void managesDocumentsFromTheFileMenu()
@@ -2074,26 +2084,61 @@ public class WordProcessorTest
         assertThat(fixture.writes).anySatisfy(write -> assertThat(write.text()).contains("2.1. Next section"));
     }
 
+    /* An Error terminates the intentionally endless loop without entering its recovery handler. */
+    private static final class Stop extends Error
+    {
+    }
+
+    private static class RecordingProcessor extends WordProcessor
+    {
+        /* Record recovery dialogues and share the production redraw event path. */
+        final List<String> dialogues = new ArrayList<>();
+        private final EventBus bus;
+
+        /* Register the recording subclass under the type used by injected actions. */
+        RecordingProcessor(Ui ui, Screen screen, EventBus bus, GlobalSettings settings, System system)
+        {
+            /* NavigationActions is unused by the input-loop scenarios in this fixture. */
+            super(ui, screen, bus, null, settings, system);
+            this.bus = bus;
+
+            /* Let actions resolve this fixture's editor. */
+            Injector.bindInstance(WordProcessor.class, this);
+        }
+
+        @Override
+        protected void modalMessage(String title, String text)
+        {
+            dialogues.add(title + "\n" + text);
+            bus.fireEvent(RedrawEvent.INSTANCE);
+        }
+    }
+
+    /* Retain cell coordinates so tests can distinguish the message and status rows. */
+    private record ScreenWrite(int x, int y, String text)
+    {
+    }
+
     /* Script input independently of cursor blink periods; idle listeners end simulated timeouts. */
     private class Fixture
     {
         final Queue<InputEvent> input = new ArrayDeque<>();
         final List<ScreenWrite> writes = new ArrayList<>();
         final List<ScreenWrite> reversedGlyphs = new ArrayList<>();
-        ScreenWrite cursor;
-        int attributes;
         final EventBus bus = new EventBus();
-        int redraws;
-        boolean idling;
-        boolean unicode;
         final Screen screen = createScreen();
         final Ui ui = new Ui(screen);
         final Display display = createDisplay();
         final List<Integer> exitStatuses = new ArrayList<>();
         final GlobalSettings settings = new GlobalSettings();
-        Clipboard.Contents clipboardContents = new Clipboard.Contents(null, null);
         final Clipboard clipboard = mock(Clipboard.class);
         final RecordingProcessor processor = createProcessor();
+        ScreenWrite cursor;
+        int attributes;
+        int redraws;
+        boolean idling;
+        boolean unicode;
+        Clipboard.Contents clipboardContents = new Clipboard.Contents(null, null);
 
         /* Provide screen metrics and capture the editor's visible output. */
         private Screen createScreen()

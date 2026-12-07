@@ -17,6 +17,20 @@ abstract class OutlineCallbacks implements AbstractCallbackExporter.Callbacks
         this.writer = writer;
     }
 
+    /* Both Lua exporters escape the same punctuation in ordinary text. */
+    static String escape(String text)
+    {
+        var escaped = new StringBuilder();
+        for (int i = 0; i < text.length(); i++)
+        {
+            char c = text.charAt(i);
+            if ("#<>`_*".indexOf(c) >= 0 || (c == '-' && i + 1 < text.length() && text.charAt(i + 1) == ' '))
+                escaped.append('\\');
+            escaped.append(c);
+        }
+        return escaped.toString();
+    }
+
     protected abstract String paragraphPrefix(String style);
 
     protected abstract String paragraphSuffix(String style);
@@ -60,19 +74,5 @@ abstract class OutlineCallbacks implements AbstractCallbackExporter.Callbacks
     public final void rawText(String text) throws IOException
     {
         writer.write(text);
-    }
-
-    /* Both Lua exporters escape the same punctuation in ordinary text. */
-    static String escape(String text)
-    {
-        var escaped = new StringBuilder();
-        for (int i = 0; i < text.length(); i++)
-        {
-            char c = text.charAt(i);
-            if ("#<>`_*".indexOf(c) >= 0 || (c == '-' && i + 1 < text.length() && text.charAt(i + 1) == ' '))
-                escaped.append('\\');
-            escaped.append(c);
-        }
-        return escaped.toString();
     }
 }

@@ -21,6 +21,19 @@ import java.util.regex.Pattern;
  */
 public final class TypingActions
 {
+    /* Resolve the character style names shared by selection and typing commands. */
+    private static int styleMask(String style)
+    {
+        return switch (style)
+        {
+            case "b" -> Word.BOLD;
+            case "u" -> Word.UNDERLINE;
+            case "i" -> Word.ITALIC;
+            case "o" -> 0;
+            default -> -1;
+        };
+    }
+
     /* Share document mutation helpers across editing actions. */
     private abstract static class TypingAction extends AbstractEditorAction
     {
@@ -434,19 +447,6 @@ public final class TypingActions
             document.cursorOffset = 0;
             textChanged();
         }
-    }
-
-    /* Resolve the character style names shared by selection and typing commands. */
-    private static int styleMask(String style)
-    {
-        return switch (style)
-        {
-            case "b" -> Word.BOLD;
-            case "u" -> Word.UNDERLINE;
-            case "i" -> Word.ITALIC;
-            case "o" -> 0;
-            default -> -1;
-        };
     }
 
     /* Represent Cmd.ApplyStyleToSelection from navigate.lua. */

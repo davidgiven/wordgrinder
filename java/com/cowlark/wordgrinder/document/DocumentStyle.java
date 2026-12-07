@@ -5,12 +5,12 @@
 
 package com.cowlark.wordgrinder.document;
 
+import org.jspecify.annotations.Nullable;
+
 import static com.cowlark.wordgrinder.nativeinterface.Display.DPY_BOLD;
 import static com.cowlark.wordgrinder.nativeinterface.Display.DPY_BRIGHT;
 import static com.cowlark.wordgrinder.nativeinterface.Display.DPY_ITALIC;
 import static com.cowlark.wordgrinder.nativeinterface.Display.DPY_UNDERLINE;
-
-import org.jspecify.annotations.Nullable;
 
 /**
  * Paragraph layout and list settings, corresponding to DocumentStyle in document.lua.
@@ -34,16 +34,6 @@ public record DocumentStyle(String desc, String name, int above, int below,
                             boolean list, @Nullable Integer firstIndent,
                             boolean numbered, @Nullable String nextStyle, int cstyle)
 {
-    /**
-     * Starts a style with its mandatory description and name.
-     */
-    public static Builder builder(String description, String name)
-    {
-        if (description == null || name == null)
-            throw new IllegalArgumentException("A document style requires a description and name");
-        return new Builder(description, name);
-    }
-
     /* Precompute the Lua heading markup once when constructing a named style. */
     public DocumentStyle(
             String desc,
@@ -76,6 +66,16 @@ public record DocumentStyle(String desc, String name, int above, int below,
                     case "H4" -> DPY_BRIGHT | DPY_BOLD;
                     default -> 0;
                 });
+    }
+
+    /**
+     * Starts a style with its mandatory description and name.
+     */
+    public static Builder builder(String description, String name)
+    {
+        if (description == null || name == null)
+            throw new IllegalArgumentException("A document style requires a description and name");
+        return new Builder(description, name);
     }
 
     /**

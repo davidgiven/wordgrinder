@@ -8,12 +8,12 @@ import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.utils.Injector;
+import org.junit.After;
+import org.junit.Before;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.List;
 import java.util.Map;
-import org.junit.After;
-import org.junit.Before;
 
 import static org.mockito.Mockito.mock;
 
@@ -22,32 +22,6 @@ import static org.mockito.Mockito.mock;
  */
 public abstract class ExporterTestFixture
 {
-    /* Bind the active style supplier and the paragraph's layout collaborators. */
-    @Before
-    public void setup()
-    {
-        Injector.resetForTesting();
-        Injector.bindInstance(Screen.class, mock(Screen.class));
-        Injector.bindInstance(Word.class, mock(Word.class));
-        Injector.bindInstance(EventBus.class, new EventBus());
-        var numbered = DocumentStyle
-                .builder("Numbered", "LN")
-                .setList(true)
-                .setNumbered(true)
-                .build();
-        var bullet = DocumentStyle
-                .builder("Bullet", "LB")
-                .setList(true)
-                .build();
-        Injector.bindInstance(DocumentStylesSupplier.class, () -> Map.of("LN", numbered, "LB", bullet));
-    }
-
-    @After
-    public void resetInjector()
-    {
-        Injector.resetForTesting();
-    }
-
     /* Export through the injected implementation and capture the character output. */
     protected static String export(Class<? extends Exporter> type, Document document) throws IOException
     {
@@ -75,5 +49,31 @@ public abstract class ExporterTestFixture
                 .setDocumentStyle(style)
                 .setWords(words)
                 .build();
+    }
+
+    /* Bind the active style supplier and the paragraph's layout collaborators. */
+    @Before
+    public void setup()
+    {
+        Injector.resetForTesting();
+        Injector.bindInstance(Screen.class, mock(Screen.class));
+        Injector.bindInstance(Word.class, mock(Word.class));
+        Injector.bindInstance(EventBus.class, new EventBus());
+        var numbered = DocumentStyle
+                .builder("Numbered", "LN")
+                .setList(true)
+                .setNumbered(true)
+                .build();
+        var bullet = DocumentStyle
+                .builder("Bullet", "LB")
+                .setList(true)
+                .build();
+        Injector.bindInstance(DocumentStylesSupplier.class, () -> Map.of("LN", numbered, "LB", bullet));
+    }
+
+    @After
+    public void resetInjector()
+    {
+        Injector.resetForTesting();
     }
 }

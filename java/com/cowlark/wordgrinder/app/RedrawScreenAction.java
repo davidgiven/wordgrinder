@@ -6,17 +6,17 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
-import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.document.Paragraph.WrapData;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import org.jspecify.annotations.Nullable;
 import java.util.Comparator;
 import java.util.Map;
-import org.jspecify.annotations.Nullable;
 
 import static java.lang.Math.max;
 import static java.lang.Math.min;
@@ -152,6 +152,20 @@ public class RedrawScreenAction implements VoidAction
             lineIndex = new LinePosition[height];
         }
 
+        private static int lineCount(WrapData layout)
+        {
+            return max(1,
+                    layout
+                            .lines()
+                            .size());
+        }
+
+        private static int lineOfWord(WrapData layout, int word)
+        {
+            int line = layout.lineOfWord(word);
+            return line >= 0 ? line : lineCount(layout) - 1;
+        }
+
         /* Lay out the viewport around the scroll anchor and return its line index. */
         @Nullable LinePosition[] draw()
         {
@@ -273,20 +287,6 @@ public class RedrawScreenAction implements VoidAction
         private WrapData layout(int paragraph)
         {
             return document.wrapParagraph(paragraph, styles);
-        }
-
-        private static int lineCount(WrapData layout)
-        {
-            return max(1,
-                    layout
-                            .lines()
-                            .size());
-        }
-
-        private static int lineOfWord(WrapData layout, int word)
-        {
-            int line = layout.lineOfWord(word);
-            return line >= 0 ? line : lineCount(layout) - 1;
         }
 
         /* Draw visible lines in the requested direction, leaving clipped rows untouched. */

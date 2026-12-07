@@ -18,7 +18,9 @@ import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 
-/** Configuration user interface from gui.lua. */
+/**
+ * Configuration user interface from gui.lua.
+ */
 public final class ConfigureGuiAction implements VoidAction
 {
     private final GlobalSettings settings;
@@ -38,6 +40,33 @@ public final class ConfigureGuiAction implements VoidAction
         this.eventBus = eventBus;
         this.system = system;
         this.resize = resize;
+    }
+
+    /* Use the same rows and columns for the labels and editable values. */
+    private static LabelWidget label(int row, String text)
+    {
+        return new LabelWidget()
+                .setBounds(1, row, 23, row)
+                .setAlign(LabelWidget.Alignment.LEFT)
+                .setValue(text);
+    }
+
+    private static TextFieldWidget field(int row, int right)
+    {
+        return new TextFieldWidget().setBounds(24, row, right, row);
+    }
+
+    /* Window dimensions and font sizes are integer pixel counts. */
+    private static int parseNumber(String text)
+    {
+        try
+        {
+            return Integer.parseInt(text.trim());
+        }
+        catch (NumberFormatException e)
+        {
+            return 0;
+        }
     }
 
     @Override
@@ -62,7 +91,8 @@ public final class ConfigureGuiAction implements VoidAction
 
         /* Ctrl+R resets the form without committing the defaults. */
         Runnable redraw = () -> AbstractEditorAction.redrawNow(eventBus);
-        var form = ui.newForm()
+        var form = ui
+                .newForm()
                 .setTitle("Configure GUI")
                 .setHeight(16)
                 .setStretchy(false)
@@ -145,30 +175,5 @@ public final class ConfigureGuiAction implements VoidAction
 
         AbstractEditorAction.queueAsyncRedraw(eventBus);
         throw new FailedActionException();
-    }
-
-    /* Use the same rows and columns for the labels and editable values. */
-    private static LabelWidget label(int row, String text)
-    {
-        return new LabelWidget().setBounds(1, row, 23, row)
-                .setAlign(LabelWidget.Alignment.LEFT).setValue(text);
-    }
-
-    private static TextFieldWidget field(int row, int right)
-    {
-        return new TextFieldWidget().setBounds(24, row, right, row);
-    }
-
-    /* Window dimensions and font sizes are integer pixel counts. */
-    private static int parseNumber(String text)
-    {
-        try
-        {
-            return Integer.parseInt(text.trim());
-        }
-        catch (NumberFormatException e)
-        {
-            return 0;
-        }
     }
 }

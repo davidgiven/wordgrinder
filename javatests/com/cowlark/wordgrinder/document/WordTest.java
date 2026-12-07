@@ -1,15 +1,15 @@
 package com.cowlark.wordgrinder.document;
 
+import com.cowlark.wordgrinder.nativeinterface.Display;
+import org.junit.Test;
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-
-import com.cowlark.wordgrinder.nativeinterface.Display;
-import org.junit.Test;
-import java.util.ArrayList;
-import java.util.List;
 
 public final class WordTest
 {

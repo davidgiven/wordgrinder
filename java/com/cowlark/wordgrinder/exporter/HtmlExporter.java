@@ -10,9 +10,9 @@ import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.Writer;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Writes HTML using the paragraph and inline markup from export/html.lua.
@@ -40,12 +40,6 @@ public final class HtmlExporter extends AbstractCallbackExporter
         this.settings = settings;
     }
 
-    @Override
-    protected Callbacks createCallbacks(Document document, Writer writer)
-    {
-        return new HtmlCallbacks(document, writer);
-    }
-
     /* Escape text and titles, leaving raw paragraphs and configured tags alone. */
     private static String escape(String text)
     {
@@ -70,6 +64,12 @@ public final class HtmlExporter extends AbstractCallbackExporter
             case "RAW" -> "";
             default -> "p";
         };
+    }
+
+    @Override
+    protected Callbacks createCallbacks(Document document, Writer writer)
+    {
+        return new HtmlCallbacks(document, writer);
     }
 
     /* Keep the current paragraph and list open until the next paragraph is known. */

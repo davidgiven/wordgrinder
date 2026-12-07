@@ -2,19 +2,27 @@ package com.cowlark.wordgrinder.importer;
 
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import org.junit.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-import org.junit.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 public final class OpenDocumentImporterTest extends ImporterTestFixture
 {
+    /* Create a UTF-8 XML part for the archive fixture. */
+    private static void part(ZipOutputStream zip, String name, String contents) throws IOException
+    {
+        zip.putNextEntry(new ZipEntry(name));
+        zip.write(contents.getBytes(StandardCharsets.UTF_8));
+        zip.closeEntry();
+    }
+
     /* Resolve named and automatic styles across both parts of the ZIP. */
     @Test
     public void importsZipWithInheritedStylesAndListItems() throws IOException
@@ -73,13 +81,5 @@ public final class OpenDocumentImporterTest extends ImporterTestFixture
                 .isThrownBy(() ->
                         new OpenDocumentImporter().importDocument(new ByteArrayInputStream(archive.toByteArray())))
                 .withMessageContaining("DTD");
-    }
-
-    /* Create a UTF-8 XML part for the archive fixture. */
-    private static void part(ZipOutputStream zip, String name, String contents) throws IOException
-    {
-        zip.putNextEntry(new ZipEntry(name));
-        zip.write(contents.getBytes(StandardCharsets.UTF_8));
-        zip.closeEntry();
     }
 }

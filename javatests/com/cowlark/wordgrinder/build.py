@@ -1,6 +1,7 @@
 from build.junit4 import junit4
-from third_party.build import ASSERTJ_DEPS, MOCKITO_DEPS
+
 from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
+from third_party.build import ASSERTJ_DEPS, MOCKITO_DEPS
 
 junit4(
     name="main-test",

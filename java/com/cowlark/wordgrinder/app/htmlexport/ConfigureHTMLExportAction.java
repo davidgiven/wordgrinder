@@ -21,6 +21,21 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
         super(wordProcessor);
     }
 
+    /* Pair each editable tag with its label. */
+    private static TextFieldWidget addTagField(Form form, int row, String label, String value)
+    {
+        var field = new TextFieldWidget()
+                .setBounds(16, row, -1, row)
+                .setValue(value);
+        form
+                .add(new LabelWidget()
+                        .setBounds(1, row, 14, row)
+                        .setAlign(LabelWidget.Alignment.LEFT)
+                        .setValue(label))
+                .add(field);
+        return field;
+    }
+
     @Override
     public void execute() throws FailedActionException
     {
@@ -59,20 +74,5 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
         queueAsyncRedraw();
         if (!confirmed)
             throw new FailedActionException();
-    }
-
-    /* Pair each editable tag with its label. */
-    private static TextFieldWidget addTagField(Form form, int row, String label, String value)
-    {
-        var field = new TextFieldWidget()
-                .setBounds(16, row, -1, row)
-                .setValue(value);
-        form
-                .add(new LabelWidget()
-                        .setBounds(1, row, 14, row)
-                        .setAlign(LabelWidget.Alignment.LEFT)
-                        .setValue(label))
-                .add(field);
-        return field;
     }
 }

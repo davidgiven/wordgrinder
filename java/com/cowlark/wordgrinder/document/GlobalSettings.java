@@ -12,6 +12,7 @@ import com.cowlark.wordgrinder.fileio.Dumper;
 import com.cowlark.wordgrinder.fileio.RemainingDumpables;
 import com.cowlark.wordgrinder.fileio.TMagic;
 import com.cowlark.wordgrinder.fileio.Undumper;
+import org.jspecify.annotations.Nullable;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -21,7 +22,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
-import org.jspecify.annotations.Nullable;
 
 public class GlobalSettings
 {
@@ -44,10 +44,15 @@ public class GlobalSettings
      */
     public static GlobalSettings loadGlobalSettings(String configDirectory) throws IOException
     {
-        return readSettings(configDirectory, Path.of(configDirectory).resolve("settings.dat"));
+        return readSettings(configDirectory,
+                Path
+                        .of(configDirectory)
+                        .resolve("settings.dat"));
     }
 
-    /** Loads an alternate settings file and remembers it for future saves. */
+    /**
+     * Loads an alternate settings file and remembers it for future saves.
+     */
     public static GlobalSettings loadGlobalSettings(String configDirectory, Path path) throws IOException
     {
         Path absolutePath = path.toAbsolutePath();
@@ -96,8 +101,13 @@ public class GlobalSettings
     public void saveGlobalSettings(String configDirectory) throws IOException
     {
         /* Create the selected file's parent directory on first use. */
-        Path path = settingsFile == null ? Path.of(configDirectory).resolve("settings.dat") : settingsFile;
-        File directory = path.toAbsolutePath().getParent().toFile();
+        Path path = settingsFile == null ? Path
+                .of(configDirectory)
+                .resolve("settings.dat") : settingsFile;
+        File directory = path
+                .toAbsolutePath()
+                .getParent()
+                .toFile();
         if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory())
             throw new IOException("Could not create configuration directory " + directory + ".");
         var wrapper = new Wrapper();

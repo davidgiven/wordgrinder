@@ -5,10 +5,10 @@
 package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.DocumentSet;
+import org.jspecify.annotations.Nullable;
 import java.io.BufferedReader;
 import java.io.EOFException;
 import java.io.IOException;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Reads the line-based tokens of the original document-set stream.
@@ -26,6 +26,19 @@ final class StreamDecoder extends LegacyStreamDecoder
     static DocumentSet read(BufferedReader input) throws IOException
     {
         return new StreamDecoder(input).readDocumentSet();
+    }
+
+    /* Integers use signed decimal notation in v1. */
+    private static int readInteger(String line) throws IOException
+    {
+        try
+        {
+            return Integer.parseInt(line);
+        }
+        catch (NumberFormatException e)
+        {
+            throw new IOException("Invalid legacy document number or tag: " + line, e);
+        }
     }
 
     /* A decimal token references an existing cache slot; the other tokens are tags. */
@@ -70,19 +83,6 @@ final class StreamDecoder extends LegacyStreamDecoder
                 return true;
         }
         return false;
-    }
-
-    /* Integers use signed decimal notation in v1. */
-    private static int readInteger(String line) throws IOException
-    {
-        try
-        {
-            return Integer.parseInt(line);
-        }
-        catch (NumberFormatException e)
-        {
-            throw new IOException("Invalid legacy document number or tag: " + line, e);
-        }
     }
 
     /* An empty line is valid string content, while EOF is a truncated value. */

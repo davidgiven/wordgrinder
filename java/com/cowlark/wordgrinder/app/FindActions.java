@@ -15,10 +15,10 @@ import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Commands for finding and replacing text in the current document.
@@ -90,6 +90,63 @@ public final class FindActions
             super(wordProcessor);
         }
 
+        private static @Nullable Position matchRemaining(Document document, Position position, int end, List<Pattern> patterns)
+        {
+            for (int i = 1; i < patterns.size(); i++)
+            {
+                position = nextWord(document, position);
+                if (position == null)
+                    return null;
+                var match = patterns
+                        .get(i)
+                        .matcher(wordAt(document, position));
+                if (!match.find())
+                    return null;
+                end = match.end();
+            }
+            return new Position(position.paragraph(), position.word(), end);
+        }
+
+        /* Advance within the document, stopping at its end. */
+        private static @Nullable Position nextWord(Document document, Position position)
+        {
+            int paragraph = position.paragraph();
+            int word = position.word() + 1;
+            if (word < document.paragraphs
+                    .get(paragraph)
+                    .words()
+                    .size())
+                return new Position(paragraph, word, 0);
+            if (paragraph + 1 < document.paragraphs.size())
+                return new Position(paragraph + 1, 0, 0);
+            return null;
+        }
+
+        private static String wordAt(Document document, Position position)
+        {
+            return document.paragraphs
+                    .get(position.paragraph())
+                    .words()
+                    .get(position.word());
+        }
+
+        /* A straight quote in the query matches either configured smart quote as well. */
+        private static void appendQuote(StringBuilder regex, String straight, String left, String right)
+        {
+            regex
+                    .append("(?:")
+                    .append(Pattern.quote(straight));
+            if (!left.isEmpty())
+                regex
+                        .append('|')
+                        .append(Pattern.quote(left));
+            if (!right.isEmpty())
+                regex
+                        .append('|')
+                        .append(Pattern.quote(right));
+            regex.append(')');
+        }
+
         @Override
         public void execute() throws FailedActionException
         {
@@ -144,46 +201,6 @@ public final class FindActions
 
             wordProcessor.nonmodalMessage("Not found.");
             throw new FailedActionException();
-        }
-
-        private static @Nullable Position matchRemaining(Document document, Position position, int end, List<Pattern> patterns)
-        {
-            for (int i = 1; i < patterns.size(); i++)
-            {
-                position = nextWord(document, position);
-                if (position == null)
-                    return null;
-                var match = patterns
-                        .get(i)
-                        .matcher(wordAt(document, position));
-                if (!match.find())
-                    return null;
-                end = match.end();
-            }
-            return new Position(position.paragraph(), position.word(), end);
-        }
-
-        /* Advance within the document, stopping at its end. */
-        private static @Nullable Position nextWord(Document document, Position position)
-        {
-            int paragraph = position.paragraph();
-            int word = position.word() + 1;
-            if (word < document.paragraphs
-                    .get(paragraph)
-                    .words()
-                    .size())
-                return new Position(paragraph, word, 0);
-            if (paragraph + 1 < document.paragraphs.size())
-                return new Position(paragraph + 1, 0, 0);
-            return null;
-        }
-
-        private static String wordAt(Document document, Position position)
-        {
-            return document.paragraphs
-                    .get(position.paragraph())
-                    .words()
-                    .get(position.word());
         }
 
         /* Compile one pattern per word so internal phrase boundaries match whole words. */
@@ -243,23 +260,6 @@ public final class FindActions
                 patterns.add(Pattern.compile(regex.toString()));
             }
             return patterns;
-        }
-
-        /* A straight quote in the query matches either configured smart quote as well. */
-        private static void appendQuote(StringBuilder regex, String straight, String left, String right)
-        {
-            regex
-                    .append("(?:")
-                    .append(Pattern.quote(straight));
-            if (!left.isEmpty())
-                regex
-                        .append('|')
-                        .append(Pattern.quote(left));
-            if (!right.isEmpty())
-                regex
-                        .append('|')
-                        .append(Pattern.quote(right));
-            regex.append(')');
         }
     }
 

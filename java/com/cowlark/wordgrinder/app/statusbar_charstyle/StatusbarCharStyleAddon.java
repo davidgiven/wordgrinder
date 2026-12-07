@@ -26,26 +26,6 @@ public final class StatusbarCharStyleAddon
                 event -> style = styleToLeftOfCursor(wordProcessor.getCurrentDocument()));
     }
 
-    /* Allow the current style to be overridden and fetched. */
-    public void setCurrentStyleHint(int styleXor, int styleAnd)
-    {
-        style = (style ^ styleXor) & styleAnd;
-    }
-
-    public int getCurrentStyleHint()
-    {
-        return style;
-    }
-
-    /* Display the active italic, bold and underline bits in Lua's order. */
-    private void buildStatusBar(BuildStatusBarEvent event)
-    {
-        String text = ((style & Word.ITALIC) != 0 ? "I" : ".")
-                + ((style & Word.BOLD) != 0 ? "B" : ".")
-                + ((style & Word.UNDERLINE) != 0 ? "U" : ".");
-        event.fields.add(new BuildStatusBarEvent.Field(110, text));
-    }
-
     /* At the beginning of a word, read the style from the end of its predecessor. */
     private static int styleToLeftOfCursor(Document document)
     {
@@ -64,5 +44,25 @@ public final class StatusbarCharStyleAddon
             return Word.getStyleFromWord(previous, offset);
         }
         return Word.getStyleFromWord(words.get(word), offset);
+    }
+
+    /* Allow the current style to be overridden and fetched. */
+    public void setCurrentStyleHint(int styleXor, int styleAnd)
+    {
+        style = (style ^ styleXor) & styleAnd;
+    }
+
+    public int getCurrentStyleHint()
+    {
+        return style;
+    }
+
+    /* Display the active italic, bold and underline bits in Lua's order. */
+    private void buildStatusBar(BuildStatusBarEvent event)
+    {
+        String text = ((style & Word.ITALIC) != 0 ? "I" : ".")
+                + ((style & Word.BOLD) != 0 ? "B" : ".")
+                + ((style & Word.UNDERLINE) != 0 ? "U" : ".");
+        event.fields.add(new BuildStatusBarEvent.Field(110, text));
     }
 }

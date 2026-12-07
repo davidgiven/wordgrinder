@@ -11,15 +11,6 @@ import java.util.Map;
  */
 public class Document
 {
-    /* Retain the margin mode numbers used by Lua save files. */
-    public enum ViewMode
-    {
-        @DumpableValue(1) HIDDEN,
-        @DumpableValue(2) PARAGRAPH_STYLES,
-        @DumpableValue(3) PARAGRAPH_NUMBERS,
-        @DumpableValue(4) WORD_COUNTS
-    }
-
     /* Share the normal paragraph style among newly created documents. */
     private static final DocumentStyle DEFAULT_STYLE =
             DocumentStyle
@@ -28,40 +19,34 @@ public class Document
                     .setBelow(1)
                     .setFirstIndent(0)
                     .build();
-
+    public final List<ShadowDocument> undoStack = new ArrayList<>();
+    public final List<ShadowDocument> redoStack = new ArrayList<>();
     /* Store the document's paragraphs and view settings. */
     @Dumpable public List<Paragraph> paragraphs = new ArrayList<>();
     @Dumpable public String name;
     @Dumpable("wordcount") public int wordCount;
     @Dumpable("viewmode") public ViewMode viewMode = ViewMode.HIDDEN;
     @Dumpable public int margin;
-
     /* Store the cursor and selection mode. */
     @Dumpable(value = "cp", oneOffset = true) public int cursorParagraph;
     @Dumpable(value = "cw", oneOffset = true) public int cursorWord;
     @Dumpable(value = "co", oneOffset = true) public int cursorOffset;
     @Dumpable("sticky_selection") public boolean stickySelection;
-
     /* Use -1 for an unset mark and zero-based coordinates for a set mark. */
     @Dumpable(value = "mp", oneOffset = true) public int markParagraph = -1;
     @Dumpable(value = "mw", oneOffset = true) public int markWord = -1;
     @Dumpable(value = "mo", oneOffset = true) public int markOffset = -1;
-
     /* Keep change tracking and undo history in memory. */
     public boolean changed;
-    public final List<ShadowDocument> undoStack = new ArrayList<>();
-    public final List<ShadowDocument> redoStack = new ArrayList<>();
-
     /* Cache viewport positions, using -1 for an unset position. */
     public int wrapWidth;
-    private boolean fullStopSpaces;
     public int topParagraph = -1;
     public int topWord = -1;
     public int bottomParagraph = -1;
     public int bottomWord = -1;
     public int redrawParagraph = -1;
     public int redrawWord = -1;
-
+    private boolean fullStopSpaces;
     /**
      * Starts the cursor in a single blank paragraph containing one empty word.
      */
@@ -72,6 +57,13 @@ public class Document
                 .setDocumentStyle(DEFAULT_STYLE.name())
                 .setWords("")
                 .build());
+    }
+
+    /* Preserve the saved style name even when the editor has no definition for it. */
+    private static DocumentStyle resolveStyle(Paragraph paragraph, Map<String, DocumentStyle> styles)
+    {
+        var style = styles.get(paragraph.style());
+        return style != null ? style : styles.getOrDefault(DEFAULT_STYLE.name(), DEFAULT_STYLE);
     }
 
     /**
@@ -97,13 +89,6 @@ public class Document
     public DocumentStyle styleAt(int paragraph, Map<String, DocumentStyle> styles)
     {
         return resolveStyle(paragraphs.get(paragraph), styles);
-    }
-
-    /* Preserve the saved style name even when the editor has no definition for it. */
-    private static DocumentStyle resolveStyle(Paragraph paragraph, Map<String, DocumentStyle> styles)
-    {
-        var style = styles.get(paragraph.style());
-        return style != null ? style : styles.getOrDefault(DEFAULT_STYLE.name(), DEFAULT_STYLE);
     }
 
     /**
@@ -169,6 +154,15 @@ public class Document
                 nextNumber = 1;
         }
         wordCount = count;
+    }
+
+    /* Retain the margin mode numbers used by Lua save files. */
+    public enum ViewMode
+    {
+        @DumpableValue(1) HIDDEN,
+        @DumpableValue(2) PARAGRAPH_STYLES,
+        @DumpableValue(3) PARAGRAPH_NUMBERS,
+        @DumpableValue(4) WORD_COUNTS
     }
 
     /**

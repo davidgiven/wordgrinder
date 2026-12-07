@@ -3,7 +3,9 @@ package com.cowlark.wordgrinder.app.spillchocker;
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.fileio.DumpableValue;
 
-/** Identifies a bundled word list or a dictionary read from the filesystem. */
+/**
+ * Identifies a bundled word list or a dictionary read from the filesystem.
+ */
 public enum DictionarySource
 {
     @DumpableValue(1) BRITISH("/extras/british.dictionary.gz"),

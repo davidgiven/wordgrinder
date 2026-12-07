@@ -9,7 +9,6 @@ import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-import org.jspecify.annotations.Nullable;
 
 import static java.lang.Math.clamp;
 

@@ -1,9 +1,5 @@
 package com.cowlark.wordgrinder.fileio;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.mockito.Mockito.mock;
-
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
@@ -12,20 +8,34 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.utils.Injector;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.Mockito.mock;
 
 public final class DocumentSetLoaderTest
 {
     @Rule public final TemporaryFolder files = new TemporaryFolder();
+
+    /* Fail if loading a document attempts to use a terminal service. */
+    private static <T> T unusedBackend(Class<T> type)
+    {
+        return mock(type, invocation -> {
+            throw new AssertionError("Unexpected terminal call: " + invocation
+                    .getMethod()
+                    .getName());
+        });
+    }
 
     /* Supply the paragraph dependencies without starting the terminal backend. */
     @Before
@@ -269,15 +279,5 @@ public final class DocumentSetLoaderTest
             Files.copy(input, file, StandardCopyOption.REPLACE_EXISTING);
         }
         return file;
-    }
-
-    /* Fail if loading a document attempts to use a terminal service. */
-    private static <T> T unusedBackend(Class<T> type)
-    {
-        return mock(type, invocation -> {
-            throw new AssertionError("Unexpected terminal call: " + invocation
-                    .getMethod()
-                    .getName());
-        });
     }
 }

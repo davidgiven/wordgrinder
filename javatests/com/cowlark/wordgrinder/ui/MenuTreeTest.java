@@ -1,16 +1,16 @@
 package com.cowlark.wordgrinder.ui;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.utils.Injector;
+import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.junit.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class MenuTreeTest
 {

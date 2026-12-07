@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -16,9 +17,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import org.jspecify.annotations.Nullable;
 
-import static java.lang.Math.*;
+import static java.lang.Math.clamp;
+import static java.lang.Math.max;
+import static java.lang.Math.min;
 
 /**
  * Runs a caller-supplied menu hierarchy against a document set's accelerator bindings.
@@ -36,59 +38,6 @@ public final class MenuTree
         this.ui = ui;
         this.screen = ui.getScreen();
         this.eventBus = eventBus;
-    }
-
-    /**
-     * Opens the supplied menu.
-     * The redraw callback repaints the editor immediately behind an open menu,
-     * including any status bar the caller wants to show.
-     */
-    public void activate(Menu root, MenuSettings settings,
-            Runnable redraw, Consumer<String> message)
-    {
-        activate(root, root, settings, redraw, message);
-    }
-
-    /* Keep the menu stack local to this activation. */
-    private void activate(Menu root, Menu firstMenu, MenuSettings settings,
-            Runnable redraw, Consumer<String> message)
-    {
-        initialiseBindings(root, settings);
-        Session session = new Session(root, settings, redraw, message);
-        try
-        {
-            session.run(firstMenu);
-        }
-        finally
-        {
-            screen.setNormal();
-            eventBus.fireEvent(RedrawEvent.INSTANCE);
-        }
-    }
-
-    /**
-     * Returns the action for an editor accelerator, or null if the key is unbound.
-     */
-    public @Nullable VoidAction lookupAccelerator(Menu root, MenuSettings settings, String key,
-            Runnable redraw, Consumer<String> message)
-    {
-        /* Resolve the current menu contents so dynamic replacements are visible. */
-        initialiseBindings(root, settings);
-        String id = settings.accelerators.get(acceleratorKey(key));
-        if (id == null)
-            return null;
-
-        Item item = indexItems(root).get(id);
-        if (item == null)
-            return () -> {
-                throw new FailedActionException("Menu item with ID " + id + " not found.");
-            };
-        if (item.action() != null)
-            return item.action();
-        Menu submenu = item.submenu();
-        if (submenu == null)
-            return null;
-        return () -> activate(root, submenu, settings, redraw, message);
     }
 
     /* Use the same key notation for native events and default bindings. */
@@ -158,6 +107,59 @@ public final class MenuTree
             return false;
         settings.accelerators.remove(accelerator, id);
         return true;
+    }
+
+    /**
+     * Opens the supplied menu.
+     * The redraw callback repaints the editor immediately behind an open menu,
+     * including any status bar the caller wants to show.
+     */
+    public void activate(Menu root, MenuSettings settings,
+            Runnable redraw, Consumer<String> message)
+    {
+        activate(root, root, settings, redraw, message);
+    }
+
+    /* Keep the menu stack local to this activation. */
+    private void activate(Menu root, Menu firstMenu, MenuSettings settings,
+            Runnable redraw, Consumer<String> message)
+    {
+        initialiseBindings(root, settings);
+        Session session = new Session(root, settings, redraw, message);
+        try
+        {
+            session.run(firstMenu);
+        }
+        finally
+        {
+            screen.setNormal();
+            eventBus.fireEvent(RedrawEvent.INSTANCE);
+        }
+    }
+
+    /**
+     * Returns the action for an editor accelerator, or null if the key is unbound.
+     */
+    public @Nullable VoidAction lookupAccelerator(Menu root, MenuSettings settings, String key,
+            Runnable redraw, Consumer<String> message)
+    {
+        /* Resolve the current menu contents so dynamic replacements are visible. */
+        initialiseBindings(root, settings);
+        String id = settings.accelerators.get(acceleratorKey(key));
+        if (id == null)
+            return null;
+
+        Item item = indexItems(root).get(id);
+        if (item == null)
+            return () -> {
+                throw new FailedActionException("Menu item with ID " + id + " not found.");
+            };
+        if (item.action() != null)
+            return item.action();
+        Menu submenu = item.submenu();
+        if (submenu == null)
+            return null;
+        return () -> activate(root, submenu, settings, redraw, message);
     }
 
     /* Store the position and visible rows of each open menu independently. */

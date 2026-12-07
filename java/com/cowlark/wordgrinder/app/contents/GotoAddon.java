@@ -3,19 +3,19 @@
  */
 package com.cowlark.wordgrinder.app.contents;
 
-import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
-
-import com.google.common.collect.ImmutableList;
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Word;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
+
+import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
 
 /**
  * The table of contents from goto.lua.

@@ -4,12 +4,12 @@
 
 package com.cowlark.wordgrinder.ui;
 
-import static java.lang.Math.max;
-import static java.lang.Math.min;
-
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
+
+import static java.lang.Math.max;
+import static java.lang.Math.min;
 
 /**
  * A scrollable list; cursor and offset are zero-based item indices.
@@ -33,6 +33,12 @@ public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
                 key -> moveTo(max(0, min(data.size() - 1, cursor + realheight / 2))));
     }
 
+    /* Create an item with typed data, a display label and an optional key. */
+    public static <T> Item<T> itemOf(T data, String label, @Nullable String key)
+    {
+        return new Item<>(data, label, key);
+    }
+
     /**
      * Sets the browser items.
      */
@@ -42,7 +48,9 @@ public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
         return self();
     }
 
-    /** Sets the browser items from individual arguments. */
+    /**
+     * Sets the browser items from individual arguments.
+     */
     @SafeVarargs
     public final BrowserWidget<T> setData(Item<T>... data)
     {
@@ -50,7 +58,9 @@ public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
         return self();
     }
 
-    /** Returns the selected item, or null if the cursor does not point to an item. */
+    /**
+     * Returns the selected item, or null if the cursor does not point to an item.
+     */
     public @Nullable Item<T> getSelectedItem()
     {
         return cursor >= 0 && cursor < data.size() ? data.get(cursor) : null;
@@ -161,12 +171,6 @@ public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
             screen.setNormal();
         }
         screen.setNormal();
-    }
-
-    /* Create an item with typed data, a display label and an optional key. */
-    public static <T> Item<T> itemOf(T data, String label, @Nullable String key)
-    {
-        return new Item<>(data, label, key);
     }
 
     /* Browser items carry application data, a display label and an optional key. */

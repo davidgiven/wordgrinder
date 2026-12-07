@@ -12,9 +12,9 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -217,6 +217,28 @@ public final class ScrapbookAddon
             super(wordProcessor);
         }
 
+        private static LabelWidget label(int row, String value)
+        {
+            return new LabelWidget()
+                    .setBounds(1, row, 32, row)
+                    .setAlign(LabelWidget.Alignment.LEFT)
+                    .setValue(value);
+        }
+
+        private static @Nullable String validationError(String document, String pattern)
+        {
+            if (document.isEmpty())
+                return "The document name cannot be empty.";
+            if (pattern.isEmpty())
+                return "The timestamp pattern cannot be empty.";
+            for (int i = 0; i < pattern.length(); i++)
+            {
+                if (pattern.charAt(i) == '%' && (++i == pattern.length() || "%nNtT".indexOf(pattern.charAt(i)) < 0))
+                    return "The timestamp pattern can only contain %%, %N or %T fields.";
+            }
+            return null;
+        }
+
         @Override
         public void execute() throws FailedActionException
         {
@@ -289,28 +311,6 @@ public final class ScrapbookAddon
             }
             queueAsyncRedraw();
             throw new FailedActionException();
-        }
-
-        private static LabelWidget label(int row, String value)
-        {
-            return new LabelWidget()
-                    .setBounds(1, row, 32, row)
-                    .setAlign(LabelWidget.Alignment.LEFT)
-                    .setValue(value);
-        }
-
-        private static @Nullable String validationError(String document, String pattern)
-        {
-            if (document.isEmpty())
-                return "The document name cannot be empty.";
-            if (pattern.isEmpty())
-                return "The timestamp pattern cannot be empty.";
-            for (int i = 0; i < pattern.length(); i++)
-            {
-                if (pattern.charAt(i) == '%' && (++i == pattern.length() || "%nNtT".indexOf(pattern.charAt(i)) < 0))
-                    return "The timestamp pattern can only contain %%, %N or %T fields.";
-            }
-            return null;
         }
     }
 }

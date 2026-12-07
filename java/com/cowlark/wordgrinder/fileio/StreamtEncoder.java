@@ -6,12 +6,12 @@ package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.Writer;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Writes the headerless metadata and paragraph sections of the streamt format.
@@ -80,6 +80,28 @@ final class StreamtEncoder
         writer.write(token);
     }
 
+    /* Lua counts bytes including style controls. Dumper adds the one-based offset. */
+    private static int utf8Offset(Document document, int paragraph, int word, int offset)
+    {
+        if (offset == -1)
+            return -1;
+        if (paragraph < 0 || paragraph >= document.paragraphs.size()
+                || word < 0 || word >= document.paragraphs
+                .get(paragraph)
+                .words()
+                .size() || offset < 0)
+            throw new IllegalArgumentException("Invalid cursor or mark position.");
+        String text = document.paragraphs
+                .get(paragraph)
+                .words()
+                .get(word);
+        if (offset > text.length() || (offset < text.length() && Character.isLowSurrogate(text.charAt(offset))))
+            throw new IllegalArgumentException("Invalid UTF-16 cursor or mark offset.");
+        return text
+                .substring(0, offset)
+                .getBytes(StandardCharsets.UTF_8).length;
+    }
+
     /* Keep the live document unchanged while translating its saved metadata. */
     private static final class MetadataDumper extends Dumper
     {
@@ -118,27 +140,5 @@ final class StreamtEncoder
             }
             return super.fieldValue(owner, field);
         }
-    }
-
-    /* Lua counts bytes including style controls. Dumper adds the one-based offset. */
-    private static int utf8Offset(Document document, int paragraph, int word, int offset)
-    {
-        if (offset == -1)
-            return -1;
-        if (paragraph < 0 || paragraph >= document.paragraphs.size()
-                || word < 0 || word >= document.paragraphs
-                .get(paragraph)
-                .words()
-                .size() || offset < 0)
-            throw new IllegalArgumentException("Invalid cursor or mark position.");
-        String text = document.paragraphs
-                .get(paragraph)
-                .words()
-                .get(word);
-        if (offset > text.length() || (offset < text.length() && Character.isLowSurrogate(text.charAt(offset))))
-            throw new IllegalArgumentException("Invalid UTF-16 cursor or mark offset.");
-        return text
-                .substring(0, offset)
-                .getBytes(StandardCharsets.UTF_8).length;
     }
 }

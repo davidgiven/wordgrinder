@@ -2,13 +2,13 @@ from build.ab import simplerule
 from build.c import cprogram, cxxfile
 from build.java import javalibrary, javaprogram
 from build.junit4 import junit4
-from third_party.build import ASSERTJ_DEPS
 
 from java.com.cowlark.wordgrinder.build import (
     TEAVM_DRIVER_DEPS,
     TEAVM_DRIVER_MAIN,
     TEAVM_EXTERNAL_DEPS,
 )
+from third_party.build import ASSERTJ_DEPS
 
 javalibrary(
     name="cstring-probe-classes",

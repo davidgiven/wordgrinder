@@ -1,8 +1,8 @@
 package com.cowlark.wordgrinder.app.directories;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
-import java.nio.file.Path;
 import org.jspecify.annotations.Nullable;
+import java.nio.file.Path;
 
 /**
  * Settings stored in globalSettings; field names match the Lua save format.

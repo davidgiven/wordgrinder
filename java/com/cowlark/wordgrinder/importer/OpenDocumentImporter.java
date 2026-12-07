@@ -4,6 +4,10 @@
 package com.cowlark.wordgrinder.importer;
 
 import com.cowlark.wordgrinder.document.Word;
+import org.jspecify.annotations.Nullable;
+import org.kxml2.io.KXmlParser;
+import org.xmlpull.v1.XmlPullParser;
+import org.xmlpull.v1.XmlPullParserException;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,10 +21,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipInputStream;
-import org.kxml2.io.KXmlParser;
-import org.xmlpull.v1.XmlPullParser;
-import org.xmlpull.v1.XmlPullParserException;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Imports a complete ODT package.
@@ -31,43 +31,6 @@ public final class OpenDocumentImporter extends AbstractImporter
     private static final String STYLE_NS = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
     private static final String TEXT_NS = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
     private static final String FO_NS = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
-
-    /**
-     * Reads styles.xml and content.xml without closing the caller's stream.
-     */
-    @Override
-    protected void read(InputStream input, ImportState state) throws IOException
-    {
-        /* Load the styles and content subdocuments regardless of their order in the ZIP. */
-        Element styles = null;
-        Element content = null;
-        try (var zip = new ZipInputStream(new FilterInputStream(input)
-        {
-            @Override
-            public void close()
-            {
-            }
-        }))
-        {
-            for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry())
-            {
-                switch (entry.getName())
-                {
-                    case "styles.xml" -> styles = parseXml(xmlReader(zip));
-                    case "content.xml" -> content = parseXml(xmlReader(zip));
-                    default ->
-                    { /* Skip other archive parts. */ }
-                }
-            }
-        }
-        if (styles == null || content == null)
-            throw new IOException("An OpenDocument package requires styles.xml and content.xml.");
-
-        /* Resolve declared styles before traversing the content. */
-        var definitions = new HashMap<String, Style>();
-        collectStyles(styles, definitions);
-        readContent(content, definitions, state);
-    }
 
     private static Reader xmlReader(InputStream input) throws IOException
     {
@@ -262,6 +225,43 @@ public final class OpenDocumentImporter extends AbstractImporter
         {
             throw new IOException("Invalid OpenDocument XML.", e);
         }
+    }
+
+    /**
+     * Reads styles.xml and content.xml without closing the caller's stream.
+     */
+    @Override
+    protected void read(InputStream input, ImportState state) throws IOException
+    {
+        /* Load the styles and content subdocuments regardless of their order in the ZIP. */
+        Element styles = null;
+        Element content = null;
+        try (var zip = new ZipInputStream(new FilterInputStream(input)
+        {
+            @Override
+            public void close()
+            {
+            }
+        }))
+        {
+            for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry())
+            {
+                switch (entry.getName())
+                {
+                    case "styles.xml" -> styles = parseXml(xmlReader(zip));
+                    case "content.xml" -> content = parseXml(xmlReader(zip));
+                    default ->
+                    { /* Skip other archive parts. */ }
+                }
+            }
+        }
+        if (styles == null || content == null)
+            throw new IOException("An OpenDocument package requires styles.xml and content.xml.");
+
+        /* Resolve declared styles before traversing the content. */
+        var definitions = new HashMap<String, Style>();
+        collectStyles(styles, definitions);
+        readContent(content, definitions, state);
     }
 
     private record Style(@Nullable String parent, int attributes, boolean indented) {}

@@ -49,24 +49,6 @@ public final class Injector
     }
 
     /**
-     * Annotates a constructor as being eligible for injection.
-     */
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.CONSTRUCTOR)
-    public @interface Inject
-    {
-    }
-
-    /**
-     * Looks up a dependency on demand using the shared instance cache.
-     */
-    @FunctionalInterface
-    public interface Provider<T>
-    {
-        T get();
-    }
-
-    /**
      * Creates an instance using a public {@link Inject @Inject} constructor or a public
      * no-argument constructor. Constructor parameters are resolved recursively, except for
      * {@code Provider<T>} parameters, which look up their dependencies when called.
@@ -163,5 +145,23 @@ public final class Injector
 
         /* Use the public no-argument constructor as a fallback. */
         return theClass.getConstructor();
+    }
+
+    /**
+     * Annotates a constructor as being eligible for injection.
+     */
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.CONSTRUCTOR)
+    public @interface Inject
+    {
+    }
+
+    /**
+     * Looks up a dependency on demand using the shared instance cache.
+     */
+    @FunctionalInterface
+    public interface Provider<T>
+    {
+        T get();
     }
 }

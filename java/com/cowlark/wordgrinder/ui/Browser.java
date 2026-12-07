@@ -4,15 +4,15 @@
  */
 package com.cowlark.wordgrinder.ui;
 
-import com.google.common.collect.ImmutableList;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.BrowserWidget.Item;
 import com.cowlark.wordgrinder.ui.Widget.Action;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.google.common.collect.ImmutableList;
+import org.jspecify.annotations.Nullable;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import org.jspecify.annotations.Nullable;
 
 /**
  * A modal browser with an editable selection translated from BrowserForm in browser.lua.
@@ -45,7 +45,13 @@ public final class Browser
     public @Nullable String run(String title, String topMessage, String bottomMessage, List<Item<String>> items,
             @Nullable Runnable redraw)
     {
-        return runInDirectory(title, topMessage, bottomMessage, ImmutableList.copyOf(items), new File("."), null, redraw);
+        return runInDirectory(title,
+                topMessage,
+                bottomMessage,
+                ImmutableList.copyOf(items),
+                new File("."),
+                null,
+                redraw);
     }
 
     /* Resolve completion relative to the directory presented by the caller. */

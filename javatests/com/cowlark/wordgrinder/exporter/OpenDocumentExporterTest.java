@@ -2,14 +2,14 @@ package com.cowlark.wordgrinder.exporter;
 
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.utils.Injector;
+import org.junit.Test;
+import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import javax.xml.parsers.DocumentBuilderFactory;
-import org.junit.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

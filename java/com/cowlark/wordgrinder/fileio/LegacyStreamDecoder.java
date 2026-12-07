@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import org.jspecify.annotations.Nullable;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -14,87 +15,14 @@ import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Reconstructs the table and cache format shared by the two legacy streams.
  */
 abstract class LegacyStreamDecoder
 {
-    /* Class tags are independent of their representation in either stream. */
-    enum TableKind
-    {
-        TABLE, DOCUMENT_SET, DOCUMENT, PARAGRAPH, WORD, MENU
-    }
-
     /* Cache slots are one-based on disk, including slots for scalars and booleans. */
     private final ArrayList<Object> cache = new ArrayList<>();
-
-    /* Delegate token, count and end-of-stream reading to the selected encoding. */
-    abstract @Nullable Object readToken(int depth) throws IOException;
-
-    abstract int readCount() throws IOException;
-
-    abstract boolean hasTrailingData() throws IOException;
-
-    /* Decode and check the complete stream before translating its object graph. */
-    final DocumentSet readDocumentSet() throws IOException
-    {
-        Table root = table(readValue(0), TableKind.DOCUMENT_SET);
-        if (hasTrailingData())
-            throw new IOException("Unexpected data after the legacy document set.");
-        return toDocumentSet(root);
-    }
-
-    /* Bound the recursion for damaged files. */
-    final @Nullable Object readValue(int depth) throws IOException
-    {
-        if (depth >= 128)
-            throw new IOException("Legacy document data is nested too deeply.");
-        return readToken(depth);
-    }
-
-    /* Allocate a cache slot before populating a table, so references can point back to it. */
-    final Object readTable(TableKind kind, int depth) throws IOException
-    {
-        var table = new Table(kind, new LinkedHashMap<>());
-        int slot = cache.size();
-        remember(table);
-        int count = readCount();
-        for (int index = 0; index < count; index++)
-            table.entries.put(index + 1, readValue(depth));
-
-        /* Lua terminates the keyed part on nil or false. */
-        Object key;
-        while ((key = readValue(depth)) != null && !Boolean.FALSE.equals(key))
-        {
-            if (!(key instanceof String || key instanceof Integer || key instanceof Boolean))
-                throw new IOException("Invalid legacy document table key.");
-            table.entries.put(key, readValue(depth));
-        }
-
-        /* Replace the old word object in its original cache slot. */
-        if (kind == TableKind.WORD)
-        {
-            String text = string(table.get("text"));
-            cache.set(slot, text);
-            return text;
-        }
-        return table;
-    }
-
-    final Object remember(Object value)
-    {
-        cache.add(value);
-        return value;
-    }
-
-    final Object readReference(int index) throws IOException
-    {
-        if (index <= 0 || index > cache.size())
-            throw new IOException("Invalid legacy document cache reference " + index + ".");
-        return cache.get(index - 1);
-    }
 
     private static DocumentSet toDocumentSet(Table root) throws IOException
     {
@@ -248,6 +176,78 @@ abstract class LegacyStreamDecoder
         if (value instanceof Table table && table.kind == kind)
             return table;
         throw new IOException("Expected a legacy table of kind " + kind + ".");
+    }
+
+    /* Delegate token, count and end-of-stream reading to the selected encoding. */
+    abstract @Nullable Object readToken(int depth) throws IOException;
+
+    abstract int readCount() throws IOException;
+
+    abstract boolean hasTrailingData() throws IOException;
+
+    /* Decode and check the complete stream before translating its object graph. */
+    final DocumentSet readDocumentSet() throws IOException
+    {
+        Table root = table(readValue(0), TableKind.DOCUMENT_SET);
+        if (hasTrailingData())
+            throw new IOException("Unexpected data after the legacy document set.");
+        return toDocumentSet(root);
+    }
+
+    /* Bound the recursion for damaged files. */
+    final @Nullable Object readValue(int depth) throws IOException
+    {
+        if (depth >= 128)
+            throw new IOException("Legacy document data is nested too deeply.");
+        return readToken(depth);
+    }
+
+    /* Allocate a cache slot before populating a table, so references can point back to it. */
+    final Object readTable(TableKind kind, int depth) throws IOException
+    {
+        var table = new Table(kind, new LinkedHashMap<>());
+        int slot = cache.size();
+        remember(table);
+        int count = readCount();
+        for (int index = 0; index < count; index++)
+            table.entries.put(index + 1, readValue(depth));
+
+        /* Lua terminates the keyed part on nil or false. */
+        Object key;
+        while ((key = readValue(depth)) != null && !Boolean.FALSE.equals(key))
+        {
+            if (!(key instanceof String || key instanceof Integer || key instanceof Boolean))
+                throw new IOException("Invalid legacy document table key.");
+            table.entries.put(key, readValue(depth));
+        }
+
+        /* Replace the old word object in its original cache slot. */
+        if (kind == TableKind.WORD)
+        {
+            String text = string(table.get("text"));
+            cache.set(slot, text);
+            return text;
+        }
+        return table;
+    }
+
+    final Object remember(Object value)
+    {
+        cache.add(value);
+        return value;
+    }
+
+    final Object readReference(int index) throws IOException
+    {
+        if (index <= 0 || index > cache.size())
+            throw new IOException("Invalid legacy document cache reference " + index + ".");
+        return cache.get(index - 1);
+    }
+
+    /* Class tags are independent of their representation in either stream. */
+    enum TableKind
+    {
+        TABLE, DOCUMENT_SET, DOCUMENT, PARAGRAPH, WORD, MENU
     }
 
     /* Retain object identity independently of table contents, which can reference other tables. */

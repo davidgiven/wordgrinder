@@ -3,7 +3,6 @@
  */
 package com.cowlark.wordgrinder.app.spillchocker;
 
-import com.google.common.collect.ImmutableList;
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
@@ -28,6 +27,8 @@ import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.base.Ascii;
+import com.google.common.collect.ImmutableList;
+import org.jspecify.annotations.Nullable;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,7 +41,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
-import org.jspecify.annotations.Nullable;
 
 import static com.cowlark.wordgrinder.app.spillchocker.DictionarySource.AMERICAN_CANADIAN;
 import static com.cowlark.wordgrinder.app.spillchocker.DictionarySource.BRITISH;
@@ -67,15 +67,6 @@ public final class SpellcheckerAddon
     private @Nullable Document userDocument;
     private @Nullable Set<String> userWords;
     private @Nullable QuoteSettings userQuotes;
-
-    private record QuoteSettings(String leftSingle, String rightSingle, String leftDouble, String rightDouble)
-    {
-        boolean matches(SmartQuotesDocumentSetSettings settings)
-        {
-            return leftSingle.equals(settings.leftsingle) && rightSingle.equals(settings.rightsingle) && leftDouble.equals(
-                    settings.leftdouble) && rightDouble.equals(settings.rightdouble);
-        }
-    }
 
     public SpellcheckerAddon(WordProcessor wordProcessor, GlobalSettings globalSettings, EventBus eventBus)
     {
@@ -142,6 +133,14 @@ public final class SpellcheckerAddon
                 words.add(word);
         }
         return words;
+    }
+
+    /* Honour explicit paths and use the platform default for unset preferences. */
+    private static DictionarySource configuredSource(SpillchockerGlobalSettings settings)
+    {
+        if (settings.filename != null || !BuildInfo.WINDOWS)
+            return EXTERNAL;
+        return settings.source == null ? BRITISH : settings.source;
     }
 
     /* Load lazily and report an unreadable dictionary once per configured path. */
@@ -245,6 +244,15 @@ public final class SpellcheckerAddon
             return !system.contains(lower) && !user.contains(lower);
         }
         return true;
+    }
+
+    private record QuoteSettings(String leftSingle, String rightSingle, String leftDouble, String rightDouble)
+    {
+        boolean matches(SmartQuotesDocumentSetSettings settings)
+        {
+            return leftSingle.equals(settings.leftsingle) && rightSingle.equals(settings.rightsingle) && leftDouble.equals(
+                    settings.leftdouble) && rightDouble.equals(settings.rightdouble);
+        }
     }
 
     /* Add the cursor word to the user dictionary unless either dictionary already has it. */
@@ -366,6 +374,14 @@ public final class SpellcheckerAddon
             super(wordProcessor);
         }
 
+        private static CheckboxWidget checkbox(int row, String label, boolean value)
+        {
+            return new CheckboxWidget()
+                    .setBounds(1, row, -1, row)
+                    .setLabel(label)
+                    .setValue(value);
+        }
+
         @Override
         public void execute() throws FailedActionException
         {
@@ -396,14 +412,6 @@ public final class SpellcheckerAddon
             settings.usesystemdictionary = system.value;
             settings.useuserdictionary = user.value;
             ds.touch();
-        }
-
-        private static CheckboxWidget checkbox(int row, String label, boolean value)
-        {
-            return new CheckboxWidget()
-                    .setBounds(1, row, -1, row)
-                    .setLabel(label)
-                    .setValue(value);
         }
     }
 
@@ -501,13 +509,5 @@ public final class SpellcheckerAddon
                 throw new FailedActionException();
             return item.data();
         }
-    }
-
-    /* Honour explicit paths and use the platform default for unset preferences. */
-    private static DictionarySource configuredSource(SpillchockerGlobalSettings settings)
-    {
-        if (settings.filename != null || !BuildInfo.WINDOWS)
-            return EXTERNAL;
-        return settings.source == null ? BRITISH : settings.source;
     }
 }

@@ -1,13 +1,13 @@
 package com.cowlark.wordgrinder.ui;
 
-import static org.mockito.Mockito.spy;
-
 import com.cowlark.wordgrinder.nativeinterface.Colour;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
+
+import static org.mockito.Mockito.spy;
 
 /**
  * Records screen operations without linking to a native backend.

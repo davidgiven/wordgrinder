@@ -1,8 +1,5 @@
 package com.cowlark.wordgrinder.teavm;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Arrays;
 import org.teavm.backend.c.CTarget;
 import org.teavm.backend.c.generate.CNameProvider;
 import org.teavm.backend.c.generate.SimpleFileNameProvider;
@@ -10,6 +7,9 @@ import org.teavm.tooling.ConsoleTeaVMToolLog;
 import org.teavm.tooling.TeaVMProblemRenderer;
 import org.teavm.vm.TeaVMBuilder;
 import org.teavm.vm.TeaVMOptimizationLevel;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Arrays;
 
 /**
  * Generates C for the native WordGrinder build.

@@ -9,12 +9,14 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Locale;
-import org.jspecify.annotations.Nullable;
 
-/** Converts files without starting the editor, following cli.lua. */
+/**
+ * Converts files without starting the editor, following cli.lua.
+ */
 public final class CommandLineConversion
 {
     private CommandLineConversion()
@@ -28,21 +30,30 @@ public final class CommandLineConversion
         var output = Filename.parse(destination);
         if (output.document() != null)
             throw new IllegalArgumentException("you cannot specify a document name for the output file");
-        Format importer = input.extension().equals(".wg") ? null : format(input.extension(), true);
-        Format exporter = output.extension().equals(".wg") ? null : format(output.extension(), false);
+        Format importer = input
+                .extension()
+                .equals(".wg") ? null : format(input.extension(), true);
+        Format exporter = output
+                .extension()
+                .equals(".wg") ? null : format(output.extension(), false);
 
         /* A document suffix selects a document in a WordGrinder set, or names the imported document. */
         DocumentSet ds;
         if (importer == null)
         {
-            ds = DocumentSetLoader.load(input.path().toString());
+            ds = DocumentSetLoader.load(input
+                    .path()
+                    .toString());
             if (ds.fileFormat > BuildInfo.FILE_FORMAT)
                 throw new IOException("This document belongs to a newer version of WordGrinder.");
             FileIO.upgradeDocumentSet(ds);
             if (input.document() != null)
             {
-                var selected = ds.documents.stream()
-                        .filter(document -> input.document().equals(document.name))
+                var selected = ds.documents
+                        .stream()
+                        .filter(document -> input
+                                .document()
+                                .equals(document.name))
                         .findFirst();
                 if (selected.isEmpty())
                     throw new IllegalArgumentException("no such document '" + input.document() + "'");
@@ -52,7 +63,10 @@ public final class CommandLineConversion
         else
         {
             var document = importer.read(input.path());
-            document.name = input.document() == null ? input.path().getFileName().toString() : input.document();
+            document.name = input.document() == null ? input
+                    .path()
+                    .getFileName()
+                    .toString() : input.document();
             ds = new DocumentSet();
             ds.documents.set(0, document);
             ds.current = document;
@@ -61,7 +75,9 @@ public final class CommandLineConversion
         /* Preserve the whole set for .wg output and export only the selected document otherwise. */
         if (exporter == null)
         {
-            ds.name = output.path().toString();
+            ds.name = output
+                    .path()
+                    .toString();
             DocumentSetSaver.save(ds.name, ds);
         }
         else
@@ -93,7 +109,11 @@ public final class CommandLineConversion
             int dot = filename.lastIndexOf('.');
             if (dot <= leaf || dot == filename.length() - 1)
                 throw new IllegalArgumentException("unable to parse filename '" + argument + "'");
-            return new Filename(Path.of(filename), filename.substring(dot).toLowerCase(Locale.ROOT), document);
+            return new Filename(Path.of(filename),
+                    filename
+                            .substring(dot)
+                            .toLowerCase(Locale.ROOT),
+                    document);
         }
     }
 }

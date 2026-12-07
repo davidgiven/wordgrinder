@@ -1,7 +1,5 @@
 package com.cowlark.wordgrinder.app;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.cowlark.wordgrinder.app.autosave.AutosaveDocumentSetSettings;
 import com.cowlark.wordgrinder.app.scrapbook.ScrapbookDocumentSetSettings;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesDocumentSetSettings;
@@ -16,7 +14,8 @@ import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
-import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Checks compatibility with the saved Lua addon structures.

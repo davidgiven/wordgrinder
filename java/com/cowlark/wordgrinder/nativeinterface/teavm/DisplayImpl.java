@@ -161,9 +161,9 @@ public final class DisplayImpl implements Display
         /* Keep the font paths alive while the native backend opens them. */
         var gui = Injector.create(GlobalSettings.class).gui;
         try (var regular = new CString(gui.font_regular);
-             var italic = new CString(gui.font_italic);
-             var bold = new CString(gui.font_bold);
-             var boldItalic = new CString(gui.font_bolditalic))
+                var italic = new CString(gui.font_italic);
+                var bold = new CString(gui.font_bold);
+                var boldItalic = new CString(gui.font_bolditalic))
         {
             dpy_startNative(gui.window_width, gui.window_height, gui.font_size,
                     regular.getAddress(), italic.getAddress(), bold.getAddress(), boldItalic.getAddress());

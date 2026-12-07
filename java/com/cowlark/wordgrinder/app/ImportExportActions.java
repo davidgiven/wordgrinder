@@ -5,8 +5,8 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
 import com.cowlark.wordgrinder.document.Document;
-import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.exporter.Exporter;
 import com.cowlark.wordgrinder.exporter.HtmlExporter;
 import com.cowlark.wordgrinder.exporter.LatexExporter;
@@ -50,9 +50,9 @@ public final class ImportExportActions
         ORG("Org", ".org", null, OrgExporter::new),
         RTF("RTF", ".rtf", null, RtfExporter::new);
 
-        private final String label;
         final String extension;
         final @Nullable Supplier<? extends Importer> importer;
+        private final String label;
         private final Function<DocumentStylesSupplier, ? extends Exporter> exporter;
 
         Format(String label, String extension, @Nullable Supplier<? extends Importer> importer,
@@ -71,7 +71,9 @@ public final class ImportExportActions
                 throw new IllegalArgumentException("No importer for " + extension);
             try (var input = Files.newInputStream(path))
             {
-                return importer.get().importDocument(input);
+                return importer
+                        .get()
+                        .importDocument(input);
             }
         }
 
@@ -173,6 +175,17 @@ public final class ImportExportActions
             this.styles = styles;
         }
 
+        /* Suggest the current document's leaf name with the selected format's extension. */
+        private static String suggestedName(Document document, String extension)
+        {
+            if (document.name == null || document.name.isEmpty())
+                return "(unnamed)" + extension;
+            String leaf = document.name.substring(Math.max(document.name.lastIndexOf('/'),
+                    document.name.lastIndexOf('\\')) + 1);
+            int dot = leaf.lastIndexOf('.');
+            return (dot > 0 ? leaf.substring(0, dot) : leaf) + extension;
+        }
+
         public void execute(Format format) throws FailedActionException
         {
             execute(format, null);
@@ -205,17 +218,6 @@ public final class ImportExportActions
                 throw new FailedActionException();
             }
             queueAsyncRedraw();
-        }
-
-        /* Suggest the current document's leaf name with the selected format's extension. */
-        private static String suggestedName(Document document, String extension)
-        {
-            if (document.name == null || document.name.isEmpty())
-                return "(unnamed)" + extension;
-            String leaf = document.name.substring(Math.max(document.name.lastIndexOf('/'),
-                    document.name.lastIndexOf('\\')) + 1);
-            int dot = leaf.lastIndexOf('.');
-            return (dot > 0 ? leaf.substring(0, dot) : leaf) + extension;
         }
     }
 }

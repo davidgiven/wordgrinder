@@ -4,13 +4,13 @@
 
 package com.cowlark.wordgrinder.ui;
 
-import static com.google.common.collect.ImmutableMap.toImmutableMap;
-
 import com.cowlark.wordgrinder.nativeinterface.Colour;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import org.jspecify.annotations.Nullable;
+
+import static com.google.common.collect.ImmutableMap.toImmutableMap;
 
 /**
  * Named colours supplied by a UI theme.

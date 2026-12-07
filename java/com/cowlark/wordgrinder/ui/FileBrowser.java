@@ -4,18 +4,18 @@
  */
 package com.cowlark.wordgrinder.ui;
 
-import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
-
 import com.cowlark.wordgrinder.ui.BrowserWidget.Item;
 import com.cowlark.wordgrinder.ui.Widget.Action;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.google.common.collect.ImmutableList;
+import org.jspecify.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
-import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import org.jspecify.annotations.Nullable;
+
+import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
 
 /**
  * Opens or saves a file through the directory browser from browser.lua.
@@ -197,7 +197,9 @@ public final class FileBrowser
             else
                 files.add(itemOf(name, "  " + name, name));
         }
-        return directories.addAll(files.build()).build();
+        return directories
+                .addAll(files.build())
+                .build();
     }
 
     private void showMessage(String title, String message, @Nullable Runnable redraw)

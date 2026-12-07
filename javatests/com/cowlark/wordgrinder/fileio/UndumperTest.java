@@ -1,9 +1,5 @@
 package com.cowlark.wordgrinder.fileio;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.fail;
-
 import org.junit.Test;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -14,6 +10,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
 
 public final class UndumperTest
 {
@@ -85,31 +85,6 @@ public final class UndumperTest
         assertThatExceptionOfType(IllegalArgumentException.class)
                 .isThrownBy(() -> load(new Modes(), ".mode: 1\n"))
                 .withMessageContaining(".mode");
-    }
-
-    private enum Mode
-    {
-        @DumpableValue(12) FIRST,
-        @DumpableValue(-3) SECOND
-    }
-
-    private static final class Modes
-    {
-        @Dumpable
-        Mode mode = Mode.FIRST;
-    }
-
-    /* Include an aliased index, a sentinel and an ordinary scalar. */
-    private static final class Offsets
-    {
-        @Dumpable(value = "cp", oneOffset = true)
-        int cursor;
-        @Dumpable(oneOffset = true)
-        int mark = -1;
-        @Dumpable
-        int unchanged = 4;
-        @Dumpable(oneOffset = true)
-        int wide = Integer.MAX_VALUE;
     }
 
     @Test
@@ -258,6 +233,31 @@ public final class UndumperTest
             }
         };
         new Undumper().undump(new Data(), input);
+    }
+
+    private enum Mode
+    {
+        @DumpableValue(12) FIRST,
+        @DumpableValue(-3) SECOND
+    }
+
+    private static final class Modes
+    {
+        @Dumpable
+        Mode mode = Mode.FIRST;
+    }
+
+    /* Include an aliased index, a sentinel and an ordinary scalar. */
+    private static final class Offsets
+    {
+        @Dumpable(value = "cp", oneOffset = true)
+        int cursor;
+        @Dumpable(oneOffset = true)
+        int mark = -1;
+        @Dumpable
+        int unchanged = 4;
+        @Dumpable(oneOffset = true)
+        int wide = Integer.MAX_VALUE;
     }
 
     private static class Parent

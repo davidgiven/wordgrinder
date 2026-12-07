@@ -1,3 +1,8 @@
+from build.ab import simplerule
+from build.c import clibrary, cxxprogram
+from build.java import javalibrary, javaprogram
+from shlex import quote
+
 from config import (
     DEFAULT_DICTIONARY_PATH,
     FILEFORMAT,
@@ -9,10 +14,6 @@ from config import (
     IS_WINDOWS,
     VERSION,
 )
-from shlex import quote
-from build.ab import simplerule
-from build.c import clibrary, cxxprogram
-from build.java import javalibrary, javaprogram
 
 GUAVA_DEPS = [
     "third_party+com_google_guava_guava",

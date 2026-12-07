@@ -13,5 +13,6 @@ public class SpillchockerGlobalSettings
     public @Nullable String filename;
 
     /* Leave the source unset to use the platform default. */
-    @Dumpable public @Nullable DictionarySource source = null;
+    @Dumpable
+    public @Nullable DictionarySource source = null;
 }

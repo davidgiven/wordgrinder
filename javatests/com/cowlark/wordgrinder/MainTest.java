@@ -2,11 +2,11 @@ package com.cowlark.wordgrinder;
 
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Display;
-import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.utils.Injector;
@@ -19,9 +19,9 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.zip.ZipFile;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.ZipFile;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -35,6 +35,16 @@ import static org.mockito.Mockito.when;
 public class MainTest
 {
     @Rule public final TemporaryFolder files = new TemporaryFolder();
+
+    /* Any screen or display call means command-line processing failed to stop startup. */
+    private static <T> T unusedBackend(Class<T> type)
+    {
+        return mock(type, invocation -> {
+            throw new AssertionError("Unexpected backend call: " + invocation
+                    .getMethod()
+                    .getName());
+        });
+    }
 
     /* Help shows the default settings path and exits before using the display. */
     @Test
@@ -93,8 +103,13 @@ public class MainTest
         var processor = mock(WordProcessor.class);
         Injector.bindInstance(Screen.class, screen);
         Injector.bindInstance(WordProcessor.class, processor);
-        String config = files.newFolder("default").toString();
-        Path alternate = files.getRoot().toPath().resolve("alternate.dat");
+        String config = files
+                .newFolder("default")
+                .toString();
+        Path alternate = files
+                .getRoot()
+                .toPath()
+                .resolve("alternate.dat");
         when(fixture.system.getConfigDirectory()).thenReturn(config);
 
         /* Give each file a distinct first entry, then open the alternate recent. */
@@ -104,7 +119,9 @@ public class MainTest
         var selected = GlobalSettings.loadGlobalSettings(config, alternate);
         selected.recents.add("alternate.wg");
         selected.saveGlobalSettings(config);
-        Injector.createFresh(Main.class).run(new String[]{"--config", alternate.toString(), "--recent"});
+        Injector
+                .createFresh(Main.class)
+                .run(new String[]{"--config", alternate.toString(), "--recent"});
         verify(processor).run("alternate.wg", false);
 
         /* Persist a session edit and verify the selected file received it. */
@@ -156,12 +173,20 @@ public class MainTest
             String[] args = {option};
             Injector.bindInstance(Screen.class, screen);
             Injector.bindInstance(WordProcessor.class, mock(WordProcessor.class));
-            Injector.createFresh(Main.class).run(args);
+            Injector
+                    .createFresh(Main.class)
+                    .run(args);
 
             var startup = inOrder(screen);
-            startup.verify(screen).screenInit(args);
-            startup.verify(screen).setUnicode(false);
-            startup.verify(screen).initScreen();
+            startup
+                    .verify(screen)
+                    .screenInit(args);
+            startup
+                    .verify(screen)
+                    .setUnicode(false);
+            startup
+                    .verify(screen)
+                    .initScreen();
             assertThat(fixture.exits).isEmpty();
         }
     }
@@ -210,9 +235,14 @@ public class MainTest
     @Test
     public void convertsFilesWithoutStartingTheDisplay() throws Exception
     {
-        var text = files.newFile("source.txt").toPath();
+        var text = files
+                .newFile("source.txt")
+                .toPath();
         Files.writeString(text, "Selected conversion text.");
-        var named = files.getRoot().toPath().resolve("named.wg");
+        var named = files
+                .getRoot()
+                .toPath()
+                .resolve("named.wg");
         var imported = run("-c" + text + ":Chapter 1.2", named.toString(), "--unknown");
         assertThat(imported.exits()).containsExactly(0);
         var ds = DocumentSetLoader.load(named.toString());
@@ -221,16 +251,24 @@ public class MainTest
         /* Select the named document even when the file's current document is different. */
         var other = new Document();
         other.name = "Other";
-        other.paragraphs.set(0, Paragraph.builder().setDocumentStyle("P").setWords("Other", "content.").build());
+        other.paragraphs.set(0,
+                Paragraph
+                        .builder()
+                        .setDocumentStyle("P")
+                        .setWords("Other", "content.")
+                        .build());
         ds.documents.add(other);
         ds.current = other;
         DocumentSetSaver.save(named.toString(), ds);
 
-        var odt = files.getRoot().toPath().resolve("out.odt");
+        var odt = files
+                .getRoot()
+                .toPath()
+                .resolve("out.odt");
         var exported = run("--convert", named + ":Chapter 1.2", odt.toString());
         assertThat(exported.exits()).containsExactly(0);
         try (var zip = new ZipFile(odt.toFile());
-             var content = zip.getInputStream(zip.getEntry("content.xml")))
+                var content = zip.getInputStream(zip.getEntry("content.xml")))
         {
             assertThat(new String(content.readAllBytes(), StandardCharsets.UTF_8))
                     .contains("Selected<text:s/>conversion<text:s/>text.")
@@ -283,16 +321,6 @@ public class MainTest
             java.lang.System.setErr(previous);
         }
         return new Result(output.toString(StandardCharsets.UTF_8), fixture.exits);
-    }
-
-    /* Any screen or display call means command-line processing failed to stop startup. */
-    private static <T> T unusedBackend(Class<T> type)
-    {
-        return mock(type, invocation -> {
-            throw new AssertionError("Unexpected backend call: " + invocation
-                    .getMethod()
-                    .getName());
-        });
     }
 
     private static class Fixture

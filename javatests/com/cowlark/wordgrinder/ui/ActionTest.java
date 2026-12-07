@@ -1,17 +1,26 @@
 package com.cowlark.wordgrinder.ui;
 
+import com.cowlark.wordgrinder.utils.Injector;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
+import org.jspecify.annotations.Nullable;
+import org.junit.Test;
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
-import org.jspecify.annotations.Nullable;
-import com.cowlark.wordgrinder.utils.Injector;
-import com.cowlark.wordgrinder.utils.Injector.Inject;
-import java.util.ArrayList;
-import java.util.List;
-import org.junit.Test;
-
 public class ActionTest
 {
+    /* Start each scenario with fresh dependencies and action instances. */
+    private static Trace prepare(@Nullable FailedActionException failure)
+    {
+        Injector.resetForTesting();
+        Trace trace = Injector.create(Trace.class);
+        trace.failure = failure;
+        return trace;
+    }
+
     /* Resolve a typed action and its dependencies from the shared injector. */
     @Test
     public void resolvesActionAndAcceptsExecutionParameters()
@@ -45,15 +54,6 @@ public class ActionTest
             assertThat(catchThrowable(action::execute)).isSameAs(failure);
             assertThat(trace.calls).containsExactly("result");
         }
-    }
-
-    /* Start each scenario with fresh dependencies and action instances. */
-    private static Trace prepare(@Nullable FailedActionException failure)
-    {
-        Injector.resetForTesting();
-        Trace trace = Injector.create(Trace.class);
-        trace.failure = failure;
-        return trace;
     }
 
     /* Supply a shared execution log and a configurable failure. */

@@ -22,12 +22,6 @@ public abstract class AbstractEditorAction implements Action
         this.wordProcessor = wordProcessor;
     }
 
-    /* Schedule a repaint through the editor's event bus. */
-    protected final void queueAsyncRedraw()
-    {
-        queueAsyncRedraw(wordProcessor.eventBus());
-    }
-
     /**
      * Schedules a repaint for actions that only need the event bus.
      */
@@ -36,18 +30,57 @@ public abstract class AbstractEditorAction implements Action
         eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
     }
 
-    /* Repaint synchronously before a dialogue draws over the editor. */
-    protected final void redrawNow()
-    {
-        redrawNow(wordProcessor.eventBus());
-    }
-
     /**
      * Repaints synchronously for actions that only need the event bus.
      */
     public static void redrawNow(EventBus eventBus)
     {
         eventBus.fireEvent(RedrawEvent.INSTANCE);
+    }
+
+    /* Look up the paragraph and word at the current cursor. */
+    protected static Paragraph paragraph(Document document)
+    {
+        return document.paragraphs.get(document.cursorParagraph);
+    }
+
+    protected static String word(Document document)
+    {
+        return paragraph(document)
+                .words()
+                .get(document.cursorWord);
+    }
+
+    /* Position the cursor after the last word of its current paragraph. */
+    protected static void endOfParagraph(Document document)
+    {
+        document.cursorWord = paragraph(document)
+                .words()
+                .size() - 1;
+        document.cursorOffset = word(document).length();
+    }
+
+    /* Capture a mark at the start of any style controls immediately before the cursor. */
+    protected static void setMark(Document document, boolean sticky)
+    {
+        String word = word(document);
+        int previous = Word.prevCharInWord(word, document.cursorOffset);
+        document.markParagraph = document.cursorParagraph;
+        document.markWord = document.cursorWord;
+        document.markOffset = previous < 0 ? 0 : Word.nextCharInWord(word, previous);
+        document.stickySelection = sticky;
+    }
+
+    /* Schedule a repaint through the editor's event bus. */
+    protected final void queueAsyncRedraw()
+    {
+        queueAsyncRedraw(wordProcessor.eventBus());
+    }
+
+    /* Repaint synchronously before a dialogue draws over the editor. */
+    protected final void redrawNow()
+    {
+        redrawNow(wordProcessor.eventBus());
     }
 
     /* Read the active set and selection from the editor when a command needs them. */
@@ -65,19 +98,6 @@ public abstract class AbstractEditorAction implements Action
     protected void textChanged()
     {
         wordProcessor.textChanged();
-    }
-
-    /* Look up the paragraph and word at the current cursor. */
-    protected static Paragraph paragraph(Document document)
-    {
-        return document.paragraphs.get(document.cursorParagraph);
-    }
-
-    protected static String word(Document document)
-    {
-        return paragraph(document)
-                .words()
-                .get(document.cursorWord);
     }
 
     /* Java word procedures take zero-based UTF-16 offsets. */
@@ -106,15 +126,6 @@ public abstract class AbstractEditorAction implements Action
         document.cursorWord = 0;
         document.cursorOffset = 0;
         return true;
-    }
-
-    /* Position the cursor after the last word of its current paragraph. */
-    protected static void endOfParagraph(Document document)
-    {
-        document.cursorWord = paragraph(document)
-                .words()
-                .size() - 1;
-        document.cursorOffset = word(document).length();
     }
 
     /* Move to the beginning of a word, optionally crossing a paragraph boundary. */
@@ -156,17 +167,6 @@ public abstract class AbstractEditorAction implements Action
             return true;
         }
         return moved;
-    }
-
-    /* Capture a mark at the start of any style controls immediately before the cursor. */
-    protected static void setMark(Document document, boolean sticky)
-    {
-        String word = word(document);
-        int previous = Word.prevCharInWord(word, document.cursorOffset);
-        document.markParagraph = document.cursorParagraph;
-        document.markWord = document.cursorWord;
-        document.markOffset = previous < 0 ? 0 : Word.nextCharInWord(word, previous);
-        document.stickySelection = sticky;
     }
 
     /* Clear positional marks and schedule a redraw of the selection. */

@@ -23,6 +23,18 @@ public final class MarkdownExporter extends AbstractCallbackExporter
         super(styles);
     }
 
+    /* Lua uses HTML tags for Markdown's inline styles. */
+    private static String tag(int style)
+    {
+        return switch (style)
+        {
+            case Word.ITALIC -> "i";
+            case Word.BOLD -> "b";
+            case Word.UNDERLINE -> "u";
+            default -> throw new IllegalArgumentException("Unsupported Markdown style: " + style);
+        };
+    }
+
     @Override
     protected Callbacks createCallbacks(Document document, Writer writer)
     {
@@ -82,18 +94,6 @@ public final class MarkdownExporter extends AbstractCallbackExporter
             {
                 writer.write("</" + tag(style) + ">");
             }
-        };
-    }
-
-    /* Lua uses HTML tags for Markdown's inline styles. */
-    private static String tag(int style)
-    {
-        return switch (style)
-        {
-            case Word.ITALIC -> "i";
-            case Word.BOLD -> "b";
-            case Word.UNDERLINE -> "u";
-            default -> throw new IllegalArgumentException("Unsupported Markdown style: " + style);
         };
     }
 }

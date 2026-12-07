@@ -6,13 +6,13 @@ import com.cowlark.wordgrinder.exporter.TextExporter;
 import com.cowlark.wordgrinder.importer.TextImporter;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import org.jspecify.annotations.Nullable;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Exchanges styled document fragments and plain text with the system clipboard.
@@ -25,27 +25,6 @@ public final class DocumentClipboard
     public DocumentClipboard(Clipboard clipboard)
     {
         this.clipboard = clipboard;
-    }
-
-    /* Publish both formats together so other applications can read the plain text. */
-    public void copy(Document document) throws IOException
-    {
-        var text = new StringWriter();
-        new TextExporter().exportDocument(document, text);
-        clipboard.clipboardSet(text.toString(), encode(document));
-    }
-
-    /* Prefer WordGrinder data when the clipboard offers both formats. */
-    public @Nullable Document read() throws IOException
-    {
-        var contents = clipboard.clipboardGet();
-        if (contents.wordgrinderData() != null)
-            return decode(contents.wordgrinderData());
-        if (contents.text() != null)
-            return new TextImporter().importDocument(new ByteArrayInputStream(contents
-                    .text()
-                    .getBytes(StandardCharsets.UTF_8)));
-        return null;
     }
 
     /* Save the copied document as the only document in a headerless streamt set. */
@@ -68,5 +47,26 @@ public final class DocumentClipboard
     {
         var input = new BufferedReader(new StringReader(new String(data, StandardCharsets.UTF_8)));
         return StreamtDecoder.read(input).documents.getFirst();
+    }
+
+    /* Publish both formats together so other applications can read the plain text. */
+    public void copy(Document document) throws IOException
+    {
+        var text = new StringWriter();
+        new TextExporter().exportDocument(document, text);
+        clipboard.clipboardSet(text.toString(), encode(document));
+    }
+
+    /* Prefer WordGrinder data when the clipboard offers both formats. */
+    public @Nullable Document read() throws IOException
+    {
+        var contents = clipboard.clipboardGet();
+        if (contents.wordgrinderData() != null)
+            return decode(contents.wordgrinderData());
+        if (contents.text() != null)
+            return new TextImporter().importDocument(new ByteArrayInputStream(contents
+                    .text()
+                    .getBytes(StandardCharsets.UTF_8)));
+        return null;
     }
 }

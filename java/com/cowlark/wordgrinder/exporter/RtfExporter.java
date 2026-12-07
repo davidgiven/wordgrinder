@@ -37,6 +37,17 @@ public final class RtfExporter extends AbstractCallbackExporter
         super(styles);
     }
 
+    private static String control(int style)
+    {
+        return switch (style)
+        {
+            case Word.ITALIC -> "\\i";
+            case Word.BOLD -> "\\b";
+            case Word.UNDERLINE -> "\\ul";
+            default -> throw new IllegalArgumentException("Unsupported RTF style: " + style);
+        };
+    }
+
     @Override
     protected Callbacks createCallbacks(Document document, Writer writer)
     {
@@ -138,17 +149,6 @@ public final class RtfExporter extends AbstractCallbackExporter
             {
                 writer.write('}');
             }
-        };
-    }
-
-    private static String control(int style)
-    {
-        return switch (style)
-        {
-            case Word.ITALIC -> "\\i";
-            case Word.BOLD -> "\\b";
-            case Word.UNDERLINE -> "\\ul";
-            default -> throw new IllegalArgumentException("Unsupported RTF style: " + style);
         };
     }
 }

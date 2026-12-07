@@ -1,7 +1,6 @@
 package com.cowlark.wordgrinder.teavm;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
+import org.teavm.vm.BuildTarget;
 import java.io.BufferedWriter;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -18,7 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
-import org.teavm.vm.BuildTarget;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
 
 /**
  * Captures generated resources and writes self-contained C translation units.
@@ -35,6 +35,51 @@ final class ShardedCOutput implements BuildTarget
 
     private final Map<Path, ByteArrayOutputStream> resources = new HashMap<>();
     private final MessageDigest digest = sha256();
+
+    /* TeaVM escapes the JVM's dollar sign as @d in generated filenames. */
+    private static String shardKey(Path source)
+    {
+        if (!source.startsWith("classes"))
+            return portableName(source);
+
+        String filename = source
+                .getFileName()
+                .toString();
+        int extension = filename.lastIndexOf('.');
+        var inner = INNER_CLASS.matcher(filename.substring(0, extension));
+        if (inner.find())
+            source = source.resolveSibling(filename.substring(0, inner.start()) + filename.substring(extension));
+        return portableName(source);
+    }
+
+    /* Keep the original file and line visible in diagnostics and debugging information. */
+    private static void writeLineMarker(BufferedWriter writer, int line, String name) throws IOException
+    {
+        String quoted = name
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\t", "\\t");
+        writer.write("#line " + line + " \"" + quoted + "\"\n");
+    }
+
+    private static String portableName(Path source)
+    {
+        return source
+                .toString()
+                .replace(java.io.File.separatorChar, '/');
+    }
+
+    private static MessageDigest sha256()
+    {
+        try
+        {
+            return MessageDigest.getInstance("SHA-256");
+        }
+        catch (NoSuchAlgorithmException e)
+        {
+            throw new AssertionError(e);
+        }
+    }
 
     /* Collect each named resource as TeaVM emits it. */
     @Override
@@ -94,22 +139,6 @@ final class ShardedCOutput implements BuildTarget
                     expand(source, writer, seen, active, true);
             }
         }
-    }
-
-    /* TeaVM escapes the JVM's dollar sign as @d in generated filenames. */
-    private static String shardKey(Path source)
-    {
-        if (!source.startsWith("classes"))
-            return portableName(source);
-
-        String filename = source
-                .getFileName()
-                .toString();
-        int extension = filename.lastIndexOf('.');
-        var inner = INNER_CLASS.matcher(filename.substring(0, extension));
-        if (inner.find())
-            source = source.resolveSibling(filename.substring(0, inner.start()) + filename.substring(extension));
-        return portableName(source);
     }
 
     /* Replace pragma once with a guard that works even inside conditional includes. */
@@ -202,16 +231,6 @@ final class ShardedCOutput implements BuildTarget
         return resources.containsKey(relative) ? relative : null;
     }
 
-    /* Keep the original file and line visible in diagnostics and debugging information. */
-    private static void writeLineMarker(BufferedWriter writer, int line, String name) throws IOException
-    {
-        String quoted = name
-                .replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\t", "\\t");
-        writer.write("#line " + line + " \"" + quoted + "\"\n");
-    }
-
     private List<String> lines(Path source) throws IOException
     {
         var data = resources.get(source);
@@ -261,30 +280,14 @@ final class ShardedCOutput implements BuildTarget
                             + "        if (result == (size_t) -1 || result == (size_t) -2 || result == 0) {");
 
         /* MinGW's Windows headers are lowercase on case-sensitive hosts. */
-        return text.replace("<Windows.h>", "<windows.h>").lines().toList();
-    }
-
-    private static String portableName(Path source)
-    {
-        return source
-                .toString()
-                .replace(java.io.File.separatorChar, '/');
+        return text
+                .replace("<Windows.h>", "<windows.h>")
+                .lines()
+                .toList();
     }
 
     private byte[] hash(String text)
     {
         return digest.digest(text.getBytes(UTF_8));
-    }
-
-    private static MessageDigest sha256()
-    {
-        try
-        {
-            return MessageDigest.getInstance("SHA-256");
-        }
-        catch (NoSuchAlgorithmException e)
-        {
-            throw new AssertionError(e);
-        }
     }
 }

@@ -22,48 +22,6 @@ public abstract class AbstractCallbackExporter implements Exporter
         this.documentStylesSupplier = documentStylesSupplier;
     }
 
-    /**
-     * Creates callbacks and any output state for a single export.
-     */
-    protected abstract Callbacks createCallbacks(Document document, Writer writer);
-
-    @Override
-    public final void exportDocument(Document document, Writer writer) throws IOException
-    {
-        /* List item numbers must be up to date before callbacks see the paragraphs. */
-        var styles = documentStylesSupplier.get();
-        document.renumber(styles);
-        var callbacks = createCallbacks(document, writer);
-        callbacks.prologue();
-
-        /* Render the document by calling the appropriate functions on the callback table. */
-        String listStyle = null;
-        for (int index = 0; index < document.paragraphs.size(); index++)
-        {
-            Paragraph paragraph = document.paragraphs.get(index);
-            boolean listItem = document
-                    .styleAt(index, styles)
-                    .list();
-            if (listStyle != null && !listItem)
-            {
-                callbacks.listEnd(listStyle);
-                listStyle = null;
-            }
-            if (listStyle == null && listItem)
-            {
-                listStyle = paragraph.style();
-                callbacks.listStart(listStyle);
-            }
-
-            callbacks.paragraphStart(paragraph);
-            exportWords(paragraph, callbacks);
-            callbacks.paragraphEnd(paragraph);
-        }
-        if (listStyle != null)
-            callbacks.listEnd(listStyle);
-        callbacks.epilogue();
-    }
-
     /* Render each word as styled runs, emitting a space between words even for empty runs. */
     private static void exportWords(Paragraph paragraph, Callbacks callbacks) throws IOException
     {
@@ -150,6 +108,48 @@ public abstract class AbstractCallbackExporter implements Exporter
             callbacks.rawText(text);
         else
             callbacks.text(text);
+    }
+
+    /**
+     * Creates callbacks and any output state for a single export.
+     */
+    protected abstract Callbacks createCallbacks(Document document, Writer writer);
+
+    @Override
+    public final void exportDocument(Document document, Writer writer) throws IOException
+    {
+        /* List item numbers must be up to date before callbacks see the paragraphs. */
+        var styles = documentStylesSupplier.get();
+        document.renumber(styles);
+        var callbacks = createCallbacks(document, writer);
+        callbacks.prologue();
+
+        /* Render the document by calling the appropriate functions on the callback table. */
+        String listStyle = null;
+        for (int index = 0; index < document.paragraphs.size(); index++)
+        {
+            Paragraph paragraph = document.paragraphs.get(index);
+            boolean listItem = document
+                    .styleAt(index, styles)
+                    .list();
+            if (listStyle != null && !listItem)
+            {
+                callbacks.listEnd(listStyle);
+                listStyle = null;
+            }
+            if (listStyle == null && listItem)
+            {
+                listStyle = paragraph.style();
+                callbacks.listStart(listStyle);
+            }
+
+            callbacks.paragraphStart(paragraph);
+            exportWords(paragraph, callbacks);
+            callbacks.paragraphEnd(paragraph);
+        }
+        if (listStyle != null)
+            callbacks.listEnd(listStyle);
+        callbacks.epilogue();
     }
 
     /**

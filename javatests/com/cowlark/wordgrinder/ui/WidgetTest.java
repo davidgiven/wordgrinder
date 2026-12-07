@@ -1,13 +1,13 @@
 package com.cowlark.wordgrinder.ui;
 
+import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.google.common.collect.ImmutableList;
+import org.junit.Test;
+import java.util.List;
+
 import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
-
-import com.google.common.collect.ImmutableList;
-import com.cowlark.wordgrinder.nativeinterface.Screen;
-import org.junit.Test;
-import java.util.List;
 
 /**
  * Exercises widget state transitions without requiring the native screen backend.

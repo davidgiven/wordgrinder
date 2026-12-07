@@ -1,15 +1,15 @@
 package com.cowlark.wordgrinder.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.cowlark.wordgrinder.utils.Injector.Provider;
-import java.lang.reflect.InvocationTargetException;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import java.lang.reflect.InvocationTargetException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class InjectorTest
 {
@@ -44,40 +44,6 @@ public class InjectorTest
                 .isInstanceOf(InvocationTargetException.class)
                 .cause()
                 .isInstanceOf(IllegalStateException.class);
-    }
-
-    /* Hold a lazy reference to a type that has a direct dependency on this one. */
-    public static class LazyFirst
-    {
-        final Provider<LazySecond> second;
-
-        @Inject
-        public LazyFirst(Provider<LazySecond> second)
-        {
-            this.second = second;
-        }
-    }
-
-    /* Require the original instance when this dependency is finally created. */
-    public static class LazySecond
-    {
-        final LazyFirst first;
-
-        @Inject
-        public LazySecond(LazyFirst first)
-        {
-            this.first = first;
-        }
-    }
-
-    /* Force the provider before the injector has cached its target. */
-    public static class EagerProvider
-    {
-        @Inject
-        public EagerProvider(Provider<EagerProvider> self)
-        {
-            self.get();
-        }
     }
 
     /* Reject self-injection and cycles that pass through a second type. */
@@ -146,6 +112,40 @@ public class InjectorTest
                 .isInstanceOf(InvocationTargetException.class)
                 .cause()
                 .isSameAs(Failing.FAILURE);
+    }
+
+    /* Hold a lazy reference to a type that has a direct dependency on this one. */
+    public static class LazyFirst
+    {
+        final Provider<LazySecond> second;
+
+        @Inject
+        public LazyFirst(Provider<LazySecond> second)
+        {
+            this.second = second;
+        }
+    }
+
+    /* Require the original instance when this dependency is finally created. */
+    public static class LazySecond
+    {
+        final LazyFirst first;
+
+        @Inject
+        public LazySecond(LazyFirst first)
+        {
+            this.first = first;
+        }
+    }
+
+    /* Force the provider before the injector has cached its target. */
+    public static class EagerProvider
+    {
+        @Inject
+        public EagerProvider(Provider<EagerProvider> self)
+        {
+            self.get();
+        }
     }
 
     /* Supply a shared dependency with no constructor parameters. */

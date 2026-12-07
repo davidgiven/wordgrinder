@@ -29,6 +29,74 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
  */
 public final class DocumentSetActions
 {
+    private static LabelWidget label(int row, String text)
+    {
+        return new LabelWidget()
+                .setBounds(1, row, -1, row)
+                .setValue(text);
+    }
+
+    private static String displayName(Document document)
+    {
+        return document.name == null ? "(unnamed)" : document.name;
+    }
+
+    /* Report a duplicate before changing the document index. */
+    private static boolean nameInUse(WordProcessor wordProcessor, String name)
+    {
+        if (!wordProcessor.getDocumentSet().documentIndex.containsKey(name))
+            return false;
+        wordProcessor.modalMessage("Name in use",
+                "Sorry! There's already a document with that name in this document set.");
+        return true;
+    }
+
+    /* Prompt for a name using the layout of Lua's PromptForString. */
+    private static @Nullable String promptForName(WordProcessor wordProcessor, String title, String message, String initialValue)
+    {
+        var field = new TextFieldWidget()
+                .setBounds(1, -4, -1, -3)
+                .setValue(initialValue);
+        boolean confirmed = wordProcessor
+                .ui()
+                .newForm()
+                .setTitle(title)
+                .setHeight(4)
+                .setStretchy(true)
+                .setRedraw(() -> AbstractEditorAction.redrawNow(wordProcessor.eventBus()))
+                .setHelpText("RETURN to confirm, ESCAPE to cancel")
+                .on("KEY_RETURN", CONFIRM)
+                .on("KEY_ENTER", CONFIRM)
+                .add(new WrappedLabelWidget()
+                        .setBounds(1, 1, -1, -6)
+                        .setValue(message))
+                .add(field)
+                .run();
+        AbstractEditorAction.queueAsyncRedraw(wordProcessor.eventBus());
+        return confirmed ? field.value : null;
+    }
+
+    /* Require explicit confirmation before removing a document. */
+    private static boolean confirmDeletion(WordProcessor wordProcessor, Document document)
+    {
+        return wordProcessor
+                .ui()
+                .newForm()
+                .setTitle("Delete this document?")
+                .setHeight(2)
+                .setStretchy(true)
+                .setRedraw(() -> AbstractEditorAction.redrawNow(wordProcessor.eventBus()))
+                .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
+                .on("y", CONFIRM)
+                .on("Y", CONFIRM)
+                .on("n", CANCEL)
+                .on("N", CANCEL)
+                .add(new WrappedLabelWidget()
+                        .setBounds(1, 1, -1, -3)
+                        .setValue("Are you sure you want to delete the document '" + displayName(document) + "'? It will be removed from the current document set, and will be gone forever."))
+                .run();
+    }
+
     /* Represent Cmd.ChangeDocument from navigate.lua. */
     public static class ChangeDocumentAction extends AbstractEditorAction
     {
@@ -253,73 +321,5 @@ public final class DocumentSetActions
             changeDocument.select(ds.documents.get(Math.min(index, ds.documents.size() - 1)));
             return CONFIRM;
         }
-    }
-
-    private static LabelWidget label(int row, String text)
-    {
-        return new LabelWidget()
-                .setBounds(1, row, -1, row)
-                .setValue(text);
-    }
-
-    private static String displayName(Document document)
-    {
-        return document.name == null ? "(unnamed)" : document.name;
-    }
-
-    /* Report a duplicate before changing the document index. */
-    private static boolean nameInUse(WordProcessor wordProcessor, String name)
-    {
-        if (!wordProcessor.getDocumentSet().documentIndex.containsKey(name))
-            return false;
-        wordProcessor.modalMessage("Name in use",
-                "Sorry! There's already a document with that name in this document set.");
-        return true;
-    }
-
-    /* Prompt for a name using the layout of Lua's PromptForString. */
-    private static @Nullable String promptForName(WordProcessor wordProcessor, String title, String message, String initialValue)
-    {
-        var field = new TextFieldWidget()
-                .setBounds(1, -4, -1, -3)
-                .setValue(initialValue);
-        boolean confirmed = wordProcessor
-                .ui()
-                .newForm()
-                .setTitle(title)
-                .setHeight(4)
-                .setStretchy(true)
-                .setRedraw(() -> AbstractEditorAction.redrawNow(wordProcessor.eventBus()))
-                .setHelpText("RETURN to confirm, ESCAPE to cancel")
-                .on("KEY_RETURN", CONFIRM)
-                .on("KEY_ENTER", CONFIRM)
-                .add(new WrappedLabelWidget()
-                        .setBounds(1, 1, -1, -6)
-                        .setValue(message))
-                .add(field)
-                .run();
-        AbstractEditorAction.queueAsyncRedraw(wordProcessor.eventBus());
-        return confirmed ? field.value : null;
-    }
-
-    /* Require explicit confirmation before removing a document. */
-    private static boolean confirmDeletion(WordProcessor wordProcessor, Document document)
-    {
-        return wordProcessor
-                .ui()
-                .newForm()
-                .setTitle("Delete this document?")
-                .setHeight(2)
-                .setStretchy(true)
-                .setRedraw(() -> AbstractEditorAction.redrawNow(wordProcessor.eventBus()))
-                .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
-                .on("y", CONFIRM)
-                .on("Y", CONFIRM)
-                .on("n", CANCEL)
-                .on("N", CANCEL)
-                .add(new WrappedLabelWidget()
-                        .setBounds(1, 1, -1, -3)
-                        .setValue("Are you sure you want to delete the document '" + displayName(document) + "'? It will be removed from the current document set, and will be gone forever."))
-                .run();
     }
 }

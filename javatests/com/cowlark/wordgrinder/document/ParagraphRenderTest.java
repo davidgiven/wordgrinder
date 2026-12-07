@@ -1,13 +1,5 @@
 package com.cowlark.wordgrinder.document;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.fail;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-
 import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Display;
@@ -16,6 +8,14 @@ import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
 
 /**
  * Verifies paragraph line rendering and mutable DrawWord events without native code.
@@ -224,6 +224,12 @@ public class ParagraphRenderTest
         final Display display = createDisplay();
         int attributes;
 
+        /* Supplementary and East Asian characters occupy two cells in these fixtures. */
+        private static int width(int cp)
+        {
+            return cp == 0x1f600 || cp == '界' ? 2 : cp == 0x301 ? 0 : 1;
+        }
+
         /* Measure printable characters using the same widths as the display. */
         private Screen createScreen()
         {
@@ -241,12 +247,6 @@ public class ParagraphRenderTest
                     .when(backend)
                     .getStringWidth(anyString());
             return backend;
-        }
-
-        /* Supplementary and East Asian characters occupy two cells in these fixtures. */
-        private static int width(int cp)
-        {
-            return cp == 0x1f600 || cp == '界' ? 2 : cp == 0x301 ? 0 : 1;
         }
 
         /* Capture the glyphs and attributes used by the word renderer. */

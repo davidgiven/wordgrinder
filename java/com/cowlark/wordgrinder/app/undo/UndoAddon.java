@@ -16,6 +16,66 @@ public final class UndoAddon
     /* Lua removes slot 500 after pushing a checkpoint. */
     private static final int HISTORY_LIMIT = 499;
 
+    /* Commit an undo checkpoint only when the paragraph references differ. */
+    public static void checkpoint(Document document)
+    {
+        var undoStack = document.undoStack;
+        if (!undoStack.isEmpty() && undoStack
+                .getLast()
+                .paragraphs()
+                .equals(document.paragraphs))
+            return;
+
+        undoStack.addLast(snapshot(document));
+        if (undoStack.size() > HISTORY_LIMIT)
+            undoStack.removeFirst();
+
+        /* Nuke the redo stack. */
+        document.redoStack.clear();
+    }
+
+    /* Undo a change. */
+    public static boolean undo(Document document)
+    {
+        return moveChange(document, document.undoStack, document.redoStack);
+    }
+
+    /* Redo an undone change. */
+    public static boolean redo(Document document)
+    {
+        return moveChange(document, document.redoStack, document.undoStack);
+    }
+
+    /* Copy the paragraph references and cursor position. Edits replace whole paragraphs. */
+    private static ShadowDocument snapshot(Document document)
+    {
+        return new ShadowDocument(List.copyOf(document.paragraphs),
+                document.cursorParagraph, document.cursorWord, document.cursorOffset);
+    }
+
+    /* Save the current state to the opposite stack before restoring the top snapshot. */
+    private static boolean moveChange(Document document, List<ShadowDocument> source,
+            List<ShadowDocument> destination)
+    {
+        if (source.isEmpty())
+            return false;
+
+        destination.addLast(snapshot(document));
+        var previous = source.removeLast();
+
+        /* Restore paragraphs and cursor and clear the selection. */
+        document.paragraphs.clear();
+        document.paragraphs.addAll(previous.paragraphs());
+        document.cursorParagraph = previous.cursorParagraph();
+        document.cursorWord = previous.cursorWord();
+        document.cursorOffset = previous.cursorOffset();
+        document.markParagraph = -1;
+        document.markWord = -1;
+        document.markOffset = -1;
+        document.stickySelection = false;
+        return true;
+    }
+
     /* Commit an undo checkpoint before an editing command. */
     public static class CheckpointAction implements VoidAction
     {
@@ -84,65 +144,5 @@ public final class UndoAddon
             wordProcessor.textChanged();
             wordProcessor.nonmodalMessage("Redone (" + document.redoStack.size() + " left in redo buffer)");
         }
-    }
-
-    /* Commit an undo checkpoint only when the paragraph references differ. */
-    public static void checkpoint(Document document)
-    {
-        var undoStack = document.undoStack;
-        if (!undoStack.isEmpty() && undoStack
-                .getLast()
-                .paragraphs()
-                .equals(document.paragraphs))
-            return;
-
-        undoStack.addLast(snapshot(document));
-        if (undoStack.size() > HISTORY_LIMIT)
-            undoStack.removeFirst();
-
-        /* Nuke the redo stack. */
-        document.redoStack.clear();
-    }
-
-    /* Undo a change. */
-    public static boolean undo(Document document)
-    {
-        return moveChange(document, document.undoStack, document.redoStack);
-    }
-
-    /* Redo an undone change. */
-    public static boolean redo(Document document)
-    {
-        return moveChange(document, document.redoStack, document.undoStack);
-    }
-
-    /* Copy the paragraph references and cursor position. Edits replace whole paragraphs. */
-    private static ShadowDocument snapshot(Document document)
-    {
-        return new ShadowDocument(List.copyOf(document.paragraphs),
-                document.cursorParagraph, document.cursorWord, document.cursorOffset);
-    }
-
-    /* Save the current state to the opposite stack before restoring the top snapshot. */
-    private static boolean moveChange(Document document, List<ShadowDocument> source,
-            List<ShadowDocument> destination)
-    {
-        if (source.isEmpty())
-            return false;
-
-        destination.addLast(snapshot(document));
-        var previous = source.removeLast();
-
-        /* Restore paragraphs and cursor and clear the selection. */
-        document.paragraphs.clear();
-        document.paragraphs.addAll(previous.paragraphs());
-        document.cursorParagraph = previous.cursorParagraph();
-        document.cursorWord = previous.cursorWord();
-        document.cursorOffset = previous.cursorOffset();
-        document.markParagraph = -1;
-        document.markWord = -1;
-        document.markOffset = -1;
-        document.stickySelection = false;
-        return true;
     }
 }

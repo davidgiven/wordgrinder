@@ -10,19 +10,29 @@ import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.utils.Injector;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 public final class HtmlExporterTest
 {
+    /* Build paragraphs directly so the test can include raw style controls. */
+    private static Paragraph paragraph(String style, String... words)
+    {
+        return Paragraph
+                .builder()
+                .setDocumentStyle(style)
+                .setWords(words)
+                .build();
+    }
+
     /* Export uses paragraph content without consulting rendering collaborators. */
     @Before
     public void bindParagraphDependencies()
@@ -130,15 +140,5 @@ public final class HtmlExporterTest
         var output = new StringWriter();
         exporter.exportDocument(document, output);
         assertThat(output.toString()).contains("value=1>first", "value=2>second");
-    }
-
-    /* Build paragraphs directly so the test can include raw style controls. */
-    private static Paragraph paragraph(String style, String... words)
-    {
-        return Paragraph
-                .builder()
-                .setDocumentStyle(style)
-                .setWords(words)
-                .build();
     }
 }

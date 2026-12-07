@@ -64,29 +64,23 @@ import static java.lang.Math.min;
  */
 public class WordProcessor
 {
+    private static final double IDLE_TIME = (Ui.BLINK_ON_TIME + Ui.BLINK_OFF_TIME) * 5;
     private final Ui ui;
     private final Screen screen;
     private final NavigationActions navigation;
     private final GlobalSettings globalSettings;
-
+    /* Notify listeners only when the cursor or active document changes. */
+    private final StatusbarCharStyleAddon charStyleAddon;
+    /* Dispatch editor events and determine when the input loop is idle. */
+    private final EventBus eventBus;
+    private final List<String> messages = new ArrayList<>();
     /* Own the active document set and its per-set preferences. */
     private DocumentSet documentSet;
     private ImmutableMap<String, DocumentStyle> documentStyles = ImmutableMap.of();
-
-    /* Notify listeners only when the cursor or active document changes. */
-    private final StatusbarCharStyleAddon charStyleAddon;
     private Document lastCursorDocument;
     private Position lastCursorPosition = new Position(0, 0, 0);
-
     /* Retain the document positions from the latest redraw. */
     private @Nullable LinePosition[] lineIndex = new LinePosition[0];
-
-    /* Dispatch editor events and determine when the input loop is idle. */
-    private final EventBus eventBus;
-    private static final double IDLE_TIME = (Ui.BLINK_ON_TIME + Ui.BLINK_OFF_TIME) * 5;
-
-    private final List<String> messages = new ArrayList<>();
-
     /* Mouse selection tracks the initial press across subsequent drag and release events. */
     private boolean oldMouseButton;
     private int oldMouseX;
@@ -120,69 +114,6 @@ public class WordProcessor
         AutosaveAddon.register(eventBus, this, globalSettings);
         Injector.bindInstance(SpellcheckerAddon.class, new SpellcheckerAddon(this, globalSettings, eventBus));
         eventBus.addEventListener(RedrawEvent.class, event -> handleRedraw());
-    }
-
-    /**
-     * Returns the document set owned by this editor.
-     */
-    public DocumentSet getDocumentSet()
-    {
-        return documentSet;
-    }
-
-    /**
-     * Returns the current selection in the document set.
-     */
-    public Document getCurrentDocument()
-    {
-        return getDocumentSet().current;
-    }
-
-    /* Supply the persisted paths for the recent-document submenu. */
-    List<String> recentDocuments()
-    {
-        return globalSettings.recents;
-    }
-
-    /**
-     * Installs a prepared document set and refreshes its editor state.
-     */
-    public void changeDocumentSet(DocumentSet ds)
-    {
-        /* Install the set before notifying listeners so they see its selected document. */
-        documentSet = ds;
-        ds.documentIndex.clear();
-        for (Document document : ds.documents)
-            ds.documentIndex.put(document.name, document);
-        lineIndex = new LinePosition[0];
-
-        /* Register add-ons against the new set and prepare the current document for display. */
-        LookAndFeelAddon.applyTheme(ui, globalSettings.lookandfeel);
-        eventBus.fireEvent(new RegisterAddonsEvent());
-        updateDocumentStyles();
-        getCurrentDocument().renumber(documentStyles);
-        resize(screen.getScreenSize()[0], globalSettings);
-
-        /* Reset the old typing override and let the normal redraw path track the new cursor. */
-        charStyleAddon.setCurrentStyleHint(0, 0);
-        eventBus.fireEvent(new DocumentLoadedEvent());
-        eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
-    }
-
-    /**
-     * Returns the document styles by name in their display order.
-     */
-    public Map<String, DocumentStyle> getDocumentStyles()
-    {
-        return documentStyles;
-    }
-
-    /**
-     * Rebuilds the style registry using the current look-and-feel settings.
-     */
-    public final void updateDocumentStyles()
-    {
-        documentStyles = createDocumentStyles(globalSettings.lookandfeel.denseparagraphs);
     }
 
     /* Build the same style registry for the editor and command-line conversion. */
@@ -266,6 +197,69 @@ public class WordProcessor
                         .build()))
             styles.put(style.name(), style);
         return styles.buildOrThrow();
+    }
+
+    /**
+     * Returns the document set owned by this editor.
+     */
+    public DocumentSet getDocumentSet()
+    {
+        return documentSet;
+    }
+
+    /**
+     * Returns the current selection in the document set.
+     */
+    public Document getCurrentDocument()
+    {
+        return getDocumentSet().current;
+    }
+
+    /* Supply the persisted paths for the recent-document submenu. */
+    List<String> recentDocuments()
+    {
+        return globalSettings.recents;
+    }
+
+    /**
+     * Installs a prepared document set and refreshes its editor state.
+     */
+    public void changeDocumentSet(DocumentSet ds)
+    {
+        /* Install the set before notifying listeners so they see its selected document. */
+        documentSet = ds;
+        ds.documentIndex.clear();
+        for (Document document : ds.documents)
+            ds.documentIndex.put(document.name, document);
+        lineIndex = new LinePosition[0];
+
+        /* Register add-ons against the new set and prepare the current document for display. */
+        LookAndFeelAddon.applyTheme(ui, globalSettings.lookandfeel);
+        eventBus.fireEvent(new RegisterAddonsEvent());
+        updateDocumentStyles();
+        getCurrentDocument().renumber(documentStyles);
+        resize(screen.getScreenSize()[0], globalSettings);
+
+        /* Reset the old typing override and let the normal redraw path track the new cursor. */
+        charStyleAddon.setCurrentStyleHint(0, 0);
+        eventBus.fireEvent(new DocumentLoadedEvent());
+        eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
+    }
+
+    /**
+     * Returns the document styles by name in their display order.
+     */
+    public Map<String, DocumentStyle> getDocumentStyles()
+    {
+        return documentStyles;
+    }
+
+    /**
+     * Rebuilds the style registry using the current look-and-feel settings.
+     */
+    public final void updateDocumentStyles()
+    {
+        documentStyles = createDocumentStyles(globalSettings.lookandfeel.denseparagraphs);
     }
 
     /* Apply appearance changes and refresh the active document's layout. */
@@ -392,47 +386,6 @@ public class WordProcessor
         int paperMargin = document.margin > 0 ? max(document.margin + 2, centredMargin) : centredMargin;
         document.wrap(width - 2 * paperMargin, settings.fullstopspaces);
         return paperMargin;
-    }
-
-    /* Resize the paper and set the current document's wrap width. */
-    public static class ResizeScreenAction implements VoidAction
-    {
-        /* Read the editor viewport and the user's look-and-feel settings. */
-        private final WordProcessor wordProcessor;
-        private final GlobalSettings globalSettings;
-
-        @Inject
-        public ResizeScreenAction(WordProcessor wordProcessor, GlobalSettings globalSettings)
-        {
-            this.wordProcessor = wordProcessor;
-            this.globalSettings = globalSettings;
-        }
-
-        @Override
-        public void execute()
-        {
-            /* Refresh the screen dimensions before calculating the paper margin. */
-            int[] size = wordProcessor.screen.getScreenSize();
-            wordProcessor.resize(size[0], globalSettings);
-        }
-    }
-
-    public static class TerminateProgramAction implements VoidAction
-    {
-        /* Use the runtime backend to terminate the process. */
-        private final System system;
-
-        @Inject
-        public TerminateProgramAction(System system)
-        {
-            this.system = system;
-        }
-
-        @Override
-        public void execute()
-        {
-            system.exit(0);
-        }
     }
 
     /* Master bindings take precedence over printable input and menu accelerators. */
@@ -625,6 +578,47 @@ public class WordProcessor
                 modalMessage("Internal error!",
                         "Something went wrong inside WordGrinder! I'll try and " + "continue but you should save your work immediately (under a " + "different filename), exit, and send the following technical " + "information to the author:\n\n" + traceback);
             }
+        }
+    }
+
+    /* Resize the paper and set the current document's wrap width. */
+    public static class ResizeScreenAction implements VoidAction
+    {
+        /* Read the editor viewport and the user's look-and-feel settings. */
+        private final WordProcessor wordProcessor;
+        private final GlobalSettings globalSettings;
+
+        @Inject
+        public ResizeScreenAction(WordProcessor wordProcessor, GlobalSettings globalSettings)
+        {
+            this.wordProcessor = wordProcessor;
+            this.globalSettings = globalSettings;
+        }
+
+        @Override
+        public void execute()
+        {
+            /* Refresh the screen dimensions before calculating the paper margin. */
+            int[] size = wordProcessor.screen.getScreenSize();
+            wordProcessor.resize(size[0], globalSettings);
+        }
+    }
+
+    public static class TerminateProgramAction implements VoidAction
+    {
+        /* Use the runtime backend to terminate the process. */
+        private final System system;
+
+        @Inject
+        public TerminateProgramAction(System system)
+        {
+            this.system = system;
+        }
+
+        @Override
+        public void execute()
+        {
+            system.exit(0);
         }
     }
 }

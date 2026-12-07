@@ -4,11 +4,6 @@
 package com.cowlark.wordgrinder.importer;
 
 import com.cowlark.wordgrinder.document.Word;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 import org.commonmark.node.BlockQuote;
 import org.commonmark.node.BulletList;
 import org.commonmark.node.Code;
@@ -27,6 +22,11 @@ import org.commonmark.node.StrongEmphasis;
 import org.commonmark.node.Text;
 import org.commonmark.node.ThematicBreak;
 import org.commonmark.parser.Parser;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
  * Imports a CommonMark parse tree using the paragraph and character styles from markdown.lua.
@@ -36,17 +36,6 @@ public final class MarkdownImporter extends AbstractImporter
     private static final Parser PARSER = Parser
             .builder()
             .build();
-
-    @Override
-    protected void read(InputStream input, ImportState state) throws IOException
-    {
-        /* Match the leading blank paragraph retained by Lua's Markdown importer. */
-        var markdown = PARSER.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8));
-        if (markdown.getFirstChild() != null)
-            blankParagraph(state);
-        visitChildren(markdown, state, "P");
-        state.flushParagraph("P");
-    }
 
     /* Walk the parse tree, inheriting the enclosing list or quotation style. */
     private static void visitChildren(Node node, ImportState state, String style)
@@ -133,6 +122,17 @@ public final class MarkdownImporter extends AbstractImporter
     {
         state.flushParagraph("P");
         state.flushWord(true);
+        state.flushParagraph("P");
+    }
+
+    @Override
+    protected void read(InputStream input, ImportState state) throws IOException
+    {
+        /* Match the leading blank paragraph retained by Lua's Markdown importer. */
+        var markdown = PARSER.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8));
+        if (markdown.getFirstChild() != null)
+            blankParagraph(state);
+        visitChildren(markdown, state, "P");
         state.flushParagraph("P");
     }
 }

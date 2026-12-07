@@ -1,13 +1,13 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.google.common.collect.ImmutableList;
+import org.jspecify.annotations.Nullable;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import com.google.common.collect.ImmutableList;
-import org.jspecify.annotations.Nullable;
 
 /**
  * An ordered menu definition, translated from the Menu type and CreateMenu in menu.lua.
@@ -171,8 +171,8 @@ public final class Menu
         {
             /* Store the required fields and any optional activation behaviour. */
             private final String id;
-            private @Nullable String menuKey;
             private final String label;
+            private @Nullable String menuKey;
             private @Nullable String accelerator;
             private @Nullable VoidAction action;
             private @Nullable Menu submenu;

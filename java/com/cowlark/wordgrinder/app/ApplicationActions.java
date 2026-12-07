@@ -9,8 +9,8 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.MenuTree;
@@ -234,6 +234,14 @@ public final class ApplicationActions
             this.eventBus = eventBus;
         }
 
+        /* Centre each label across the interior of the form. */
+        private static LabelWidget label(int row, String text)
+        {
+            return new LabelWidget()
+                    .setBounds(1, row, -1, row)
+                    .setValue(text);
+        }
+
         @Override
         public void execute()
         {
@@ -257,14 +265,6 @@ public final class ApplicationActions
                     .add(label(10, "For more information, see http://cowlark.com/wordgrinder."))
                     .run();
             AbstractEditorAction.queueAsyncRedraw(eventBus);
-        }
-
-        /* Centre each label across the interior of the form. */
-        private static LabelWidget label(int row, String text)
-        {
-            return new LabelWidget()
-                    .setBounds(1, row, -1, row)
-                    .setValue(text);
         }
     }
 }

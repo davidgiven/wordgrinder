@@ -38,6 +38,15 @@ public final class ConfigureDirectoriesAction implements VoidAction
         this.eventBus = eventBus;
     }
 
+    /* Align the field labels with the Lua form. */
+    private static LabelWidget label(int row, String text)
+    {
+        return new LabelWidget()
+                .setBounds(1, row, 20, row)
+                .setAlign(LabelWidget.Alignment.LEFT)
+                .setValue(text);
+    }
+
     @Override
     public void execute() throws FailedActionException
     {
@@ -151,15 +160,6 @@ public final class ConfigureDirectoriesAction implements VoidAction
                         .setBounds(1, 1, -1, -3)
                         .setValue("'" + directory + "' does not exist. Try to create it now?"))
                 .run();
-    }
-
-    /* Align the field labels with the Lua form. */
-    private static LabelWidget label(int row, String text)
-    {
-        return new LabelWidget()
-                .setBounds(1, row, 20, row)
-                .setAlign(LabelWidget.Alignment.LEFT)
-                .setValue(text);
     }
 
     /* Draw the editor behind prompts and validation errors. */

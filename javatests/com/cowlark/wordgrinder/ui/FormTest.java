@@ -1,21 +1,21 @@
 package com.cowlark.wordgrinder.ui;
 
-import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
-import static org.mockito.Mockito.doReturn;
-
-import com.google.common.collect.ImmutableList;
 import com.cowlark.wordgrinder.nativeinterface.Colour;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.ui.Widget.Action;
-import org.junit.Test;
+import com.google.common.collect.ImmutableList;
 import org.junit.Rule;
+import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
+import static org.mockito.Mockito.doReturn;
 
 /**
  * Exercises modal form layout and input dispatch through an injected screen.

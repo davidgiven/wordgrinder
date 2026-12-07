@@ -1,12 +1,6 @@
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.FindActions.FindAction;
-import com.cowlark.wordgrinder.app.FindActions.FindNextAction;
-import com.cowlark.wordgrinder.app.FindActions.ReplaceThenFindAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.AboutWordGrinderAction;
-import com.cowlark.wordgrinder.app.DocumentSetActions.AddBlankDocumentAction;
-import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
-import com.cowlark.wordgrinder.app.DocumentSetActions.ManageDocumentsAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.MoveWhileSelectedAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SelectWordAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
@@ -16,9 +10,15 @@ import com.cowlark.wordgrinder.app.ApplicationActions.ToggleStatusBarAction;
 import com.cowlark.wordgrinder.app.ClipboardActions.CopyAction;
 import com.cowlark.wordgrinder.app.ClipboardActions.CutAction;
 import com.cowlark.wordgrinder.app.ClipboardActions.PasteAction;
+import com.cowlark.wordgrinder.app.DocumentSetActions.AddBlankDocumentAction;
+import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
+import com.cowlark.wordgrinder.app.DocumentSetActions.ManageDocumentsAction;
 import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAction;
 import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
+import com.cowlark.wordgrinder.app.FindActions.FindAction;
+import com.cowlark.wordgrinder.app.FindActions.FindNextAction;
+import com.cowlark.wordgrinder.app.FindActions.ReplaceThenFindAction;
 import com.cowlark.wordgrinder.app.ImportExportActions.ExportFileAction;
 import com.cowlark.wordgrinder.app.ImportExportActions.Format;
 import com.cowlark.wordgrinder.app.ImportExportActions.ImportFileAction;
@@ -53,30 +53,30 @@ import com.cowlark.wordgrinder.app.debug.DebugAddon.ConfigureDebugAction;
 import com.cowlark.wordgrinder.app.directories.ConfigureDirectoriesAction;
 import com.cowlark.wordgrinder.app.gui.ConfigureGuiAction;
 import com.cowlark.wordgrinder.app.htmlexport.ConfigureHTMLExportAction;
+import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
 import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.ConfigureScrapbookAction;
 import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.CopyToScrapbookAction;
 import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.CutToScrapbookAction;
 import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.PasteToScrapbookAction;
-import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.UnsmartquotifyAction;
-import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.SmartquotifyAction;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.ConfigureSmartQuotesAction;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.SmartquotifyAction;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon.UnsmartquotifyAction;
 import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon.AddToUserDictionaryAction;
 import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon.ConfigureSpellcheckerAction;
 import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon.ConfigureSystemDictionaryAction;
 import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon.FindNextMisspeltWordAction;
 import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon.ConfigurePageCountAction;
-import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.RedoAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.UndoAction;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.ui.Action;
-import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.ui.Menu;
+import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.ui.VoidAction;
-import java.util.ArrayList;
 import org.jspecify.annotations.Nullable;
+import java.util.ArrayList;
 
 /**
  * Defines the menu tree and its command bindings from menu.lua.
@@ -90,58 +90,6 @@ public class MenuDefinitions
 
     /* Build the menus on first use, once the editor and its actions can be injected. */
     private @Nullable Menu topLevel;
-
-    public Menu getTopLevel(WordProcessor wordProcessor)
-    {
-        refreshDynamicMenus(wordProcessor);
-        if (topLevel == null)
-            topLevel = mainMenu();
-        return topLevel;
-    }
-
-    /* Rebuild menu entries that depend on the current editor state. */
-    private void refreshDynamicMenus(WordProcessor wordProcessor)
-    {
-        var documents = new ArrayList<Item>();
-        for (var document : wordProcessor.getDocumentSet().documents)
-        {
-            int index = documents.size() + 1;
-            String name = document.name;
-            String label = name == null ? "Document " + index : name;
-            documents.add(Item
-                    .builder("D" + index, label)
-                    .setKey(numberedKey(index))
-                    .setAction(() -> Action
-                            .of(ChangeDocumentAction.class)
-                            .execute(name))
-                    .build());
-        }
-        documentsMenu.replace("Documents", documents);
-
-        RecentsAddon.refreshMenu(recentDocumentsMenu, wordProcessor.recentDocuments());
-
-        /* Use the Lua registry order and its numbered and lettered keys. */
-        var styles = new ArrayList<Item>();
-        for (var style : wordProcessor
-                .getDocumentStyles()
-                .values())
-        {
-            int index = styles.size() + 1;
-            styles.add(Item
-                    .builder("SP" + index, style.name() + ": " + style.desc())
-                    .setKey(numberedKey(index))
-                    .setAction(() -> {
-                        Action
-                                .of(CheckpointAction.class)
-                                .execute();
-                        Action
-                                .of(ChangeParagraphStyleAction.class)
-                                .execute(style.name());
-                    })
-                    .build());
-        }
-        paragraphStylesMenu.replace("Paragraph Styles", styles);
-    }
 
     /* Use 0 to 9, then A to Z, for entries selectable by a menu key. */
     private static @Nullable String numberedKey(int index)
@@ -308,94 +256,6 @@ public class MenuDefinitions
                         .build());
     }
 
-    /* File menu from menu.lua. */
-    private Menu fileMenu()
-    {
-        return new Menu("File",
-                Item
-                        .builder("FN", "New document set")
-                        .setKey("N")
-                        .setAction(Action.of(LoadDefaultTemplateAction.class))
-                        .build(),
-                Item
-                        .builder("FO", "Load document set...")
-                        .setKey("O")
-                        .setAccelerator("^O")
-                        .setAction(Action.of(LoadDocumentSetAction.class))
-                        .build(),
-                Item
-                        .builder("FS", "Save document set")
-                        .setKey("S")
-                        .setAccelerator("^S")
-                        .setAction(Action.of(SaveCurrentDocumentAction.class))
-                        .build(),
-                Item
-                        .builder("FA", "Save document set as...")
-                        .setKey("A")
-                        .setAction(Action.of(SaveCurrentDocumentAsAction.class))
-                        .build(),
-                Item
-                        .builder("FR", "Load recent document >")
-                        .setKey("R")
-                        .setSubmenu(recentDocumentsMenu)
-                        .build(),
-                Item.SEPARATOR,
-                Item
-                        .builder("FCtemplate", "Create from template...")
-                        .setKey("C")
-                        .setAction(Action.of(CreateDocumentSetFromTemplateAction.class))
-                        .build(),
-                Item
-                        .builder("FMtemplate", "Save as template...")
-                        .setKey("M")
-                        .setAction(Action.of(SaveCurrentDocumentAsTemplateAction.class))
-                        .build(),
-                Item.SEPARATOR,
-                Item
-                        .builder("FB", "Add new blank document")
-                        .setKey("B")
-                        .setAction(Action.of(AddBlankDocumentAction.class))
-                        .build(),
-                Item
-                        .builder("FI", "Import new document >")
-                        .setKey("I")
-                        .setSubmenu(importMenu())
-                        .build(),
-                Item
-                        .builder("FE", "Export current document >")
-                        .setKey("E")
-                        .setSubmenu(exportMenu())
-                        .build(),
-                Item
-                        .builder("Fdocman", "Manage documents...")
-                        .setKey("D")
-                        .setAction(Action.of(ManageDocumentsAction.class))
-                        .build(),
-                Item.SEPARATOR,
-                Item
-                        .builder("Fsettings", "Document settings >")
-                        .setKey("T")
-                        .setSubmenu(documentSettingsMenu())
-                        .build(),
-                Item
-                        .builder("Fglobals", "Global settings >")
-                        .setKey("G")
-                        .setSubmenu(globalSettingsMenu())
-                        .build(),
-                Item.SEPARATOR,
-                Item
-                        .builder("Fabout", "About WordGrinder...")
-                        .setKey("Z")
-                        .setAction(Action.of(AboutWordGrinderAction.class))
-                        .build(),
-                Item
-                        .builder("FQ", "Exit")
-                        .setKey("X")
-                        .setAccelerator("^Q")
-                        .setAction(Action.of(TerminateProgramAction.class))
-                        .build());
-    }
-
     /* Scrapbook menu from menu.lua. */
     private static Menu scrapbookMenu()
     {
@@ -554,53 +414,6 @@ public class MenuDefinitions
                         .setAction(() -> Action
                                 .of(SetViewModeAction.class)
                                 .execute(ViewMode.WORD_COUNTS))
-                        .build());
-    }
-
-    /* Style menu from menu.lua. */
-    private Menu styleMenu()
-    {
-        return new Menu("Style",
-                Item
-                        .builder("SI", "Set italic")
-                        .setKey("I")
-                        .setAccelerator("^I")
-                        .setAction(characterStyle("i"))
-                        .build(),
-                Item
-                        .builder("SU", "Set underline")
-                        .setKey("U")
-                        .setAccelerator("^U")
-                        .setAction(characterStyle("u"))
-                        .build(),
-                Item
-                        .builder("SB", "Set bold")
-                        .setKey("B")
-                        .setAccelerator("^B")
-                        .setAction(characterStyle("b"))
-                        .build(),
-                Item
-                        .builder("SO", "Set normal")
-                        .setKey("N")
-                        .setAccelerator("^N")
-                        .setAction(characterStyle("o"))
-                        .build(),
-                Item.SEPARATOR,
-                Item
-                        .builder("SP", "Change paragraph style >")
-                        .setKey("P")
-                        .setAccelerator("^P")
-                        .setSubmenu(paragraphStylesMenu)
-                        .build(),
-                Item
-                        .builder("SM", "Set margin mode >")
-                        .setKey("M")
-                        .setSubmenu(marginMenu())
-                        .build(),
-                Item
-                        .builder("SS", "Toggle status bar")
-                        .setKey("S")
-                        .setAction(Action.of(ToggleStatusBarAction.class))
                         .build());
     }
 
@@ -787,6 +600,206 @@ public class MenuDefinitions
                         .build());
     }
 
+    /* Checkpoint before passing the selected character style to SetStyle. */
+    private static VoidAction characterStyle(String style)
+    {
+        return () -> {
+            Action
+                    .of(CheckpointAction.class)
+                    .execute();
+            Action
+                    .of(SetStyleAction.class)
+                    .execute(style);
+        };
+    }
+
+    public Menu getTopLevel(WordProcessor wordProcessor)
+    {
+        refreshDynamicMenus(wordProcessor);
+        if (topLevel == null)
+            topLevel = mainMenu();
+        return topLevel;
+    }
+
+    /* Rebuild menu entries that depend on the current editor state. */
+    private void refreshDynamicMenus(WordProcessor wordProcessor)
+    {
+        var documents = new ArrayList<Item>();
+        for (var document : wordProcessor.getDocumentSet().documents)
+        {
+            int index = documents.size() + 1;
+            String name = document.name;
+            String label = name == null ? "Document " + index : name;
+            documents.add(Item
+                    .builder("D" + index, label)
+                    .setKey(numberedKey(index))
+                    .setAction(() -> Action
+                            .of(ChangeDocumentAction.class)
+                            .execute(name))
+                    .build());
+        }
+        documentsMenu.replace("Documents", documents);
+
+        RecentsAddon.refreshMenu(recentDocumentsMenu, wordProcessor.recentDocuments());
+
+        /* Use the Lua registry order and its numbered and lettered keys. */
+        var styles = new ArrayList<Item>();
+        for (var style : wordProcessor
+                .getDocumentStyles()
+                .values())
+        {
+            int index = styles.size() + 1;
+            styles.add(Item
+                    .builder("SP" + index, style.name() + ": " + style.desc())
+                    .setKey(numberedKey(index))
+                    .setAction(() -> {
+                        Action
+                                .of(CheckpointAction.class)
+                                .execute();
+                        Action
+                                .of(ChangeParagraphStyleAction.class)
+                                .execute(style.name());
+                    })
+                    .build());
+        }
+        paragraphStylesMenu.replace("Paragraph Styles", styles);
+    }
+
+    /* File menu from menu.lua. */
+    private Menu fileMenu()
+    {
+        return new Menu("File",
+                Item
+                        .builder("FN", "New document set")
+                        .setKey("N")
+                        .setAction(Action.of(LoadDefaultTemplateAction.class))
+                        .build(),
+                Item
+                        .builder("FO", "Load document set...")
+                        .setKey("O")
+                        .setAccelerator("^O")
+                        .setAction(Action.of(LoadDocumentSetAction.class))
+                        .build(),
+                Item
+                        .builder("FS", "Save document set")
+                        .setKey("S")
+                        .setAccelerator("^S")
+                        .setAction(Action.of(SaveCurrentDocumentAction.class))
+                        .build(),
+                Item
+                        .builder("FA", "Save document set as...")
+                        .setKey("A")
+                        .setAction(Action.of(SaveCurrentDocumentAsAction.class))
+                        .build(),
+                Item
+                        .builder("FR", "Load recent document >")
+                        .setKey("R")
+                        .setSubmenu(recentDocumentsMenu)
+                        .build(),
+                Item.SEPARATOR,
+                Item
+                        .builder("FCtemplate", "Create from template...")
+                        .setKey("C")
+                        .setAction(Action.of(CreateDocumentSetFromTemplateAction.class))
+                        .build(),
+                Item
+                        .builder("FMtemplate", "Save as template...")
+                        .setKey("M")
+                        .setAction(Action.of(SaveCurrentDocumentAsTemplateAction.class))
+                        .build(),
+                Item.SEPARATOR,
+                Item
+                        .builder("FB", "Add new blank document")
+                        .setKey("B")
+                        .setAction(Action.of(AddBlankDocumentAction.class))
+                        .build(),
+                Item
+                        .builder("FI", "Import new document >")
+                        .setKey("I")
+                        .setSubmenu(importMenu())
+                        .build(),
+                Item
+                        .builder("FE", "Export current document >")
+                        .setKey("E")
+                        .setSubmenu(exportMenu())
+                        .build(),
+                Item
+                        .builder("Fdocman", "Manage documents...")
+                        .setKey("D")
+                        .setAction(Action.of(ManageDocumentsAction.class))
+                        .build(),
+                Item.SEPARATOR,
+                Item
+                        .builder("Fsettings", "Document settings >")
+                        .setKey("T")
+                        .setSubmenu(documentSettingsMenu())
+                        .build(),
+                Item
+                        .builder("Fglobals", "Global settings >")
+                        .setKey("G")
+                        .setSubmenu(globalSettingsMenu())
+                        .build(),
+                Item.SEPARATOR,
+                Item
+                        .builder("Fabout", "About WordGrinder...")
+                        .setKey("Z")
+                        .setAction(Action.of(AboutWordGrinderAction.class))
+                        .build(),
+                Item
+                        .builder("FQ", "Exit")
+                        .setKey("X")
+                        .setAccelerator("^Q")
+                        .setAction(Action.of(TerminateProgramAction.class))
+                        .build());
+    }
+
+    /* Style menu from menu.lua. */
+    private Menu styleMenu()
+    {
+        return new Menu("Style",
+                Item
+                        .builder("SI", "Set italic")
+                        .setKey("I")
+                        .setAccelerator("^I")
+                        .setAction(characterStyle("i"))
+                        .build(),
+                Item
+                        .builder("SU", "Set underline")
+                        .setKey("U")
+                        .setAccelerator("^U")
+                        .setAction(characterStyle("u"))
+                        .build(),
+                Item
+                        .builder("SB", "Set bold")
+                        .setKey("B")
+                        .setAccelerator("^B")
+                        .setAction(characterStyle("b"))
+                        .build(),
+                Item
+                        .builder("SO", "Set normal")
+                        .setKey("N")
+                        .setAccelerator("^N")
+                        .setAction(characterStyle("o"))
+                        .build(),
+                Item.SEPARATOR,
+                Item
+                        .builder("SP", "Change paragraph style >")
+                        .setKey("P")
+                        .setAccelerator("^P")
+                        .setSubmenu(paragraphStylesMenu)
+                        .build(),
+                Item
+                        .builder("SM", "Set margin mode >")
+                        .setKey("M")
+                        .setSubmenu(marginMenu())
+                        .build(),
+                Item
+                        .builder("SS", "Toggle status bar")
+                        .setKey("S")
+                        .setAction(Action.of(ToggleStatusBarAction.class))
+                        .build());
+    }
+
     /* Main Menu from menu.lua. */
     private Menu mainMenu()
     {
@@ -816,18 +829,5 @@ public class MenuDefinitions
                         .setKey("Z")
                         .setSubmenu(navigationMenu())
                         .build());
-    }
-
-    /* Checkpoint before passing the selected character style to SetStyle. */
-    private static VoidAction characterStyle(String style)
-    {
-        return () -> {
-            Action
-                    .of(CheckpointAction.class)
-                    .execute();
-            Action
-                    .of(SetStyleAction.class)
-                    .execute(style);
-        };
     }
 }

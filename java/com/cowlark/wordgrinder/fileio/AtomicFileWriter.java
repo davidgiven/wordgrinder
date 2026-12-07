@@ -17,12 +17,6 @@ public final class AtomicFileWriter
     {
     }
 
-    @FunctionalInterface
-    public interface Contents
-    {
-        void write(Writer writer) throws IOException;
-    }
-
     public static void write(Path path, Contents contents) throws IOException
     {
         replace(path, temporary -> {
@@ -31,12 +25,6 @@ public final class AtomicFileWriter
                 contents.write(writer);
             }
         });
-    }
-
-    @FunctionalInterface
-    public interface Bytes
-    {
-        void write(OutputStream output) throws IOException;
     }
 
     /* Write a binary format using the same replacement rules as UTF-8 text. */
@@ -48,12 +36,6 @@ public final class AtomicFileWriter
                 contents.write(output);
             }
         });
-    }
-
-    @FunctionalInterface
-    private interface TemporaryFile
-    {
-        void write(Path path) throws IOException;
     }
 
     private static void replace(Path path, TemporaryFile contents) throws IOException
@@ -76,5 +58,23 @@ public final class AtomicFileWriter
         {
             Files.deleteIfExists(temporary);
         }
+    }
+
+    @FunctionalInterface
+    public interface Contents
+    {
+        void write(Writer writer) throws IOException;
+    }
+
+    @FunctionalInterface
+    public interface Bytes
+    {
+        void write(OutputStream output) throws IOException;
+    }
+
+    @FunctionalInterface
+    private interface TemporaryFile
+    {
+        void write(Path path) throws IOException;
     }
 }
