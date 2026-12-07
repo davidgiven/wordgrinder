@@ -14,5 +14,8 @@ for name, source in [
             f"com/cowlark/wordgrinder/importer/{f}": f"./{f}"
             for f in [source, "ImporterTestFixture.java"]
         },
+        dataitems=(
+            {"testdoc.odt": "testdocs/testdoc.odt"} if name == "opendocument" else {}
+        ),
         deps=ASSERTJ_DEPS + MOCKITO_DEPS + ["java/com/cowlark/wordgrinder/importer"],
     )

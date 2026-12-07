@@ -1,9 +1,12 @@
 package com.cowlark.wordgrinder.nativeinterface.teavm;
 
+import com.cowlark.wordgrinder.nativeinterface.Clipboard.Contents;
 import org.jspecify.annotations.Nullable;
 import org.teavm.interop.Address;
 import org.teavm.interop.Import;
 import org.teavm.interop.c.Include;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 /**
  * Runs against the real TeaVM C runtime, including the native-call argument lifetimes.
@@ -45,6 +48,13 @@ public final class CStringProbe
         clipboard.clipboardSet("before\0after 😀", new byte[]{0, 1, -1});
         clipboard.clipboardSet(null, null);
         clipboard.clipboardSet("", new byte[0]);
+
+        /* Round-trip the two independent clipboard formats from lowlevelclipboard.lua. */
+        byte[] rich = "wg data".getBytes(StandardCharsets.UTF_8);
+        clipboard.clipboardSet("text data", rich);
+        Contents contents = clipboard.clipboardGet();
+        if (!"text data".equals(contents.text()) || !Arrays.equals(rich, contents.wordgrinderData()))
+            throw new AssertionError("Clipboard formats did not round-trip");
 
         /* Non-Windows must ignore WINDOWS_EXE even if a caller supplies it. */
         String executable = new SystemImpl().getExecutablePath();

@@ -35,6 +35,9 @@ junit4(
             "README-v0.4.1.wg",
             "README-v0.5.3.wg",
             "README-v0.6.wg",
+            "README-v0.6-v6.wg",
+            "README-v0.7.2.wg",
+            "README-v0.8.crlf.wg",
             "0.6-with-clipboard.wg",
         ]
     },

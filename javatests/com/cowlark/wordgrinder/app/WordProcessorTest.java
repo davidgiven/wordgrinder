@@ -21,54 +21,53 @@ import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
 import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
 import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
-import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.IdleEvent;
 import com.cowlark.wordgrinder.eventbus.KeyTypedEvent;
 import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.eventbus.RegisterAddonsEvent;
 import com.cowlark.wordgrinder.eventbus.WaitingForUserEvent;
+import com.cowlark.wordgrinder.exporter.MarkdownExporter;
+import com.cowlark.wordgrinder.fileio.DocumentClipboard;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
+import com.cowlark.wordgrinder.importer.MarkdownImporter;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
-import com.cowlark.wordgrinder.nativeinterface.Display;
-import com.cowlark.wordgrinder.nativeinterface.Screen;
-import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
-import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FailedActionException;
-import com.cowlark.wordgrinder.ui.Ui;
+import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.utils.Injector;
-import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.mockito.InOrder;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.zip.GZIPOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.Assume.assumeTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 
-public class WordProcessorTest
+public class WordProcessorTest extends WordProcessorTestSupport
 {
-    @Rule public final TemporaryFolder files = new TemporaryFolder();
+    /* Check exactly what the drawing listener marks without depending on terminal output. */
+    private static int spellingStyle(Fixture fixture, String word, boolean firstWord)
+    {
+        DrawWordEvent event = new DrawWordEvent(word, 0, 0, firstWord);
+        fixture.bus.fireEvent(event);
+        return event.currentStyle;
+    }
 
     /* Open a startup document through the normal loader and update recents. */
     @Test
@@ -130,7 +129,7 @@ public class WordProcessorTest
                 "KEY_ESCAPE", "e", "k", "f");
         fixture.run();
 
-        /* Sentence-initial capitals are accepted and the styled word is selected in full. */
+        /* FindNextMisspeltWord accepts sentence-initial capitals and selects the styled word in full. */
         assertThat(ds.addOns.spellchecker.enabled).isTrue();
         assertThat(ds.current.markWord).isEqualTo(1);
         assertThat(ds.current.cursorOffset).isEqualTo(styledMisspelling.length());
@@ -158,6 +157,33 @@ public class WordProcessorTest
         fixture.bus.fireEvent(rendered);
         assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC);
         assertThat(fixture.messageWrites()).contains("No misspelt words found.");
+    }
+
+    /* Match stored capitalisation, with a sentence-initial exception for lowercase entries. */
+    @Test
+    public void spellchecksCaseAndNormalisesQuotes() throws IOException
+    {
+        Fixture fixture = new Fixture();
+        Path dictionary = files
+                .newFile("case-sensitive-words")
+                .toPath();
+        Files.writeString(dictionary, "lower\nUPPER\nthere's\n");
+        fixture.settings.systemdictionary.filename = dictionary.toString();
+        fixture.settings.systemdictionary.source = DictionarySource.EXTERNAL;
+        DocumentSet ds = fixture.processor.getDocumentSet();
+        ds.addOns.spellchecker.enabled = true;
+        ds.addOns.spellchecker.useuserdictionary = false;
+
+        assertThat(spellingStyle(fixture, "lower", false)).isZero();
+        assertThat(spellingStyle(fixture, "Lower", true)).isZero();
+        assertThat(spellingStyle(fixture, "Lower", false)).isEqualTo(Word.DIM);
+        assertThat(spellingStyle(fixture, "LOWER", true)).isEqualTo(Word.DIM);
+        assertThat(spellingStyle(fixture, "upper", false)).isEqualTo(Word.DIM);
+        assertThat(spellingStyle(fixture, "Upper", true)).isEqualTo(Word.DIM);
+        assertThat(spellingStyle(fixture, "UPPER", false)).isZero();
+        assertThat(spellingStyle(fixture, "there’s", false)).isZero();
+        assertThat(spellingStyle(fixture, "There’s", false)).isEqualTo(Word.DIM);
+        assertThat(spellingStyle(fixture, "There’s", true)).isZero();
     }
 
     /* Load an external gzip word list through the same chooser as a plain file. */
@@ -327,6 +353,29 @@ public class WordProcessorTest
         assertThat(ds.current.paragraphs
                 .getFirst()
                 .words()).containsExactly("‘hello’");
+    }
+
+    /* Fake typing on the keyboard. */
+    @Test
+    public void typesNestedAndCustomSmartQuotes()
+    {
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
+        ds.addOns.smartquotes.singlequotes = true;
+        ds.addOns.smartquotes.doublequotes = true;
+        ds.addOns.smartquotes.rightsingle = "%";
+        fixture.keys("b", "l", "o", "r", "b", "'", "s");
+        fixture.run();
+        assertThat(ds.current.paragraphs
+                .getFirst()
+                .words()).containsExactly("blorb%s");
+
+        ds.addOns.smartquotes.rightsingle = "’";
+        fixture.keys("KEY_RETURN", "\"", "'", "n", "e", "s", "t", "e", "d", "'", "\"");
+        fixture.run();
+        assertThat(ds.current.paragraphs
+                .getLast()
+                .words()).containsExactly("“‘nested’”");
     }
 
     /* Convert the selection in place, preserving styles and skipping raw paragraphs. */
@@ -1158,10 +1207,13 @@ public class WordProcessorTest
         document.markOffset = 1;
         document.cursorOffset = 2;
 
+        /* This should delete the selection only. */
         previous.execute();
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("ac");
+
+        /* Doing it again will delete the remaining character. */
         previous.execute();
         assertThat(document.paragraphs
                 .getFirst()
@@ -1172,10 +1224,14 @@ public class WordProcessorTest
         document.markWord = 0;
         document.markOffset = 2;
         document.cursorOffset = 1;
+
+        /* This should delete the selection only. */
         next.execute();
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("ac");
+
+        /* Doing it again will delete the remaining character. */
         next.execute();
         assertThat(document.paragraphs
                 .getFirst()
@@ -1415,7 +1471,7 @@ public class WordProcessorTest
         document.cursorWord = 2;
         document.cursorOffset = 2;
 
-        /* A sticky selection remains intact when the typing action runs. */
+        /* Sticky. This should *not* delete the selection. */
         document.stickySelection = true;
         Action
                 .of(TypingActions.TypeWhileSelectedAction.class)
@@ -1425,7 +1481,7 @@ public class WordProcessorTest
                 .words()).containsExactly("one", "discard", "three");
         assertThat(document.markParagraph).isEqualTo(0);
 
-        /* The input loop deletes the ordinary selection before inserting the typed character. */
+        /* Non-sticky. This should delete the selection before inserting the typed character. */
         document.stickySelection = false;
         fixture.keys("X");
         fixture.run();
@@ -2060,6 +2116,250 @@ public class WordProcessorTest
         assertThat(fixture.processor.dialogues).isEmpty();
     }
 
+    /* Exercise the nested-directory and missing-entry checks through the file browser. */
+    @Test
+    public void browsesNestedDirectoriesAndRejectsMissingEntries() throws IOException
+    {
+        Fixture fixture = new Fixture();
+        Path root = files
+                .getRoot()
+                .toPath();
+        Path directory = Files.createDirectories(root.resolve("foo/bar/baz"));
+        Path document = Files.writeString(directory.resolve("found.wg"), "");
+        FileBrowser browser = Injector.create(FileBrowser.class);
+
+        fixture.keys("baz", "KEY_RETURN", "KEY_^U", "missing.wg", "KEY_RETURN", " ",
+                "KEY_^U", "found.wg", "KEY_RETURN");
+        String filename = browser.runFromDirectory(directory
+                        .getParent()
+                        .toFile(),
+                "Open", "File:", false, "", () -> {});
+        assertThat(filename).isEqualTo(document
+                .toFile()
+                .getCanonicalPath());
+        assertThat(fixture.writes).anySatisfy(write -> assertThat(write.text()).contains("File inaccessible"));
+    }
+
+    /* A missing file is reported and leaves the selected document intact. */
+    @Test
+    public void rejectsMissingDocumentSet() throws FailedActionException
+    {
+        Fixture fixture = new Fixture();
+        DocumentSet original = fixture.processor.getDocumentSet();
+        Path missing = files
+                .getRoot()
+                .toPath()
+                .resolve("missing.wg");
+
+        assertThatExceptionOfType(FailedActionException.class)
+                .isThrownBy(() -> Action
+                        .of(FileIO.LoadDocumentSetAction.class)
+                        .execute(missing.toString()));
+        assertThat(fixture.processor.getDocumentSet()).isSameAs(original);
+        assertThat(fixture.processor.dialogues).anySatisfy(message -> assertThat(message).startsWith("Load failed"));
+    }
+
+    /* This should remove an ordinary selection and keep a sticky selection. */
+    @Test
+    public void movementClearsOnlyNonStickySelections() throws FailedActionException
+    {
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+        /* Non-sticky. */
+        document.paragraphs.set(0, fixture.paragraph("foo", "bar"));
+        document.cursorOffset = 3;
+        Action
+                .of(ApplicationActions.SetMarkAction.class)
+                .execute();
+        document.cursorOffset = 1;
+        assertThat(document.stickySelection).isFalse();
+        assertThat(document.markOffset).isEqualTo(3);
+
+        /* This should remove the selection. */
+        Action
+                .of(ApplicationActions.MoveWhileSelectedAction.class)
+                .execute();
+        assertThat(document.markParagraph).isEqualTo(-1);
+
+        /* Sticky. */
+        document.cursorOffset = 3;
+        Action
+                .of(ApplicationActions.ToggleMarkAction.class)
+                .execute();
+        document.cursorOffset = 1;
+        assertThat(document.stickySelection).isTrue();
+
+        /* This should *not* remove the selection. */
+        Action
+                .of(ApplicationActions.MoveWhileSelectedAction.class)
+                .execute();
+        assertThat(document.markParagraph).isZero();
+        assertThat(document.markOffset).isEqualTo(3);
+
+        /* Ensure that setting a mark at the beginning of a word works. */
+        Action
+                .of(ApplicationActions.UnsetMarkAction.class)
+                .execute();
+        document.cursorWord = 1;
+        document.cursorOffset = 0;
+        Action
+                .of(ApplicationActions.SetMarkAction.class)
+                .execute();
+        assertThat(document.stickySelection).isFalse();
+        assertThat(document.markWord).isEqualTo(1);
+        assertThat(document.markOffset).isZero();
+    }
+
+    /* Paste a three-paragraph selection into an existing paragraph without losing its raw style. */
+    @Test
+    public void pastesAcrossParagraphBoundaries() throws Exception
+    {
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("The", "quick", "brown", "fox", "jumps"));
+        document.paragraphs.add(fixture
+                .paragraph("over", "the", "lazy")
+                .withStyle("RAW"));
+        document.paragraphs.add(fixture.paragraph("dog."));
+        document.markParagraph = 0;
+        document.markWord = 0;
+        document.markOffset = 1;
+        document.cursorParagraph = 2;
+        document.cursorOffset = 3;
+
+        Action
+                .of(ClipboardActions.CopyAction.class)
+                .execute();
+        Document fragment = Injector
+                .create(DocumentClipboard.class)
+                .read();
+        assertThat(fragment.paragraphs)
+                .extracting(Paragraph::style)
+                .containsExactly("P", "RAW", "P");
+        assertThat(fragment.paragraphs
+                .getFirst()
+                .words()).containsExactly("he", "quick", "brown", "fox", "jumps");
+        assertThat(fragment.paragraphs
+                .getLast()
+                .words()).containsExactly("dog");
+
+        Action
+                .of(NavigationActions.GotoBeginningOfParagraphAction.class)
+                .execute();
+        Action
+                .of(ClipboardActions.PasteAction.class)
+                .execute();
+
+        assertThat(document.paragraphs)
+                .extracting(Paragraph::style)
+                .containsExactly("P", "RAW", "P", "RAW", "P");
+        assertThat(document.paragraphs
+                .get(2)
+                .words()).containsExactly("he", "quick", "brown", "fox", "jumps");
+        assertThat(document.paragraphs
+                .get(3)
+                .words()).containsExactly("over", "the", "lazy");
+        assertThat(document.paragraphs
+                .getLast()
+                .words()).containsExactly("dogdog.");
+    }
+
+    /* Search inside words and across paragraph boundaries, then replace the matching text. */
+    @Test
+    public void findsAndReplacesFragmentsAcrossParagraphs() throws FailedActionException
+    {
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("WordOne", "WordTwo"));
+        document.paragraphs.add(fixture.paragraph("WordThree"));
+        FindActions.FindAction find = Action.of(FindActions.FindAction.class);
+        FindActions.ReplaceThenFindAction replace = Action.of(FindActions.ReplaceThenFindAction.class);
+
+        find.execute("WordTwo", "");
+        assertThat(document.markWord).isEqualTo(1);
+        assertThat(document.markOffset).isZero();
+        assertThat(document.cursorOffset).isEqualTo(7);
+
+        Action
+                .of(NavigationActions.GotoBeginningOfDocumentAction.class)
+                .execute();
+        find.execute("One Word", "");
+        assertThat(document.markWord).isZero();
+        assertThat(document.markOffset).isEqualTo(4);
+        assertThat(document.cursorWord).isEqualTo(1);
+        assertThat(document.cursorOffset).isEqualTo(4);
+
+        Action
+                .of(NavigationActions.GotoBeginningOfDocumentAction.class)
+                .execute();
+        find.execute("Two Word", "fred");
+        assertThat(document.markParagraph).isZero();
+        assertThat(document.markWord).isEqualTo(1);
+        assertThat(document.markOffset).isEqualTo(4);
+        assertThat(document.cursorParagraph).isEqualTo(1);
+        assertThat(document.cursorOffset).isEqualTo(4);
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(replace::execute);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly("WordOne", "WordfredThree");
+
+        Action
+                .of(NavigationActions.GotoBeginningOfDocumentAction.class)
+                .execute();
+        find.execute("fred", " ");
+        assertThatExceptionOfType(FailedActionException.class).isThrownBy(replace::execute);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly("WordOne", "Word", "Three");
+    }
+
+    /* Regression test for issue #316: plain text that looks like a Markdown block
+     * marker must round-trip through .md export and import unchanged. Without
+     * escaping, the Markdown importer re-reads "---" as a thematic break (and the paragraph
+     * vanishes entirely), "1." as an ordered-list item, and "+" as a bullet.
+     */
+    @Test
+    public void roundTripsLiteralMarkdownBlockMarkers() throws IOException
+    {
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+        document.paragraphs.set(0, fixture.paragraph("Chapter", "ends", "here."));
+        document.paragraphs.add(fixture.paragraph("---"));
+        document.paragraphs.add(fixture.paragraph("New", "scene", "begins."));
+        document.paragraphs.add(fixture.paragraph("1.", "First", "reason"));
+        document.paragraphs.add(fixture.paragraph("+", "plus", "bullet"));
+
+        /* The block markers must be escaped in the exported Markdown. */
+        StringWriter output = new StringWriter();
+        Injector
+                .create(MarkdownExporter.class)
+                .exportDocument(document, output);
+        String markdown = output.toString();
+        assertThat(markdown).contains("\\---", "1\\.", "\\+");
+
+        /* And re-importing the export must reproduce the original plain text, with the
+         * "---" paragraph still present and the list-like lines still ordinary
+         * paragraphs.
+         */
+        Document restored = new MarkdownImporter()
+                .importDocument(new ByteArrayInputStream(markdown.getBytes(StandardCharsets.UTF_8)));
+        /* The Markdown importer prepends an empty leading paragraph, so skip it in the comparison. */
+        assertThat(restored.paragraphs).hasSize(6);
+        List<Paragraph> imported = restored.paragraphs.subList(1, 6);
+        assertThat(restored.paragraphs
+                .getFirst()
+                .words()).containsExactly("");
+        assertThat(imported)
+                .extracting(Paragraph::style)
+                .containsExactly("P", "P", "P", "P", "P");
+        assertThat(imported)
+                .extracting(Paragraph::words)
+                .containsExactlyElementsOf(document.paragraphs
+                        .stream()
+                        .map(Paragraph::words)
+                        .toList());
+    }
+
     /* Browse numbered headings from the Edit menu, starting at the preceding heading. */
     @Test
     public void jumpsToAHeadingFromTheTableOfContents()
@@ -2091,240 +2391,5 @@ public class WordProcessorTest
         assertThat(document.cursorOffset).isZero();
         assertThat(fixture.writes).anySatisfy(write -> assertThat(write.text()).contains("1.1. Section"));
         assertThat(fixture.writes).anySatisfy(write -> assertThat(write.text()).contains("2.1. Next section"));
-    }
-
-    /* An Error terminates the intentionally endless loop without entering its recovery handler. */
-    private static final class Stop extends Error
-    {
-    }
-
-    private static class RecordingProcessor extends WordProcessor
-    {
-        /* Record recovery dialogues and share the production redraw event path. */
-        final List<String> dialogues = new ArrayList<>();
-        private final EventBus bus;
-
-        /* Register the recording subclass under the type used by injected actions. */
-        RecordingProcessor(Ui ui, Screen screen, EventBus bus, GlobalSettings settings, System system)
-        {
-            /* NavigationActions is unused by the input-loop scenarios in this fixture. */
-            super(ui, screen, bus, null, settings, system);
-            this.bus = bus;
-
-            /* Let actions resolve this fixture's editor. */
-            Injector.bindInstance(WordProcessor.class, this);
-        }
-
-        @Override
-        protected void modalMessage(String title, String text)
-        {
-            dialogues.add(title + "\n" + text);
-            bus.fireEvent(RedrawEvent.INSTANCE);
-        }
-    }
-
-    /* Retain cell coordinates so tests can distinguish the message and status rows. */
-    private record ScreenWrite(int x, int y, String text)
-    {
-    }
-
-    /* Script input independently of cursor blink periods; idle listeners end simulated timeouts. */
-    private class Fixture
-    {
-        final Queue<InputEvent> input = new ArrayDeque<>();
-        final List<ScreenWrite> writes = new ArrayList<>();
-        final List<ScreenWrite> reversedGlyphs = new ArrayList<>();
-        final EventBus bus = new EventBus();
-        final Screen screen = createScreen();
-        final Ui ui = new Ui(screen);
-        final Display display = createDisplay();
-        final List<Integer> exitStatuses = new ArrayList<>();
-        final GlobalSettings settings = new GlobalSettings();
-        final Clipboard clipboard = mock(Clipboard.class);
-        final RecordingProcessor processor = createProcessor();
-        ScreenWrite cursor;
-        int attributes;
-        int redraws;
-        boolean idling;
-        boolean unicode;
-        Clipboard.Contents clipboardContents = new Clipboard.Contents(null, null);
-
-        /* Provide screen metrics and capture the editor's visible output. */
-        private Screen createScreen()
-        {
-            Screen backend = mock(Screen.class, invocation -> {
-                if (invocation
-                        .getMethod()
-                        .getReturnType() != void.class)
-                    throw new AssertionError("Unexpected screen call: " + invocation
-                            .getMethod()
-                            .getName());
-                return null;
-            });
-            doReturn(new int[]{80, 24})
-                    .when(backend)
-                    .getScreenSize();
-            doAnswer(invocation -> unicode)
-                    .when(backend)
-                    .useUnicode();
-            doAnswer(invocation -> invocation
-                    .<String>getArgument(0)
-                    .length())
-                    .when(backend)
-                    .getStringWidth(anyString());
-            doAnswer(invocation -> {
-                String value = invocation.getArgument(0);
-                int width = invocation.getArgument(1);
-                return value.substring(0, Math.min(value.length(), width));
-            })
-                    .when(backend)
-                    .getBoundedString(anyString(), anyInt());
-
-            /* Keep track of text, cursor movement and completed screen clears. */
-            doAnswer(invocation -> {
-                cursor = new ScreenWrite(invocation.getArgument(0), invocation.getArgument(1), "");
-                return null;
-            })
-                    .when(backend)
-                    .gotoXY(anyInt(), anyInt());
-            doAnswer(invocation -> {
-                writes.add(new ScreenWrite(invocation.getArgument(0), invocation.getArgument(1),
-                        invocation.getArgument(2)));
-                return null;
-            })
-                    .when(backend)
-                    .write(anyInt(), anyInt(), anyString());
-            doAnswer(invocation -> {
-                redraws++;
-                return null;
-            })
-                    .when(backend)
-                    .clearScreen();
-
-            /* Deliver queued input or simulate an idle timeout. */
-            doAnswer(invocation -> nextEvent())
-                    .when(backend)
-                    .getEvent();
-            doAnswer(invocation -> nextEvent())
-                    .when(backend)
-                    .getEvent(anyDouble());
-            return backend;
-        }
-
-        /* Stop the editor loop once the fixture has consumed all its input. */
-        private InputEvent nextEvent()
-        {
-            if (idling)
-                return new KeyInputEvent("KEY_TIMEOUT");
-            if (input.isEmpty())
-                throw new Stop();
-            return input.remove();
-        }
-
-        /* Capture glyphs drawn under the reverse-video attribute. */
-        private Display createDisplay()
-        {
-            Display backend = mock(Display.class, invocation -> {
-                throw new AssertionError("Unexpected display call: " + invocation
-                        .getMethod()
-                        .getName());
-            });
-            doAnswer(invocation -> {
-                attributes = (attributes & invocation.<Integer>getArgument(0))
-                        | invocation.<Integer>getArgument(1);
-                return null;
-            })
-                    .when(backend)
-                    .dpy_setattr(anyInt(), anyInt());
-            doAnswer(invocation -> {
-                if ((attributes & Word.REVERSE) != 0)
-                    reversedGlyphs.add(new ScreenWrite(invocation.getArgument(0), invocation.getArgument(1),
-                            Character.toString(invocation.<Integer>getArgument(2))));
-                return null;
-            })
-                    .when(backend)
-                    .dpy_writechar(anyInt(), anyInt(), anyInt());
-            doReturn(1)
-                    .when(backend)
-                    .getCharacterWidth(anyInt());
-            return backend;
-        }
-
-        /* Register the screen and renderer before the editor builds its initial paragraph. */
-        private RecordingProcessor createProcessor()
-        {
-            Injector.resetForTesting();
-            /* Simulate both clipboard formats with the same backend. */
-            doAnswer(invocation -> clipboardContents)
-                    .when(clipboard)
-                    .clipboardGet();
-            doAnswer(invocation -> {
-                clipboardContents = new Clipboard.Contents(invocation.getArgument(0), invocation.getArgument(1));
-                return null;
-            })
-                    .when(clipboard)
-                    .clipboardSet(any(), any());
-            Injector.bindInstance(Clipboard.class, clipboard);
-
-            Injector.bindInstance(Screen.class, screen);
-            Injector.bindInstance(Ui.class, ui);
-            Injector.bindInstance(Word.class, new Word(display));
-            Injector.bindInstance(EventBus.class, bus);
-            settings.lookandfeel.terminators = false;
-            Injector.bindInstance(GlobalSettings.class, settings);
-
-            /* Record exit requests without terminating the test process. */
-            System system = mock(System.class, invocation -> {
-                throw new AssertionError("Unexpected system call: " + invocation
-                        .getMethod()
-                        .getName());
-            });
-            doAnswer(invocation -> {
-                exitStatuses.add(invocation.getArgument(0));
-                return null;
-            })
-                    .when(system)
-                    .exit(anyInt());
-            doReturn(files
-                    .getRoot()
-                    .toPath()
-                    .resolve("config")
-                    .toString())
-                    .when(system)
-                    .getConfigDirectory();
-            Injector.bindInstance(System.class, system);
-            return new RecordingProcessor(ui, screen, bus, settings, system);
-        }
-
-        /* Message-only assertions exclude the visible status bar's bottom row. */
-        List<String> messageWrites()
-        {
-            return writes
-                    .stream()
-                    .filter(write -> write.y() < 23)
-                    .map(ScreenWrite::text)
-                    .toList();
-        }
-
-        /* Build model paragraphs with the same rendering environment as the editor. */
-        Paragraph paragraph(String... words)
-        {
-            return Paragraph
-                    .builder()
-                    .setDocumentStyle("P")
-                    .setWords(words)
-                    .build();
-        }
-
-        void keys(String... keys)
-        {
-            for (String key : keys)
-                input.add(new KeyInputEvent(key));
-        }
-
-        void run()
-        {
-            assertThatExceptionOfType(Stop.class).isThrownBy(processor::run);
-        }
     }
 }

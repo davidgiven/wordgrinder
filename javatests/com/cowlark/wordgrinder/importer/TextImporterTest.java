@@ -27,4 +27,15 @@ public final class TextImporterTest extends ImporterTestFixture
                 .get(2)
                 .words()).containsExactly("😀three");
     }
+
+    /* A final input line without a newline still contributes a paragraph. */
+    @Test
+    public void importsTheFinalLineWithoutATerminator() throws IOException
+    {
+        Document document = new TextImporter().importDocument(utf8("no trailing newline"));
+        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly("no", "trailing", "newline");
+    }
 }

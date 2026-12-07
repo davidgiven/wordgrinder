@@ -1,0 +1,103 @@
+package com.cowlark.wordgrinder.app;
+
+import com.cowlark.wordgrinder.app.NavigationActions.GotoBeginningOfWordAction;
+import com.cowlark.wordgrinder.app.NavigationActions.GotoEndOfWordAction;
+import com.cowlark.wordgrinder.app.TypingActions.DeletePreviousCharAction;
+import com.cowlark.wordgrinder.app.TypingActions.DeleteWordAction;
+import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoParagraphAction;
+import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentParagraphAction;
+import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
+import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.ui.FailedActionException;
+import org.junit.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+public class SimpleEditingTest extends WordProcessorTestSupport
+{
+    /* Joins splits and deletes words. */
+    @Test
+    public void joinsSplitsAndDeletesWords() throws FailedActionException
+    {
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+
+        Action
+                .of(InsertStringIntoParagraphAction.class)
+                .execute("foo");
+        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).hasSize(1);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly("foo");
+        Action
+                .of(DeletePreviousCharAction.class)
+                .execute();
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly("fo");
+        Action
+                .of(InsertStringIntoParagraphAction.class)
+                .execute("o bar");
+        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly("foo", "bar");
+        Action
+                .of(GotoBeginningOfWordAction.class)
+                .execute();
+        Action
+                .of(DeletePreviousCharAction.class)
+                .execute();
+        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).hasSize(1);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly("foobar");
+        assertThat(document.cursorParagraph).isEqualTo(0);
+        assertThat(document.cursorWord).isEqualTo(0);
+        assertThat(document.cursorOffset).isEqualTo(3);
+        Action
+                .of(SplitCurrentWordAction.class)
+                .execute();
+        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly("foo", "\u0010bar");
+        Action
+                .of(GotoBeginningOfWordAction.class)
+                .execute();
+        Action
+                .of(DeletePreviousCharAction.class)
+                .execute();
+        Action
+                .of(SplitCurrentParagraphAction.class)
+                .execute();
+        assertThat(document.paragraphs).hasSize(2);
+        assertThat(document.paragraphs
+                .getFirst()
+                .words()).containsExactly("foo");
+        assertThat(document.paragraphs
+                .get(1)
+                .words()).containsExactly("\u0010bar");
+        Action
+                .of(InsertStringIntoParagraphAction.class)
+                .execute("o bar");
+        Action
+                .of(GotoEndOfWordAction.class)
+                .execute();
+        Action
+                .of(DeleteWordAction.class)
+                .execute();
+        assertThat(document.cursorWord).isEqualTo(0);
+        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.paragraphs
+                .get(1)
+                .words()).containsExactly("o");
+    }
+}

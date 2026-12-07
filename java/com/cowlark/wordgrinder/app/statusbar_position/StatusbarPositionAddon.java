@@ -19,7 +19,9 @@ public final class StatusbarPositionAddon
         eventBus.addEventListener(BuildStatusBarEvent.class, event -> {
             Document document = wordProcessor.getCurrentDocument();
             int index = document.cursorParagraph;
-            String style = document.paragraphs.get(index).style();
+            String style = document.paragraphs
+                    .get(index)
+                    .style();
             String position = style + ": " + (index + 1) + "/" + document.paragraphs.size();
             event.fields.add(new BuildStatusBarEvent.Field(100, position));
         });

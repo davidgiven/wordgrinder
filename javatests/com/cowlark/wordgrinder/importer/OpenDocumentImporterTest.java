@@ -7,6 +7,7 @@ import org.junit.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -66,6 +67,29 @@ public final class OpenDocumentImporterTest extends ImporterTestFixture
                 .get(1)
                 .words()).containsExactly(
                 Word.createStyleByte(Word.ITALIC | Word.BOLD) + "bold", "plain", "&", "😀");
+    }
+
+    /* Read the original OpenDocument regression fixture with mixed inline styles and lists. */
+    @Test
+    public void importsTheHistoricalOpenDocumentFixture() throws IOException
+    {
+        try (InputStream input = getClass().getResourceAsStream("/testdoc.odt"))
+        {
+            assertThat(input).isNotNull();
+            Document document = new OpenDocumentImporter().importDocument(input);
+            assertThat(document.paragraphs)
+                    .extracting(Paragraph::style)
+                    .contains("H1", "LB", "LN", "P");
+            assertThat(document.paragraphs
+                    .getFirst()
+                    .words()).containsExactly("Heading", "1");
+            assertThat(document.paragraphs
+                    .get(1)
+                    .words()).anySatisfy(word -> {
+                assertThat(Word.getWordText(word)).isEqualTo("bolditalicunderline");
+                assertThat(Word.getStyleFromWord(word, 1)).isEqualTo(Word.BOLD | Word.ITALIC | Word.UNDERLINE);
+            });
+        }
     }
 
     /* Reject document type declarations inside an ODT package. */

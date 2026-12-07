@@ -1,0 +1,57 @@
+package com.cowlark.wordgrinder.app;
+
+import com.cowlark.wordgrinder.app.DocumentSetActions.AddBlankDocumentAction;
+import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
+import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
+import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoParagraphAction;
+import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.ui.Action;
+import org.junit.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+public class WeirdnessSaveNewDocumentTest extends WordProcessorTestSupport
+{
+    /* Round trips both documents and their paragraphs. */
+    @Test
+    public void roundTripsBothDocumentsAndTheirParagraphs() throws Exception
+    {
+        Fixture fixture = new Fixture();
+        Action
+                .of(InsertStringIntoParagraphAction.class)
+                .execute("fnord");
+        Action
+                .of(AddBlankDocumentAction.class)
+                .execute("other");
+        Action
+                .of(InsertStringIntoParagraphAction.class)
+                .execute("blarg");
+
+        String filename = files
+                .getRoot()
+                .toPath()
+                .resolve("test.wg")
+                .toString();
+        Action
+                .of(SaveCurrentDocumentAsAction.class)
+                .execute(filename);
+        Action
+                .of(LoadDocumentSetAction.class)
+                .execute(filename);
+
+        Action
+                .of(ChangeDocumentAction.class)
+                .execute("main");
+        Paragraph main = fixture.processor.getCurrentDocument().paragraphs.getFirst();
+        assertThat(main.words()).containsExactly("fnord");
+        assertThat(main.style()).isEqualTo("P");
+
+        Action
+                .of(ChangeDocumentAction.class)
+                .execute("other");
+        Paragraph other = fixture.processor.getCurrentDocument().paragraphs.getFirst();
+        assertThat(other.words()).containsExactly("blarg");
+        assertThat(other.style()).isEqualTo("P");
+    }
+}

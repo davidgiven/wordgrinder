@@ -13,13 +13,18 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.stream.Stream;
+import java.util.zip.DeflaterOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -152,6 +157,58 @@ public final class DocumentSetLoaderTest
                     .as("WordGrinder %s", version)
                     .containsExactly("Welcome", "to", "WordGrinder");
         }
+    }
+
+    /* Load the remaining historical fixtures, including the CRLF streamt file. */
+    @Test
+    public void loadsAdditionalHistoricalReadmes() throws IOException
+    {
+        for (String version : List.of("0.6-v6", "0.7.2", "0.8.crlf"))
+        {
+            Path file = fixture("README-v" + version + ".wg");
+            DocumentSet ds = DocumentSetLoader.load(file.toString());
+            assertThat(ds.documents)
+                    .as("WordGrinder %s", version)
+                    .contains(ds.current);
+            assertThat(ds.current.paragraphs).isNotEmpty();
+        }
+    }
+
+    /* Read the one- to six-byte unsigned integers used by historical files. */
+    @Test
+    public void decodesLegacyUtf8Integers() throws IOException
+    {
+        List<String> bytes = List.of("00", "01", "10", "c480", "e18080", "f0908080", "f4808080",
+                "f980808080", "fc9080808080", "fdb080808080", "fdbfbfbfbfbf");
+        List<Integer> values = List.of(0, 1, 0x10, 0x100, 0x1000, 0x10000, 0x100000,
+                0x1000000, 0x10000000, 0x70000000, Integer.MAX_VALUE);
+
+        /* Make a minimal streamz set with a single empty document and a cache reference to it. */
+        ByteArrayOutputStream compressed = new ByteArrayOutputStream();
+        HexFormat hex = HexFormat.of();
+        try (DeflaterOutputStream tokens = new DeflaterOutputStream(compressed))
+        {
+            tokens.write(hex.parseHex("64000409646f63756d656e7473010165000000040763757272656e740604"));
+            tokens.write(hex.parseHex("04066164646f6e730100"));
+            for (int index = 0; index < bytes.size(); index++)
+            {
+                byte[] key = ("number" + index).getBytes(StandardCharsets.US_ASCII);
+                tokens.write(4);
+                tokens.write(key.length);
+                tokens.write(key);
+                tokens.write(5);
+                tokens.write(hex.parseHex(bytes.get(index)));
+            }
+            tokens.write(new byte[]{0, 0});
+        }
+
+        /* Unknown add-on values survive the conversion into streamt metadata. */
+        DocumentSet ds = StreamzDecoder.read(new ByteArrayInputStream(compressed.toByteArray()));
+        for (int index = 0; index < values.size(); index++)
+            assertThat(ds.remaining).containsEntry(".addons.number" + index,
+                    values
+                            .get(index)
+                            .toString());
     }
 
     /* Restore the clipboard and convert the saved one-based cursor. */

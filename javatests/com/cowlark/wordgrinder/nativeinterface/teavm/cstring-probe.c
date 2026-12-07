@@ -52,6 +52,11 @@ void wg_dpy_init(const char* const* argv)
 /* The clipboard fixture needs no platform clipboard initialisation. */
 void wg_clipboard_init(void) {}
 
+/* Capture the bytes from the round-trip write in native storage. */
+static char clipboard_formats[2][9];
+static int32_t clipboard_lengths[2];
+static int clipboard_snapshot;
+
 /* Preserve explicit lengths, embedded NULs, binary data and missing/empty formats. */
 void wg_clipboard_set(const char* text, int32_t text_length, const char* data, int32_t data_length)
 {
@@ -69,13 +74,47 @@ void wg_clipboard_set(const char* text, int32_t text_length, const char* data, i
         assert(text == NULL && text_length == -1);
         assert(data == NULL && data_length == -1);
     }
-    else
+    else if (calls == 2)
     {
         /* Empty formats are present, with no bytes to read. */
         assert(text != NULL && text_length == 0);
         assert(data != NULL && data_length == 0);
     }
+    else
+    {
+        assert(text_length == 9 && data_length == 7);
+        memcpy(clipboard_formats[0], text, text_length);
+        memcpy(clipboard_formats[1], data, data_length);
+        clipboard_lengths[0] = text_length;
+        clipboard_lengths[1] = data_length;
+    }
     calls++;
+}
+
+/* Expose both formats from a single snapshot. */
+void* wg_clipboard_get(void)
+{
+    assert(!clipboard_snapshot);
+    clipboard_snapshot = 1;
+    return &clipboard_snapshot;
+}
+
+int32_t wg_clipboard_length(void* snapshot, int32_t format)
+{
+    assert(snapshot == &clipboard_snapshot && clipboard_snapshot);
+    return clipboard_lengths[format];
+}
+
+char* wg_clipboard_data(void* snapshot, int32_t format)
+{
+    assert(snapshot == &clipboard_snapshot && clipboard_snapshot);
+    return clipboard_formats[format];
+}
+
+void wg_clipboard_release(void* snapshot)
+{
+    assert(snapshot == &clipboard_snapshot && clipboard_snapshot);
+    clipboard_snapshot = 0;
 }
 
 /* Check OS discovery and ensure the conflicting environment value remains untouched. */

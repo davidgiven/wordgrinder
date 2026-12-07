@@ -19,6 +19,7 @@ for format_name, test_source in [
     ("opendocument", "OpenDocumentExporterTest.java"),
     ("org", "OrgExporterTest.java"),
     ("rtf", "RtfExporterTest.java"),
+    ("text", "TextExporterTest.java"),
     ("troff", "TroffExporterTest.java"),
 ]:
     junit4(
