@@ -10,6 +10,7 @@ import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -137,6 +138,7 @@ public final class TypingActions
             super(wordProcessor, eventBus);
         }
 
+        @Command
         public void execute(String text) throws FailedActionException
         {
             /* Insert with the current typing style and preserve the surrounding text styles. */
@@ -171,6 +173,7 @@ public final class TypingActions
             super(wordProcessor, eventBus);
         }
 
+        @Command
         public void execute(String text) throws FailedActionException
         {
             /* Insert the first word at the cursor, then split before each subsequent word. */
@@ -199,6 +202,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             /* Keep both halves in their original styles, including the surviving right-hand text. */
@@ -247,6 +251,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -266,6 +271,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -285,6 +291,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -304,6 +311,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             if (getCurrentDocument().markParagraph >= 0)
@@ -324,6 +332,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -343,6 +352,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             if (getCurrentDocument().markParagraph >= 0)
@@ -363,6 +373,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -382,6 +393,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -414,6 +426,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -463,6 +476,7 @@ public final class TypingActions
             super(wordProcessor, eventBus);
         }
 
+        @Command
         public void execute(String style) throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -518,6 +532,7 @@ public final class TypingActions
             super(wordProcessor, eventBus);
         }
 
+        @Command
         public void execute(String style) throws FailedActionException
         {
             if (getCurrentDocument().markParagraph >= 0)
@@ -547,6 +562,7 @@ public final class TypingActions
             super(wordProcessor, eventBus);
         }
 
+        @Command
         public void execute(String style) throws FailedActionException
         {
             DocumentStyle replacement = wordProcessor
@@ -591,6 +607,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             /* Typing replaces a non-sticky selection. */
@@ -611,6 +628,7 @@ public final class TypingActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();

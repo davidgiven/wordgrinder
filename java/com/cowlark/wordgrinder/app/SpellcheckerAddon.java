@@ -18,6 +18,7 @@ import com.cowlark.wordgrinder.settings.GlobalSettings;
 import com.cowlark.wordgrinder.settings.SmartQuotesDocumentSetSettings;
 import com.cowlark.wordgrinder.settings.SpillchockerDocumentSetSettings;
 import com.cowlark.wordgrinder.settings.SpillchockerGlobalSettings;
+import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
@@ -288,6 +289,7 @@ public final class SpellcheckerAddon
         }
 
         @Override
+        @Command
         public void execute()
         {
             DocumentSet ds = getDocumentSet();
@@ -335,6 +337,7 @@ public final class SpellcheckerAddon
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -400,6 +403,7 @@ public final class SpellcheckerAddon
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             DocumentSet ds = getDocumentSet();
@@ -451,6 +455,7 @@ public final class SpellcheckerAddon
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             /* On Windows, offer the bundled word lists before opening the file browser. */

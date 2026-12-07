@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ShadowDocument;
+import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -94,6 +95,7 @@ public final class UndoAddon
         }
 
         @Override
+        @Command
         public void execute()
         {
             addon.checkpoint(wordProcessor.getCurrentDocument());
@@ -114,6 +116,7 @@ public final class UndoAddon
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = wordProcessor.getCurrentDocument();
@@ -142,6 +145,7 @@ public final class UndoAddon
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             Document document = wordProcessor.getCurrentDocument();

@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;
@@ -90,6 +91,7 @@ public final class DocumentSetActions
             super(wordProcessor, eventBus);
         }
 
+        @Command
         public void execute(String name) throws FailedActionException
         {
             DocumentSet ds = getDocumentSet();
@@ -137,11 +139,13 @@ public final class DocumentSetActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             execute(promptForName(ui, eventBus, "Name of new document?", "Please enter the new document name:", ""));
         }
 
+        @Command
         public void execute(@Nullable String name) throws FailedActionException
         {
             /* Check the name before changing either the list or the index. */
@@ -176,6 +180,7 @@ public final class DocumentSetActions
         }
 
         @Override
+        @Command
         public void execute()
         {
             /* Switch the document behind the dialogue whenever the selection changes. */

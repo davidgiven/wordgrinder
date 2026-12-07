@@ -10,6 +10,7 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.MenuSettings;
@@ -111,11 +112,13 @@ public final class FileActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             execute(null);
         }
 
+        @Command
         public void execute(@Nullable String filename) throws FailedActionException
         {
             /* Ask before discarding unsaved edits, even when a filename was supplied. */
@@ -146,6 +149,7 @@ public final class FileActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             saveAs.execute(getDocumentSet().name);
@@ -166,11 +170,13 @@ public final class FileActions
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             execute(null);
         }
 
+        @Command
         public void execute(@Nullable String filename) throws FailedActionException
         {
             /* Add .wg to browser selections without an extension. */

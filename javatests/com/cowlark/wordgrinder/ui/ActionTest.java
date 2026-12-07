@@ -75,6 +75,7 @@ public class ActionTest
             this.trace = trace;
         }
 
+        @Command
         public int execute(int x, int y)
         {
             trace.calls.add(x + "," + y);
@@ -94,6 +95,7 @@ public class ActionTest
         }
 
         @Override
+        @Command
         public void execute()
         {
             trace.calls.add("record");
@@ -112,6 +114,7 @@ public class ActionTest
         }
 
         @Override
+        @Command
         public void execute() throws FailedActionException
         {
             trace.calls.add("result");

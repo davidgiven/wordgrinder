@@ -10,6 +10,7 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Menu;
@@ -40,6 +41,7 @@ public final class ApplicationActions
         }
 
         @Override
+        @Command
         public void execute()
         {
             execute(menus.getTopLevel(wordProcessor));
@@ -57,6 +59,7 @@ public final class ApplicationActions
             return true;
         }
 
+        @Command
         public void execute(Menu menu)
         {
             menuTree.activate(menu, getDocumentSet().menu,
@@ -76,6 +79,7 @@ public final class ApplicationActions
         }
 
         @Override
+        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -103,6 +107,7 @@ public final class ApplicationActions
         }
 
         @Override
+        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -122,6 +127,7 @@ public final class ApplicationActions
         }
 
         @Override
+        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -140,6 +146,7 @@ public final class ApplicationActions
         }
 
         @Override
+        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -159,6 +166,7 @@ public final class ApplicationActions
         }
 
         @Override
+        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -179,6 +187,7 @@ public final class ApplicationActions
             super(wordProcessor, eventBus);
         }
 
+        @Command
         public void execute(Document.ViewMode mode)
         {
             /* Describe the selected margin display. */
@@ -211,6 +220,7 @@ public final class ApplicationActions
         }
 
         @Override
+        @Command
         public void execute()
         {
             DocumentSet ds = getDocumentSet();
@@ -244,6 +254,7 @@ public final class ApplicationActions
         }
 
         @Override
+        @Command
         public void execute()
         {
             /* Lay out the Lua About dialogue using the default large form width. */
