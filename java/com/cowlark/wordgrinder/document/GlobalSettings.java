@@ -64,13 +64,13 @@ public class GlobalSettings
     private static GlobalSettings readSettings(String configDirectory, Path path) throws IOException
     {
         /* Supply the platform default before applying any saved directory overrides. */
-        var wrapper = new Wrapper();
+        Wrapper wrapper = new Wrapper();
         wrapper.globalSettings.directories.templates = DirectoriesGlobalSettings.defaultTemplates(configDirectory);
         if (Files.notExists(path))
             return wrapper.globalSettings;
 
         /* Accept the wrapper written by Lua and the original unwrapped settings. */
-        try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8))
+        try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8))
         {
             if (!TMagic.TMAGIC.equals(reader.readLine()))
                 throw new IOException("Invalid settings file header.");
@@ -88,8 +88,8 @@ public class GlobalSettings
             }
 
             /* Populate a fresh object so partially read settings never become active. */
-            var input = new BufferedReader(new StringReader(metadata.toString()));
-            var undumper = new Undumper();
+            BufferedReader input = new BufferedReader(new StringReader(metadata.toString()));
+            Undumper undumper = new Undumper();
             undumper.undump(wrapped ? wrapper : wrapper.globalSettings, input);
             return wrapper.globalSettings;
         }
@@ -110,11 +110,11 @@ public class GlobalSettings
                 .toFile();
         if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory())
             throw new IOException("Could not create configuration directory " + directory + ".");
-        var wrapper = new Wrapper();
+        Wrapper wrapper = new Wrapper();
         wrapper.globalSettings = this;
         AtomicFileWriter.write(path, writer -> {
             writer.write(TMagic.TMAGIC + "\n");
-            var output = new PrintWriter(writer);
+            PrintWriter output = new PrintWriter(writer);
             new Dumper().dump(wrapper, output);
             if (output.checkError())
                 throw new IOException("Could not write settings.");

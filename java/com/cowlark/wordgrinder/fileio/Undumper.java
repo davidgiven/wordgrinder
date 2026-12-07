@@ -4,6 +4,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.lang.reflect.Array;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
@@ -241,7 +242,7 @@ public class Undumper
             Object target = current;
             if (target == null)
             {
-                var constructor = cls.getDeclaredConstructor();
+                Constructor<?> constructor = cls.getDeclaredConstructor();
                 constructor.setAccessible(true);
                 target = constructor.newInstance();
             }

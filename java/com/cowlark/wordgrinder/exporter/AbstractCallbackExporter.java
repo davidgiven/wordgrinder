@@ -4,11 +4,14 @@
 package com.cowlark.wordgrinder.exporter;
 
 import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import java.io.IOException;
 import java.io.Writer;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Renders a document through format-specific callbacks, as in ExportFileUsingCallbacks.
@@ -46,7 +49,7 @@ public abstract class AbstractCallbackExporter implements Exporter
                         .size();
                 index++)
         {
-            var runs = Word.parseWord(paragraph
+            List<Word.StyledRun> runs = Word.parseWord(paragraph
                     .words()
                     .get(index), 0);
             boolean wordBreak = index > 0;
@@ -54,7 +57,7 @@ public abstract class AbstractCallbackExporter implements Exporter
                 previousStyle = writeRun(callbacks, raw, previousStyle, wordBreak, 0, "");
             else
             {
-                for (var run : runs)
+                for (Word.StyledRun run : runs)
                 {
                     previousStyle = writeRun(callbacks, raw, previousStyle, wordBreak, run.style(), run.text());
                     wordBreak = false;
@@ -119,9 +122,9 @@ public abstract class AbstractCallbackExporter implements Exporter
     public final void exportDocument(Document document, Writer writer) throws IOException
     {
         /* List item numbers must be up to date before callbacks see the paragraphs. */
-        var styles = documentStylesSupplier.get();
+        Map<String, DocumentStyle> styles = documentStylesSupplier.get();
         document.renumber(styles);
-        var callbacks = createCallbacks(document, writer);
+        Callbacks callbacks = createCallbacks(document, writer);
         callbacks.prologue();
 
         /* Render the document by calling the appropriate functions on the callback table. */

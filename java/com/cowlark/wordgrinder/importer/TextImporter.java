@@ -21,8 +21,8 @@ public final class TextImporter implements Importer
     public Document importDocument(InputStream input) throws IOException
     {
         /* Keep the initial blank paragraph if there is no input. */
-        var document = new Document();
-        var lines = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
+        Document document = new Document();
+        BufferedReader lines = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
         String line = lines.readLine();
         if (line != null)
             document.paragraphs.clear();

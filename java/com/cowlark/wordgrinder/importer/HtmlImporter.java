@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -28,7 +29,7 @@ public final class HtmlImporter extends AbstractImporter
     {
         /* Decode UTF-8 and collapse whitespace as tokens are consumed. */
         String data = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-        var tokens = TOKENS.matcher(data);
+        Matcher tokens = TOKENS.matcher(data);
         boolean inBody = false;
         boolean preformatted = false;
         String style = "P";

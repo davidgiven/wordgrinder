@@ -29,8 +29,8 @@ public class FormTest
     public void browserSynchronisesTheListAndFilename()
     {
         TestScreen screen = TestScreen.create();
-        var browser = new Browser(new Ui(screen));
-        var items = List.of(itemOf("apple", "apple", "apple"),
+        Browser browser = new Browser(new Ui(screen));
+        List<BrowserWidget.Item<String>> items = List.of(itemOf("apple", "apple", "apple"),
                 itemOf("banana", "banana", "banana"),
                 itemOf("cherry", "cherry", "cherry"));
         for (String key : List.of("b", "KEY_DOWN", "KEY_RETURN"))
@@ -52,7 +52,7 @@ public class FormTest
         files.newFile("apricot");
         files.newFolder("banana");
         TestScreen screen = TestScreen.create();
-        var browser = new Browser(new Ui(screen));
+        Browser browser = new Browser(new Ui(screen));
         String path = files
                 .getRoot()
                 .getAbsolutePath() + "/";

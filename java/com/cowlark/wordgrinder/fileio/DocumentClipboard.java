@@ -30,12 +30,12 @@ public final class DocumentClipboard
     /* Save the copied document as the only document in a headerless streamt set. */
     private static byte[] encode(Document document) throws IOException
     {
-        var ds = new DocumentSet();
+        DocumentSet ds = new DocumentSet();
         ds.current.name = "clipboard";
         ds.current.paragraphs.clear();
         ds.current.paragraphs.addAll(document.paragraphs);
         ds.current.wordCount = document.wordCount;
-        var output = new StringWriter();
+        StringWriter output = new StringWriter();
         StreamtEncoder.write(ds, output, false);
         return output
                 .toString()
@@ -45,14 +45,14 @@ public final class DocumentClipboard
     /* Read the first document of the headerless clipboard set, matching Lua. */
     private static Document decode(byte[] data) throws IOException
     {
-        var input = new BufferedReader(new StringReader(new String(data, StandardCharsets.UTF_8)));
+        BufferedReader input = new BufferedReader(new StringReader(new String(data, StandardCharsets.UTF_8)));
         return StreamtDecoder.read(input).documents.getFirst();
     }
 
     /* Publish both formats together so other applications can read the plain text. */
     public void copy(Document document) throws IOException
     {
-        var text = new StringWriter();
+        StringWriter text = new StringWriter();
         new TextExporter().exportDocument(document, text);
         clipboard.clipboardSet(text.toString(), encode(document));
     }
@@ -60,7 +60,7 @@ public final class DocumentClipboard
     /* Prefer WordGrinder data when the clipboard offers both formats. */
     public @Nullable Document read() throws IOException
     {
-        var contents = clipboard.clipboardGet();
+        Clipboard.Contents contents = clipboard.clipboardGet();
         if (contents.wordgrinderData() != null)
             return decode(contents.wordgrinderData());
         if (contents.text() != null)

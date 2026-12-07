@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.importer;
 
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import org.junit.Test;
 import java.io.IOException;
@@ -12,7 +13,7 @@ public final class TextImporterTest extends ImporterTestFixture
     @Test
     public void importsPlainParagraphs() throws IOException
     {
-        var document = new TextImporter().importDocument(utf8("one  two\r\n\r\n😀\u0018three\n"));
+        Document document = new TextImporter().importDocument(utf8("one  two\r\n\r\n😀\u0018three\n"));
         assertThat(document.paragraphs)
                 .extracting(Paragraph::style)
                 .containsExactly("P", "P", "P");

@@ -14,7 +14,7 @@ public final class WordGrinderResourcesPolicy implements ResourcesPolicy
     public String[] supplyResources(Collection<? extends String> availableClassNames)
     {
         /* Include CommonMark's entity table and the Windows dictionaries when used. */
-        var resources = new ArrayList<String>();
+        ArrayList<String> resources = new ArrayList<String>();
         if (availableClassNames.contains("org.commonmark.internal.util.Html5Entities"))
             resources.add("org/commonmark/internal/util/entities.txt");
         if (BuildInfo.WINDOWS && availableClassNames.contains(

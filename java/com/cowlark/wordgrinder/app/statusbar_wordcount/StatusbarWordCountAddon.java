@@ -7,7 +7,9 @@ import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 
-/** Shows the word count for the active document. */
+/**
+ * Shows the word count for the active document.
+ */
 public final class StatusbarWordCountAddon
 {
     /* Build the status bar. */

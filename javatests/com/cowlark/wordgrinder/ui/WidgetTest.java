@@ -151,7 +151,7 @@ public class WidgetTest
         }
         Browser browser = new Browser();
         browser.realheight = 4;
-        var items = ImmutableList.<BrowserWidget.Item<String>>builder();
+        ImmutableList.Builder<BrowserWidget.Item<String>> items = ImmutableList.<BrowserWidget.Item<String>>builder();
         for (int i = 0; i < 10; i++)
             items.add(itemOf("" + i, "item", null));
         browser.setData(items.build());

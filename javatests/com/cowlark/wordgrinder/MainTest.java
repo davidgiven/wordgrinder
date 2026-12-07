@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder;
 
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
@@ -14,7 +15,9 @@ import com.google.common.collect.ImmutableList;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.mockito.InOrder;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -98,9 +101,9 @@ public class MainTest
     @Test
     public void loadsAndSavesAlternateSettingsFile() throws Exception
     {
-        var fixture = new Fixture();
-        var screen = mock(Screen.class);
-        var processor = mock(WordProcessor.class);
+        Fixture fixture = new Fixture();
+        Screen screen = mock(Screen.class);
+        WordProcessor processor = mock(WordProcessor.class);
         Injector.bindInstance(Screen.class, screen);
         Injector.bindInstance(WordProcessor.class, processor);
         String config = files
@@ -113,10 +116,10 @@ public class MainTest
         when(fixture.system.getConfigDirectory()).thenReturn(config);
 
         /* Give each file a distinct first entry, then open the alternate recent. */
-        var defaults = new GlobalSettings();
+        GlobalSettings defaults = new GlobalSettings();
         defaults.recents.add("default.wg");
         defaults.saveGlobalSettings(config);
-        var selected = GlobalSettings.loadGlobalSettings(config, alternate);
+        GlobalSettings selected = GlobalSettings.loadGlobalSettings(config, alternate);
         selected.recents.add("alternate.wg");
         selected.saveGlobalSettings(config);
         Injector
@@ -125,7 +128,7 @@ public class MainTest
         verify(processor).run("alternate.wg", false);
 
         /* Persist a session edit and verify the selected file received it. */
-        var active = Injector.create(GlobalSettings.class);
+        GlobalSettings active = Injector.create(GlobalSettings.class);
         active.recents.add("saved.wg");
         active.saveGlobalSettings(config);
         assertThat(GlobalSettings.loadGlobalSettings(config, alternate).recents)
@@ -168,8 +171,8 @@ public class MainTest
     {
         for (String option : List.of("-8", "--no-unicode"))
         {
-            var fixture = new Fixture();
-            var screen = mock(Screen.class);
+            Fixture fixture = new Fixture();
+            Screen screen = mock(Screen.class);
             String[] args = {option};
             Injector.bindInstance(Screen.class, screen);
             Injector.bindInstance(WordProcessor.class, mock(WordProcessor.class));
@@ -177,7 +180,7 @@ public class MainTest
                     .createFresh(Main.class)
                     .run(args);
 
-            var startup = inOrder(screen);
+            InOrder startup = inOrder(screen);
             startup
                     .verify(screen)
                     .screenInit(args);
@@ -195,8 +198,8 @@ public class MainTest
     @Test
     public void selectsStartupDocument() throws Exception
     {
-        var fixture = new Fixture();
-        var processor = mock(WordProcessor.class);
+        Fixture fixture = new Fixture();
+        WordProcessor processor = mock(WordProcessor.class);
         Injector.bindInstance(WordProcessor.class, processor);
         Injector.bindInstance(Screen.class, mock(Screen.class));
         String config = files
@@ -212,7 +215,7 @@ public class MainTest
                 .toString(), true);
 
         /* Both aliases select the first persisted recent path. */
-        var settings = new GlobalSettings();
+        GlobalSettings settings = new GlobalSettings();
         settings.recents.addAll(List.of("latest.wg", "older.wg"));
         settings.saveGlobalSettings(config);
         for (String option : List.of("-r", "--recent"))
@@ -235,21 +238,21 @@ public class MainTest
     @Test
     public void convertsFilesWithoutStartingTheDisplay() throws Exception
     {
-        var text = files
+        Path text = files
                 .newFile("source.txt")
                 .toPath();
         Files.writeString(text, "Selected conversion text.");
-        var named = files
+        Path named = files
                 .getRoot()
                 .toPath()
                 .resolve("named.wg");
-        var imported = run("-c" + text + ":Chapter 1.2", named.toString(), "--unknown");
+        Result imported = run("-c" + text + ":Chapter 1.2", named.toString(), "--unknown");
         assertThat(imported.exits()).containsExactly(0);
-        var ds = DocumentSetLoader.load(named.toString());
+        DocumentSet ds = DocumentSetLoader.load(named.toString());
         assertThat(ds.current.name).isEqualTo("Chapter 1.2");
 
         /* Select the named document even when the file's current document is different. */
-        var other = new Document();
+        Document other = new Document();
         other.name = "Other";
         other.paragraphs.set(0,
                 Paragraph
@@ -261,14 +264,14 @@ public class MainTest
         ds.current = other;
         DocumentSetSaver.save(named.toString(), ds);
 
-        var odt = files
+        Path odt = files
                 .getRoot()
                 .toPath()
                 .resolve("out.odt");
-        var exported = run("--convert", named + ":Chapter 1.2", odt.toString());
+        Result exported = run("--convert", named + ":Chapter 1.2", odt.toString());
         assertThat(exported.exits()).containsExactly(0);
-        try (var zip = new ZipFile(odt.toFile());
-                var content = zip.getInputStream(zip.getEntry("content.xml")))
+        try (ZipFile zip = new ZipFile(odt.toFile());
+                InputStream content = zip.getInputStream(zip.getEntry("content.xml")))
         {
             assertThat(new String(content.readAllBytes(), StandardCharsets.UTF_8))
                     .contains("Selected<text:s/>conversion<text:s/>text.")

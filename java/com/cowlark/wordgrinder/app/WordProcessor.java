@@ -13,6 +13,7 @@ import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.app.autosave.AutosaveAddon;
 import com.cowlark.wordgrinder.app.debug.DebugAddon;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon;
+import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelGlobalSettings;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
 import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon;
@@ -123,7 +124,7 @@ public class WordProcessor
     {
         /* Dense paragraphs trade blank lines for a first-line indent. */
         int spacing = dense ? 0 : 1;
-        var plainText = DocumentStyle
+        DocumentStyle plainText = DocumentStyle
                 .builder("Plain text", "P")
                 .setAbove(spacing)
                 .setBelow(spacing)
@@ -131,7 +132,7 @@ public class WordProcessor
                 .build();
 
         /* Keep the order and names used by the Lua paragraph styles menu. */
-        var styles = ImmutableMap.<String, DocumentStyle>builder();
+        ImmutableMap.Builder<String, DocumentStyle> styles = ImmutableMap.<String, DocumentStyle>builder();
         for (DocumentStyle style : List.of(plainText,
                 DocumentStyle
                         .builder("Heading #1", "H1")
@@ -294,8 +295,8 @@ public class WordProcessor
     /* Notify movement before painting so the status bar uses the latest typing style. */
     private void handleRedraw()
     {
-        var document = getCurrentDocument();
-        var position = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+        Document document = getCurrentDocument();
+        Position position = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
         if (document != lastCursorDocument || !position.equals(lastCursorPosition))
         {
             lastCursorDocument = document;
@@ -361,7 +362,7 @@ public class WordProcessor
     private int styleMarginWidth()
     {
         int width = 0;
-        for (var style : documentStyles.values())
+        for (DocumentStyle style : documentStyles.values())
             width = max(width, screen.getStringWidth(style.name()));
         return width;
     }
@@ -369,9 +370,9 @@ public class WordProcessor
     /* Centre the paper and reserve two extra columns for a visible margin. */
     int resize(int width, GlobalSettings globalSettings)
     {
-        var settings = globalSettings.lookandfeel;
+        LookAndFeelGlobalSettings settings = globalSettings.lookandfeel;
         int maximumWidth = settings.enabled ? min(width, settings.maxwidth) : width;
-        var document = getCurrentDocument();
+        Document document = getCurrentDocument();
         /* Recalculate the margin for the active document, including after edits and loads. */
         document.margin = switch (document.viewMode)
         {

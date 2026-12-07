@@ -5,12 +5,15 @@ package com.cowlark.wordgrinder.app.statusbar_pagecount;
 
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
+import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
+import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -24,8 +27,8 @@ public final class StatusbarPageCountAddon
     public static void register(EventBus eventBus, WordProcessor wordProcessor)
     {
         eventBus.addEventListener(BuildStatusBarEvent.class, event -> {
-            var ds = wordProcessor.getDocumentSet();
-            var settings = ds.addOns.pagecount;
+            DocumentSet ds = wordProcessor.getDocumentSet();
+            StatusbarPageCountDocumentSetSettings settings = ds.addOns.pagecount;
             if (settings.enabled && settings.wordsperpage > 0)
             {
                 int pages = ds.current.wordCount / settings.wordsperpage;
@@ -47,18 +50,18 @@ public final class StatusbarPageCountAddon
         public void execute() throws FailedActionException
         {
             /* Copy the settings into the dialogue so cancellation leaves them intact. */
-            var ds = wordProcessor.getDocumentSet();
-            var settings = ds.addOns.pagecount;
-            var ui = wordProcessor.ui();
+            DocumentSet ds = wordProcessor.getDocumentSet();
+            StatusbarPageCountDocumentSetSettings settings = ds.addOns.pagecount;
+            Ui ui = wordProcessor.ui();
             Runnable redraw = this::redrawNow;
-            var enabled = new CheckboxWidget()
+            CheckboxWidget enabled = new CheckboxWidget()
                     .setBounds(1, 1, -1, 1)
                     .setLabel("Show approximate page count")
                     .setValue(settings.enabled);
-            var count = new TextFieldWidget()
+            TextFieldWidget count = new TextFieldWidget()
                     .setBounds(-11, 3, -1, 3)
                     .setValue(Integer.toString(settings.wordsperpage));
-            var form = ui
+            Form form = ui
                     .newForm()
                     .setTitle("Configure Page Count")
                     .setHeight(5)

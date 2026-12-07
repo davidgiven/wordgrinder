@@ -41,17 +41,17 @@ public final class ClipboardActions
 
         public void execute(boolean keepSelection) throws FailedActionException
         {
-            var document = getCurrentDocument();
+            Document document = getCurrentDocument();
             if (document.markParagraph < 0)
                 throw new FailedActionException();
 
             /* Order the selection and copy all the paragraphs from the selected area. */
-            var mark = new Position(document.markParagraph, document.markWord, document.markOffset);
-            var cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+            Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
+            Position cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
             boolean markFirst = mark.compareTo(cursor) <= 0;
             Position start = markFirst ? mark : cursor;
             Position end = markFirst ? cursor : mark;
-            var buffer = new Document();
+            Document buffer = new Document();
             buffer.paragraphs.clear();
             for (int index = start.paragraph(); index <= end.paragraph(); index++)
             {
@@ -60,7 +60,7 @@ public final class ClipboardActions
                 int last = index == end.paragraph() ? end.word() : paragraph
                         .words()
                         .size() - 1;
-                var words = new ArrayList<>(paragraph
+                ArrayList<String> words = new ArrayList<>(paragraph
                         .words()
                         .subList(first, last + 1));
 
@@ -156,8 +156,8 @@ public final class ClipboardActions
             int offset = document.cursorOffset;
             String left = Word.deleteFromWord(word, offset, word.length());
             String right = Word.deleteFromWord(word, 0, offset);
-            var words = new ArrayList<>(destination.sub(0, wordIndex));
-            var first = buffer.paragraphs.getFirst();
+            ArrayList<String> words = new ArrayList<>(destination.sub(0, wordIndex));
+            Paragraph first = buffer.paragraphs.getFirst();
             words.add(Word
                     .insertIntoWord(first
                             .words()
@@ -165,7 +165,7 @@ public final class ClipboardActions
                     .word());
             words.addAll(first.sub(1));
 
-            var pasted = new ArrayList<Paragraph>();
+            ArrayList<Paragraph> pasted = new ArrayList<Paragraph>();
             Paragraph last = destination;
             if (buffer.paragraphs.size() > 1)
             {
@@ -178,7 +178,7 @@ public final class ClipboardActions
 
             /* Splice the surviving text onto the final word and leave the cursor at the join. */
             int lastWord = words.size() - 1;
-            var joined = Word.insertIntoWord(right, words.getLast(), 0, 0);
+            Word.InsertResult joined = Word.insertIntoWord(right, words.getLast(), 0, 0);
             words.set(lastWord, joined.word());
             words.addAll(destination.sub(wordIndex + 1));
             pasted.add(last.withWords(words));

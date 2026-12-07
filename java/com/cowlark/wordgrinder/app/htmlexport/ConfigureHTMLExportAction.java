@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder.app.htmlexport;
 
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
+import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -24,7 +25,7 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
     /* Pair each editable tag with its label. */
     private static TextFieldWidget addTagField(Form form, int row, String label, String value)
     {
-        var field = new TextFieldWidget()
+        TextFieldWidget field = new TextFieldWidget()
                 .setBounds(16, row, -1, row)
                 .setValue(value);
         form
@@ -40,9 +41,9 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
     public void execute() throws FailedActionException
     {
         /* Copy the saved values into the dialogue so cancellation leaves them intact. */
-        var ds = wordProcessor.getDocumentSet();
-        var settings = ds.addOns.htmlexport;
-        var form = wordProcessor
+        DocumentSet ds = wordProcessor.getDocumentSet();
+        HtmlExportDocumentSetSettings settings = ds.addOns.htmlexport;
+        Form form = wordProcessor
                 .ui()
                 .newForm()
                 .setTitle("Configure HTML Export")
@@ -52,12 +53,12 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
                 .on("KEY_RETURN", Widget.Action.CONFIRM)
                 .on("KEY_ENTER", Widget.Action.CONFIRM);
-        var underlineOn = addTagField(form, 1, "Underline on:", settings.underlineOn);
-        var underlineOff = addTagField(form, 3, "Underline off:", settings.underlineOff);
-        var italicOn = addTagField(form, 5, "Italics on:", settings.italicOn);
-        var italicOff = addTagField(form, 7, "Italics off:", settings.italicOff);
-        var boldOn = addTagField(form, 9, "Bold on:", settings.boldOn);
-        var boldOff = addTagField(form, 11, "Bold off:", settings.boldOff);
+        TextFieldWidget underlineOn = addTagField(form, 1, "Underline on:", settings.underlineOn);
+        TextFieldWidget underlineOff = addTagField(form, 3, "Underline off:", settings.underlineOff);
+        TextFieldWidget italicOn = addTagField(form, 5, "Italics on:", settings.italicOn);
+        TextFieldWidget italicOff = addTagField(form, 7, "Italics off:", settings.italicOff);
+        TextFieldWidget boldOn = addTagField(form, 9, "Bold on:", settings.boldOn);
+        TextFieldWidget boldOff = addTagField(form, 11, "Bold off:", settings.boldOff);
 
         /* Commit the edited tags only after confirmation. */
         boolean confirmed = form.run();

@@ -131,9 +131,9 @@ public final class OpenDocumentExporter extends AbstractCallbackExporter
     public void exportDocument(Document document, OutputStream output) throws IOException
     {
         /* Render content before starting the archive so export failures leave the stream untouched. */
-        var content = new StringWriter();
+        StringWriter content = new StringWriter();
         exportDocument(document, content);
-        try (var zip = new ZipOutputStream(new FilterOutputStream(output)
+        try (ZipOutputStream zip = new ZipOutputStream(new FilterOutputStream(output)
         {
             @Override
             public void write(byte[] data, int offset, int length) throws IOException
@@ -150,9 +150,9 @@ public final class OpenDocumentExporter extends AbstractCallbackExporter
         {
             /* OpenDocument requires mimetype to be first and uncompressed. */
             byte[] mime = MIME_TYPE.getBytes(StandardCharsets.UTF_8);
-            var crc = new CRC32();
+            CRC32 crc = new CRC32();
             crc.update(mime);
-            var mimetype = new ZipEntry("mimetype");
+            ZipEntry mimetype = new ZipEntry("mimetype");
             mimetype.setMethod(ZipEntry.STORED);
             mimetype.setSize(mime.length);
             mimetype.setCrc(crc.getValue());

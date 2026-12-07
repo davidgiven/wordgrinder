@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.FailedActionException;
+import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.Ui;
@@ -52,15 +53,15 @@ public final class ConfigureDirectoriesAction implements VoidAction
     {
         /* Use the platform's template directory and show an unset autosave directory as blank. */
         String configDirectory = system.getConfigDirectory();
-        var directories = settings.directories;
-        var templates = new TextFieldWidget()
+        DirectoriesGlobalSettings directories = settings.directories;
+        TextFieldWidget templates = new TextFieldWidget()
                 .setBounds(27, 1, -1, 1)
                 .setValue(directories.templates == null
                         ? DirectoriesGlobalSettings.defaultTemplates(configDirectory) : directories.templates);
-        var autosaves = new TextFieldWidget()
+        TextFieldWidget autosaves = new TextFieldWidget()
                 .setBounds(27, 3, -1, 3)
                 .setValue(directories.autosaves == null ? "" : directories.autosaves);
-        var form = ui
+        Form form = ui
                 .newForm()
                 .setTitle("Configure Templates")
                 .setHeight(6)

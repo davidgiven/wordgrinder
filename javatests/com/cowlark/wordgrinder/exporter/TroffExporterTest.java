@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.exporter;
 
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Word;
 import org.junit.Test;
 import java.io.IOException;
@@ -12,7 +13,7 @@ public final class TroffExporterTest extends ExporterTestFixture
     @Test
     public void exportsTroff() throws IOException
     {
-        var document = document(paragraph("H2", "a&b"), paragraph("LN", "one"), paragraph("LN", "two"),
+        Document document = document(paragraph("H2", "a&b"), paragraph("LN", "one"), paragraph("LN", "two"),
                 paragraph("P", Word.createStyleByte(Word.ITALIC) + "😀"), paragraph("PRE", "preformatted"));
         assertThat(export(TroffExporter.class, document))
                 .contains(".NH 2\na&b\n.IP 1. 3\none\n.IP 2. 3\ntwo\n",

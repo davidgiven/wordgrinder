@@ -70,7 +70,9 @@ import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon.C
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.RedoAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.UndoAction;
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
+import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.Menu.Item;
@@ -624,8 +626,8 @@ public class MenuDefinitions
     /* Rebuild menu entries that depend on the current editor state. */
     private void refreshDynamicMenus(WordProcessor wordProcessor)
     {
-        var documents = new ArrayList<Item>();
-        for (var document : wordProcessor.getDocumentSet().documents)
+        ArrayList<Item> documents = new ArrayList<Item>();
+        for (Document document : wordProcessor.getDocumentSet().documents)
         {
             int index = documents.size() + 1;
             String name = document.name;
@@ -643,8 +645,8 @@ public class MenuDefinitions
         RecentsAddon.refreshMenu(recentDocumentsMenu, wordProcessor.recentDocuments());
 
         /* Use the Lua registry order and its numbered and lettered keys. */
-        var styles = new ArrayList<Item>();
-        for (var style : wordProcessor
+        ArrayList<Item> styles = new ArrayList<Item>();
+        for (DocumentStyle style : wordProcessor
                 .getDocumentStyles()
                 .values())
         {

@@ -33,7 +33,7 @@ public final class DumperTest
     @Test
     public void nestedValuesUseDottedPathsAndOneBasedIndices()
     {
-        var values = new LinkedHashMap<String, Object>();
+        LinkedHashMap<String, Object> values = new LinkedHashMap<String, Object>();
         values.put("z", new int[]{2, 3});
         values.put("a", List.of(new Value("first", true), new Value("second", false)));
         values.put("_transient", "ignored");
@@ -61,10 +61,10 @@ public final class DumperTest
     @Test
     public void sharedObjectsCanBeRepeatedButCyclesAreRejected()
     {
-        var repeated = new Value("x", true);
+        Value repeated = new Value("x", true);
         assertThat(dump(List.of(repeated, repeated)))
                 .isEqualTo(dump(List.of(new Value("x", true), new Value("x", true))));
-        var cyclic = new LinkedHashMap<String, Object>();
+        LinkedHashMap<String, Object> cyclic = new LinkedHashMap<String, Object>();
         cyclic.put("self", cyclic);
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dump(cyclic));
     }

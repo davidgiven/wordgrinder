@@ -8,6 +8,7 @@ import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
 import org.junit.Test;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -80,35 +81,35 @@ public final class ParagraphTest
     @Test
     public void renumbersDocumentListsAndCountsWords()
     {
-        var builder = builder();
-        var document = new Document();
-        var numbered = DocumentStyle
+        Paragraph.Builder builder = builder();
+        Document document = new Document();
+        DocumentStyle numbered = DocumentStyle
                 .builder("Numbered", "N")
                 .setList(true)
                 .setNumbered(true)
                 .build();
-        var bulleted = DocumentStyle
+        DocumentStyle bulleted = DocumentStyle
                 .builder("Bulleted", "B")
                 .setList(true)
                 .setBullet("*")
                 .build();
-        var first = builder
+        Paragraph first = builder
                 .setDocumentStyle(numbered.name())
                 .setWords("one", "two")
                 .build();
-        var bullet = builder
+        Paragraph bullet = builder
                 .setDocumentStyle(bulleted.name())
                 .setWords("three")
                 .build();
-        var second = builder
+        Paragraph second = builder
                 .setDocumentStyle(numbered.name())
                 .setWords("four")
                 .build();
-        var plain = builder
+        Paragraph plain = builder
                 .setDocumentStyle("P")
                 .setWords("five")
                 .build();
-        var restarted = builder
+        Paragraph restarted = builder
                 .setDocumentStyle(numbered.name())
                 .setWords("six")
                 .build();
@@ -274,7 +275,7 @@ public final class ParagraphTest
                 .isThrownBy(() -> words
                         .subList(0, 1)
                         .clear());
-        var iterator = paragraph.iterator();
+        Iterator<String> iterator = paragraph.iterator();
         iterator.next();
         assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(iterator::remove);
     }
@@ -315,8 +316,8 @@ public final class ParagraphTest
     public void indentationUsesFirstLineOverrideThenOrdinaryIndentThenZero()
     {
         /* Resolve indentation from the current style definition for the same paragraph. */
-        var document = new Document();
-        var zeroOverride = document.wrapParagraph(0, Map.of("P", style(4, 0)));
+        Document document = new Document();
+        Paragraph.WrapData zeroOverride = document.wrapParagraph(0, Map.of("P", style(4, 0)));
         assertThat(zeroOverride.getIndentOfLine(0)).isZero();
         assertThat(zeroOverride.getIndentOfLine(1)).isEqualTo(4);
 

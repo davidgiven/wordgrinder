@@ -15,11 +15,14 @@ import com.cowlark.wordgrinder.fileio.DocumentClipboard;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
+import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -37,7 +40,7 @@ public final class ScrapbookAddon
         String time = LocalDateTime
                 .now()
                 .format(DateTimeFormatter.ofPattern("uuuu-MM-dd.HHmm", Locale.ROOT));
-        var result = new StringBuilder();
+        StringBuilder result = new StringBuilder();
         for (int i = 0; i < pattern.length(); i++)
         {
             char c = pattern.charAt(i);
@@ -75,9 +78,9 @@ public final class ScrapbookAddon
 
         protected void append(boolean fromSelection, boolean cut) throws FailedActionException
         {
-            var ds = getDocumentSet();
-            var source = ds.current;
-            var settings = ds.addOns.scrapbook;
+            DocumentSet ds = getDocumentSet();
+            Document source = ds.current;
+            ScrapbookDocumentSetSettings settings = ds.addOns.scrapbook;
             if (settings.document.isEmpty())
                 throw new FailedActionException("The scrapbook document name cannot be empty.");
 
@@ -129,7 +132,9 @@ public final class ScrapbookAddon
                 unsetMark(source);
 
             /* Open or create the scrapbook without switching away from the source document. */
-            Document scrapbook = ds.findDocument(settings.document).orElse(null);
+            Document scrapbook = ds
+                    .findDocument(settings.document)
+                    .orElse(null);
             if (scrapbook == null)
             {
                 scrapbook = new Document();
@@ -149,7 +154,7 @@ public final class ScrapbookAddon
                     .withStyle("P"));
             scrapbook.paragraphs.addAll(fragment.paragraphs.subList(1, fragment.paragraphs.size()));
             scrapbook.cursorParagraph = scrapbook.paragraphs.size() - 1;
-            var lastWords = scrapbook.paragraphs
+            ImmutableList<String> lastWords = scrapbook.paragraphs
                     .getLast()
                     .words();
             scrapbook.cursorWord = lastWords.size() - 1;
@@ -270,8 +275,8 @@ public final class ScrapbookAddon
                 }
             }
 
-            var ui = wordProcessor.ui();
-            var form = ui
+            Ui ui = wordProcessor.ui();
+            Form form = ui
                     .newForm()
                     .setTitle("Configure Timestamp")
                     .setHeight(9)

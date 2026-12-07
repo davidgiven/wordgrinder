@@ -45,7 +45,7 @@ final class StreamzDecoder extends LegacyStreamDecoder
     static DocumentSet read(InputStream input) throws IOException
     {
         /* Decode and check the compressed stream before translating its object graph. */
-        try (var payload = new BufferedInputStream(new InflaterInputStream(input)))
+        try (BufferedInputStream payload = new BufferedInputStream(new InflaterInputStream(input)))
         {
             return new StreamzDecoder(payload).readDocumentSet();
         }

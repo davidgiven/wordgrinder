@@ -28,7 +28,7 @@ public final class DocumentSetLoader
     public static DocumentSet load(String filename) throws IOException
     {
         /* Read only the ASCII header so compressed payload bytes reach the decoder intact. */
-        try (var input = new BufferedInputStream(new FileInputStream(filename)))
+        try (BufferedInputStream input = new BufferedInputStream(new FileInputStream(filename)))
         {
             String header = readHeader(input);
             DocumentSet ds;
@@ -53,7 +53,7 @@ public final class DocumentSetLoader
     /* Accept LF and CRLF headers and bound the work for an unrecognised file. */
     private static String readHeader(InputStream input) throws IOException
     {
-        var header = new StringBuilder();
+        StringBuilder header = new StringBuilder();
         int value;
         while (header.length() <= TMagic.TMAGIC.length()
                 && (value = input.read()) != -1 && value != '\n')

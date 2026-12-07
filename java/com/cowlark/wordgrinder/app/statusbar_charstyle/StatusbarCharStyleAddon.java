@@ -10,6 +10,7 @@ import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.MovedEvent;
+import com.google.common.collect.ImmutableList;
 
 public final class StatusbarCharStyleAddon
 {
@@ -29,7 +30,7 @@ public final class StatusbarCharStyleAddon
     /* At the beginning of a word, read the style from the end of its predecessor. */
     private static int styleToLeftOfCursor(Document document)
     {
-        var words = document.paragraphs
+        ImmutableList<String> words = document.paragraphs
                 .get(document.cursorParagraph)
                 .words();
         int word = document.cursorWord;

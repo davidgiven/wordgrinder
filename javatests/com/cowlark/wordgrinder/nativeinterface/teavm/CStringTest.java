@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.teavm.impl;
 
 import org.junit.Test;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
@@ -19,7 +20,7 @@ public class CStringTest
         Path executable = Files.createTempFile("wordgrinder-cstring-", ".exe");
         try
         {
-            try (var resource = CStringTest.class.getResourceAsStream("/cstring-probe"))
+            try (InputStream resource = CStringTest.class.getResourceAsStream("/cstring-probe"))
             {
                 assertThat(resource)
                         .as("Native probe resource")

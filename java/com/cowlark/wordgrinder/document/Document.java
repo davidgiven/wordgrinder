@@ -47,6 +47,7 @@ public class Document
     public int redrawParagraph = -1;
     public int redrawWord = -1;
     private boolean fullStopSpaces;
+
     /**
      * Starts the cursor in a single blank paragraph containing one empty word.
      */
@@ -62,7 +63,7 @@ public class Document
     /* Preserve the saved style name even when the editor has no definition for it. */
     private static DocumentStyle resolveStyle(Paragraph paragraph, Map<String, DocumentStyle> styles)
     {
-        var style = styles.get(paragraph.style());
+        DocumentStyle style = styles.get(paragraph.style());
         return style != null ? style : styles.getOrDefault(DEFAULT_STYLE.name(), DEFAULT_STYLE);
     }
 
@@ -96,7 +97,7 @@ public class Document
      */
     public Paragraph.WrapData wrapParagraph(int paragraph, Map<String, DocumentStyle> styles)
     {
-        var style = styleAt(paragraph, styles);
+        DocumentStyle style = styleAt(paragraph, styles);
         int firstIndent = style.firstIndent() == null ? style.indent() : style.firstIndent();
         return paragraphs
                 .get(paragraph)

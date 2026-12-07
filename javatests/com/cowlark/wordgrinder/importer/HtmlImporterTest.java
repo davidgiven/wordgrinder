@@ -1,7 +1,9 @@
 package com.cowlark.wordgrinder.importer;
 
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.google.common.collect.ImmutableList;
 import org.junit.Test;
 import java.io.IOException;
 
@@ -13,7 +15,7 @@ public final class HtmlImporterTest extends ImporterTestFixture
     @Test
     public void importsStyledHtmlBody() throws IOException
     {
-        var document = new HtmlImporter().importDocument(utf8("""
+        Document document = new HtmlImporter().importDocument(utf8("""
                 <!doctype html>
                 <html><head><title>Ignored</title></head><BODY class="x > y">
                 <p>four <b>bold<i>italic</i><u>underline</u></b> &amp; &#x1F600; &eacute;</p>
@@ -26,7 +28,7 @@ public final class HtmlImporterTest extends ImporterTestFixture
         assertThat(document.paragraphs)
                 .extracting(Paragraph::style)
                 .containsExactly("P", "H1", "LB", "LN", "PRE", "PRE", "PRE");
-        var words = document.paragraphs
+        ImmutableList<String> words = document.paragraphs
                 .getFirst()
                 .words();
         assertThat(words).containsExactly("four",
@@ -49,13 +51,13 @@ public final class HtmlImporterTest extends ImporterTestFixture
     @Test
     public void keepsFinalTextAndResetsStateBetweenImports() throws IOException
     {
-        var importer = new HtmlImporter();
-        var first = importer.importDocument(utf8("<body><b>last &"));
+        HtmlImporter importer = new HtmlImporter();
+        Document first = importer.importDocument(utf8("<body><b>last &"));
         assertThat(first.paragraphs
                 .getFirst()
                 .words()).containsExactly(Word.createStyleByte(Word.BOLD) + "last",
                 Word.createStyleByte(Word.BOLD) + "&");
-        var second = importer.importDocument(utf8("<body>plain"));
+        Document second = importer.importDocument(utf8("<body>plain"));
         assertThat(second.paragraphs
                 .getFirst()
                 .words()).containsExactly("plain");

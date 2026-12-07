@@ -60,7 +60,7 @@ public final class MenuTree
     /* Rebuild both lookup directions from the menu definitions. */
     private static void installDefaults(Menu root, MenuSettings settings)
     {
-        var items = indexItems(root);
+        Map<String, Item> items = indexItems(root);
         settings.accelerators.clear();
         for (Item item : items.values())
         {

@@ -55,7 +55,7 @@ public final class HtmlExporterTest
     {
         String underline = Word.createStyleByte(Word.UNDERLINE);
         String boldItalic = Word.createStyleByte(Word.BOLD | Word.ITALIC);
-        var document = new Document();
+        Document document = new Document();
         document.name = "<Title & text>";
         document.paragraphs.clear();
         document.paragraphs.add(paragraph("H1", "A&B"));
@@ -71,7 +71,7 @@ public final class HtmlExporterTest
         document.paragraphs.add(paragraph("P", ""));
 
         /* Use Lua's settings keys to replace one pair of inline tags. */
-        var styles = Map.of(
+        Map<String, DocumentStyle> styles = Map.of(
                 "LB",
                 DocumentStyle
                         .builder("Bullet", "LB")
@@ -88,11 +88,11 @@ public final class HtmlExporterTest
                         .setList(true)
                         .setNumbered(true)
                         .build());
-        var settings = new HtmlExportDocumentSetSettings();
+        HtmlExportDocumentSetSettings settings = new HtmlExportDocumentSetSettings();
         settings.boldOn = "<strong>";
         settings.boldOff = "</strong>";
-        var exporter = new HtmlExporter(() -> styles, settings);
-        var output = new StringWriter();
+        HtmlExporter exporter = new HtmlExporter(() -> styles, settings);
+        StringWriter output = new StringWriter();
         exporter.exportDocument(document, output);
         assertThat(output.toString()).isEqualTo("""
                 <html xmlns="http://www.w3.org/1999/xhtml"><head>
@@ -123,10 +123,10 @@ public final class HtmlExporterTest
     @Test
     public void usesTheCurrentInjectedStyleDefinitions() throws IOException
     {
-        var styles = new AtomicReference<Map<String, DocumentStyle>>(Map.of());
+        AtomicReference<Map<String, DocumentStyle>> styles = new AtomicReference<Map<String, DocumentStyle>>(Map.of());
         Injector.bindInstance(DocumentStylesSupplier.class, styles::get);
-        var exporter = Injector.create(HtmlExporter.class);
-        var document = new Document();
+        HtmlExporter exporter = Injector.create(HtmlExporter.class);
+        Document document = new Document();
         document.paragraphs.set(0, paragraph("LN", "first"));
         document.paragraphs.add(paragraph("LN", "second"));
 
@@ -137,7 +137,7 @@ public final class HtmlExporterTest
                         .setList(true)
                         .setNumbered(true)
                         .build()));
-        var output = new StringWriter();
+        StringWriter output = new StringWriter();
         exporter.exportDocument(document, output);
         assertThat(output.toString()).contains("value=1>first", "value=2>second");
     }

@@ -182,8 +182,8 @@ public final class FileBrowser
                 .getScreen()
                 .useUnicode() ? "◇ " : "* ";
         Arrays.sort(entries, Comparator.comparing(File::getName));
-        var directories = ImmutableList.<Item<String>>builder();
-        var files = ImmutableList.<Item<String>>builder();
+        ImmutableList.Builder<Item<String>> directories = ImmutableList.<Item<String>>builder();
+        ImmutableList.Builder<Item<String>> files = ImmutableList.<Item<String>>builder();
 
         /* Keep a parent entry even when a directory contains no entries. */
         directories.add(itemOf("..", marker + "..", ".."));
@@ -216,7 +216,7 @@ public final class FileBrowser
     private @Nullable Boolean confirmOverwrite(String name, @Nullable Runnable redraw)
     {
         boolean[] overwrite = {false};
-        var form = messageForm("Overwrite file?",
+        Form form = messageForm("Overwrite file?",
                 "The file '" + name + "' already exists. Do you want to overwrite it?", redraw)
                 .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
                 .on("n", Action.CONFIRM)
@@ -235,7 +235,7 @@ public final class FileBrowser
     /* Use the same wrapped message layout for errors and confirmations. */
     private Form messageForm(String title, String message, @Nullable Runnable redraw)
     {
-        var form = ui
+        Form form = ui
                 .newForm()
                 .setTitle(title)
                 .setHeight(2)

@@ -19,7 +19,7 @@ public final class UndoAddon
     /* Commit an undo checkpoint only when the paragraph references differ. */
     public static void checkpoint(Document document)
     {
-        var undoStack = document.undoStack;
+        List<ShadowDocument> undoStack = document.undoStack;
         if (!undoStack.isEmpty() && undoStack
                 .getLast()
                 .paragraphs()
@@ -61,7 +61,7 @@ public final class UndoAddon
             return false;
 
         destination.addLast(snapshot(document));
-        var previous = source.removeLast();
+        ShadowDocument previous = source.removeLast();
 
         /* Restore paragraphs and cursor and clear the selection. */
         document.paragraphs.clear();
@@ -108,7 +108,7 @@ public final class UndoAddon
         @Override
         public void execute() throws FailedActionException
         {
-            var document = wordProcessor.getCurrentDocument();
+            Document document = wordProcessor.getCurrentDocument();
             if (!undo(document))
             {
                 wordProcessor.nonmodalMessage("Nothing left to undo");
@@ -134,7 +134,7 @@ public final class UndoAddon
         @Override
         public void execute() throws FailedActionException
         {
-            var document = wordProcessor.getCurrentDocument();
+            Document document = wordProcessor.getCurrentDocument();
             if (!redo(document))
             {
                 wordProcessor.nonmodalMessage("Nothing left to redo");

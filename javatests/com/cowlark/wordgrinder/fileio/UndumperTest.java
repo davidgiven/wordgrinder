@@ -22,7 +22,7 @@ public final class UndumperTest
      */
     public static void main(String[] args) throws IOException
     {
-        var tests = new UndumperTest();
+        UndumperTest tests = new UndumperTest();
         tests.restoresScalarsInheritedPrivateFieldsAndEscapes();
         tests.constructsNestedObjectsAndTypedContainers();
         tests.unknownNestedPathsAndRawValuesSurviveRepeatedRoundTrips();
@@ -40,7 +40,7 @@ public final class UndumperTest
     private static String dump(Object target)
     {
         /* Capture character output directly, without an encoding conversion. */
-        var output = new StringWriter();
+        StringWriter output = new StringWriter();
         new Dumper().dump(target, new PrintWriter(output));
         return output.toString();
     }
@@ -49,12 +49,12 @@ public final class UndumperTest
     @Test
     public void roundTripsOneOffsetFields() throws IOException
     {
-        var offsets = new Offsets();
+        Offsets offsets = new Offsets();
         String text = ".cp: 1\n.unchanged: 4\n.wide: 2147483648\n";
         assertThat(dump(offsets)).isEqualTo(text);
 
         /* Load one-based offsets and retain the default for the omitted mark. */
-        var loaded = new Offsets();
+        Offsets loaded = new Offsets();
         load(loaded, text.replace(".cp: 1", ".cp: 3"));
         assertThat(loaded.cursor).isEqualTo(2);
         assertThat(loaded.mark).isEqualTo(-1);
@@ -71,7 +71,7 @@ public final class UndumperTest
     @Test
     public void roundTripsExplicitEnumNumbers() throws IOException
     {
-        var modes = new Modes();
+        Modes modes = new Modes();
         assertThat(dump(modes)).isEqualTo(".mode: 12\n");
         load(modes, ".mode: -3\n");
         assertThat(modes.mode).isSameAs(Mode.SECOND);
@@ -224,7 +224,7 @@ public final class UndumperTest
     @Test
     public void callerReadersAreNotClosed() throws IOException
     {
-        var input = new BufferedReader(new StringReader(".count: 1\n"))
+        BufferedReader input = new BufferedReader(new StringReader(".count: 1\n"))
         {
             @Override
             public void close()

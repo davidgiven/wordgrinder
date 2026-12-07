@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.exporter;
 
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Word;
 import org.junit.Test;
 import java.io.IOException;
@@ -12,7 +13,7 @@ public final class LatexExporterTest extends ExporterTestFixture
     @Test
     public void exportsLatex() throws IOException
     {
-        var document = document(paragraph("H2", "a&b"), paragraph("LN", "one"), paragraph("LN", "two"),
+        Document document = document(paragraph("H2", "a&b"), paragraph("LN", "one"), paragraph("LN", "two"),
                 paragraph("P", Word.createStyleByte(Word.ITALIC) + "😀"), paragraph("PRE", "preformatted"));
         assertThat(export(LatexExporter.class, document))
                 .contains("\\subsection{a\\&b}\n\\begin{enumerate}\n\\item{one}\n\\item{two}\n\\end{enumerate}\n",

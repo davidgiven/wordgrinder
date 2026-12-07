@@ -371,12 +371,13 @@ public class NavigationActions
         /* Find the rightmost word which starts at or before the requested column. */
         protected void gotoX(Document document, int position) throws FailedActionException
         {
-            var paragraph = paragraph(document);
-            var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
+            Paragraph paragraph = paragraph(document);
+            Paragraph.WrapData layout = document.wrapParagraph(document.cursorParagraph,
+                    wordProcessor.getDocumentStyles());
             int lineNumber = layout.lineOfWord(document.cursorWord);
             if (lineNumber < 0)
                 throw new FailedActionException();
-            var line = layout
+            Paragraph.Line line = layout
                     .lines()
                     .get(lineNumber);
             int column = Math.max(0, position - layout.getIndentOfLine(lineNumber));
@@ -434,8 +435,9 @@ public class NavigationActions
         /* Keep the same column on the adjacent line or paragraph. */
         protected void moveLine(boolean forward) throws FailedActionException
         {
-            var document = getCurrentDocument();
-            var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
+            Document document = getCurrentDocument();
+            Paragraph.WrapData layout = document.wrapParagraph(document.cursorParagraph,
+                    wordProcessor.getDocumentStyles());
             int line = layout.lineOfWord(document.cursorWord);
             int x = cursorX(document, layout, line);
             int destination = line + (forward ? 1 : -1);
@@ -443,7 +445,7 @@ public class NavigationActions
                     .lines()
                     .size())
             {
-                var target = layout
+                Paragraph.Line target = layout
                         .lines()
                         .get(destination);
                 if (!target
@@ -480,13 +482,14 @@ public class NavigationActions
         /* Move to the displayed page boundary while keeping the cursor column. */
         protected void movePage(boolean forward) throws FailedActionException
         {
-            var document = getCurrentDocument();
+            Document document = getCurrentDocument();
             int paragraph = forward ? document.bottomParagraph : document.topParagraph;
             int word = forward ? document.bottomWord : document.topWord;
             if (paragraph < 0 || paragraph >= document.paragraphs.size() || word < 0)
                 throw new FailedActionException();
 
-            var layout = document.wrapParagraph(document.cursorParagraph, wordProcessor.getDocumentStyles());
+            Paragraph.WrapData layout = document.wrapParagraph(document.cursorParagraph,
+                    wordProcessor.getDocumentStyles());
             int x = cursorX(document, layout, layout.lineOfWord(document.cursorWord));
             document.cursorParagraph = paragraph;
             document.cursorWord = clamp(paragraph(document)
@@ -525,12 +528,12 @@ public class NavigationActions
 
         public void execute(int x, int y) throws FailedActionException
         {
-            var position = wordProcessor.getPositionOfLine(y);
+            RedrawScreenAction.LinePosition position = wordProcessor.getPositionOfLine(y);
             if (position == null)
                 throw new FailedActionException();
 
             /* Use the paragraph and word recorded when this screen row was drawn. */
-            var document = getCurrentDocument();
+            Document document = getCurrentDocument();
             if (position.paragraph() >= document.paragraphs.size())
                 throw new FailedActionException();
             document.cursorParagraph = position.paragraph();

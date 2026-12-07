@@ -54,7 +54,8 @@ public class DocumentSet
      */
     public Optional<Document> findDocument(String name)
     {
-        return documents.stream()
+        return documents
+                .stream()
                 .filter(document -> Objects.equals(name, document.name))
                 .findFirst();
     }

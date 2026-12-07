@@ -27,7 +27,7 @@ abstract class LegacyStreamDecoder
     private static DocumentSet toDocumentSet(Table root) throws IOException
     {
         /* Restore set preferences, including search text saved as a list in older files. */
-        var ds = new DocumentSet();
+        DocumentSet ds = new DocumentSet();
         ds.fileFormat = integer(root, "fileformat", 1);
         DocumentSetLoader.validateVersion(ds.fileFormat);
         ds.statusBar = bool(root, "statusbar", true);
@@ -36,9 +36,9 @@ abstract class LegacyStreamDecoder
         if (root.get("addons") != null)
         {
             /* Apply the same typed fields and preserve the same unknown paths as streamt. */
-            var addOns = new LinkedHashMap<String, Object>();
+            LinkedHashMap<String, Object> addOns = new LinkedHashMap<String, Object>();
             copyAddOns(table(root.get("addons"), TableKind.TABLE), addOns, 0);
-            var metadata = new StringWriter();
+            StringWriter metadata = new StringWriter();
             new Dumper().dump(Map.of("addons", addOns), new PrintWriter(metadata));
             new Undumper().undump(ds, new BufferedReader(new StringReader(metadata.toString())));
         }
@@ -48,7 +48,7 @@ abstract class LegacyStreamDecoder
             if (menu.get("accelerators") != null)
             {
                 Table bindings = table(menu.get("accelerators"), TableKind.TABLE);
-                for (var entry : bindings.entries.entrySet())
+                for (Map.Entry<Object, Object> entry : bindings.entries.entrySet())
                     ds.menu.accelerators.put(string(entry.getKey()), string(entry.getValue()));
             }
         }
@@ -78,7 +78,7 @@ abstract class LegacyStreamDecoder
     private static Document toDocument(Table saved) throws IOException
     {
         /* Lua stores cursor and mark coordinates one-based, with absent marks left unset. */
-        var document = new Document();
+        Document document = new Document();
         if (saved.get("name") != null)
             document.name = string(saved.get("name"));
         if (saved.get("viewmode") != null)
@@ -102,7 +102,7 @@ abstract class LegacyStreamDecoder
             Object style = paragraph.get("style");
             if (style instanceof Table styleTable)
                 style = styleTable.get("name");
-            var words = new ArrayList<String>();
+            ArrayList<String> words = new ArrayList<String>();
             for (int word = 1; paragraph.get(word) != null; word++)
                 words.add(string(paragraph.get(word)));
             document.paragraphs.add(DocumentSetLoader.paragraph(string(style), words));
@@ -116,11 +116,11 @@ abstract class LegacyStreamDecoder
     {
         if (depth >= 128)
             throw new IOException("Legacy add-on data is cyclic or nested too deeply.");
-        for (var entry : source.entries.entrySet())
+        for (Map.Entry<Object, Object> entry : source.entries.entrySet())
         {
             if (entry.getValue() instanceof Table child)
             {
-                var values = new LinkedHashMap<String, Object>();
+                LinkedHashMap<String, Object> values = new LinkedHashMap<String, Object>();
                 copyAddOns(child, values, depth + 1);
                 target.put(entry
                         .getKey()
@@ -205,7 +205,7 @@ abstract class LegacyStreamDecoder
     /* Allocate a cache slot before populating a table, so references can point back to it. */
     final Object readTable(TableKind kind, int depth) throws IOException
     {
-        var table = new Table(kind, new LinkedHashMap<>());
+        Table table = new Table(kind, new LinkedHashMap<>());
         int slot = cache.size();
         remember(table);
         int count = readCount();

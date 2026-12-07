@@ -10,6 +10,7 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.FailedActionException;
+import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.Ui;
@@ -73,14 +74,14 @@ public final class ConfigureGuiAction implements VoidAction
     public void execute() throws FailedActionException
     {
         /* Copy the saved settings into fields so cancellation leaves the display alone. */
-        var gui = settings.gui;
-        var width = field(1, 34);
-        var height = field(3, 34);
-        var size = field(5, 34);
-        var regular = field(7, -2);
-        var italic = field(9, -2);
-        var bold = field(11, -2);
-        var boldItalic = field(13, -2);
+        GuiGlobalSettings gui = settings.gui;
+        TextFieldWidget width = field(1, 34);
+        TextFieldWidget height = field(3, 34);
+        TextFieldWidget size = field(5, 34);
+        TextFieldWidget regular = field(7, -2);
+        TextFieldWidget italic = field(9, -2);
+        TextFieldWidget bold = field(11, -2);
+        TextFieldWidget boldItalic = field(13, -2);
         width.setValue(Integer.toString(gui.window_width));
         height.setValue(Integer.toString(gui.window_height));
         size.setValue(Integer.toString(gui.font_size));
@@ -91,7 +92,7 @@ public final class ConfigureGuiAction implements VoidAction
 
         /* Ctrl+R resets the form without committing the defaults. */
         Runnable redraw = () -> AbstractEditorAction.redrawNow(eventBus);
-        var form = ui
+        Form form = ui
                 .newForm()
                 .setTitle("Configure GUI")
                 .setHeight(16)
@@ -101,7 +102,7 @@ public final class ConfigureGuiAction implements VoidAction
                 .on("KEY_RETURN", Widget.Action.CONFIRM)
                 .on("KEY_ENTER", Widget.Action.CONFIRM)
                 .on("KEY_^R", (dialogue, key) -> {
-                    var defaults = new GuiGlobalSettings();
+                    GuiGlobalSettings defaults = new GuiGlobalSettings();
                     width.setValue(Integer.toString(defaults.window_width));
                     height.setValue(Integer.toString(defaults.window_height));
                     size.setValue(Integer.toString(defaults.font_size));

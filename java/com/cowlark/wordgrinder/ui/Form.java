@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 /**
  * A modal form, translated from Form.Run in forms.lua.
@@ -281,13 +282,13 @@ public final class Form
         String key = event.key();
         if (focus != null)
         {
-            var binding = focus.keybindings.get(key);
+            Function<String, Action> binding = focus.keybindings.get(key);
             if (binding != null)
                 return binding.apply(key);
         }
         if (key.equals("KEY_^C") || key.equals("KEY_ESCAPE"))
             return Action.CANCEL;
-        var binding = actions.get(key);
+        BiFunction<Form, String, Action> binding = actions.get(key);
         if (binding != null)
             return binding.apply(this, key);
         if (key.equals("KEY_UP"))

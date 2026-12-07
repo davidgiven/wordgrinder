@@ -1,6 +1,9 @@
 package com.cowlark.wordgrinder.teavm;
 
+import org.teavm.extension.introspect.IntrospectAnnotatedElement;
+import org.teavm.extension.introspect.IntrospectClass;
 import org.teavm.extension.spi.reflection.SimpleReflectionPolicy;
+import java.util.function.Predicate;
 
 /**
  * Enables reflection for serialisation and constructor injection.
@@ -11,7 +14,8 @@ public final class DumpableReflectionPolicy extends SimpleReflectionPolicy
     protected void setup()
     {
         /* Preserve injectable constructors in the native build. */
-        var injectable = withAnnotation("com.cowlark.wordgrinder.utils.Injector$Inject");
+        Predicate<IntrospectAnnotatedElement> injectable = withAnnotation(
+                "com.cowlark.wordgrinder.utils.Injector$Inject");
         allClasses().reflectableMethods(method -> injectable.test(method));
 
         /* Keep NavigationActions' implicit constructor available to the injector. */
@@ -21,14 +25,15 @@ public final class DumpableReflectionPolicy extends SimpleReflectionPolicy
                         .and(PUBLIC));
 
         /* Preserve serialised fields and constructors for nested values. */
-        var dumpable = withAnnotation("com.cowlark.wordgrinder.fileio.Dumpable");
-        var remaining = withAnnotation("com.cowlark.wordgrinder.fileio.RemainingDumpables");
-        var enumValue = withAnnotation("com.cowlark.wordgrinder.fileio.DumpableValue");
+        Predicate<IntrospectAnnotatedElement> dumpable = withAnnotation("com.cowlark.wordgrinder.fileio.Dumpable");
+        Predicate<IntrospectAnnotatedElement> remaining = withAnnotation(
+                "com.cowlark.wordgrinder.fileio.RemainingDumpables");
+        Predicate<IntrospectAnnotatedElement> enumValue = withAnnotation("com.cowlark.wordgrinder.fileio.DumpableValue");
         allClasses().reflectableFields(dumpable
                 .or(remaining)
                 .or(enumValue));
         selectClasses(cls -> {
-            for (var current = cls; current != null; current = current.superclass())
+            for (IntrospectClass<?> current = cls; current != null; current = current.superclass())
             {
                 if (current
                         .declaredFields()

@@ -21,8 +21,8 @@ final class StreamtDecoder
     static DocumentSet read(BufferedReader reader) throws IOException
     {
         /* Separate dotted metadata from the numbered paragraph-text sections. */
-        var metadata = new ArrayList<String>();
-        var sections = new HashMap<Integer, List<String>>();
+        ArrayList<String> metadata = new ArrayList<String>();
+        HashMap<Integer, List<String>> sections = new HashMap<Integer, List<String>>();
         int selected = 1;
         String line;
         while ((line = reader.readLine()) != null)
@@ -30,7 +30,7 @@ final class StreamtDecoder
             if (line.startsWith("#"))
             {
                 String id = line.substring(1);
-                var section = new ArrayList<String>();
+                ArrayList<String> section = new ArrayList<String>();
                 while ((line = reader.readLine()) != null && !line.equals("."))
                     section.add(line);
                 if (!id.equals("clipboard"))
@@ -52,7 +52,7 @@ final class StreamtDecoder
         }
 
         /* Previously, metadata was written twice, once by number and once by name. */
-        var properties = new StringBuilder();
+        StringBuilder properties = new StringBuilder();
         for (String property : metadata)
         {
             if (property.startsWith(".documents."))
@@ -75,7 +75,7 @@ final class StreamtDecoder
         }
 
         /* Populate the model with metadata, then resolve the saved document index. */
-        var ds = new DocumentSet();
+        DocumentSet ds = new DocumentSet();
         ds.documents.clear();
         ds.fileFormat = 1;
         new Undumper().undump(ds, new BufferedReader(new StringReader(properties.toString())));

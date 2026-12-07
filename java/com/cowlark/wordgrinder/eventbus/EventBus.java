@@ -7,6 +7,7 @@ package com.cowlark.wordgrinder.eventbus;
 
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -147,7 +148,7 @@ public final class EventBus
     {
         while (!batched.isEmpty())
         {
-            var iterator = batched
+            Iterator<Map.Entry<Class<? extends Event>, Event>> iterator = batched
                     .entrySet()
                     .iterator();
             Event event = iterator

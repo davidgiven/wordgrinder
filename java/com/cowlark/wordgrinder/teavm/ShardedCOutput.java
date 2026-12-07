@@ -16,6 +16,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -46,7 +47,7 @@ final class ShardedCOutput implements BuildTarget
                 .getFileName()
                 .toString();
         int extension = filename.lastIndexOf('.');
-        var inner = INNER_CLASS.matcher(filename.substring(0, extension));
+        Matcher inner = INNER_CLASS.matcher(filename.substring(0, extension));
         if (inner.find())
             source = source.resolveSibling(filename.substring(0, inner.start()) + filename.substring(extension));
         return portableName(source);
@@ -85,7 +86,7 @@ final class ShardedCOutput implements BuildTarget
     @Override
     public OutputStream createResource(String name)
     {
-        var output = new ByteArrayOutputStream();
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
         resources.put(Path
                 .of(name)
                 .normalize(), output);
@@ -95,7 +96,7 @@ final class ShardedCOutput implements BuildTarget
     /* Group the sources deterministically and emit every declared shard. */
     void writeShards(List<Path> outputs) throws IOException
     {
-        var prologue = new StringBuilder();
+        StringBuilder prologue = new StringBuilder();
         for (String line : lines(Path.of("all.c")))
         {
             if (line.startsWith("#define "))
@@ -111,7 +112,7 @@ final class ShardedCOutput implements BuildTarget
         }
 
         /* Sort the manifest so enumeration order cannot affect any shard. */
-        var shards = new ArrayList<List<Path>>(outputs.size());
+        ArrayList<List<Path>> shards = new ArrayList<List<Path>>(outputs.size());
         for (Path output : outputs)
             shards.add(new ArrayList<>());
         for (String name : lines(Path.of("all.txt"))
@@ -130,11 +131,11 @@ final class ShardedCOutput implements BuildTarget
         /* Keep include tracking local to each translation unit. */
         for (int index = 0; index < outputs.size(); index++)
         {
-            try (var writer = Files.newBufferedWriter(outputs.get(index), UTF_8))
+            try (BufferedWriter writer = Files.newBufferedWriter(outputs.get(index), UTF_8))
             {
                 writer.write(prologue.toString());
-                var seen = new HashSet<Path>();
-                var active = new HashSet<Path>();
+                HashSet<Path> seen = new HashSet<Path>();
+                HashSet<Path> active = new HashSet<Path>();
                 for (Path source : shards.get(index))
                     expand(source, writer, seen, active, true);
             }
@@ -174,7 +175,7 @@ final class ShardedCOutput implements BuildTarget
         for (int index = 0; index < lines.size(); index++)
         {
             String line = lines.get(index);
-            var directive = DIRECTIVE.matcher(line);
+            Matcher directive = DIRECTIVE.matcher(line);
             if (directive.matches())
             {
                 String kind = directive.group(1);
@@ -192,7 +193,7 @@ final class ShardedCOutput implements BuildTarget
                     }
                     case "include" ->
                     {
-                        var header = QUOTED_HEADER.matcher(argument);
+                        Matcher header = QUOTED_HEADER.matcher(argument);
                         if (header.find())
                         {
                             Path included = resolveInclude(source, Path.of(header.group(1)));
@@ -233,7 +234,7 @@ final class ShardedCOutput implements BuildTarget
 
     private List<String> lines(Path source) throws IOException
     {
-        var data = resources.get(source);
+        ByteArrayOutputStream data = resources.get(source);
         if (data == null)
             throw new IOException("Missing generated resource " + source);
         String text = data.toString(UTF_8);

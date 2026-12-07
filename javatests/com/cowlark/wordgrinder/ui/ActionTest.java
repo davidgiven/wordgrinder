@@ -47,7 +47,8 @@ public class ActionTest
     @Test
     public void stopsOnFailure()
     {
-        for (var failure : List.of(new FailedActionException(), new FailedActionException("Could not finish")))
+        for (FailedActionException failure : List.of(new FailedActionException(),
+                new FailedActionException("Could not finish")))
         {
             Trace trace = prepare(failure);
             VoidAction action = Action.of(ResultAction.class, RecordAction.class);

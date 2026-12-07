@@ -16,7 +16,7 @@ public interface Action
     static VoidAction of(Class<? extends VoidAction> theClass, Class<? extends VoidAction>... moreClasses)
     {
         VoidAction action = of(theClass);
-        for (var c : moreClasses)
+        for (Class<? extends VoidAction> c : moreClasses)
             action = action.then(c);
         return action;
     }

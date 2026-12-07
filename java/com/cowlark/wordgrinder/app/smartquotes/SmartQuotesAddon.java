@@ -6,6 +6,9 @@ package com.cowlark.wordgrinder.app.smartquotes;
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.app.undo.UndoAddon;
+import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.KeyTypedEvent;
@@ -27,15 +30,15 @@ public final class SmartQuotesAddon
     public static void register(EventBus eventBus, WordProcessor wordProcessor)
     {
         eventBus.addEventListener(KeyTypedEvent.class, event -> {
-            var ds = wordProcessor.getDocumentSet();
-            var settings = ds.addOns.smartquotes;
+            DocumentSet ds = wordProcessor.getDocumentSet();
+            SmartQuotesDocumentSetSettings settings = ds.addOns.smartquotes;
             if (!(event.value.equals("'") && settings.singlequotes)
                     && !(event.value.equals("\"") && settings.doublequotes))
                 return;
 
             /* Opening quotes and inline style controls can precede another opening quote. */
-            var document = ds.current;
-            var paragraph = document.paragraphs.get(document.cursorParagraph);
+            Document document = ds.current;
+            Paragraph paragraph = document.paragraphs.get(document.cursorParagraph);
             if (settings.notinraw && paragraph
                     .style()
                     .equals("RAW"))
@@ -79,7 +82,7 @@ public final class SmartQuotesAddon
     private static String smartquotify(String word, SmartQuotesDocumentSetSettings settings)
     {
         int prefix = openingPrefixLength(word, settings);
-        var converted = new StringBuilder();
+        StringBuilder converted = new StringBuilder();
         for (int i = 0; i < word.length(); i++)
         {
             char c = word.charAt(i);
@@ -119,24 +122,24 @@ public final class SmartQuotesAddon
         @Override
         public void execute() throws FailedActionException
         {
-            var ds = getDocumentSet();
-            var document = ds.current;
+            DocumentSet ds = getDocumentSet();
+            Document document = ds.current;
             if (document.markParagraph < 0)
                 throw new FailedActionException();
 
             /* Order the selection endpoints and retain the final offset through replacements. */
-            var mark = new Position(document.markParagraph, document.markWord, document.markOffset);
-            var cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+            Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
+            Position cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
             boolean markFirst = mark.compareTo(cursor) <= 0;
             Position start = markFirst ? mark : cursor;
             Position end = markFirst ? cursor : mark;
             int endOffset = end.offset();
-            var settings = ds.addOns.smartquotes;
+            SmartQuotesDocumentSetSettings settings = ds.addOns.smartquotes;
             boolean changed = false;
             for (int p = start.paragraph(); p <= end.paragraph(); p++)
             {
                 /* Skip raw paragraphs when requested and convert only the selected portions. */
-                var paragraph = document.paragraphs.get(p);
+                Paragraph paragraph = document.paragraphs.get(p);
                 if (settings.notinraw && paragraph
                         .style()
                         .equals("RAW"))
@@ -145,7 +148,7 @@ public final class SmartQuotesAddon
                 int last = p == end.paragraph() ? end.word() : paragraph
                         .words()
                         .size() - 1;
-                var words = new ArrayList<>(paragraph.words());
+                ArrayList<String> words = new ArrayList<>(paragraph.words());
                 for (int w = first; w <= last; w++)
                 {
                     String word = words.get(w);
@@ -233,15 +236,15 @@ public final class SmartQuotesAddon
         public void execute() throws FailedActionException
         {
             /* Edit copies of the settings so cancelling the form leaves them intact. */
-            var ds = getDocumentSet();
-            var settings = ds.addOns.smartquotes;
-            var single = checkbox(1, "Convert single quotes while typing:", settings.singlequotes);
-            var doubles = checkbox(3, "Convert double quotes while typing:", settings.doublequotes);
-            var leftSingle = field(-16, 5, settings.leftsingle);
-            var rightSingle = field(-6, 5, settings.rightsingle);
-            var leftDouble = field(-16, 7, settings.leftdouble);
-            var rightDouble = field(-6, 7, settings.rightdouble);
-            var raw = checkbox(9, "Don't convert in RAW paragraphs:", settings.notinraw);
+            DocumentSet ds = getDocumentSet();
+            SmartQuotesDocumentSetSettings settings = ds.addOns.smartquotes;
+            CheckboxWidget single = checkbox(1, "Convert single quotes while typing:", settings.singlequotes);
+            CheckboxWidget doubles = checkbox(3, "Convert double quotes while typing:", settings.doublequotes);
+            TextFieldWidget leftSingle = field(-16, 5, settings.leftsingle);
+            TextFieldWidget rightSingle = field(-6, 5, settings.rightsingle);
+            TextFieldWidget leftDouble = field(-16, 7, settings.leftdouble);
+            TextFieldWidget rightDouble = field(-6, 7, settings.rightdouble);
+            CheckboxWidget raw = checkbox(9, "Don't convert in RAW paragraphs:", settings.notinraw);
 
             /* Lay out the controls in Lua's tab order. */
             boolean confirmed = wordProcessor

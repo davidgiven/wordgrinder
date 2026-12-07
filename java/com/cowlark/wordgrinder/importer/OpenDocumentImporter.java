@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
@@ -90,7 +91,7 @@ public final class OpenDocumentImporter extends AbstractImporter
     /* Inherit styles, stopping at missing or cyclic parent references. */
     private static Style resolveStyle(@Nullable String name, Map<String, Style> styles)
     {
-        var seen = new HashSet<String>();
+        HashSet<String> seen = new HashSet<String>();
         int attributes = 0;
         boolean indented = false;
         while (name != null && seen.add(name))
@@ -182,11 +183,11 @@ public final class OpenDocumentImporter extends AbstractImporter
     {
         try
         {
-            var parser = new KXmlParser();
+            KXmlParser parser = new KXmlParser();
             parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true);
             parser.setInput(input);
-            var stack = new ArrayDeque<Element>();
-            var document = new Element("", "", Map.of());
+            ArrayDeque<Element> stack = new ArrayDeque<Element>();
+            Element document = new Element("", "", Map.of());
             stack.push(document);
             int token;
             while ((token = parser.nextToken()) != XmlPullParser.END_DOCUMENT)
@@ -195,11 +196,11 @@ public final class OpenDocumentImporter extends AbstractImporter
                 {
                     case XmlPullParser.START_TAG ->
                     {
-                        var attributes = new HashMap<String, String>();
+                        HashMap<String, String> attributes = new HashMap<String, String>();
                         for (int i = 0; i < parser.getAttributeCount(); i++)
                             attributes.put(parser.getAttributeNamespace(i) + " " + parser.getAttributeName(i),
                                     parser.getAttributeValue(i));
-                        var element = new Element(parser.getNamespace(), parser.getName(), attributes);
+                        Element element = new Element(parser.getNamespace(), parser.getName(), attributes);
                         stack.element().children.add(element);
                         stack.push(element);
                     }
@@ -236,7 +237,7 @@ public final class OpenDocumentImporter extends AbstractImporter
         /* Load the styles and content subdocuments regardless of their order in the ZIP. */
         Element styles = null;
         Element content = null;
-        try (var zip = new ZipInputStream(new FilterInputStream(input)
+        try (ZipInputStream zip = new ZipInputStream(new FilterInputStream(input)
         {
             @Override
             public void close()
@@ -244,7 +245,7 @@ public final class OpenDocumentImporter extends AbstractImporter
             }
         }))
         {
-            for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry())
+            for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry())
             {
                 switch (entry.getName())
                 {
@@ -259,7 +260,7 @@ public final class OpenDocumentImporter extends AbstractImporter
             throw new IOException("An OpenDocument package requires styles.xml and content.xml.");
 
         /* Resolve declared styles before traversing the content. */
-        var definitions = new HashMap<String, Style>();
+        HashMap<String, Style> definitions = new HashMap<String, Style>();
         collectStyles(styles, definitions);
         readContent(content, definitions, state);
     }

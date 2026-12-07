@@ -6,6 +6,7 @@ import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import java.io.Writer;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -72,7 +73,7 @@ public final class MarkdownExporter extends AbstractCallbackExporter
             @Override
             public void text(String text) throws IOException
             {
-                var ordered = ORDERED_MARKER.matcher(text);
+                Matcher ordered = ORDERED_MARKER.matcher(text);
                 if (ordered.matches())
                     writer.write(ordered.group(1) + "\\" + ordered.group(2));
                 else if (BLOCK_MARKER

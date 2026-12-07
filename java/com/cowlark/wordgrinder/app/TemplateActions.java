@@ -62,14 +62,14 @@ public final class TemplateActions
                 throw new FailedActionException();
 
             /* Accept only the current format for the default template, as in Lua. */
-            var ds = new DocumentSet();
+            DocumentSet ds = new DocumentSet();
             String warning = null;
             try
             {
                 Path filename = templateDirectory().resolve("default.wg");
                 if (!Files.notExists(filename))
                 {
-                    var loaded = DocumentSetLoader.load(filename.toString());
+                    DocumentSet loaded = DocumentSetLoader.load(filename.toString());
                     if (loaded.fileFormat == BuildInfo.FILE_FORMAT)
                         ds = loaded;
                     else

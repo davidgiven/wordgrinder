@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.exporter;
 
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Word;
 import org.junit.Test;
 import java.io.IOException;
@@ -12,7 +13,7 @@ public final class RtfExporterTest extends ExporterTestFixture
     @Test
     public void exportsRtf() throws IOException
     {
-        var document = document(paragraph("H1", "heading"), paragraph("LB", "bullet"),
+        Document document = document(paragraph("H1", "heading"), paragraph("LB", "bullet"),
                 paragraph("P", Word.createStyleByte(Word.BOLD) + "{\\😀}"));
         assertThat(export(RtfExporter.class, document))
                 .startsWith("{\\rtf1")

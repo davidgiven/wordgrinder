@@ -1,12 +1,19 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.BuildInfo;
+import com.cowlark.wordgrinder.app.autosave.AutosaveDocumentSetSettings;
+import com.cowlark.wordgrinder.app.debug.DebugGlobalSettings;
+import com.cowlark.wordgrinder.app.directories.DirectoriesGlobalSettings;
+import com.cowlark.wordgrinder.app.gui.GuiGlobalSettings;
+import com.cowlark.wordgrinder.app.htmlexport.HtmlExportDocumentSetSettings;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
+import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelGlobalSettings;
 import com.cowlark.wordgrinder.app.spillchocker.DictionarySource;
 import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
@@ -35,9 +42,11 @@ import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.mockito.InOrder;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,11 +74,11 @@ public class WordProcessorTest
     @Test
     public void loadsStartupDocument() throws IOException
     {
-        var fixture = new Fixture();
-        var file = files
+        Fixture fixture = new Fixture();
+        Path file = files
                 .newFile("startup.wg")
                 .toPath();
-        var ds = new DocumentSet();
+        DocumentSet ds = new DocumentSet();
         ds.current.paragraphs.set(0, fixture.paragraph("startup", "content"));
         DocumentSetSaver.save(file.toString(), ds);
 
@@ -88,8 +97,8 @@ public class WordProcessorTest
     @Test
     public void opensBlankDocumentAtNewStartupPath()
     {
-        var fixture = new Fixture();
-        var file = files
+        Fixture fixture = new Fixture();
+        Path file = files
                 .getRoot()
                 .toPath()
                 .resolve("new.wg");
@@ -105,9 +114,9 @@ public class WordProcessorTest
     @Test
     public void spellchecksAndAddsWordsFromTheMenu() throws IOException
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
-        var dictionary = files
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
+        Path dictionary = files
                 .newFile("words")
                 .toPath();
         Files.writeString(dictionary, "hello\n");
@@ -125,10 +134,10 @@ public class WordProcessorTest
         assertThat(ds.addOns.spellchecker.enabled).isTrue();
         assertThat(ds.current.markWord).isEqualTo(1);
         assertThat(ds.current.cursorOffset).isEqualTo(styledMisspelling.length());
-        var rendered = new DrawWordEvent(styledMisspelling, 0, Word.ITALIC, false);
+        DrawWordEvent rendered = new DrawWordEvent(styledMisspelling, 0, Word.ITALIC, false);
         fixture.bus.fireEvent(rendered);
         assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC | Word.DIM);
-        var saved = GlobalSettings.loadGlobalSettings(files
+        GlobalSettings saved = GlobalSettings.loadGlobalSettings(files
                 .getRoot()
                 .toPath()
                 .resolve("config")
@@ -138,7 +147,7 @@ public class WordProcessorTest
         /* Adding the word strips the controls and punctuation and updates highlighting immediately. */
         fixture.keys("KEY_ESCAPE", "e", "k", "a", "KEY_ESCAPE", "e", "k", "f");
         fixture.run();
-        var user = ds.documentIndex.get("User dictionary");
+        Document user = ds.documentIndex.get("User dictionary");
         assertThat(user.paragraphs
                 .getLast()
                 .style()).isEqualTo("V");
@@ -155,13 +164,13 @@ public class WordProcessorTest
     @Test
     public void loadsCompressedExternalDictionary() throws IOException
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.addOns.spellchecker.enabled = true;
-        var dictionary = files
+        Path dictionary = files
                 .newFile("words.gz")
                 .toPath();
-        try (var output = new GZIPOutputStream(Files.newOutputStream(dictionary)))
+        try (GZIPOutputStream output = new GZIPOutputStream(Files.newOutputStream(dictionary)))
         {
             output.write("hello\n".getBytes(StandardCharsets.UTF_8));
         }
@@ -173,8 +182,8 @@ public class WordProcessorTest
         fixture.keys(dictionary.toString(), "KEY_RETURN");
         fixture.run();
         assertThat(fixture.settings.systemdictionary.filename).isEqualTo(dictionary.toString());
-        var recognised = new DrawWordEvent("hello", 0, Word.ITALIC, false);
-        var misspelt = new DrawWordEvent("wrng", 0, Word.ITALIC, false);
+        DrawWordEvent recognised = new DrawWordEvent("hello", 0, Word.ITALIC, false);
+        DrawWordEvent misspelt = new DrawWordEvent("wrng", 0, Word.ITALIC, false);
         fixture.bus.fireEvent(recognised);
         fixture.bus.fireEvent(misspelt);
         assertThat(recognised.currentStyle).isEqualTo(Word.ITALIC);
@@ -186,10 +195,10 @@ public class WordProcessorTest
     public void choosesEitherBundledDictionaryOnWindows() throws IOException
     {
         assumeTrue(BuildInfo.WINDOWS);
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.addOns.spellchecker.enabled = true;
-        var configDirectory = files
+        String configDirectory = files
                 .getRoot()
                 .toPath()
                 .resolve("config")
@@ -198,10 +207,10 @@ public class WordProcessorTest
         /* The American-Canadian dictionary accepts “color”. */
         fixture.keys("KEY_ESCAPE", "f", "g", "d", "KEY_DOWN", "KEY_RETURN");
         fixture.run();
-        var saved = GlobalSettings.loadGlobalSettings(configDirectory);
+        GlobalSettings saved = GlobalSettings.loadGlobalSettings(configDirectory);
         assertThat(saved.systemdictionary.source).isEqualTo(DictionarySource.AMERICAN_CANADIAN);
         assertThat(saved.systemdictionary.filename).isNull();
-        var rendered = new DrawWordEvent("color", 0, Word.ITALIC, false);
+        DrawWordEvent rendered = new DrawWordEvent("color", 0, Word.ITALIC, false);
         fixture.bus.fireEvent(rendered);
         assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC);
 
@@ -220,12 +229,12 @@ public class WordProcessorTest
     @Test
     public void writesAnAutosaveWithoutChangingTheActiveFile() throws IOException
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
-        var original = files
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
+        Path original = files
                 .newFile("draft%t.wg")
                 .toPath();
-        var recoveryDirectory = files
+        Path recoveryDirectory = files
                 .newFolder("recovery")
                 .toPath();
         fixture.settings.directories.autosaves = recoveryDirectory.toString();
@@ -237,11 +246,11 @@ public class WordProcessorTest
         fixture.run();
 
         /* The first idle event starts the timer, and an elapsed interval writes the copy. */
-        var settings = ds.addOns.autosave;
+        AutosaveDocumentSetSettings settings = ds.addOns.autosave;
         assertThat(settings.enabled).isTrue();
         assertThat(settings.period).isEqualTo(1);
         assertThat(settings.lastsaved).isNull();
-        var recovery = recoveryDirectory.resolve("draft%t.%.recovery.wg");
+        Path recovery = recoveryDirectory.resolve("draft%t.%.recovery.wg");
         fixture.bus.fireEvent(new IdleEvent());
         assertThat(recovery).doesNotExist();
         settings.lastsaved = 1L;
@@ -258,9 +267,9 @@ public class WordProcessorTest
     @Test
     public void collectsStyledFragmentsInTheScrapbook()
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
-        var source = ds.current;
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
+        Document source = ds.current;
         String bold = Word.createStyleByte(Word.BOLD);
         source.paragraphs.set(0, fixture.paragraph(bold + "extract"));
         source.markParagraph = 0;
@@ -272,7 +281,7 @@ public class WordProcessorTest
                 "KEY_ESCAPE", "e", "s", "p");
         fixture.run();
 
-        var scrapbook = ds.documentIndex.get("Clippings");
+        Document scrapbook = ds.documentIndex.get("Clippings");
         assertThat(ds.current).isSameAs(source);
         assertThat(source.paragraphs
                 .getFirst()
@@ -308,8 +317,8 @@ public class WordProcessorTest
     @Test
     public void configuresAndTypesSmartQuotes()
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         fixture.keys("KEY_ESCAPE", "f", "t", "q", " ", "KEY_RETURN", "'", "hello", "'");
         fixture.run();
 
@@ -324,8 +333,8 @@ public class WordProcessorTest
     @Test
     public void convertsSelectedQuotesAndSupportsUndo()
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
         document.paragraphs.set(0, fixture.paragraph(bold + "'styled'"));
         document.paragraphs.add(fixture
@@ -371,8 +380,8 @@ public class WordProcessorTest
     @Test
     public void findsAndReplacesStyledPhrasesFromTheMenu()
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
         document.paragraphs.set(0, fixture.paragraph("A" + bold + "."));
         document.paragraphs.add(fixture.paragraph("b’😀", "a.", "B‘😀"));
@@ -408,12 +417,12 @@ public class WordProcessorTest
     @Test
     public void reopensAndRecordsRecentDocuments() throws IOException
     {
-        var fixture = new Fixture();
-        var directory = files
+        Fixture fixture = new Fixture();
+        Path directory = files
                 .getRoot()
                 .toPath();
-        var first = directory.resolve("first.wg");
-        var second = directory.resolve("second.wg");
+        Path first = directory.resolve("first.wg");
+        Path second = directory.resolve("second.wg");
         DocumentSetSaver.save(first.toString(), new DocumentSet());
         DocumentSetSaver.save(second.toString(), new DocumentSet());
         fixture.settings.recents.addAll(List.of(first.toString(), second.toString(), first.toString()));
@@ -431,7 +440,7 @@ public class WordProcessorTest
                 .hasSize(9)
                 .doesNotHaveDuplicates()
                 .startsWith(first.toString(), second.toString());
-        var saved = GlobalSettings.loadGlobalSettings(directory
+        GlobalSettings saved = GlobalSettings.loadGlobalSettings(directory
                 .resolve("config")
                 .toString());
         assertThat(saved.recents).containsExactlyElementsOf(fixture.settings.recents);
@@ -442,7 +451,7 @@ public class WordProcessorTest
     public void loadsAStreamtDocumentSetFromTheMenu() throws IOException
     {
         Fixture fixture = new Fixture();
-        var file = files
+        Path file = files
                 .newFile("documents.wg")
                 .toPath();
         Files.writeString(file, """
@@ -488,9 +497,9 @@ public class WordProcessorTest
     @Test
     public void importsIntoTheCurrentSetFromTheMenu() throws IOException, FailedActionException
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
-        var file = files
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
+        Path file = files
                 .newFile("notes.md")
                 .toPath();
         Files.writeString(file, "# Imported heading\n");
@@ -505,8 +514,8 @@ public class WordProcessorTest
         assertThat(ds.changed).isTrue();
 
         /* A second import keeps the first document and assigns a unique name. */
-        var first = ds.current;
-        var importer = Action.of(ImportExportActions.ImportFileAction.class);
+        Document first = ds.current;
+        ImportExportActions.ImportFileAction importer = Action.of(ImportExportActions.ImportFileAction.class);
         importer.execute(ImportExportActions.Format.MARKDOWN,
                 file.toString());
         assertThat(ds.documents).hasSize(3);
@@ -519,13 +528,13 @@ public class WordProcessorTest
     @Test
     public void exportsHtmlFromTheMenu() throws IOException
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.current.name = "notes.wg";
         ds.current.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é<&"));
         ds.addOns.htmlexport.boldOn = "<strong>";
         ds.addOns.htmlexport.boldOff = "</strong>";
-        var chosen = files
+        Path chosen = files
                 .getRoot()
                 .toPath()
                 .resolve("output");
@@ -542,8 +551,8 @@ public class WordProcessorTest
     @Test
     public void configuresPageCountFromTheMenu()
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.current.paragraphs.set(0, fixture.paragraph("one", "two", "three", "four", "five"));
 
         /* Reject zero, then confirm a page size of two words. */
@@ -566,10 +575,10 @@ public class WordProcessorTest
     @Test
     public void configuresHtmlExportFromTheMenu() throws IOException
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.current.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.UNDERLINE) + "hello"));
-        var settings = ds.addOns.htmlexport;
+        HtmlExportDocumentSetSettings settings = ds.addOns.htmlexport;
         settings.boldOn = "<strong>";
 
         /* Cancel an edit, then reopen the dialogue and confirm new underline tags. */
@@ -579,7 +588,7 @@ public class WordProcessorTest
         assertThat(ds.changed).isFalse();
 
         /* Export using the newly saved settings. */
-        var output = files
+        Path output = files
                 .getRoot()
                 .toPath()
                 .resolve("configured.html");
@@ -599,17 +608,17 @@ public class WordProcessorTest
     @Test
     public void exportsAndImportsAnOpenDocumentPackage() throws IOException, FailedActionException
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.current.paragraphs.set(0, fixture.paragraph("hello", "😀"));
-        var file = files
+        Path file = files
                 .newFile("notes.odt")
                 .toPath();
-        var exporter = Action.of(ImportExportActions.ExportFileAction.class);
+        ImportExportActions.ExportFileAction exporter = Action.of(ImportExportActions.ExportFileAction.class);
         exporter.execute(ImportExportActions.Format.ODT, file.toString());
 
         /* Import the exported file through the same application action as the menu. */
-        var importer = Action.of(ImportExportActions.ImportFileAction.class);
+        ImportExportActions.ImportFileAction importer = Action.of(ImportExportActions.ImportFileAction.class);
         importer.execute(ImportExportActions.Format.ODT, file.toString());
         assertThat(ds.current.paragraphs
                 .getFirst()
@@ -622,12 +631,12 @@ public class WordProcessorTest
     public void savesToTheChosenFileAndReusesIt() throws IOException, FailedActionException
     {
         Fixture fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
-        var requested = files
+        DocumentSet ds = fixture.processor.getDocumentSet();
+        Path requested = files
                 .getRoot()
                 .toPath()
                 .resolve("notes");
-        var destination = requested.resolveSibling("notes.wg");
+        Path destination = requested.resolveSibling("notes.wg");
         ds.changed = true;
         ds.justChanged = true;
         fixture.keys("KEY_ESCAPE", "f", "s", requested.toString(), "KEY_RETURN");
@@ -653,14 +662,14 @@ public class WordProcessorTest
     public void saveAsChecksTheSuffixedDestination() throws IOException
     {
         Fixture fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.name = "original.wg";
         ds.changed = true;
-        var destination = files
+        Path destination = files
                 .newFile("notes.wg")
                 .toPath();
         Files.writeString(destination, "original destination");
-        var requested = destination.resolveSibling("notes");
+        Path requested = destination.resolveSibling("notes");
         fixture.keys("KEY_ESCAPE", "f", "a", requested.toString(), "KEY_RETURN", "KEY_ESCAPE");
         fixture.run();
 
@@ -678,11 +687,11 @@ public class WordProcessorTest
     public void failedSaveAsPreservesEditorState() throws FailedActionException
     {
         Fixture fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.name = "previous.wg";
         ds.changed = true;
         ds.justChanged = true;
-        var destination = files
+        Path destination = files
                 .getRoot()
                 .toPath()
                 .resolve("missing")
@@ -701,13 +710,13 @@ public class WordProcessorTest
     @Test
     public void savesATemplateCopyFromTheMenu() throws IOException
     {
-        var fixture = new Fixture();
-        var directory = files
+        Fixture fixture = new Fixture();
+        Path directory = files
                 .getRoot()
                 .toPath()
                 .resolve("templates");
         fixture.settings.directories.templates = directory.toString();
-        var ds = fixture.processor.getDocumentSet();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.name = "original.wg";
         ds.touch();
         ds.current.paragraphs.set(0, fixture.paragraph("template", "text"));
@@ -728,24 +737,24 @@ public class WordProcessorTest
     public void createsFromASelectedTemplate()
             throws IOException
     {
-        var fixture = new Fixture();
-        var directory = files
+        Fixture fixture = new Fixture();
+        Path directory = files
                 .getRoot()
                 .toPath();
         fixture.settings.directories.templates = directory.toString();
-        var template = new DocumentSet();
+        DocumentSet template = new DocumentSet();
         template.current.paragraphs.set(0, fixture.paragraph("from", "template"));
         DocumentSetSaver.saveTemplate(directory
                 .resolve("example.wg")
                 .toString(), template);
-        var original = fixture.processor.getDocumentSet();
+        DocumentSet original = fixture.processor.getDocumentSet();
         original.touch();
 
         fixture.keys("KEY_ESCAPE", "f", "c", "n",
                 "KEY_ESCAPE", "f", "c", "y", "example.wg", "KEY_RETURN");
         fixture.run();
 
-        var ds = fixture.processor.getDocumentSet();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         assertThat(ds.name).isNull();
         assertThat(ds.changed).isFalse();
         assertThat(ds.current.paragraphs
@@ -758,26 +767,26 @@ public class WordProcessorTest
     @Test
     public void createsFromTheDefaultTemplateOrStartsBlank() throws IOException, FailedActionException
     {
-        var fixture = new Fixture();
-        var directory = files
+        Fixture fixture = new Fixture();
+        Path directory = files
                 .getRoot()
                 .toPath();
         fixture.settings.directories.templates = directory.toString();
-        var template = new DocumentSet();
+        DocumentSet template = new DocumentSet();
         template.current.paragraphs.set(0, fixture.paragraph("default", "text"));
-        var filename = directory.resolve("default.wg");
+        Path filename = directory.resolve("default.wg");
         DocumentSetSaver.saveTemplate(filename.toString(), template);
 
         fixture.keys("KEY_ESCAPE", "f", "n");
         fixture.run();
-        var ds = fixture.processor.getDocumentSet();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         assertThat(ds.name).isNull();
         assertThat(ds.current.paragraphs
                 .getFirst()
                 .words()).containsExactly("default", "text");
 
         Files.delete(filename);
-        var action = Action.of(TemplateActions.LoadDefaultTemplateAction.class);
+        TemplateActions.LoadDefaultTemplateAction action = Action.of(TemplateActions.LoadDefaultTemplateAction.class);
         action.execute();
         ds = fixture.processor.getDocumentSet();
         assertThat(ds.name).isNull();
@@ -790,12 +799,12 @@ public class WordProcessorTest
     @Test
     public void configuresDirectoriesFromTheGlobalSettingsMenu() throws IOException
     {
-        var fixture = new Fixture();
-        var config = files
+        Fixture fixture = new Fixture();
+        Path config = files
                 .getRoot()
                 .toPath()
                 .resolve("config");
-        var templates = config.resolve("templates");
+        Path templates = config.resolve("templates");
         doReturn(config.toString())
                 .when(Injector.create(System.class))
                 .getConfigDirectory();
@@ -809,7 +818,7 @@ public class WordProcessorTest
         fixture.run();
 
         assertThat(templates).isDirectory();
-        var saved = GlobalSettings.loadGlobalSettings(config.toString()).directories;
+        DirectoriesGlobalSettings saved = GlobalSettings.loadGlobalSettings(config.toString()).directories;
         assertThat(saved.templates).isEqualTo(templates.toString());
         assertThat(saved.autosaves).isNull();
     }
@@ -818,14 +827,14 @@ public class WordProcessorTest
     @Test
     public void configuresDebuggingOptionsFromTheMenu() throws IOException
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é"));
         document.cursorOffset = 2;
         fixture.keys("KEY_ESCAPE", "f", "g", "x", " ", "KEY_DOWN", " ", "KEY_DOWN", " ", "KEY_RETURN");
         fixture.run();
 
-        var saved = GlobalSettings.loadGlobalSettings(files
+        DebugGlobalSettings saved = GlobalSettings.loadGlobalSettings(files
                 .getRoot()
                 .toPath()
                 .resolve("config")
@@ -835,7 +844,7 @@ public class WordProcessorTest
         assertThat(saved.currentword).isTrue();
 
         /* Show zero-based UTF-16 offsets and escape the style marker as in a Java string. */
-        var event = new BuildStatusBarEvent();
+        BuildStatusBarEvent event = new BuildStatusBarEvent();
         fixture.bus.fireEvent(event);
         assertThat(event.fields)
                 .extracting(BuildStatusBarEvent.Field::value)
@@ -847,7 +856,7 @@ public class WordProcessorTest
     @Test
     public void configuresGuiFromTheGlobalSettingsMenu() throws IOException
     {
-        var fixture = new Fixture();
+        Fixture fixture = new Fixture();
         fixture.settings.gui.window_height = 700;
         fixture.settings.gui.font_bold = "old-bold.ttf";
 
@@ -860,7 +869,7 @@ public class WordProcessorTest
         fixture.run();
 
         /* Verify the display lifecycle and the persisted values. */
-        var ordered = inOrder(fixture.screen);
+        InOrder ordered = inOrder(fixture.screen);
         ordered
                 .verify(fixture.screen)
                 .deinitScreen();
@@ -870,7 +879,7 @@ public class WordProcessorTest
         ordered
                 .verify(fixture.screen)
                 .sync();
-        var saved = GlobalSettings.loadGlobalSettings(files
+        GuiGlobalSettings saved = GlobalSettings.loadGlobalSettings(files
                 .getRoot()
                 .toPath()
                 .resolve("config")
@@ -885,7 +894,7 @@ public class WordProcessorTest
     public void configuresAndSavesLookAndFeel() throws IOException
     {
         Fixture fixture = new Fixture();
-        var directory = files
+        Path directory = files
                 .getRoot()
                 .toPath()
                 .resolve("config");
@@ -902,7 +911,7 @@ public class WordProcessorTest
 
         /* Reload the settings and check that theme and layout changed immediately. */
         assertThat(fixture.processor.dialogues).isEmpty();
-        var saved = GlobalSettings.loadGlobalSettings(directory.toString()).lookandfeel;
+        LookAndFeelGlobalSettings saved = GlobalSettings.loadGlobalSettings(directory.toString()).lookandfeel;
         assertThat(saved.enabled).isTrue();
         assertThat(saved.maxwidth).isEqualTo(40);
         assertThat(saved.terminators).isTrue();
@@ -943,10 +952,10 @@ public class WordProcessorTest
     {
         Fixture fixture = new Fixture();
         DocumentSet previous = fixture.processor.getDocumentSet();
-        var file = files
+        Path file = files
                 .newFile("legacy.wg")
                 .toPath();
-        var action = Action.of(FileIO.LoadDocumentSetAction.class);
+        FileIO.LoadDocumentSetAction action = Action.of(FileIO.LoadDocumentSetAction.class);
         Files.writeString(file, "WordGrinder dumpfile v1: this is not a text file!\n");
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute(file.toString()));
         assertThat(fixture.processor.getDocumentSet()).isSameAs(previous);
@@ -958,10 +967,10 @@ public class WordProcessorTest
     public void changesDocumentSetAndRefreshesEditorState()
     {
         Fixture fixture = new Fixture();
-        var processor = fixture.processor;
-        var previous = processor.getDocumentSet();
-        var replacement = new DocumentSet();
-        var selected = new Document();
+        RecordingProcessor processor = fixture.processor;
+        DocumentSet previous = processor.getDocumentSet();
+        DocumentSet replacement = new DocumentSet();
+        Document selected = new Document();
         selected.name = "notes";
         selected.viewMode = ViewMode.WORD_COUNTS;
         replacement.documents.add(selected);
@@ -1007,7 +1016,7 @@ public class WordProcessorTest
         Fixture fixture = new Fixture();
         fixture.keys("KEY_ESCAPE", "f", "z", " ");
         fixture.run();
-        var text = fixture.writes
+        List<String> text = fixture.writes
                 .stream()
                 .map(ScreenWrite::text)
                 .toList();
@@ -1062,7 +1071,7 @@ public class WordProcessorTest
         document.markParagraph = 1;
         document.markWord = 0;
         document.markOffset = 0;
-        var action = Action.of(TypingActions.ChangeParagraphStyleAction.class);
+        TypingActions.ChangeParagraphStyleAction action = Action.of(TypingActions.ChangeParagraphStyleAction.class);
 
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute("missing"));
         assertThat(fixture.processor.dialogues.getFirst()).startsWith("Unknown paragraph style");
@@ -1083,8 +1092,8 @@ public class WordProcessorTest
     public void updatesDocumentStylesFromLookAndFeel()
     {
         Fixture fixture = new Fixture();
-        var processor = fixture.processor;
-        var styles = processor.getDocumentStyles();
+        RecordingProcessor processor = fixture.processor;
+        Map<String, DocumentStyle> styles = processor.getDocumentStyles();
         assertThat(List.copyOf(styles.keySet()))
                 .containsExactly("P", "H1", "H2", "H3", "H4", "Q", "LB", "LN", "L", "V", "PRE", "RAW");
         assertThat(styles
@@ -1098,9 +1107,9 @@ public class WordProcessorTest
                 .numbered()).isTrue();
 
         /* Change the layout setting and verify that the already open document uses it. */
-        var document = processor.getCurrentDocument();
-        var paragraph = document.paragraphs.getFirst();
-        var layout = document.wrapParagraph(0, processor.getDocumentStyles());
+        Document document = processor.getCurrentDocument();
+        Paragraph paragraph = document.paragraphs.getFirst();
+        Paragraph.WrapData layout = document.wrapParagraph(0, processor.getDocumentStyles());
         assertThat(layout.getIndentOfLine(0)).isZero();
         assertThat(document.spaceAbove(0, processor.getDocumentStyles())).isEqualTo(1);
         fixture.settings.lookandfeel.denseparagraphs = true;
@@ -1123,7 +1132,7 @@ public class WordProcessorTest
         Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph("ab"));
         document.cursorOffset = 1;
-        var insert = Action.of(TypingActions.InsertStringIntoParagraphAction.class);
+        TypingActions.InsertStringIntoParagraphAction insert = Action.of(TypingActions.InsertStringIntoParagraphAction.class);
 
         insert.execute(" \t\n");
         assertThat(fixture.processor.getDocumentSet().changed).isFalse();
@@ -1141,8 +1150,8 @@ public class WordProcessorTest
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        var previous = Action.of(TypingActions.DeleteSelectionOrPreviousCharAction.class);
-        var next = Action.of(TypingActions.DeleteSelectionOrNextCharAction.class);
+        TypingActions.DeleteSelectionOrPreviousCharAction previous = Action.of(TypingActions.DeleteSelectionOrPreviousCharAction.class);
+        TypingActions.DeleteSelectionOrNextCharAction next = Action.of(TypingActions.DeleteSelectionOrNextCharAction.class);
         document.paragraphs.set(0, fixture.paragraph("abc"));
         document.markParagraph = 0;
         document.markWord = 0;
@@ -1189,7 +1198,7 @@ public class WordProcessorTest
         document.markWord = 0;
         document.markOffset = 3;
 
-        var action = Action.of(TypingActions.DeleteAction.class);
+        TypingActions.DeleteAction action = Action.of(TypingActions.DeleteAction.class);
         action.execute();
         assertThat(document.paragraphs).hasSize(1);
         assertThat(document.paragraphs
@@ -1208,8 +1217,8 @@ public class WordProcessorTest
     @Test
     public void clipboardAcceleratorsPreserveStyledFragments()
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
         String secondStyle = "H1";
         document.paragraphs.set(0, fixture.paragraph("before", bold + "a😀", "middle"));
@@ -1259,8 +1268,8 @@ public class WordProcessorTest
     @Test
     public void pastesPlainTextWhenRichDataIsAbsent()
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph("leftDELETEright"));
         document.cursorOffset = 10;
         document.markParagraph = 0;
@@ -1289,8 +1298,8 @@ public class WordProcessorTest
     @Test
     public void copyAndFailedPastePreserveDocumentText()
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph("abc"));
         document.markParagraph = 0;
         document.markWord = 0;
@@ -1323,8 +1332,8 @@ public class WordProcessorTest
     @Test
     public void undoAndRedoRestoreTextAndCursor()
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
         fixture.keys("a", "KEY_RETURN", "b", "KEY_^Z", "KEY_^Z");
         fixture.run();
 
@@ -1354,9 +1363,9 @@ public class WordProcessorTest
     @Test
     public void checkpointIgnoresCursorMovementAndDiscardsRedoOnNewEdit() throws FailedActionException
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
-        var checkpoint = Action.of(UndoAddon.CheckpointAction.class);
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
+        UndoAddon.CheckpointAction checkpoint = Action.of(UndoAddon.CheckpointAction.class);
         document.paragraphs.set(0, fixture.paragraph("start"));
         checkpoint.execute();
         document.cursorOffset = 1;
@@ -1479,7 +1488,7 @@ public class WordProcessorTest
         Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph(
                 Word.createStyleByte(Word.BOLD) + "first" + Word.createStyleByte(0), "next"));
-        var setStyle = Action.of(TypingActions.SetStyleAction.class);
+        TypingActions.SetStyleAction setStyle = Action.of(TypingActions.SetStyleAction.class);
 
         /* Moving to the start of the next word uses the style on the left. */
         document.cursorWord = 1;
@@ -1493,7 +1502,7 @@ public class WordProcessorTest
         setStyle.execute("i");
         fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
         fixture.bus.flushAsyncEvents();
-        var statusBar = new BuildStatusBarEvent();
+        BuildStatusBarEvent statusBar = new BuildStatusBarEvent();
         fixture.bus.fireEvent(statusBar);
         assertThat(statusBar.fields).contains(new BuildStatusBarEvent.Field(110, "IB."));
 
@@ -1572,7 +1581,7 @@ public class WordProcessorTest
     public void switchesToAnIndexedDocument() throws FailedActionException
     {
         Fixture fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         Document next = new Document();
         next.name = "notes";
         next.viewMode = ViewMode.PARAGRAPH_NUMBERS;
@@ -1580,7 +1589,7 @@ public class WordProcessorTest
         ds.documents.add(next);
         ds.documentIndex.put(next.name, next);
 
-        var action = Action.of(DocumentSetActions.ChangeDocumentAction.class);
+        DocumentSetActions.ChangeDocumentAction action = Action.of(DocumentSetActions.ChangeDocumentAction.class);
         action.execute("notes");
         assertThat(ds.current).isSameAs(next);
         assertThat(next.wordCount).isEqualTo(2);
@@ -1643,7 +1652,7 @@ public class WordProcessorTest
     public void redrawBuildsStatusBarAndPositionsMessagesAboveIt() throws FailedActionException
     {
         Fixture fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         ds.name = "drafts\\novel.wg";
         ds.changed = true;
         ds.current.wordCount = 1;
@@ -1656,7 +1665,7 @@ public class WordProcessorTest
             event.fields.add(new BuildStatusBarEvent.Field(100, "P: 1/1"));
         });
         fixture.processor.nonmodalMessage("Saved");
-        var redraw = Action.of(RedrawScreenAction.class);
+        RedrawScreenAction redraw = Action.of(RedrawScreenAction.class);
         redraw.execute();
 
         /* Check the two alignments and the message row below the document. */
@@ -1680,7 +1689,7 @@ public class WordProcessorTest
     public void startsWithOneSelectedDocumentAndOneBlankParagraph() throws FailedActionException
     {
         Fixture fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        DocumentSet ds = fixture.processor.getDocumentSet();
         Document current = fixture.processor.getCurrentDocument();
 
         /* Use the same document for the selection, list and name index. */
@@ -1812,7 +1821,7 @@ public class WordProcessorTest
                 "KEY_REDRAW");
         fixture.run();
         assertThat(typed).isEmpty();
-        var document = fixture.processor.getCurrentDocument();
+        Document document = fixture.processor.getCurrentDocument();
         assertThat(document.paragraphs).hasSize(2);
         assertThat(document.paragraphs
                 .getFirst()
@@ -1830,8 +1839,8 @@ public class WordProcessorTest
     public void resizeSetsDocumentWrapWidth() throws FailedActionException
     {
         Fixture fixture = new Fixture();
-        var resize = Action.of(WordProcessor.ResizeScreenAction.class);
-        var document = fixture.processor.getCurrentDocument();
+        WordProcessor.ResizeScreenAction resize = Action.of(WordProcessor.ResizeScreenAction.class);
+        Document document = fixture.processor.getCurrentDocument();
         resize.execute();
         assertThat(document.wrapWidth).isEqualTo(80);
 
@@ -1852,8 +1861,8 @@ public class WordProcessorTest
     @Test
     public void marginModesUpdateWidthAndMarkTheSetChanged() throws FailedActionException
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
         for (int i = 1; i < 9; i++)
             document.paragraphs.add(fixture.paragraph("text"));
 
@@ -1874,7 +1883,7 @@ public class WordProcessorTest
         assertThat(document.wrapWidth).isEqualTo(72);
 
         /* The style and word count modes reserve three columns. Hiding restores full width. */
-        var action = Action.of(ApplicationActions.SetViewModeAction.class);
+        ApplicationActions.SetViewModeAction action = Action.of(ApplicationActions.SetViewModeAction.class);
         action.execute(ViewMode.PARAGRAPH_STYLES);
         assertThat(document.margin).isEqualTo(3);
         action.execute(ViewMode.WORD_COUNTS);
@@ -1982,7 +1991,7 @@ public class WordProcessorTest
 
         /* Record mouse dispatch independently of the unimplemented navigation command. */
         List<String> positions = new ArrayList<>();
-        var gotoPosition = mock(NavigationActions.GotoXYPositionAction.class);
+        NavigationActions.GotoXYPositionAction gotoPosition = mock(NavigationActions.GotoXYPositionAction.class);
         doAnswer(invocation -> {
             positions.add(invocation.getArgument(0) + "," + invocation.getArgument(1));
             return null;
@@ -2031,8 +2040,8 @@ public class WordProcessorTest
     @Test
     public void managesDocumentsFromTheFileMenu()
     {
-        var fixture = new Fixture();
-        var ds = fixture.processor.getDocumentSet();
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
 
         /* Add from the File menu and manager, then move, rename and delete in the manager. */
         fixture.keys("KEY_ESCAPE", "f", "b", "First", "KEY_RETURN",
@@ -2056,8 +2065,8 @@ public class WordProcessorTest
     @Test
     public void jumpsToAHeadingFromTheTableOfContents()
     {
-        var fixture = new Fixture();
-        var document = fixture.processor.getCurrentDocument();
+        Fixture fixture = new Fixture();
+        Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0,
                 fixture
                         .paragraph("First")

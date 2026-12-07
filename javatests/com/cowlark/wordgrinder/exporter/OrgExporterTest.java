@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.exporter;
 
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Word;
 import org.junit.Test;
 import java.io.IOException;
@@ -12,7 +13,7 @@ public final class OrgExporterTest extends ExporterTestFixture
     @Test
     public void exportsOrg() throws IOException
     {
-        var document = document(
+        Document document = document(
                 paragraph("H1", "heading"), paragraph("LB", "bullet"), paragraph("LN", "numbered"),
                 paragraph("P", "---", "1.", "+", Word.createStyleByte(Word.BOLD) + "bold"),
                 paragraph("PRE", "one"), paragraph("PRE", "two"));

@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.Paragraph;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -39,7 +40,7 @@ final class StreamtEncoder
             throw new IOException("Current document is missing from the document set.");
 
         /* Save metadata in alphabetical order, so we get repeatable files. */
-        var metadata = new PrintWriter(writer);
+        PrintWriter metadata = new PrintWriter(writer);
         new MetadataDumper(includeAddOns, includeName).dump(ds, metadata);
         if (metadata.checkError())
             throw new IOException("Could not write document-set metadata.");
@@ -57,7 +58,7 @@ final class StreamtEncoder
     /* Preserve empty words and inline style markers in each paragraph line. */
     private static void writeParagraphs(Document document, Writer writer) throws IOException
     {
-        for (var paragraph : document.paragraphs)
+        for (Paragraph paragraph : document.paragraphs)
         {
             String style = paragraph.style();
             if (style.isEmpty() || style.equals("."))

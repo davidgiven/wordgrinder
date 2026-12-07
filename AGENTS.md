@@ -1,5 +1,6 @@
 # Java conventions
 
+- Use explicit types for local variables and lambda parameters whenever you would otherwise use `var`.
 - Do not use `@NonNull` annotations.
 - Do not use `Objects.requireNonNull` to enforce non-null contracts.
 - Place Java tests under top-level `javatests/`, mirroring the package paths under `java/` (Bazel style).

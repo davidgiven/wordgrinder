@@ -129,7 +129,7 @@ public final class MarkdownImporter extends AbstractImporter
     protected void read(InputStream input, ImportState state) throws IOException
     {
         /* Match the leading blank paragraph retained by Lua's Markdown importer. */
-        var markdown = PARSER.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8));
+        Node markdown = PARSER.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8));
         if (markdown.getFirstChild() != null)
             blankParagraph(state);
         visitChildren(markdown, state, "P");

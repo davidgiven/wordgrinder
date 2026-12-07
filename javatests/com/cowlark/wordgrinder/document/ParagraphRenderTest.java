@@ -47,7 +47,7 @@ public class ParagraphRenderTest
     {
         Drawing drawing = new Drawing();
         Paragraph paragraph = drawing.paragraph("P", "long", "a😀b");
-        var line = paragraph
+        Paragraph.Line line = paragraph
                 .wrap(7, false)
                 .lines()
                 .get(1);
@@ -69,8 +69,8 @@ public class ParagraphRenderTest
         Drawing drawing = new Drawing();
         Paragraph first = drawing.paragraph("P", "ab", "cd");
         Paragraph last = drawing.paragraph("P", "ef");
-        var start = new Position(0, 0, 1);
-        var end = new Position(1, 0, 1);
+        Position start = new Position(0, 0, 1);
+        Position end = new Position(1, 0, 1);
 
         first.renderMarkedLine(first
                 .wrap(80, false)

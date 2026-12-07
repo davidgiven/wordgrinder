@@ -5,6 +5,7 @@ import org.teavm.backend.c.generate.CNameProvider;
 import org.teavm.backend.c.generate.SimpleFileNameProvider;
 import org.teavm.tooling.ConsoleTeaVMToolLog;
 import org.teavm.tooling.TeaVMProblemRenderer;
+import org.teavm.vm.TeaVM;
 import org.teavm.vm.TeaVMBuilder;
 import org.teavm.vm.TeaVMOptimizationLevel;
 import java.io.IOException;
@@ -22,10 +23,10 @@ public final class TeaVMCDriver
             throw new IllegalArgumentException("Usage: TeaVMCDriver <main class> <shard>...");
 
         /* Configure the C backend with the existing optimisation level. */
-        var target = new CTarget(new CNameProvider());
+        CTarget target = new CTarget(new CNameProvider());
         target.setFileNames(new SimpleFileNameProvider());
         target.setObfuscated(false);
-        var vm = new TeaVMBuilder(target)
+        TeaVM vm = new TeaVMBuilder(target)
                 .setObfuscated(false)
                 .build();
         vm.setOptimizationLevel(TeaVMOptimizationLevel.SIMPLE);
@@ -33,7 +34,7 @@ public final class TeaVMCDriver
         /* Discover the compiler extensions on the driver classpath and emit C. */
         vm.installPlugins();
         vm.setEntryPoint(args[0]);
-        var output = new ShardedCOutput();
+        ShardedCOutput output = new ShardedCOutput();
         vm.build(output, "all.c");
 
         /* Report compiler diagnostics and fail the build on errors. */

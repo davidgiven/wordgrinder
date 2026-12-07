@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.importer;
 
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import org.junit.Test;
@@ -13,7 +14,7 @@ public final class MarkdownImporterTest extends ImporterTestFixture
     @Test
     public void importsCommonMarkBlocksAndInlineStyles() throws IOException
     {
-        var document = new MarkdownImporter().importDocument(utf8("""
+        Document document = new MarkdownImporter().importDocument(utf8("""
                 ##### Heading
                 
                 **bold *both*** and <u>underline</u> with `code here` &amp; [link](https://example.com).

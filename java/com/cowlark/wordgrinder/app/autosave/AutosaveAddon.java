@@ -11,10 +11,13 @@ import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.IdleEvent;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
+import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
+import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -25,6 +28,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static java.lang.Math.min;
@@ -110,8 +114,8 @@ public final class AutosaveAddon
                 .toAbsolutePath();
 
         /* Expand fields in one pass so percent signs in the source filename stay literal. */
-        var filename = new StringBuilder();
-        var fields = FIELDS.matcher(pattern);
+        StringBuilder filename = new StringBuilder();
+        Matcher fields = FIELDS.matcher(pattern);
         int end = 0;
         String time = LocalDateTime
                 .now()
@@ -179,8 +183,8 @@ public final class AutosaveAddon
         public void execute() throws FailedActionException
         {
             /* Autosave needs the manually saved filename to derive its recovery path. */
-            var ds = getDocumentSet();
-            var ui = wordProcessor.ui();
+            DocumentSet ds = getDocumentSet();
+            Ui ui = wordProcessor.ui();
             if (ds.name == null)
             {
                 ui.showModalMessage("Autosave not available",
@@ -210,7 +214,7 @@ public final class AutosaveAddon
                                 .of(ds.name)
                                 .toAbsolutePath(), globalSettings.directories.autosaves, value).toString();
                         /* Keep the filename end visible when the directory path is long. */
-                        var screen = getScreen();
+                        Screen screen = getScreen();
                         int width = screen.getStringWidth(filename);
                         if (width > preview.realwidth)
                         {
@@ -236,12 +240,12 @@ public final class AutosaveAddon
             }
 
             /* Keep the pending edits in the widgets until the user confirms valid settings. */
-            var settings = ds.addOns.autosave;
+            AutosaveDocumentSetSettings settings = ds.addOns.autosave;
             CheckboxWidget enabled;
             TextFieldWidget period;
             TextFieldWidget pattern;
             LabelWidget preview;
-            var form = ui
+            Form form = ui
                     .newForm()
                     .setTitle("Configure Autosave")
                     .setHeight(9)

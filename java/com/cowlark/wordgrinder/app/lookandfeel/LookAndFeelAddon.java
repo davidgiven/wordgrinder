@@ -11,6 +11,7 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
+import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.Palette;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
@@ -69,39 +70,39 @@ public final class LookAndFeelAddon
     public boolean configure(LookAndFeelGlobalSettings settings)
     {
         /* Copy the settings into widgets so cancellation leaves the preferences intact. */
-        var themes = List.copyOf(Palette.getThemes());
-        var enabled = new CheckboxWidget()
+        List<String> themes = List.copyOf(Palette.getThemes());
+        CheckboxWidget enabled = new CheckboxWidget()
                 .setBounds(1, 1, -1, 1)
                 .setLabel("Enable widescreen mode")
                 .setValue(settings.enabled);
-        var width = new TextFieldWidget()
+        TextFieldWidget width = new TextFieldWidget()
                 .setBounds(-11, 3, -1, 3)
                 .setValue(Integer.toString(settings.maxwidth));
-        var terminators = new CheckboxWidget()
+        CheckboxWidget terminators = new CheckboxWidget()
                 .setBounds(1, 5, -1, 5)
                 .setLabel("Show terminators above and below document")
                 .setValue(settings.terminators);
-        var dense = new CheckboxWidget()
+        CheckboxWidget dense = new CheckboxWidget()
                 .setBounds(1, 7, -1, 7)
                 .setLabel("Use dense paragraph layout")
                 .setValue(settings.denseparagraphs);
-        var spaces = new CheckboxWidget()
+        CheckboxWidget spaces = new CheckboxWidget()
                 .setBounds(1, 9, -1, 9)
                 .setLabel("Show an extra space after full stops")
                 .setValue(settings.fullstopspaces);
-        var palette = new ToggleWidget()
+        ToggleWidget palette = new ToggleWidget()
                 .setBounds(1, 11, -1, 11)
                 .setLabel("Colour theme")
                 .setValues(themes)
                 .setValue(themes.indexOf(themeName(settings)));
-        var scrollMode = new ToggleWidget()
+        ToggleWidget scrollMode = new ToggleWidget()
                 .setBounds(1, 13, -1, 13)
                 .setLabel("Scroll mode")
                 .setValues(SCROLL_MODES)
                 .setValue(Math.max(0, SCROLL_MODES.indexOf(settings.scrollmode)));
 
         /* Match the Lua layout and let RETURN confirm or ESCAPE cancel. */
-        var dialogue = ui
+        Form dialogue = ui
                 .newForm()
                 .setTitle("Configure Look and Feel")
                 .setHeight(15)

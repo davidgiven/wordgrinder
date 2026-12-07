@@ -26,7 +26,7 @@ public final class LatexExporter extends AbstractCallbackExporter
     /* Escape the LaTeX metacharacters without escaping the replacements again. */
     private static String escape(String text)
     {
-        var escaped = new StringBuilder();
+        StringBuilder escaped = new StringBuilder();
         for (int i = 0; i < text.length(); i++)
         {
             char c = text.charAt(i);

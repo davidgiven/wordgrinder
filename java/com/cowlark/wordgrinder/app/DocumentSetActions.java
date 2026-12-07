@@ -44,7 +44,10 @@ public final class DocumentSetActions
     /* Report a duplicate before changing the document index. */
     private static boolean nameInUse(WordProcessor wordProcessor, String name)
     {
-        if (wordProcessor.getDocumentSet().findDocument(name).isEmpty())
+        if (wordProcessor
+                .getDocumentSet()
+                .findDocument(name)
+                .isEmpty())
             return false;
         wordProcessor.modalMessage("Name in use",
                 "Sorry! There's already a document with that name in this document set.");
@@ -54,7 +57,7 @@ public final class DocumentSetActions
     /* Prompt for a name using the layout of Lua's PromptForString. */
     private static @Nullable String promptForName(WordProcessor wordProcessor, String title, String message, String initialValue)
     {
-        var field = new TextFieldWidget()
+        TextFieldWidget field = new TextFieldWidget()
                 .setBounds(1, -4, -1, -3)
                 .setValue(initialValue);
         boolean confirmed = wordProcessor
@@ -109,8 +112,10 @@ public final class DocumentSetActions
 
         public void execute(String name) throws FailedActionException
         {
-            var ds = getDocumentSet();
-            Document next = ds.findDocument(name).orElseThrow(FailedActionException::new);
+            DocumentSet ds = getDocumentSet();
+            Document next = ds
+                    .findDocument(name)
+                    .orElseThrow(FailedActionException::new);
 
             /* Recover a document which is missing from the index. */
             if (ds.documentIndex.put(name, next) == null)
@@ -123,7 +128,7 @@ public final class DocumentSetActions
         /* Select by identity when the caller already has the document. */
         private void select(Document next)
         {
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             /* Ensure any housekeeping on the current document gets done. */
             if (ds.current.changed)
                 wordProcessor
@@ -160,12 +165,12 @@ public final class DocumentSetActions
             /* Check the name before changing either the list or the index. */
             if (name == null || name.isEmpty())
                 throw new FailedActionException();
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             if (nameInUse(wordProcessor, name))
                 throw new FailedActionException();
 
             /* Append the new document and run the normal selection housekeeping. */
-            var document = new Document();
+            Document document = new Document();
             document.name = name;
             ds.documents.add(document);
             ds.documentIndex.put(name, document);
@@ -196,7 +201,7 @@ public final class DocumentSetActions
                 @Override
                 public Widget.Action changed()
                 {
-                    var selected = getSelectedItem();
+                    BrowserWidget.@Nullable Item<Document> selected = getSelectedItem();
                     if (selected == null)
                         return Widget.Action.NOP;
                     changeDocument.select(selected.data());
@@ -258,7 +263,7 @@ public final class DocumentSetActions
         /* Move the current document by one slot, stopping at either end. */
         private Widget.Action move(int direction)
         {
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             int from = ds.documents.indexOf(ds.current);
             int to = from + direction;
             if (to < 0 || to >= ds.documents.size())
@@ -271,8 +276,8 @@ public final class DocumentSetActions
         /* Update both the document and its name index after a confirmed rename. */
         private Widget.Action rename()
         {
-            var ds = getDocumentSet();
-            var document = ds.current;
+            DocumentSet ds = getDocumentSet();
+            Document document = ds.current;
             String name = promptForName(wordProcessor,
                     "Change name of current document",
                     "Please enter the new document name:",
@@ -290,7 +295,7 @@ public final class DocumentSetActions
         /* Select the next document after deletion, or the previous one at the end. */
         private Widget.Action delete(ChangeDocumentAction changeDocument)
         {
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             if (ds.documents.size() == 1)
             {
                 wordProcessor.modalMessage("Unable to delete document",
@@ -299,7 +304,7 @@ public final class DocumentSetActions
             }
 
             /* Match Lua's close behaviour when the deletion is declined. */
-            var document = ds.current;
+            Document document = ds.current;
             if (!confirmDeletion(wordProcessor, document))
                 return CANCEL;
             int index = ds.documents.indexOf(document);

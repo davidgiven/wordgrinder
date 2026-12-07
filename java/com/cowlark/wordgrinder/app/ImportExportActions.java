@@ -28,6 +28,7 @@ import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Function;
@@ -69,7 +70,7 @@ public final class ImportExportActions
         {
             if (importer == null)
                 throw new IllegalArgumentException("No importer for " + extension);
-            try (var input = Files.newInputStream(path))
+            try (InputStream input = Files.newInputStream(path))
             {
                 return importer
                         .get()
@@ -82,7 +83,7 @@ public final class ImportExportActions
         {
             if (this == ODT)
             {
-                var odt = new OpenDocumentExporter(styles);
+                OpenDocumentExporter odt = new OpenDocumentExporter(styles);
                 AtomicFileWriter.writeBytes(path, output -> odt.exportDocument(document, output));
             }
             else
@@ -146,10 +147,12 @@ public final class ImportExportActions
             }
 
             /* Use the leaf name, appending a numeric suffix if it is already taken. */
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             String name = leaf;
             int suffix = 1;
-            while (ds.findDocument(name).isPresent())
+            while (ds
+                    .findDocument(name)
+                    .isPresent())
                 name = leaf + "-" + suffix++;
             document.name = name;
             ds.documents.add(document);

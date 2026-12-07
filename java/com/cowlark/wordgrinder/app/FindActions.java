@@ -7,7 +7,9 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.app.TypingActions.DeleteAction;
 import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesDocumentSetSettings;
 import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -18,6 +20,7 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -38,8 +41,8 @@ public final class FindActions
         public void execute() throws FailedActionException
         {
             /* Lay out the two text fields as in Lua's FindAndReplaceDialogue. */
-            var find = new TextFieldWidget().setBounds(11, 1, -1, 2);
-            var replace = new TextFieldWidget().setBounds(11, 3, -1, 4);
+            TextFieldWidget find = new TextFieldWidget().setBounds(11, 1, -1, 2);
+            TextFieldWidget replace = new TextFieldWidget().setBounds(11, 3, -1, 4);
             boolean confirmed = wordProcessor
                     .ui()
                     .newForm()
@@ -70,7 +73,7 @@ public final class FindActions
                 throw new FailedActionException();
 
             /* Cache the compiled patterns until the query changes. */
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             ds.findText = findText;
             ds.replaceText = replaceText;
             ds.findPatterns = null;
@@ -97,7 +100,7 @@ public final class FindActions
                 position = nextWord(document, position);
                 if (position == null)
                     return null;
-                var match = patterns
+                Matcher match = patterns
                         .get(i)
                         .matcher(wordAt(document, position));
                 if (!match.find())
@@ -150,7 +153,7 @@ public final class FindActions
         @Override
         public void execute() throws FailedActionException
         {
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             if (ds.findText == null)
                 throw new FailedActionException();
             wordProcessor
@@ -160,7 +163,7 @@ public final class FindActions
             /* Get the compiled pattern for the text we're searching for. */
             if (ds.findPatterns == null)
                 ds.findPatterns = compilePatterns();
-            var patterns = ds.findPatterns;
+            List<Pattern> patterns = ds.findPatterns;
             if (patterns.isEmpty())
             {
                 wordProcessor.nonmodalMessage("Nothing to search for.");
@@ -168,18 +171,18 @@ public final class FindActions
             }
 
             /* Start at the current cursor position and loop until we reach its word again. */
-            var document = ds.current;
-            var start = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
-            var position = start;
+            Document document = ds.current;
+            Position start = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+            Position position = start;
             do
             {
-                var first = patterns
+                Matcher first = patterns
                         .getFirst()
                         .matcher(wordAt(document, position));
                 if (first.find(position.offset()))
                 {
                     /* Check the remaining words in the pattern, including across paragraph boundaries. */
-                    var end = matchRemaining(document, position, first.end(), patterns);
+                    Position end = matchRemaining(document, position, first.end(), patterns);
                     if (end != null)
                     {
                         document.markParagraph = position.paragraph();
@@ -206,18 +209,18 @@ public final class FindActions
         /* Compile one pattern per word so internal phrase boundaries match whole words. */
         private List<Pattern> compilePatterns()
         {
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             if (ds.findText.isEmpty())
                 return List.of();
 
             /* Split on individual whitespace characters to retain empty words, as in Lua. */
             String[] words = ds.findText.split("\\s", -1);
-            var patterns = new ArrayList<Pattern>();
-            var quotes = ds.addOns.smartquotes;
+            ArrayList<Pattern> patterns = new ArrayList<Pattern>();
+            SmartQuotesDocumentSetSettings quotes = ds.addOns.smartquotes;
             for (int word = 0; word < words.length; word++)
             {
                 /* Anchor the start of each word after the first and the end of each word before the last. */
-                var regex = new StringBuilder();
+                StringBuilder regex = new StringBuilder();
                 if (word > 0)
                     regex
                             .append("\\A")
@@ -277,7 +280,7 @@ public final class FindActions
         public void execute() throws FailedActionException
         {
             /* Replace the marked text, then resume searching at the new cursor. */
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             if (ds.current.markParagraph >= 0)
             {
                 new DeleteAction(wordProcessor).execute();
@@ -285,8 +288,8 @@ public final class FindActions
                 if (ds.replaceText != null && !ds.replaceText.isEmpty())
                 {
                     String[] words = ds.replaceText.split("\\s", -1);
-                    var insert = new InsertStringIntoWordAction(wordProcessor);
-                    var split = new SplitCurrentWordAction(wordProcessor);
+                    InsertStringIntoWordAction insert = new InsertStringIntoWordAction(wordProcessor);
+                    SplitCurrentWordAction split = new SplitCurrentWordAction(wordProcessor);
                     for (int index = 0; index < words.length; index++)
                     {
                         if (index != 0)

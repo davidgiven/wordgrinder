@@ -25,7 +25,7 @@ public abstract class ExporterTestFixture
     /* Export through the injected implementation and capture the character output. */
     protected static String export(Class<? extends Exporter> type, Document document) throws IOException
     {
-        var output = new StringWriter();
+        StringWriter output = new StringWriter();
         Injector
                 .create(type)
                 .exportDocument(document, output);
@@ -35,7 +35,7 @@ public abstract class ExporterTestFixture
     /* Use the same title and paragraph builder across the format fixtures. */
     protected static Document document(Paragraph... paragraphs)
     {
-        var document = new Document();
+        Document document = new Document();
         document.name = "sample";
         document.paragraphs.clear();
         document.paragraphs.addAll(List.of(paragraphs));
@@ -59,12 +59,12 @@ public abstract class ExporterTestFixture
         Injector.bindInstance(Screen.class, mock(Screen.class));
         Injector.bindInstance(Word.class, mock(Word.class));
         Injector.bindInstance(EventBus.class, new EventBus());
-        var numbered = DocumentStyle
+        DocumentStyle numbered = DocumentStyle
                 .builder("Numbered", "LN")
                 .setList(true)
                 .setNumbered(true)
                 .build();
-        var bullet = DocumentStyle
+        DocumentStyle bullet = DocumentStyle
                 .builder("Bullet", "LB")
                 .setList(true)
                 .build();

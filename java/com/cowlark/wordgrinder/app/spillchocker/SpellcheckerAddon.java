@@ -109,7 +109,7 @@ public final class SpellcheckerAddon
         if (source == EXTERNAL)
             return Files.newInputStream(Path.of(path));
 
-        var resource = SpellcheckerAddon.class.getResourceAsStream(path);
+        InputStream resource = SpellcheckerAddon.class.getResourceAsStream(path);
         if (resource == null)
             throw new IOException("The bundled dictionary is missing.");
         return resource;
@@ -123,8 +123,9 @@ public final class SpellcheckerAddon
         boolean compressed = Ascii
                 .toLowerCase(path)
                 .endsWith(".gz");
-        var words = new HashSet<String>();
-        try (var raw = openSystemDictionary(path, source); var reader = new BufferedReader(new InputStreamReader(
+        HashSet<String> words = new HashSet<String>();
+        try (InputStream raw = openSystemDictionary(path,
+                source); BufferedReader reader = new BufferedReader(new InputStreamReader(
                 compressed ? new GZIPInputStream(raw) : raw,
                 StandardCharsets.UTF_8.newDecoder())))
         {
@@ -146,7 +147,7 @@ public final class SpellcheckerAddon
     /* Load lazily and report an unreadable dictionary once per configured path. */
     private Set<String> systemDictionary()
     {
-        var settings = globalSettings.systemdictionary;
+        SpillchockerGlobalSettings settings = globalSettings.systemdictionary;
         String filename = settings.filename;
         DictionarySource source = configuredSource(settings);
         if (systemWords == null || !Objects.equals(loadedFilename, filename) || loadedSource != source)
@@ -169,7 +170,9 @@ public final class SpellcheckerAddon
     /* Use V paragraphs from the user dictionary, which is created on first use. */
     private Document userDictionaryDocument(DocumentSet ds)
     {
-        Document document = ds.findDocument(USER_DICTIONARY_NAME).orElse(null);
+        Document document = ds
+                .findDocument(USER_DICTIONARY_NAME)
+                .orElse(null);
         if (document == null)
         {
             document = new Document();
@@ -193,10 +196,10 @@ public final class SpellcheckerAddon
     private Set<String> userDictionary(DocumentSet ds)
     {
         Document document = userDictionaryDocument(ds);
-        var quotes = ds.addOns.smartquotes;
+        SmartQuotesDocumentSetSettings quotes = ds.addOns.smartquotes;
         if (userWords == null || document != userDocument || userQuotes == null || !userQuotes.matches(quotes))
         {
-            var words = new HashSet<String>();
+            HashSet<String> words = new HashSet<String>();
             for (Paragraph paragraph : document.paragraphs)
             {
                 if (paragraph
@@ -221,8 +224,8 @@ public final class SpellcheckerAddon
     /* Compare exact capitalisation, allowing an initial capital at a sentence boundary. */
     private boolean isMisspelt(String word, boolean firstWord)
     {
-        var ds = wordProcessor.getDocumentSet();
-        var settings = ds.addOns.spellchecker;
+        DocumentSet ds = wordProcessor.getDocumentSet();
+        SpillchockerDocumentSetSettings settings = ds.addOns.spellchecker;
         if (!settings.enabled)
             return false;
 
@@ -232,8 +235,8 @@ public final class SpellcheckerAddon
                 .find())
             return false;
 
-        var system = settings.usesystemdictionary ? systemDictionary() : Set.<String>of();
-        var user = settings.useuserdictionary ? userDictionary(ds) : Set.<String>of();
+        Set<String> system = settings.usesystemdictionary ? systemDictionary() : Set.<String>of();
+        Set<String> user = settings.useuserdictionary ? userDictionary(ds) : Set.<String>of();
         if (system.contains(text) || user.contains(text))
             return false;
         if (firstWord && Ascii
@@ -270,7 +273,7 @@ public final class SpellcheckerAddon
         @Override
         public void execute()
         {
-            var ds = getDocumentSet();
+            DocumentSet ds = getDocumentSet();
             String text = simpleText(word(ds.current), ds.addOns.smartquotes);
             if (text.isEmpty())
                 return;
@@ -285,7 +288,7 @@ public final class SpellcheckerAddon
             }
 
             /* Append one verbatim paragraph and invalidate the cached lookup. */
-            var dictionary = addon.userDictionaryDocument(ds);
+            Document dictionary = addon.userDictionaryDocument(ds);
             UndoAddon.checkpoint(dictionary);
             dictionary.paragraphs.add(Paragraph
                     .builder()
@@ -314,7 +317,7 @@ public final class SpellcheckerAddon
         @Override
         public void execute() throws FailedActionException
         {
-            var document = getCurrentDocument();
+            Document document = getCurrentDocument();
             wordProcessor
                     .ui()
                     .immediateMessage("Searching...");
@@ -333,9 +336,9 @@ public final class SpellcheckerAddon
             do
             {
                 /* Use the layout's sentence starts, just as live highlighting does. */
-                var paragraph = document.paragraphs.get(p);
-                var words = paragraph.words();
-                var layout = document.wrapParagraph(p, wordProcessor.getDocumentStyles());
+                Paragraph paragraph = document.paragraphs.get(p);
+                ImmutableList<String> words = paragraph.words();
+                Paragraph.WrapData layout = document.wrapParagraph(p, wordProcessor.getDocumentStyles());
                 while (w < words.size())
                 {
                     String text = words.get(w);
@@ -385,8 +388,8 @@ public final class SpellcheckerAddon
         @Override
         public void execute() throws FailedActionException
         {
-            var ds = getDocumentSet();
-            var settings = ds.addOns.spellchecker;
+            DocumentSet ds = getDocumentSet();
+            SpillchockerDocumentSetSettings settings = ds.addOns.spellchecker;
             CheckboxWidget enabled;
             CheckboxWidget system;
             CheckboxWidget user;
@@ -435,7 +438,7 @@ public final class SpellcheckerAddon
         public void execute() throws FailedActionException
         {
             /* On Windows, offer the bundled word lists before opening the file browser. */
-            var settings = addon.globalSettings.systemdictionary;
+            SpillchockerGlobalSettings settings = addon.globalSettings.systemdictionary;
             DictionarySource source = BuildInfo.WINDOWS ? chooseSource(settings) : EXTERNAL;
             String filename = null;
             if (source == EXTERNAL)
@@ -479,10 +482,12 @@ public final class SpellcheckerAddon
         private DictionarySource chooseSource(SpillchockerGlobalSettings settings) throws FailedActionException
         {
             DictionarySource selected = configuredSource(settings);
-            var items = ImmutableList.of(itemOf(BRITISH, "British English", null),
+            ImmutableList<BrowserWidget.Item<DictionarySource>> items = ImmutableList.of(itemOf(BRITISH,
+                            "British English",
+                            null),
                     itemOf(AMERICAN_CANADIAN, "American-Canadian English", null),
                     itemOf(EXTERNAL, "Choose a dictionary file...", null));
-            var choices = new BrowserWidget<DictionarySource>()
+            BrowserWidget<DictionarySource> choices = new BrowserWidget<DictionarySource>()
                     .setBounds(1, 1, -1, -1)
                     .setData(items);
             for (int index = 0; index < items.size(); index++)
@@ -504,7 +509,7 @@ public final class SpellcheckerAddon
                     .on("KEY_ENTER", Widget.Action.CONFIRM)
                     .add(choices)
                     .run();
-            var item = choices.getSelectedItem();
+            BrowserWidget.@Nullable Item<DictionarySource> item = choices.getSelectedItem();
             if (!confirmed || item == null)
                 throw new FailedActionException();
             return item.data();

@@ -35,7 +35,7 @@ public final class RecentsAddon
             String filename = wordProcessor.getDocumentSet().name;
             if (filename == null || filename.isEmpty())
                 return;
-            var filenames = new LinkedHashSet<String>();
+            LinkedHashSet<String> filenames = new LinkedHashSet<String>();
             filenames.add(filename);
             filenames.addAll(settings.recents);
             settings.recents.clear();
@@ -65,7 +65,7 @@ public final class RecentsAddon
     public static void refreshMenu(Menu menu, List<String> filenames)
     {
         /* Number recent paths in most-recent-first order and show their leaf names. */
-        var recentDocuments = new ArrayList<Item>();
+        ArrayList<Item> recentDocuments = new ArrayList<Item>();
         for (String filename : new LinkedHashSet<>(filenames))
         {
             if (recentDocuments.size() == LIMIT)

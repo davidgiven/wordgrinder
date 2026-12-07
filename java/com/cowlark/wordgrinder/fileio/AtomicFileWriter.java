@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.fileio;
 
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.Writer;
@@ -20,7 +21,7 @@ public final class AtomicFileWriter
     public static void write(Path path, Contents contents) throws IOException
     {
         replace(path, temporary -> {
-            try (var writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8))
+            try (BufferedWriter writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8))
             {
                 contents.write(writer);
             }
@@ -31,7 +32,7 @@ public final class AtomicFileWriter
     public static void writeBytes(Path path, Bytes contents) throws IOException
     {
         replace(path, temporary -> {
-            try (var output = Files.newOutputStream(temporary))
+            try (OutputStream output = Files.newOutputStream(temporary))
             {
                 contents.write(output);
             }

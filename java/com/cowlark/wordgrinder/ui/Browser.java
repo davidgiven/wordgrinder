@@ -59,12 +59,12 @@ public final class Browser
             File directory, @Nullable String initialValue, @Nullable Runnable redraw)
     {
         /* Keep typing focus in the text field while the browser tracks the selected item. */
-        var browser = new BrowserWidget<String>()
+        BrowserWidget<String> browser = new BrowserWidget<String>()
                 .setBounds(1, 2, -1, -5)
                 .setFocusable(false)
                 .setData(items);
         int promptWidth = screen.getStringWidth(bottomMessage);
-        var text = new TextFieldWidget()
+        TextFieldWidget text = new TextFieldWidget()
         {
             /* Only fired if changed by the text field. */
             @Override
@@ -96,7 +96,7 @@ public final class Browser
                 .setTransientValue(true);
 
         /* Build the large browser form and bind confirmation and parent navigation. */
-        var form = ui
+        Form form = ui
                 .newForm()
                 .setTitle(title)
                 .setHelpText("RETURN to confirm, ESCAPE to cancel, CTRL+P to go to parent dir")
@@ -131,7 +131,7 @@ public final class Browser
                 Action action = browser.keybindings
                         .get(pressed)
                         .apply(pressed);
-                var selected = browser.getSelectedItem();
+                @Nullable Item<String> selected = browser.getSelectedItem();
                 if (selected == null)
                     return action;
                 String value = selected.data();
@@ -183,7 +183,7 @@ public final class Browser
             return filename;
 
         /* Append a slash to directories so another Tab can complete their contents. */
-        var candidates = new ArrayList<String>();
+        ArrayList<String> candidates = new ArrayList<String>();
         for (String name : names)
             if (name.regionMatches(WINDOWS, 0, leaf, 0, leaf.length()))
                 candidates.add(new File(parent, name).isDirectory() ? name + "/" : name);

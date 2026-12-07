@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.importer;
 
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import org.junit.Test;
@@ -27,8 +28,8 @@ public final class OpenDocumentImporterTest extends ImporterTestFixture
     @Test
     public void importsZipWithInheritedStylesAndListItems() throws IOException
     {
-        var archive = new ByteArrayOutputStream();
-        try (var zip = new ZipOutputStream(archive))
+        ByteArrayOutputStream archive = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(archive))
         {
             part(zip, "content.xml", """
                     <o:document-content xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
@@ -57,7 +58,7 @@ public final class OpenDocumentImporterTest extends ImporterTestFixture
                     """);
         }
         Importer importer = new OpenDocumentImporter();
-        var document = importer.importDocument(new ByteArrayInputStream(archive.toByteArray()));
+        Document document = importer.importDocument(new ByteArrayInputStream(archive.toByteArray()));
         assertThat(document.paragraphs)
                 .extracting(Paragraph::style)
                 .containsExactly("H4", "Q", "LN");
@@ -71,8 +72,8 @@ public final class OpenDocumentImporterTest extends ImporterTestFixture
     @Test
     public void rejectsDocumentTypeDeclarations() throws IOException
     {
-        var archive = new ByteArrayOutputStream();
-        try (var zip = new ZipOutputStream(archive))
+        ByteArrayOutputStream archive = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(archive))
         {
             part(zip, "styles.xml", "<styles/>");
             part(zip, "content.xml", "<!DOCTYPE doc><doc/>");

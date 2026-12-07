@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.nativeinterface.teavm;
 
+import com.cowlark.wordgrinder.app.gui.GuiGlobalSettings;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.utils.Injector;
@@ -159,11 +160,11 @@ public final class DisplayImpl implements Display
     public void dpy_start()
     {
         /* Keep the font paths alive while the native backend opens them. */
-        var gui = Injector.create(GlobalSettings.class).gui;
-        try (var regular = new CString(gui.font_regular);
-                var italic = new CString(gui.font_italic);
-                var bold = new CString(gui.font_bold);
-                var boldItalic = new CString(gui.font_bolditalic))
+        GuiGlobalSettings gui = Injector.create(GlobalSettings.class).gui;
+        try (CString regular = new CString(gui.font_regular);
+                CString italic = new CString(gui.font_italic);
+                CString bold = new CString(gui.font_bold);
+                CString boldItalic = new CString(gui.font_bolditalic))
         {
             dpy_startNative(gui.window_width, gui.window_height, gui.font_size,
                     regular.getAddress(), italic.getAddress(), bold.getAddress(), boldItalic.getAddress());

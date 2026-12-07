@@ -5,10 +5,13 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.app.ImportExportActions.Format;
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
+import com.google.common.collect.ImmutableMap;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -56,7 +59,7 @@ public final class CommandLineConversion
         }
         else
         {
-            var document = importer.read(input.path());
+            Document document = importer.read(input.path());
             document.name = input.document() == null ? input
                     .path()
                     .getFileName()
@@ -76,7 +79,7 @@ public final class CommandLineConversion
         }
         else
         {
-            var styles = WordProcessor.createDocumentStyles(settings.lookandfeel.denseparagraphs);
+            ImmutableMap<String, DocumentStyle> styles = WordProcessor.createDocumentStyles(settings.lookandfeel.denseparagraphs);
             exporter.write(output.path(), ds, ds.current, () -> styles);
         }
     }

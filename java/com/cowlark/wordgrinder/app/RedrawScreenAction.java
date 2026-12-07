@@ -16,6 +16,7 @@ import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 
 import static java.lang.Math.max;
@@ -66,7 +67,7 @@ public class RedrawScreenAction implements VoidAction
             drawStatusBar(width, y--);
 
         /* Stack messages upwards from the bottom, with the newest message last on screen. */
-        var messages = wordProcessor.messages();
+        List<String> messages = wordProcessor.messages();
         if (!messages.isEmpty())
         {
             /* Reversed due to setReverse below. */
@@ -183,7 +184,7 @@ public class RedrawScreenAction implements VoidAction
             anchor = min(anchor, document.paragraphs.size() - 1);
             int middle = max(0, height / 2 - 1);
             int anchorY = middle - lineOfWord(layout(anchor), anchorWord);
-            var cursorLayout = layout(cursorParagraph);
+            WrapData cursorLayout = layout(cursorParagraph);
             int cursorLine = lineOfWord(cursorLayout, cursorWord);
             int cursorY = anchorY + cursorLine;
 
@@ -222,8 +223,8 @@ public class RedrawScreenAction implements VoidAction
             /* Cache values for mark drawing. */
             if (document.markParagraph >= 0)
             {
-                var mark = new Position(document.markParagraph, document.markWord, document.markOffset);
-                var cursor = new Position(cursorParagraph, cursorWord, document.cursorOffset);
+                Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
+                Position cursor = new Position(cursorParagraph, cursorWord, document.cursorOffset);
                 boolean markFirst = mark.compareTo(cursor) <= 0;
                 start = markFirst ? mark : cursor;
                 end = markFirst ? cursor : mark;
@@ -235,7 +236,7 @@ public class RedrawScreenAction implements VoidAction
             {
                 int gap = document.spaceBelow(p, styles);
                 clearPaper(y - gap, y - 1);
-                var layout = layout(p);
+                WrapData layout = layout(p);
                 y -= gap + lineCount(layout);
                 drawParagraph(p, layout, y, true);
             }
@@ -251,7 +252,7 @@ public class RedrawScreenAction implements VoidAction
             y = anchorY;
             for (int p = anchor; p < document.paragraphs.size() && y < height; p++)
             {
-                var layout = layout(p);
+                WrapData layout = layout(p);
                 drawParagraph(p, layout, y, false);
                 y += lineCount(layout);
                 int gap = document.spaceBelow(p, styles);
@@ -267,7 +268,7 @@ public class RedrawScreenAction implements VoidAction
             document.bottomParagraph = 0;
             document.bottomWord = 0;
             boolean first = true;
-            for (var position : lineIndex)
+            for (LinePosition position : lineIndex)
             {
                 if (position == null)
                     continue;
@@ -292,8 +293,8 @@ public class RedrawScreenAction implements VoidAction
         /* Draw visible lines in the requested direction, leaving clipped rows untouched. */
         private void drawParagraph(int index, WrapData layout, int y, boolean backwards)
         {
-            var paragraph = document.paragraphs.get(index);
-            var style = document.styleAt(index, styles);
+            Paragraph paragraph = document.paragraphs.get(index);
+            DocumentStyle style = document.styleAt(index, styles);
             int first = max(0, -y);
             int last = min(lineCount(layout), height - y) - 1;
             for (int count = 0; count <= last - first; count++)
@@ -311,7 +312,7 @@ public class RedrawScreenAction implements VoidAction
                         .lines()
                         .isEmpty())
                 {
-                    var wrappedLine = layout
+                    Paragraph.Line wrappedLine = layout
                             .lines()
                             .get(line);
                     word = wrappedLine.firstWord();

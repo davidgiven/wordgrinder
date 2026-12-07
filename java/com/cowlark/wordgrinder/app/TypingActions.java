@@ -12,8 +12,11 @@ import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -50,7 +53,7 @@ public final class TypingActions
                 return false;
 
             Paragraph paragraph = paragraph(document);
-            var words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.addAll(document.paragraphs
                     .get(index + 1)
                     .words());
@@ -90,7 +93,7 @@ public final class TypingActions
             if (joined.endOffset() < 0)
                 return false;
 
-            var words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.set(index, joined.word());
             words.remove(index + 1);
             document.paragraphs.set(document.cursorParagraph, paragraph.withWords(words));
@@ -104,7 +107,7 @@ public final class TypingActions
         {
             Paragraph paragraph = paragraph(document);
             int index = document.cursorWord;
-            var words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.set(index, Word.deleteFromWord(words.get(index), start, end));
             document.paragraphs.set(document.cursorParagraph, paragraph.withWords(words));
             textChanged();
@@ -146,7 +149,7 @@ public final class TypingActions
                 throw new FailedActionException();
 
             /* Replace the word and leave the cursor just after the inserted text. */
-            var words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.set(document.cursorWord, inserted.word());
             document.paragraphs.set(document.cursorParagraph, paragraph.withWords(words));
             document.cursorOffset = inserted.endOffset();
@@ -170,9 +173,9 @@ public final class TypingActions
         public void execute(String text) throws FailedActionException
         {
             /* Insert the first word at the cursor, then split before each subsequent word. */
-            var words = WORDS.matcher(text);
-            var insert = new InsertStringIntoWordAction(wordProcessor);
-            var split = new SplitCurrentWordAction(wordProcessor);
+            Matcher words = WORDS.matcher(text);
+            InsertStringIntoWordAction insert = new InsertStringIntoWordAction(wordProcessor);
+            SplitCurrentWordAction split = new SplitCurrentWordAction(wordProcessor);
             boolean first = true;
             while (words.find())
             {
@@ -222,7 +225,7 @@ public final class TypingActions
             }
 
             /* Place the cursor between the prime and unprime codes, ready for typing. */
-            var words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.set(document.cursorWord, left);
             document.cursorWord++;
             words.add(document.cursorWord, right);
@@ -427,13 +430,13 @@ public final class TypingActions
             /* Keep the first paragraph's style and use its next style for the second. */
             int index = document.cursorParagraph;
             int word = document.cursorWord;
-            var styles = wordProcessor.getDocumentStyles();
-            var style = document.styleAt(index, styles);
+            Map<String, DocumentStyle> styles = wordProcessor.getDocumentStyles();
+            DocumentStyle style = document.styleAt(index, styles);
             String nextStyle = style.nextStyle();
             if (nextStyle == null || !styles.containsKey(nextStyle))
                 nextStyle = paragraph.style();
-            var left = paragraph.sub(0, word);
-            var right = paragraph.sub(word);
+            ImmutableList<String> left = paragraph.sub(0, word);
+            ImmutableList<String> right = paragraph.sub(word);
             Paragraph first = paragraph.withWords(left.isEmpty() ? List.of("") : left);
             Paragraph second = paragraph
                     .withWords(right.isEmpty() ? List.of("") : right)
@@ -480,7 +483,7 @@ public final class TypingActions
             for (int p = first.paragraph(); p <= last.paragraph(); p++)
             {
                 Paragraph paragraph = document.paragraphs.get(p);
-                var words = new ArrayList<>(paragraph.words());
+                ArrayList<String> words = new ArrayList<>(paragraph.words());
                 int start = p == first.paragraph() ? first.word() : 0;
                 int end = p == last.paragraph() ? last.word() : words.size() - 1;
                 for (int w = start; w <= end; w++)
@@ -614,8 +617,8 @@ public final class TypingActions
                 throw new FailedActionException();
 
             /* Order the selection endpoints before changing the document. */
-            var mark = new Position(document.markParagraph, document.markWord, document.markOffset);
-            var cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+            Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
+            Position cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
             boolean markFirst = mark.compareTo(cursor) <= 0;
             Position start = markFirst ? mark : cursor;
             Position end = markFirst ? cursor : mark;
@@ -630,7 +633,7 @@ public final class TypingActions
             String right = Word.deleteFromWord(last
                     .words()
                     .get(end.word()), 0, end.offset());
-            var words = new ArrayList<>(first.sub(0, start.word()));
+            ArrayList<String> words = new ArrayList<>(first.sub(0, start.word()));
 
             /* Merge the two areas together again. Preserve a word boundary at the start. */
             Word.InsertResult joined = Word.insertIntoWord(right, left, 0, 0);

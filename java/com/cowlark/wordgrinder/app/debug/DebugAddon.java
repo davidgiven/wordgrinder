@@ -5,6 +5,7 @@ package com.cowlark.wordgrinder.app.debug;
 
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
+import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
@@ -16,6 +17,7 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.google.common.collect.ImmutableList;
 import java.io.IOException;
 
 /**
@@ -38,8 +40,8 @@ public final class DebugAddon
                 return;
 
             /* Read the current word, including its inline style markers. */
-            var document = wordProcessor.getCurrentDocument();
-            var words = document.paragraphs
+            Document document = wordProcessor.getCurrentDocument();
+            ImmutableList<String> words = document.paragraphs
                     .get(document.cursorParagraph)
                     .words();
             String word = words.get(document.cursorWord);
@@ -59,7 +61,7 @@ public final class DebugAddon
     /* Show the word as a Java string literal, including its inline style markers. */
     private static String formatWord(String word)
     {
-        var text = new StringBuilder().append('"');
+        StringBuilder text = new StringBuilder().append('"');
         for (int i = 0; i < word.length(); i++)
         {
             char character = word.charAt(i);
@@ -121,10 +123,10 @@ public final class DebugAddon
         public void execute() throws FailedActionException
         {
             /* Copy the settings into the checkboxes so cancellation leaves them intact. */
-            var debug = settings.debug;
-            var memory = checkbox(3, "Show memory usage on status bar", debug.memory);
-            var location = checkbox(5, "Show detailed location on status bar", debug.location);
-            var currentWord = checkbox(7, "Show word representation on status bar", debug.currentword);
+            DebugGlobalSettings debug = settings.debug;
+            CheckboxWidget memory = checkbox(3, "Show memory usage on status bar", debug.memory);
+            CheckboxWidget location = checkbox(5, "Show detailed location on status bar", debug.location);
+            CheckboxWidget currentWord = checkbox(7, "Show word representation on status bar", debug.currentword);
             Runnable redraw = () -> AbstractEditorAction.redrawNow(eventBus);
             boolean confirmed = ui
                     .newForm()

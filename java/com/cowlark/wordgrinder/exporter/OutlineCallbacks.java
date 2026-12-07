@@ -20,7 +20,7 @@ abstract class OutlineCallbacks implements AbstractCallbackExporter.Callbacks
     /* Both Lua exporters escape the same punctuation in ordinary text. */
     static String escape(String text)
     {
-        var escaped = new StringBuilder();
+        StringBuilder escaped = new StringBuilder();
         for (int i = 0; i < text.length(); i++)
         {
             char c = text.charAt(i);
