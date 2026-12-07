@@ -11,15 +11,18 @@ import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentParagraphAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.app.autosave.AutosaveAddon;
+import com.cowlark.wordgrinder.app.contents.GotoAddon;
 import com.cowlark.wordgrinder.app.debug.DebugAddon;
 import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
+import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
 import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon;
 import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
 import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon;
 import com.cowlark.wordgrinder.app.statusbar_position.StatusbarPositionAddon;
 import com.cowlark.wordgrinder.app.statusbar_wordcount.StatusbarWordCountAddon;
+import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
@@ -41,7 +44,6 @@ import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
-import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Ui;
@@ -67,22 +69,19 @@ public class WordProcessorImpl implements WordProcessor
 {
     private static final double IDLE_TIME = (Ui.BLINK_ON_TIME + Ui.BLINK_OFF_TIME) * 5;
     private final Ui ui;
-    private final Screen screen;
-    private final NavigationActions navigation;
     private final GlobalSettings globalSettings;
-    private final ResizeScreenAction resizeScreen;
-    /* Notify listeners only when the cursor or active document changes. */
-    private final StatusbarCharStyleAddon charStyleAddon;
-    /* Dispatch editor events and determine when the input loop is idle. */
+    private final Addons addons;
     private final EventBus eventBus;
     private final List<String> messages = new ArrayList<>();
-    /* Own the active document set and its per-set preferences. */
+
     private DocumentSet documentSet;
     private ImmutableMap<String, DocumentStyle> documentStyles = ImmutableMap.of();
     private Document lastCursorDocument;
     private Position lastCursorPosition = new Position(0, 0, 0);
+
     /* Retain the document positions from the latest redraw. */
     private @Nullable LinePosition[] lineIndex = new LinePosition[0];
+
     /* Mouse selection tracks the initial press across subsequent drag and release events. */
     private boolean oldMouseButton;
     private int oldMouseX;
@@ -90,15 +89,13 @@ public class WordProcessorImpl implements WordProcessor
 
     /* Receive the editor services and create the initial document set. */
     @Inject
-    public WordProcessorImpl(Ui ui, Screen screen, EventBus eventBus, NavigationActions navigation,
-            GlobalSettings globalSettings, System system)
+    public WordProcessorImpl(Ui ui, Screen screen, EventBus eventBus,
+            GlobalSettings globalSettings, Addons addons)
     {
         this.ui = ui;
-        this.screen = screen;
         this.eventBus = eventBus;
-        this.navigation = navigation;
         this.globalSettings = globalSettings;
-        resizeScreen = new ResizeScreenAction(this, screen, globalSettings);
+        this.addons = addons;
 
         /* Create the initial document with the editor's rendering collaborators. */
         this.documentSet = new DocumentSet();
@@ -107,18 +104,31 @@ public class WordProcessorImpl implements WordProcessor
         /* Supply the latest registry even after look-and-feel settings rebuild it. */
         Injector.bindInstance(DocumentStylesSupplier.class, this::getDocumentStyles);
 
-        /* Attach the character style add-on to this editor's events. */
+        /* Notify listeners only when the cursor or active document changes. */
         lastCursorDocument = documentSet.current;
-        charStyleAddon = new StatusbarCharStyleAddon(eventBus, this);
-        StatusbarPageCountAddon.register(eventBus, this);
-        StatusbarWordCountAddon.register(eventBus, this);
-        StatusbarPositionAddon.register(eventBus, this);
-        RecentsAddon.register(eventBus, this, globalSettings, system);
-        DebugAddon.register(eventBus, this, globalSettings.debug);
-        SmartQuotesAddon.register(eventBus, this);
-        AutosaveAddon.register(eventBus, this, ui, globalSettings);
-        Injector.bindInstance(SpellcheckerAddon.class, new SpellcheckerAddon(this, globalSettings, eventBus));
         eventBus.addEventListener(RedrawEvent.class, event -> handleRedraw());
+    }
+
+    /* Construct the add-ons through injection before the editor starts dispatching events. */
+    public record Addons(
+            StatusbarCharStyleAddon charStyle,
+            StatusbarPageCountAddon pageCount,
+            StatusbarWordCountAddon wordCount,
+            StatusbarPositionAddon position,
+            RecentsAddon recents,
+            DebugAddon debug,
+            SmartQuotesAddon smartQuotes,
+            AutosaveAddon autosave,
+            SpellcheckerAddon spellchecker,
+            LookAndFeelAddon lookAndFeel,
+            UndoAddon undo,
+            ScrapbookAddon scrapbook,
+            GotoAddon contents)
+    {
+        @Inject
+        public Addons
+        {
+        }
     }
 
     /* Build the same style registry for the editor and command-line conversion. */
@@ -222,13 +232,6 @@ public class WordProcessorImpl implements WordProcessor
         return getDocumentSet().current;
     }
 
-    /* Supply the persisted paths for the recent-document submenu. */
-    @Override
-    public List<String> recentDocuments()
-    {
-        return globalSettings.recents;
-    }
-
     /**
      * Installs a prepared document set and refreshes its editor state.
      */
@@ -243,14 +246,15 @@ public class WordProcessorImpl implements WordProcessor
         lineIndex = new LinePosition[0];
 
         /* Register add-ons against the new set and prepare the current document for display. */
-        LookAndFeelAddon.applyTheme(ui, globalSettings.lookandfeel);
         eventBus.fireEvent(new RegisterAddonsEvent());
         updateDocumentStyles();
         getCurrentDocument().renumber(documentStyles);
-        resizeScreen.execute();
+        Action.of(ResizeScreenAction.class).execute();
 
         /* Reset the old typing override and let the normal redraw path track the new cursor. */
-        charStyleAddon.setCurrentStyleHint(0, 0);
+        addons
+                .charStyle()
+                .setCurrentStyleHint(0, 0);
         eventBus.fireEvent(new DocumentLoadedEvent());
         eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
     }
@@ -277,9 +281,11 @@ public class WordProcessorImpl implements WordProcessor
     @Override
     public void applyLookAndFeel()
     {
-        LookAndFeelAddon.applyTheme(ui, globalSettings.lookandfeel);
+        addons
+                .lookAndFeel()
+                .applyTheme(globalSettings.lookandfeel);
         updateDocumentStyles();
-        resizeScreen.execute();
+        Action.of(ResizeScreenAction.class).execute();
         eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
     }
 
@@ -323,7 +329,7 @@ public class WordProcessorImpl implements WordProcessor
     @Override
     public StatusbarCharStyleAddon charStyle()
     {
-        return charStyleAddon;
+        return addons.charStyle();
     }
 
     /**

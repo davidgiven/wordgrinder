@@ -20,6 +20,7 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.cowlark.wordgrinder.utils.Injector.Provider;
 import java.util.ArrayList;
 
 /**
@@ -28,10 +29,11 @@ import java.util.ArrayList;
 public final class SmartQuotesAddon
 {
     /* Process incoming key events before the editor inserts the text. */
-    public static void register(EventBus eventBus, WordProcessor wordProcessor)
+    @Inject
+    public SmartQuotesAddon(EventBus eventBus, Provider<WordProcessor> editor)
     {
         eventBus.addEventListener(KeyTypedEvent.class, event -> {
-            DocumentSet ds = wordProcessor.getDocumentSet();
+            DocumentSet ds = editor.get().getDocumentSet();
             SmartQuotesDocumentSetSettings settings = ds.addOns.smartquotes;
             if (!(event.value.equals("'") && settings.singlequotes)
                     && !(event.value.equals("\"") && settings.doublequotes))
@@ -80,7 +82,7 @@ public final class SmartQuotesAddon
     }
 
     /* Convert straight quotes while retaining the word's inline style controls. */
-    private static String smartquotify(String word, SmartQuotesDocumentSetSettings settings)
+    private String smartquotify(String word, SmartQuotesDocumentSetSettings settings)
     {
         int prefix = openingPrefixLength(word, settings);
         StringBuilder converted = new StringBuilder();
@@ -96,7 +98,7 @@ public final class SmartQuotesAddon
     }
 
     /* Undo any configured smart quotes using literal replacement. */
-    public static String unsmartquotify(String word, SmartQuotesDocumentSetSettings settings)
+    public String unsmartquotify(String word, SmartQuotesDocumentSetSettings settings)
     {
         word = replaceQuote(word, settings.leftdouble, "\"");
         word = replaceQuote(word, settings.rightdouble, "\"");
@@ -113,11 +115,15 @@ public final class SmartQuotesAddon
     private abstract static class ConvertSelectionAction extends AbstractEditorAction implements VoidAction
     {
         private final boolean smart;
+        private final UndoAddon undo;
+        private final SmartQuotesAddon addon;
 
-        protected ConvertSelectionAction(WordProcessor wordProcessor, EventBus eventBus, boolean smart)
+        protected ConvertSelectionAction(WordProcessor wordProcessor, EventBus eventBus, UndoAddon undo, SmartQuotesAddon addon, boolean smart)
         {
             super(wordProcessor, eventBus);
             this.smart = smart;
+            this.undo = undo;
+            this.addon = addon;
         }
 
         @Override
@@ -157,11 +163,11 @@ public final class SmartQuotesAddon
                     boolean finalWord = p == end.paragraph() && w == last;
                     int to = finalWord ? end.offset() : word.length();
                     String selected = word.substring(from, to);
-                    String converted = smart ? smartquotify(selected, settings) : unsmartquotify(selected, settings);
+                    String converted = smart ? addon.smartquotify(selected, settings) : addon.unsmartquotify(selected, settings);
                     if (!selected.equals(converted))
                     {
                         if (!changed)
-                            UndoAddon.checkpoint(document);
+                            undo.checkpoint(document);
                         changed = true;
                         words.set(w, word.substring(0, from) + converted + word.substring(to));
                         if (finalWord)
@@ -186,18 +192,18 @@ public final class SmartQuotesAddon
     public static final class SmartquotifyAction extends ConvertSelectionAction
     {
         @Inject
-        public SmartquotifyAction(WordProcessor wordProcessor, EventBus eventBus)
+        public SmartquotifyAction(WordProcessor wordProcessor, EventBus eventBus, UndoAddon undo, SmartQuotesAddon addon)
         {
-            super(wordProcessor, eventBus, true);
+            super(wordProcessor, eventBus, undo, addon, true);
         }
     }
 
     public static final class UnsmartquotifyAction extends ConvertSelectionAction
     {
         @Inject
-        public UnsmartquotifyAction(WordProcessor wordProcessor, EventBus eventBus)
+        public UnsmartquotifyAction(WordProcessor wordProcessor, EventBus eventBus, UndoAddon undo, SmartQuotesAddon addon)
         {
-            super(wordProcessor, eventBus, false);
+            super(wordProcessor, eventBus, undo, addon, false);
         }
     }
 

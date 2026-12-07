@@ -27,6 +27,7 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.cowlark.wordgrinder.utils.Injector.Provider;
 import com.google.common.base.Ascii;
 import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
@@ -60,8 +61,9 @@ public final class SpellcheckerAddon
     private static final Pattern ASCII_LETTER = Pattern.compile("[a-zA-Z]");
 
     /* Cache the dictionaries separately so editing the user list never reloads the system list. */
-    private final WordProcessor wordProcessor;
+    private final Provider<WordProcessor> editor;
     private final GlobalSettings globalSettings;
+    private final SmartQuotesAddon smartQuotes;
     private @Nullable String loadedFilename;
     private @Nullable DictionarySource loadedSource;
     private @Nullable Set<String> systemWords;
@@ -69,10 +71,13 @@ public final class SpellcheckerAddon
     private @Nullable Set<String> userWords;
     private @Nullable QuoteSettings userQuotes;
 
-    public SpellcheckerAddon(WordProcessor wordProcessor, GlobalSettings globalSettings, EventBus eventBus)
+    @Inject
+    public SpellcheckerAddon(Provider<WordProcessor> editor, GlobalSettings globalSettings, EventBus eventBus,
+            SmartQuotesAddon smartQuotes)
     {
-        this.wordProcessor = wordProcessor;
+        this.editor = editor;
         this.globalSettings = globalSettings;
+        this.smartQuotes = smartQuotes;
 
         /* Only document words fire DrawWord. Widgets render without spelling checks. */
         eventBus.addEventListener(DrawWordEvent.class, event -> {
@@ -84,15 +89,15 @@ public final class SpellcheckerAddon
             userWords = null;
         });
         eventBus.addEventListener(DocumentModifiedEvent.class, event -> {
-            if (wordProcessor.getCurrentDocument() == userDocument)
+            if (editor.get().getCurrentDocument() == userDocument)
                 userWords = null;
         });
     }
 
     /* Strip formatting and punctuation, and convert configured quotes back to straight quotes. */
-    private static String simpleText(String word, SmartQuotesDocumentSetSettings quotes)
+    private String simpleText(String word, SmartQuotesDocumentSetSettings quotes)
     {
-        String text = SmartQuotesAddon.unsmartquotify(Word.getWordText(word), quotes);
+        String text = smartQuotes.unsmartquotify(Word.getWordText(word), quotes);
         text = IGNORED_PUNCTUATION
                 .matcher(text)
                 .replaceAll("");
@@ -162,7 +167,7 @@ public final class SpellcheckerAddon
             catch (IOException | IllegalArgumentException e)
             {
                 systemWords = Set.of();
-                wordProcessor.nonmodalMessage("Failed to load system dictionary: " + e.getMessage());
+                editor.get().nonmodalMessage("Failed to load system dictionary: " + e.getMessage());
             }
         }
         return systemWords;
@@ -187,9 +192,9 @@ public final class SpellcheckerAddon
                             .build());
             ds.documents.add(document);
             ds.documentIndex.put(document.name, document);
-            document.renumber(wordProcessor.getDocumentStyles());
+            document.renumber(editor.get().getDocumentStyles());
             ds.touch();
-            wordProcessor.nonmodalMessage("Creating dictionary in document '" + USER_DICTIONARY_NAME + "'.");
+            editor.get().nonmodalMessage("Creating dictionary in document '" + USER_DICTIONARY_NAME + "'.");
         }
         return document;
     }
@@ -225,7 +230,7 @@ public final class SpellcheckerAddon
     /* Compare exact capitalisation, allowing an initial capital at a sentence boundary. */
     private boolean isMisspelt(String word, boolean firstWord)
     {
-        DocumentSet ds = wordProcessor.getDocumentSet();
+        DocumentSet ds = editor.get().getDocumentSet();
         SpillchockerDocumentSetSettings settings = ds.addOns.spellchecker;
         if (!settings.enabled)
             return false;
@@ -263,19 +268,21 @@ public final class SpellcheckerAddon
     public static final class AddToUserDictionaryAction extends AbstractEditorAction implements VoidAction
     {
         private final SpellcheckerAddon addon;
+        private final UndoAddon undo;
 
         @Inject
-        public AddToUserDictionaryAction(WordProcessor wordProcessor, EventBus eventBus, SpellcheckerAddon addon)
+        public AddToUserDictionaryAction(WordProcessor wordProcessor, EventBus eventBus, SpellcheckerAddon addon, UndoAddon undo)
         {
             super(wordProcessor, eventBus);
             this.addon = addon;
+            this.undo = undo;
         }
 
         @Override
         public void execute()
         {
             DocumentSet ds = getDocumentSet();
-            String text = simpleText(word(ds.current), ds.addOns.smartquotes);
+            String text = addon.simpleText(word(ds.current), ds.addOns.smartquotes);
             if (text.isEmpty())
                 return;
             if (addon
@@ -290,7 +297,7 @@ public final class SpellcheckerAddon
 
             /* Append one verbatim paragraph and invalidate the cached lookup. */
             Document dictionary = addon.userDictionaryDocument(ds);
-            UndoAddon.checkpoint(dictionary);
+            undo.checkpoint(dictionary);
             dictionary.paragraphs.add(Paragraph
                     .builder()
                     .setDocumentStyle("V")

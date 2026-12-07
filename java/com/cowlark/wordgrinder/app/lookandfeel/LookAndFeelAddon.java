@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.eventbus.RegisterAddonsEvent;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
@@ -33,14 +34,15 @@ public final class LookAndFeelAddon
     private final EventBus eventBus;
 
     @Inject
-    public LookAndFeelAddon(Ui ui, EventBus eventBus)
+    public LookAndFeelAddon(Ui ui, EventBus eventBus, GlobalSettings settings)
     {
         this.ui = ui;
         this.eventBus = eventBus;
+        eventBus.addEventListener(RegisterAddonsEvent.class, event -> applyTheme(settings.lookandfeel));
     }
 
     /* Apply the saved theme when registering add-ons, with Light as the default. */
-    public static void applyTheme(Ui ui, LookAndFeelGlobalSettings settings)
+    public void applyTheme(LookAndFeelGlobalSettings settings)
     {
         ui.setTheme(themeName(settings));
     }

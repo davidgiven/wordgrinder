@@ -17,6 +17,7 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.cowlark.wordgrinder.utils.Injector.Provider;
 import com.google.common.collect.ImmutableList;
 import java.io.IOException;
 
@@ -26,9 +27,11 @@ import java.io.IOException;
 public final class DebugAddon
 {
     /* Build the status bar. */
-    public static void register(EventBus eventBus, WordProcessor wordProcessor, DebugGlobalSettings settings)
+    @Inject
+    public DebugAddon(EventBus eventBus, Provider<WordProcessor> editor, GlobalSettings globalSettings)
     {
         eventBus.addEventListener(BuildStatusBarEvent.class, event -> {
+            DebugGlobalSettings settings = globalSettings.debug;
             /* Report the current usage of the managed heap in kilobytes. */
             if (settings.memory)
             {
@@ -40,7 +43,7 @@ public final class DebugAddon
                 return;
 
             /* Read the current word, including its inline style markers. */
-            Document document = wordProcessor.getCurrentDocument();
+            Document document = editor.get().getCurrentDocument();
             ImmutableList<String> words = document.paragraphs
                     .get(document.cursorParagraph)
                     .words();

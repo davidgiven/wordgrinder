@@ -16,8 +16,13 @@ public final class UndoAddon
     /* Lua removes slot 500 after pushing a checkpoint. */
     private static final int HISTORY_LIMIT = 499;
 
+    @Inject
+    public UndoAddon()
+    {
+    }
+
     /* Commit an undo checkpoint only when the paragraph references differ. */
-    public static void checkpoint(Document document)
+    public void checkpoint(Document document)
     {
         List<ShadowDocument> undoStack = document.undoStack;
         if (!undoStack.isEmpty() && undoStack
@@ -35,13 +40,13 @@ public final class UndoAddon
     }
 
     /* Undo a change. */
-    public static boolean undo(Document document)
+    public boolean undo(Document document)
     {
         return moveChange(document, document.undoStack, document.redoStack);
     }
 
     /* Redo an undone change. */
-    public static boolean redo(Document document)
+    public boolean redo(Document document)
     {
         return moveChange(document, document.redoStack, document.undoStack);
     }
@@ -80,17 +85,19 @@ public final class UndoAddon
     public static class CheckpointAction implements VoidAction
     {
         private final WordProcessor wordProcessor;
+        private final UndoAddon addon;
 
         @Inject
-        public CheckpointAction(WordProcessor wordProcessor)
+        public CheckpointAction(WordProcessor wordProcessor, UndoAddon addon)
         {
             this.wordProcessor = wordProcessor;
+            this.addon = addon;
         }
 
         @Override
         public void execute()
         {
-            checkpoint(wordProcessor.getCurrentDocument());
+            addon.checkpoint(wordProcessor.getCurrentDocument());
         }
     }
 
@@ -98,18 +105,20 @@ public final class UndoAddon
     public static class UndoAction implements VoidAction
     {
         private final WordProcessor wordProcessor;
+        private final UndoAddon addon;
 
         @Inject
-        public UndoAction(WordProcessor wordProcessor)
+        public UndoAction(WordProcessor wordProcessor, UndoAddon addon)
         {
             this.wordProcessor = wordProcessor;
+            this.addon = addon;
         }
 
         @Override
         public void execute() throws FailedActionException
         {
             Document document = wordProcessor.getCurrentDocument();
-            if (!undo(document))
+            if (!addon.undo(document))
             {
                 wordProcessor.nonmodalMessage("Nothing left to undo");
                 throw new FailedActionException();
@@ -124,18 +133,20 @@ public final class UndoAddon
     public static class RedoAction implements VoidAction
     {
         private final WordProcessor wordProcessor;
+        private final UndoAddon addon;
 
         @Inject
-        public RedoAction(WordProcessor wordProcessor)
+        public RedoAction(WordProcessor wordProcessor, UndoAddon addon)
         {
             this.wordProcessor = wordProcessor;
+            this.addon = addon;
         }
 
         @Override
         public void execute() throws FailedActionException
         {
             Document document = wordProcessor.getCurrentDocument();
-            if (!redo(document))
+            if (!addon.redo(document))
             {
                 wordProcessor.nonmodalMessage("Nothing left to redo");
                 throw new FailedActionException();

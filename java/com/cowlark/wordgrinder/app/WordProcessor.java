@@ -24,9 +24,6 @@ public interface WordProcessor
      */
     Document getCurrentDocument();
 
-    /* Supply the persisted paths for the recent-document submenu. */
-    List<String> recentDocuments();
-
     /**
      * Installs a prepared document set and refreshes its editor state.
      */

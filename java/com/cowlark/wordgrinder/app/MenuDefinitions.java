@@ -73,6 +73,7 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -91,6 +92,13 @@ public class MenuDefinitions
 
     /* Build the menus on first use, once the editor and its actions can be injected. */
     private @Nullable Menu topLevel;
+    private final RecentsAddon recents;
+
+    @Inject
+    public MenuDefinitions(RecentsAddon recents)
+    {
+        this.recents = recents;
+    }
 
     /* Use 0 to 9, then A to Z, for entries selectable by a menu key. */
     private static @Nullable String numberedKey(int index)
@@ -641,7 +649,7 @@ public class MenuDefinitions
         }
         documentsMenu.replace("Documents", documents);
 
-        RecentsAddon.refreshMenu(recentDocumentsMenu, wordProcessor.recentDocuments());
+        recents.refreshMenu(recentDocumentsMenu);
 
         /* Use the Lua registry order and its numbered and lettered keys. */
         ArrayList<Item> styles = new ArrayList<Item>();

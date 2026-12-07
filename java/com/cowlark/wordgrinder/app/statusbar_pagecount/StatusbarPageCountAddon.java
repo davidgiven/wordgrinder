@@ -17,6 +17,7 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.cowlark.wordgrinder.utils.Injector.Provider;
 
 /**
  * Shows the approximate page count for the active document.
@@ -24,10 +25,11 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 public final class StatusbarPageCountAddon
 {
     /* Build the status bar using the settings of the active document set. */
-    public static void register(EventBus eventBus, WordProcessor wordProcessor)
+    @Inject
+    public StatusbarPageCountAddon(EventBus eventBus, Provider<WordProcessor> editor)
     {
         eventBus.addEventListener(BuildStatusBarEvent.class, event -> {
-            DocumentSet ds = wordProcessor.getDocumentSet();
+            DocumentSet ds = editor.get().getDocumentSet();
             StatusbarPageCountDocumentSetSettings settings = ds.addOns.pagecount;
             if (settings.enabled && settings.wordsperpage > 0)
             {

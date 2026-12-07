@@ -7,6 +7,8 @@ import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.cowlark.wordgrinder.utils.Injector.Provider;
 
 /**
  * Shows the active paragraph's style and position in the document.
@@ -14,10 +16,11 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 public final class StatusbarPositionAddon
 {
     /* Build the status bar. */
-    public static void register(EventBus eventBus, WordProcessor wordProcessor)
+    @Inject
+    public StatusbarPositionAddon(EventBus eventBus, Provider<WordProcessor> editor)
     {
         eventBus.addEventListener(BuildStatusBarEvent.class, event -> {
-            Document document = wordProcessor.getCurrentDocument();
+            Document document = editor.get().getCurrentDocument();
             int index = document.cursorParagraph;
             String style = document.paragraphs
                     .get(index)

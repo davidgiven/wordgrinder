@@ -12,13 +12,14 @@ import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.Menu.Item;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.cowlark.wordgrinder.utils.Injector.Provider;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashSet;
-import java.util.List;
 
 /**
  * Keeps the most recently loaded named document sets available across sessions.
@@ -28,11 +29,15 @@ public final class RecentsAddon
     /* Lua uses the menu keys 1 through 9. */
     private static final int LIMIT = 9;
 
-    public static void register(EventBus eventBus, WordProcessor wordProcessor, GlobalSettings settings, System system)
+    private final GlobalSettings settings;
+
+    @Inject
+    public RecentsAddon(EventBus eventBus, Provider<WordProcessor> editor, GlobalSettings settings, System system)
     {
+        this.settings = settings;
         eventBus.addEventListener(DocumentLoadedEvent.class, event -> {
             /* Ignore unnamed sets and put the newly loaded filename first. */
-            String filename = wordProcessor.getDocumentSet().name;
+            String filename = editor.get().getDocumentSet().name;
             if (filename == null || filename.isEmpty())
                 return;
             LinkedHashSet<String> filenames = new LinkedHashSet<String>();
@@ -54,7 +59,7 @@ public final class RecentsAddon
             }
             catch (IOException | IllegalArgumentException e)
             {
-                wordProcessor.nonmodalMessage("Could not save recent documents: " + e.getMessage());
+                editor.get().nonmodalMessage("Could not save recent documents: " + e.getMessage());
             }
         });
     }
@@ -62,11 +67,11 @@ public final class RecentsAddon
     /**
      * Rebuilds the submenu from the saved paths in most-recent-first order.
      */
-    public static void refreshMenu(Menu menu, List<String> filenames)
+    public void refreshMenu(Menu menu)
     {
         /* Number recent paths in most-recent-first order and show their leaf names. */
         ArrayList<Item> recentDocuments = new ArrayList<Item>();
-        for (String filename : new LinkedHashSet<>(filenames))
+        for (String filename : new LinkedHashSet<>(settings.recents))
         {
             if (recentDocuments.size() == LIMIT)
                 break;

@@ -45,10 +45,10 @@ abstract class WordProcessorTestSupport
         private final EventBus bus;
 
         /* Register the recording subclass under the type used by injected actions. */
-        RecordingProcessor(Ui ui, Screen screen, EventBus bus, GlobalSettings settings, System system)
+        RecordingProcessor(Ui ui, Screen screen, EventBus bus, GlobalSettings settings)
         {
             /* NavigationActions is unused by the input-loop scenarios in this fixture. */
-            super(ui, screen, bus, null, settings, system);
+            super(ui, screen, bus, settings, Injector.create(Addons.class));
             this.bus = bus;
 
             /* Let actions resolve this fixture's editor. */
@@ -233,7 +233,7 @@ abstract class WordProcessorTestSupport
                     .when(system)
                     .getConfigDirectory();
             Injector.bindInstance(System.class, system);
-            return new RecordingProcessor(ui, screen, bus, settings, system);
+            return new RecordingProcessor(ui, screen, bus, settings);
         }
 
         /* Message-only assertions exclude the visible status bar's bottom row. */

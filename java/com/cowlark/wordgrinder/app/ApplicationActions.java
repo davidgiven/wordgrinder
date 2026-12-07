@@ -28,14 +28,15 @@ public final class ApplicationActions
     public static class ActivateMenuAction extends AbstractEditorAction implements VoidAction
     {
         /* Keep the lazily constructed menus with this editor action. */
-        private final MenuDefinitions menus = new MenuDefinitions();
+        private final MenuDefinitions menus;
         private final MenuTree menuTree;
 
         @Inject
-        public ActivateMenuAction(WordProcessor wordProcessor, EventBus eventBus, MenuTree menuTree)
+        public ActivateMenuAction(WordProcessor wordProcessor, EventBus eventBus, MenuTree menuTree, MenuDefinitions menus)
         {
             super(wordProcessor, eventBus);
             this.menuTree = menuTree;
+            this.menus = menus;
         }
 
         @Override

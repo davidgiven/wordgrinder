@@ -35,8 +35,16 @@ import java.util.Locale;
  */
 public final class ScrapbookAddon
 {
+    private final UndoAddon undo;
+
+    @Inject
+    public ScrapbookAddon(UndoAddon undo)
+    {
+        this.undo = undo;
+    }
+
     /* Expand Lua's timestamp fields without interpreting percent signs in the document name. */
-    private static String makeTimestamp(String pattern, String name)
+    private String makeTimestamp(String pattern, String name)
     {
         String time = LocalDateTime
                 .now()
@@ -70,11 +78,13 @@ public final class ScrapbookAddon
     private abstract static class ScrapbookAction extends AbstractEditorAction implements VoidAction
     {
         private final DocumentClipboard clipboard;
+        private final ScrapbookAddon addon;
 
-        protected ScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
+        protected ScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard, ScrapbookAddon addon)
         {
             super(wordProcessor, eventBus);
             this.clipboard = clipboard;
+            this.addon = addon;
         }
 
         protected void append(boolean fromSelection, boolean cut) throws FailedActionException
@@ -110,7 +120,7 @@ public final class ScrapbookAddon
             Paragraph heading = null;
             if (settings.timestamp)
             {
-                String timestamp = makeTimestamp(settings.pattern, source.name == null ? "(unnamed)" : source.name);
+                String timestamp = addon.makeTimestamp(settings.pattern, source.name == null ? "(unnamed)" : source.name);
                 String[] words = timestamp
                         .strip()
                         .split("\\s+");
@@ -124,7 +134,7 @@ public final class ScrapbookAddon
             /* Cut only after the fragment has been captured. */
             if (cut)
             {
-                UndoAddon.checkpoint(source);
+                addon.undo.checkpoint(source);
                 Action
                         .of(DeleteAction.class)
                         .execute();
@@ -145,7 +155,7 @@ public final class ScrapbookAddon
                 wordProcessor.nonmodalMessage("Creating scrapbook in document '" + scrapbook.name + "'.");
             }
             if (!cut || scrapbook != source)
-                UndoAddon.checkpoint(scrapbook);
+                addon.undo.checkpoint(scrapbook);
 
             /* Append an optional heading and paste the fragment into a plain paragraph. */
             if (heading != null)
@@ -172,9 +182,9 @@ public final class ScrapbookAddon
     public static final class CutToScrapbookAction extends ScrapbookAction
     {
         @Inject
-        public CutToScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
+        public CutToScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard, ScrapbookAddon addon)
         {
-            super(wordProcessor, eventBus, clipboard);
+            super(wordProcessor, eventBus, clipboard, addon);
         }
 
         @Override
@@ -187,9 +197,9 @@ public final class ScrapbookAddon
     public static final class CopyToScrapbookAction extends ScrapbookAction
     {
         @Inject
-        public CopyToScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
+        public CopyToScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard, ScrapbookAddon addon)
         {
-            super(wordProcessor, eventBus, clipboard);
+            super(wordProcessor, eventBus, clipboard, addon);
         }
 
         @Override
@@ -202,9 +212,9 @@ public final class ScrapbookAddon
     public static final class PasteToScrapbookAction extends ScrapbookAction
     {
         @Inject
-        public PasteToScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
+        public PasteToScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard, ScrapbookAddon addon)
         {
-            super(wordProcessor, eventBus, clipboard);
+            super(wordProcessor, eventBus, clipboard, addon);
         }
 
         @Override
@@ -218,12 +228,14 @@ public final class ScrapbookAddon
     public static final class ConfigureScrapbookAction extends AbstractEditorAction implements VoidAction
     {
         private final Ui ui;
+        private final ScrapbookAddon addon;
 
         @Inject
-        public ConfigureScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
+        public ConfigureScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui, ScrapbookAddon addon)
         {
             super(wordProcessor, eventBus);
             this.ui = ui;
+            this.addon = addon;
         }
 
         private static LabelWidget label(int row, String value)
@@ -274,7 +286,7 @@ public final class ScrapbookAddon
                 public void draw()
                 {
                     super.draw();
-                    preview.setValue("(Example timestamp: " + makeTimestamp(value, name) + ")");
+                    preview.setValue("(Example timestamp: " + addon.makeTimestamp(value, name) + ")");
                     preview.draw();
                 }
             }

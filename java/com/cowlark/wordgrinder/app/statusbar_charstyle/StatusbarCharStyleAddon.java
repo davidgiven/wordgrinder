@@ -10,6 +10,8 @@ import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.MovedEvent;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.cowlark.wordgrinder.utils.Injector.Provider;
 import com.google.common.collect.ImmutableList;
 
 public final class StatusbarCharStyleAddon
@@ -17,14 +19,15 @@ public final class StatusbarCharStyleAddon
     /* Retain the typing style until the cursor moves or a command overrides it. */
     private int style;
 
-    public StatusbarCharStyleAddon(EventBus eventBus, WordProcessor wordProcessor)
+    @Inject
+    public StatusbarCharStyleAddon(EventBus eventBus, Provider<WordProcessor> editor)
     {
         /* Build the status bar. */
         eventBus.addEventListener(BuildStatusBarEvent.class, this::buildStatusBar);
 
         /* Update the style whenever the cursor moves. */
         eventBus.addEventListener(MovedEvent.class,
-                event -> style = styleToLeftOfCursor(wordProcessor.getCurrentDocument()));
+                event -> style = styleToLeftOfCursor(editor.get().getCurrentDocument()));
     }
 
     /* At the beginning of a word, read the style from the end of its predecessor. */

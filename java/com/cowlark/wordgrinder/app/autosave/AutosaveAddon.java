@@ -21,6 +21,7 @@ import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.cowlark.wordgrinder.utils.Injector.Provider;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -45,16 +46,17 @@ public final class AutosaveAddon
     private static final Pattern VALID_PATTERN = Pattern.compile("(?:[^%]|%[%fFtT])+");
 
     /* Reset the timer on load and check whether a recovery copy is due when idle. */
-    public static void register(EventBus eventBus, WordProcessor wordProcessor, Ui ui, GlobalSettings globalSettings)
+    @Inject
+    public AutosaveAddon(EventBus eventBus, Provider<WordProcessor> editor, Ui ui, GlobalSettings globalSettings)
     {
         eventBus.addEventListener(DocumentLoadedEvent.class, event -> {
-            DocumentSet ds = wordProcessor.getDocumentSet();
+            DocumentSet ds = editor.get().getDocumentSet();
             ds.addOns.autosave.lastsaved = null;
             if (ds.name != null && ds.addOns.autosave.enabled)
-                announce(wordProcessor, ds.addOns.autosave);
+                announce(editor.get(), ds.addOns.autosave);
         });
         eventBus.addEventListener(IdleEvent.class, event -> {
-            DocumentSet ds = wordProcessor.getDocumentSet();
+            DocumentSet ds = editor.get().getDocumentSet();
             AutosaveDocumentSetSettings settings = ds.addOns.autosave;
             if (!settings.enabled || !ds.changed || ds.name == null || settings.period <= 0)
                 return;
@@ -83,7 +85,7 @@ public final class AutosaveAddon
 
                 ui.immediateMessage("Autosaving...");
                 DocumentSetSaver.save(recovery.toString(), ds);
-                wordProcessor.nonmodalMessage("Autosaved as " + recovery);
+                editor.get().nonmodalMessage("Autosaved as " + recovery);
             }
             catch (IOException | IllegalArgumentException | SecurityException e)
             {
