@@ -14,6 +14,7 @@ junit4(
         "java/com/cowlark/wordgrinder+main",
         "java/com/cowlark/wordgrinder+build-info",
         "java/com/cowlark/wordgrinder/document",
+        "java/com/cowlark/wordgrinder/settings",
         "java/com/cowlark/wordgrinder/nativeinterface",
         "java/com/cowlark/wordgrinder/eventbus",
     ],

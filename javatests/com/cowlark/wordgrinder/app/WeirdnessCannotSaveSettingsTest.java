@@ -1,6 +1,6 @@
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.document.GlobalSettings;
+import com.cowlark.wordgrinder.settings.GlobalSettings;
 import org.junit.Test;
 import java.nio.file.Path;
 import java.util.Map;

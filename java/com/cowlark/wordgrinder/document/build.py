@@ -15,7 +15,6 @@ javalibrary(
             "Word.java",
             "DocumentStyle.java",
             "DocumentStylesSupplier.java",
-            "GlobalSettings.java",
         ]
     },
     deps=GUAVA_DEPS
@@ -31,11 +30,6 @@ javalibrary(
         "java/com/cowlark/wordgrinder/app/scrapbook+settings",
         "java/com/cowlark/wordgrinder/app/smartquotes+settings",
         "java/com/cowlark/wordgrinder/app/statusbar_pagecount+settings",
-        "java/com/cowlark/wordgrinder/app/debug+settings",
-        "java/com/cowlark/wordgrinder/app/directories+settings",
-        "java/com/cowlark/wordgrinder/app/gui+settings",
-        "java/com/cowlark/wordgrinder/app/lookandfeel+settings",
-        "java/com/cowlark/wordgrinder/app/recents+settings",
         "java/com/cowlark/wordgrinder/app/spillchocker+settings",
     ],
 )

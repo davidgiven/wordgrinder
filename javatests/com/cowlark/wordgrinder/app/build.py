@@ -14,6 +14,7 @@ EDITOR_TEST_DEPS = (
         "java/com/cowlark/wordgrinder/utils",
         "java/com/cowlark/wordgrinder/app",
         "java/com/cowlark/wordgrinder/document",
+        "java/com/cowlark/wordgrinder/settings",
         "java/com/cowlark/wordgrinder/nativeinterface",
         "java/com/cowlark/wordgrinder/eventbus",
         "java/com/cowlark/wordgrinder/ui",
@@ -40,7 +41,7 @@ junit4(
     + [
         "third_party+org_jspecify_jspecify",
         "java/com/cowlark/wordgrinder/fileio",
-        "java/com/cowlark/wordgrinder/document",
+        "java/com/cowlark/wordgrinder/settings",
         "java/com/cowlark/wordgrinder/app/debug+settings",
         "java/com/cowlark/wordgrinder/app/directories+settings",
         "java/com/cowlark/wordgrinder/app/gui+settings",

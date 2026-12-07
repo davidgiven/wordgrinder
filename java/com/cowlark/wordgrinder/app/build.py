@@ -46,6 +46,7 @@ javalibrary(
     + [
         "java/com/cowlark/wordgrinder+build-info",
         "java/com/cowlark/wordgrinder/document",
+        "java/com/cowlark/wordgrinder/settings",
         "java/com/cowlark/wordgrinder/fileio+stream-codecs",
         "java/com/cowlark/wordgrinder/importer",
         "java/com/cowlark/wordgrinder/exporter",

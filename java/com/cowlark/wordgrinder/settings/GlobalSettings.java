@@ -1,4 +1,4 @@
-package com.cowlark.wordgrinder.document;
+package com.cowlark.wordgrinder.settings;
 
 import com.cowlark.wordgrinder.app.debug.DebugGlobalSettings;
 import com.cowlark.wordgrinder.app.directories.DirectoriesGlobalSettings;

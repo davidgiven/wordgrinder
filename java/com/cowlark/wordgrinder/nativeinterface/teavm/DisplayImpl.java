@@ -1,8 +1,8 @@
 package com.cowlark.wordgrinder.nativeinterface.teavm;
 
 import com.cowlark.wordgrinder.app.gui.GuiGlobalSettings;
-import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.nativeinterface.Display;
+import com.cowlark.wordgrinder.settings.GlobalSettings;
 import com.cowlark.wordgrinder.utils.Injector;
 import org.teavm.interop.Address;
 import org.teavm.interop.Import;

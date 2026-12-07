@@ -76,6 +76,7 @@ javalibrary(
         "./nativeinterface/teavm",
         "./eventbus",
         "./document",
+        "./settings",
         "./fileio",
         "./ui",
         "./ui+menu-settings",

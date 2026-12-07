@@ -5,10 +5,10 @@ package com.cowlark.wordgrinder.app.recents;
 
 import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
-import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.settings.GlobalSettings;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.Menu.Item;
