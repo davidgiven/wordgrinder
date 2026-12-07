@@ -23,6 +23,7 @@ javalibrary(
             "contents/GotoAddon.java",
             "debug/DebugAddon.java",
             "directories/ConfigureDirectoriesAction.java",
+            "gui/ConfigureGuiAction.java",
             "htmlexport/ConfigureHTMLExportAction.java",
             "lookandfeel/LookAndFeelAddon.java",
             "recents/RecentsAddon.java",

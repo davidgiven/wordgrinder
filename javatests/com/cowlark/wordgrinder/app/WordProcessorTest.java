@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.junit.Assume.assumeTrue;
@@ -772,6 +773,33 @@ public class WordProcessorTest
                 .extracting(BuildStatusBarEvent.Field::value)
                 .contains("0.0.2 / 1.1.2", "\"\\u0018é\"")
                 .anyMatch(text -> text.matches("[0-9]+kB"));
+    }
+
+    /* Reset GUI defaults, edit the width, and restart the display before saving. */
+    @Test
+    public void configuresGuiFromTheGlobalSettingsMenu() throws IOException
+    {
+        var fixture = new Fixture();
+        fixture.settings.gui.window_height = 700;
+        fixture.settings.gui.font_bold = "old-bold.ttf";
+
+        /* Reset and cancel first, then reset again and commit a new width. */
+        fixture.keys("KEY_ESCAPE", "f", "g", "g", "KEY_^R", "KEY_ESCAPE");
+        fixture.run();
+        assertThat(fixture.settings.gui.window_height).isEqualTo(700);
+        fixture.keys("KEY_ESCAPE", "f", "g", "g", "KEY_^R",
+                "KEY_^U", "1024", "KEY_RETURN");
+        fixture.run();
+
+        /* Verify the display lifecycle and the persisted values. */
+        var ordered = inOrder(fixture.screen);
+        ordered.verify(fixture.screen).deinitScreen();
+        ordered.verify(fixture.screen).initScreen();
+        ordered.verify(fixture.screen).sync();
+        var saved = GlobalSettings.loadGlobalSettings(files.getRoot().toPath().resolve("config").toString()).gui;
+        assertThat(saved.window_width).isEqualTo(1024);
+        assertThat(saved.window_height).isEqualTo(600);
+        assertThat(saved.font_bold).isEqualTo("extras/fonts/FantasqueSansMono-Bold.ttf");
     }
 
     /* Apply look and feel through the Global settings menu and persist it for the next run. */

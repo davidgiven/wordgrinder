@@ -51,6 +51,7 @@ import com.cowlark.wordgrinder.app.autosave.AutosaveAddon.ConfigureAutosaveActio
 import com.cowlark.wordgrinder.app.contents.GotoAddon.GotoAction;
 import com.cowlark.wordgrinder.app.debug.DebugAddon.ConfigureDebugAction;
 import com.cowlark.wordgrinder.app.directories.ConfigureDirectoriesAction;
+import com.cowlark.wordgrinder.app.gui.ConfigureGuiAction;
 import com.cowlark.wordgrinder.app.htmlexport.ConfigureHTMLExportAction;
 import com.cowlark.wordgrinder.app.recents.RecentsAddon;
 import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon.ConfigureScrapbookAction;
@@ -71,7 +72,6 @@ import com.cowlark.wordgrinder.app.undo.UndoAddon.RedoAction;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.UndoAction;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.ui.Action;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -283,7 +283,7 @@ public class MenuDefinitions
                 Item
                         .builder("FSgui", "Configure GUI...")
                         .setKey("G")
-                        .setAction(unimplemented("ConfigureGui"))
+                        .setAction(Action.of(ConfigureGuiAction.class))
                         .build(),
                 Item
                         .builder("FSlookandfeel", "Change look and feel...")
@@ -816,14 +816,6 @@ public class MenuDefinitions
                         .setKey("Z")
                         .setSubmenu(navigationMenu())
                         .build());
-    }
-
-    /* Retain the Lua command name until its implementation is available. */
-    private static VoidAction unimplemented(String command)
-    {
-        return () -> {
-            throw new FailedActionException(command + " is not implemented yet.");
-        };
     }
 
     /* Checkpoint before passing the selected character style to SetStyle. */

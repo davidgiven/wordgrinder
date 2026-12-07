@@ -52,7 +52,7 @@ static bool update_buffer_info(void)
 
     int newscreenWidth = 1 + csbi.srWindow.Right - csbi.srWindow.Left;
     int newscreenHeight = 1 + csbi.srWindow.Bottom - csbi.srWindow.Top;
-    if ((newscreenWidth != screenWidth) || (newscreenHeight != screenHeight))
+    if (!buffer || (newscreenWidth != screenWidth) || (newscreenHeight != screenHeight))
     {
         screenWidth = newscreenWidth;
         screenHeight = newscreenHeight;
@@ -91,7 +91,8 @@ void dpy_shutdown(void)
     dpy_clearscreen();
     dpy_setcursor(0, 0, true);
     dpy_sync();
-    free(buffer);
+    delete[] buffer;
+    buffer = nullptr;
 }
 
 void dpy_clearscreen(void)
