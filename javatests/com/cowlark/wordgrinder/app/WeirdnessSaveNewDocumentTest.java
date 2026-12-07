@@ -2,8 +2,8 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.DocumentSetActions.AddBlankDocumentAction;
 import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
-import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
-import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
+import com.cowlark.wordgrinder.app.FileActions.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.FileActions.SaveCurrentDocumentAsAction;
 import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoParagraphAction;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.ui.Action;

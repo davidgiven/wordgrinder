@@ -3,7 +3,7 @@
  */
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.FileActions.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;

@@ -700,7 +700,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Saving again should replace the named file without asking for a destination. */
         Files.writeString(destination, "previous text");
         Action
-                .of(FileIO.SaveCurrentDocumentAction.class)
+                .of(FileActions.SaveCurrentDocumentAction.class)
                 .execute();
         assertThat(Files.readString(destination)).startsWith("WordGrinder dumpfile v3:");
     }
@@ -747,7 +747,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         fixture.keys(" ");
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> Action
-                .of(FileIO.SaveCurrentDocumentAsAction.class)
+                .of(FileActions.SaveCurrentDocumentAsAction.class)
                 .execute(destination.toString()));
         assertThat(ds.name).isEqualTo("previous.wg");
         assertThat(ds.changed).isTrue();
@@ -1004,7 +1004,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Path file = files
                 .newFile("legacy.wg")
                 .toPath();
-        FileIO.LoadDocumentSetAction action = Action.of(FileIO.LoadDocumentSetAction.class);
+        FileActions.LoadDocumentSetAction action = Action.of(FileActions.LoadDocumentSetAction.class);
         Files.writeString(file, "WordGrinder dumpfile v1: this is not a text file!\n");
         fixture.keys(" ");
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute(file.toString()));
@@ -2158,7 +2158,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys(" ");
         assertThatExceptionOfType(FailedActionException.class)
                 .isThrownBy(() -> Action
-                        .of(FileIO.LoadDocumentSetAction.class)
+                        .of(FileActions.LoadDocumentSetAction.class)
                         .execute(missing.toString()));
         assertThat(fixture.processor.getDocumentSet()).isSameAs(original);
         assertThat(fixture.dialogues).anySatisfy(message -> assertThat(message).startsWith("Load failed"));

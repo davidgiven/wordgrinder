@@ -1,8 +1,8 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.ClipboardActions.CopyAction;
-import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
-import com.cowlark.wordgrinder.app.FileIO.SaveCurrentDocumentAsAction;
+import com.cowlark.wordgrinder.app.FileActions.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.FileActions.SaveCurrentDocumentAsAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;

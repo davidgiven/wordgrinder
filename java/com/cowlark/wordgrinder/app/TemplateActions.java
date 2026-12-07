@@ -4,7 +4,7 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.BuildInfo;
-import com.cowlark.wordgrinder.app.FileIO.FileAction;
+import com.cowlark.wordgrinder.app.FileActions.FileAction;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;

@@ -49,7 +49,7 @@ public final class CommandLineConversion
                     .toString());
             if (ds.fileFormat > BuildInfo.FILE_FORMAT)
                 throw new IOException("This document belongs to a newer version of WordGrinder.");
-            FileIO.upgradeDocumentSet(ds);
+            FileActions.upgradeDocumentSet(ds);
             if (input.document() != null)
             {
                 ds.current = ds

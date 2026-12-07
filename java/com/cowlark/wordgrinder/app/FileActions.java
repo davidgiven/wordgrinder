@@ -24,9 +24,9 @@ import java.io.IOException;
 /**
  * Actions that load and save WordGrinder files.
  */
-public final class FileIO
+public final class FileActions
 {
-    private FileIO()
+    private FileActions()
     {
     }
 

@@ -7,7 +7,7 @@ import com.cowlark.wordgrinder.app.AutosaveAddon;
 import com.cowlark.wordgrinder.app.DebugAddon;
 import com.cowlark.wordgrinder.app.DirectoriesAddon;
 import com.cowlark.wordgrinder.app.DocumentStyles;
-import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.FileActions.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.app.GotoAddon;
 import com.cowlark.wordgrinder.app.GuiAddon;
 import com.cowlark.wordgrinder.app.HtmlExportAddon;

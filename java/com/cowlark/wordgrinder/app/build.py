@@ -16,7 +16,7 @@ javalibrary(
             "DirectoriesAddon.java",
             "DocumentSetActions.java",
             "DocumentStyles.java",
-            "FileIO.java",
+            "FileActions.java",
             "FindActions.java",
             "GotoAddon.java",
             "GuiAddon.java",
