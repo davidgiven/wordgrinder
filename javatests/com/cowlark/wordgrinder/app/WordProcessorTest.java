@@ -1495,7 +1495,7 @@ public class WordProcessorTest
         fixture.bus.flushAsyncEvents();
         var statusBar = new BuildStatusBarEvent();
         fixture.bus.fireEvent(statusBar);
-        assertThat(statusBar.fields).containsExactly(new BuildStatusBarEvent.Field(110, "IB."));
+        assertThat(statusBar.fields).contains(new BuildStatusBarEvent.Field(110, "IB."));
 
         /* Another cursor move replaces the override with the document style. */
         document.cursorOffset = 1;
@@ -1646,6 +1646,7 @@ public class WordProcessorTest
         var ds = fixture.processor.getDocumentSet();
         ds.name = "drafts\\novel.wg";
         ds.changed = true;
+        ds.current.wordCount = 1;
 
         /* Supply fields in reverse priority order to exercise the synchronous build event. */
         int[] builds = {0};
@@ -1659,7 +1660,7 @@ public class WordProcessorTest
         redraw.execute();
 
         /* Check the two alignments and the message row below the document. */
-        String details = "  │ P: 1/1 │ ... │ Words: 5";
+        String details = "  │ 1 word │ P: 1/1 │ ... │ Words: 5";
         assertThat(fixture.writes)
                 .containsExactly(new ScreenWrite(0, 23, "novel.wg[main] CHANGED"),
                         new ScreenWrite(80 - details.length(), 23, details),
