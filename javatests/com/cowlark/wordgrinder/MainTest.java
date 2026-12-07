@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -103,13 +104,33 @@ public class MainTest
     {
         for (ImmutableList<String> args : ImmutableList.of(
                 ImmutableList.of("--lua", "script.lua", "argument"),
-                ImmutableList.of("--exec", "code", "argument"),
-                ImmutableList.of("-8"), ImmutableList.of("--no-unicode")))
+                ImmutableList.of("--exec", "code", "argument")))
         {
             Fixture fixture = new Fixture();
             assertThatExceptionOfType(UnsupportedOperationException.class)
                     .as("arguments %s", args)
                     .isThrownBy(() -> fixture.main.run(args.toArray(new String[0])));
+            assertThat(fixture.exits).isEmpty();
+        }
+    }
+
+    /* Override the backend default after screenInit and before the editor starts. */
+    @Test
+    public void disablesUnicodeForBothAliases() throws Exception
+    {
+        for (String option : List.of("-8", "--no-unicode"))
+        {
+            var fixture = new Fixture();
+            var screen = mock(Screen.class);
+            String[] args = {option};
+            Injector.bindInstance(Screen.class, screen);
+            Injector.bindInstance(WordProcessor.class, mock(WordProcessor.class));
+            Injector.createFresh(Main.class).run(args);
+
+            var startup = inOrder(screen);
+            startup.verify(screen).screenInit(args);
+            startup.verify(screen).setUnicode(false);
+            startup.verify(screen).initScreen();
             assertThat(fixture.exits).isEmpty();
         }
     }

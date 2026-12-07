@@ -32,6 +32,7 @@ public class Main
     private boolean exitRequested;
     private @Nullable String startupFilename = null;
     private boolean openRecent;
+    private boolean noUnicode;
 
     /* Receive the selected backend and defer editor construction until startup. */
     @Inject
@@ -161,10 +162,11 @@ public class Main
         return 0;
     }
 
-    /* Unicode switching has not yet been exposed by the native interface. */
+    /* Defer the override until screen initialisation has selected its default. */
     private int do8Bit(ImmutableList<String> args)
     {
-        throw new UnsupportedOperationException("--no-unicode is not implemented");
+        noUnicode = true;
+        return 0;
     }
 
     /* The display backend handles this option itself, as in Lua. */
@@ -236,6 +238,8 @@ public class Main
         try
         {
             screen.screenInit(args);
+            if (noUnicode)
+                screen.setUnicode(false);
             screen.initScreen();
             try
             {
