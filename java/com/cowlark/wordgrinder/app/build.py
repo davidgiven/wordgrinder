@@ -34,6 +34,7 @@ javalibrary(
             "spillchocker/SpellcheckerAddon.java",
             "statusbar_charstyle/StatusbarCharStyleAddon.java",
             "statusbar_pagecount/StatusbarPageCountAddon.java",
+            "statusbar_position/StatusbarPositionAddon.java",
             "statusbar_wordcount/StatusbarWordCountAddon.java",
             "undo/UndoAddon.java",
         ]

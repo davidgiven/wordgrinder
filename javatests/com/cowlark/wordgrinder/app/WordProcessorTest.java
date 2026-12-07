@@ -1657,12 +1657,11 @@ public class WordProcessorTest
         ds.changed = true;
         ds.current.wordCount = 1;
 
-        /* Supply fields in reverse priority order to exercise the synchronous build event. */
+        /* Supply a field to exercise the synchronous build event and priority sorting. */
         int[] builds = {0};
         fixture.bus.addEventListener(BuildStatusBarEvent.class, event -> {
             builds[0]++;
             event.fields.add(new BuildStatusBarEvent.Field(200, "Words: 5"));
-            event.fields.add(new BuildStatusBarEvent.Field(100, "P: 1/1"));
         });
         fixture.processor.nonmodalMessage("Saved");
         RedrawScreenAction redraw = Action.of(RedrawScreenAction.class);

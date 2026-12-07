@@ -19,6 +19,7 @@ import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
 import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon;
 import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
 import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon;
+import com.cowlark.wordgrinder.app.statusbar_position.StatusbarPositionAddon;
 import com.cowlark.wordgrinder.app.statusbar_wordcount.StatusbarWordCountAddon;
 import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.document.Document;
@@ -111,6 +112,7 @@ public class WordProcessor
         charStyleAddon = new StatusbarCharStyleAddon(eventBus, this);
         StatusbarPageCountAddon.register(eventBus, this);
         StatusbarWordCountAddon.register(eventBus, this);
+        StatusbarPositionAddon.register(eventBus, this);
         RecentsAddon.register(eventBus, this, globalSettings, system);
         DebugAddon.register(eventBus, this, globalSettings.debug);
         SmartQuotesAddon.register(eventBus, this);
