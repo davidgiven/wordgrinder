@@ -1,7 +1,5 @@
-package com.cowlark.wordgrinder.app.htmlexport;
+package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.AbstractEditorAction;
-import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.settings.HtmlExportDocumentSetSettings;
@@ -15,16 +13,17 @@ import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 
 /* Configure the tags used for inline HTML formatting. */
-public final class ConfigureHTMLExportAction extends AbstractEditorAction implements VoidAction
+public final class HtmlExportAddon
 {
     private final Ui ui;
+    private final EventBus eventBus;
 
     /* Work with the active editor and its current document set. */
 
     @Inject
-    public ConfigureHTMLExportAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
+    public HtmlExportAddon(EventBus eventBus, Ui ui)
     {
-        super(wordProcessor, eventBus);
+        this.eventBus = eventBus;
         this.ui = ui;
     }
 
@@ -43,8 +42,7 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
         return field;
     }
 
-    @Override
-    public void execute() throws FailedActionException
+    private void configure(WordProcessor wordProcessor) throws FailedActionException
     {
         /* Copy the saved values into the dialogue so cancellation leaves them intact. */
         DocumentSet ds = wordProcessor.getDocumentSet();
@@ -54,7 +52,7 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
                 .setTitle("Configure HTML Export")
                 .setHeight(13)
                 .setStretchy(false)
-                .setRedraw(this::redrawNow)
+                .setRedraw(() -> AbstractEditorAction.redrawNow(eventBus))
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
                 .on("KEY_RETURN", Widget.Action.CONFIRM)
                 .on("KEY_ENTER", Widget.Action.CONFIRM);
@@ -77,8 +75,28 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
             settings.boldOff = boldOff.value;
             ds.touch();
         }
-        queueAsyncRedraw();
+        AbstractEditorAction.queueAsyncRedraw(eventBus);
         if (!confirmed)
             throw new FailedActionException();
+    }
+
+    /* Open the add-on's configuration dialogue. */
+    public static final class ConfigureHTMLExportAction implements VoidAction
+    {
+        private final HtmlExportAddon addon;
+        private final WordProcessor wordProcessor;
+
+        @Inject
+        public ConfigureHTMLExportAction(HtmlExportAddon addon, WordProcessor wordProcessor)
+        {
+            this.addon = addon;
+            this.wordProcessor = wordProcessor;
+        }
+
+        @Override
+        public void execute() throws FailedActionException
+        {
+            addon.configure(wordProcessor);
+        }
     }
 }

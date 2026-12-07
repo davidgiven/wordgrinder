@@ -1,10 +1,8 @@
 /* © 2021 David Given.
  * WordGrinder is licensed under the MIT open source licence. See licenses/COPYING.WordGrinder.
  */
-package com.cowlark.wordgrinder.app.gui;
+package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.AbstractEditorAction;
-import com.cowlark.wordgrinder.app.ResizeScreenAction;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
@@ -23,25 +21,23 @@ import java.io.IOException;
 /**
  * Configuration user interface from gui.lua.
  */
-public final class ConfigureGuiAction implements VoidAction
+public final class GuiAddon
 {
     private final GlobalSettings settings;
     private final Ui ui;
     private final Screen screen;
     private final EventBus eventBus;
     private final System system;
-    private final ResizeScreenAction resize;
 
     @Inject
-    public ConfigureGuiAction(GlobalSettings settings, Ui ui, Screen screen, EventBus eventBus,
-            System system, ResizeScreenAction resize)
+    public GuiAddon(GlobalSettings settings, Ui ui, Screen screen, EventBus eventBus,
+            System system)
     {
         this.settings = settings;
         this.ui = ui;
         this.screen = screen;
         this.eventBus = eventBus;
         this.system = system;
-        this.resize = resize;
     }
 
     /* Use the same rows and columns for the labels and editable values. */
@@ -71,8 +67,7 @@ public final class ConfigureGuiAction implements VoidAction
         }
     }
 
-    @Override
-    public void execute() throws FailedActionException
+    private void configure(ResizeScreenAction resize) throws FailedActionException
     {
         /* Copy the saved settings into fields so cancellation leaves the display alone. */
         GuiGlobalSettings gui = settings.gui;
@@ -177,5 +172,25 @@ public final class ConfigureGuiAction implements VoidAction
 
         AbstractEditorAction.queueAsyncRedraw(eventBus);
         throw new FailedActionException();
+    }
+
+    /* Open the add-on's configuration dialogue. */
+    public static final class ConfigureGuiAction implements VoidAction
+    {
+        private final GuiAddon addon;
+        private final ResizeScreenAction resize;
+
+        @Inject
+        public ConfigureGuiAction(GuiAddon addon, ResizeScreenAction resize)
+        {
+            this.addon = addon;
+            this.resize = resize;
+        }
+
+        @Override
+        public void execute() throws FailedActionException
+        {
+            addon.configure(resize);
+        }
     }
 }

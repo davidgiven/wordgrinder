@@ -1,13 +1,10 @@
 /* © 2008 David Given.
  * WordGrinder is licensed under the MIT open source licence. See COPYING.
  */
-package com.cowlark.wordgrinder.app.scrapbook;
+package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.ClipboardActions.CopyAction;
 import com.cowlark.wordgrinder.app.TypingActions.DeleteAction;
-import com.cowlark.wordgrinder.app.WordProcessor;
-import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;

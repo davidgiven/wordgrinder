@@ -2,9 +2,8 @@
  * WordGrinder is licensed under the MIT open source licence. See the COPYING
  * file in this distribution for the full text.
  */
-package com.cowlark.wordgrinder.app.statusbar_charstyle;
+package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;

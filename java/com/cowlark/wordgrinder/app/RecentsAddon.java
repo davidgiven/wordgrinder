@@ -1,10 +1,9 @@
 /* © 2020 David Given.
  * WordGrinder is licensed under the MIT open source licence. See COPYING.
  */
-package com.cowlark.wordgrinder.app.recents;
+package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
-import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;

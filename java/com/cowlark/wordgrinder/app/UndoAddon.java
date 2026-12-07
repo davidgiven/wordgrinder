@@ -1,6 +1,5 @@
-package com.cowlark.wordgrinder.app.undo;
+package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ShadowDocument;
 import com.cowlark.wordgrinder.ui.FailedActionException;

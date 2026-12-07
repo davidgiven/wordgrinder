@@ -1,7 +1,6 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.app.RedrawScreenAction.LinePosition;
-import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;

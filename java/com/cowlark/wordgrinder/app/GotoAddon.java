@@ -1,10 +1,8 @@
 /* © 2008 David Given.
  * WordGrinder is licensed under the MIT open source licence. See COPYING.
  */
-package com.cowlark.wordgrinder.app.contents;
+package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.AbstractEditorAction;
-import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;

@@ -1,9 +1,8 @@
 /* © 2020 David Given.
  * WordGrinder is licensed under the MIT open source licence. See COPYING.
  */
-package com.cowlark.wordgrinder.app.directories;
+package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.settings.DirectoriesGlobalSettings;
@@ -24,7 +23,7 @@ import java.nio.file.Path;
 /**
  * Configuration user interface from directories.lua.
  */
-public final class ConfigureDirectoriesAction implements VoidAction
+public final class DirectoriesAddon
 {
     private final GlobalSettings settings;
     private final System system;
@@ -32,7 +31,7 @@ public final class ConfigureDirectoriesAction implements VoidAction
     private final EventBus eventBus;
 
     @Inject
-    public ConfigureDirectoriesAction(GlobalSettings settings, System system, Ui ui, EventBus eventBus)
+    public DirectoriesAddon(GlobalSettings settings, System system, Ui ui, EventBus eventBus)
     {
         this.settings = settings;
         this.system = system;
@@ -49,8 +48,7 @@ public final class ConfigureDirectoriesAction implements VoidAction
                 .setValue(text);
     }
 
-    @Override
-    public void execute() throws FailedActionException
+    private void configure() throws FailedActionException
     {
         /* Use the platform's template directory and show an unset autosave directory as blank. */
         String configDirectory = system.getConfigDirectory();
@@ -173,5 +171,23 @@ public final class ConfigureDirectoriesAction implements VoidAction
     private void showError(String title, String text)
     {
         ui.showModalMessage(title, text, this::redraw);
+    }
+
+    /* Open the add-on's configuration dialogue. */
+    public static final class ConfigureDirectoriesAction implements VoidAction
+    {
+        private final DirectoriesAddon addon;
+
+        @Inject
+        public ConfigureDirectoriesAction(DirectoriesAddon addon)
+        {
+            this.addon = addon;
+        }
+
+        @Override
+        public void execute() throws FailedActionException
+        {
+            addon.configure();
+        }
     }
 }

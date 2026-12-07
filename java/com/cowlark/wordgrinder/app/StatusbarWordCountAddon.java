@@ -1,9 +1,8 @@
 /* © 2015 David Given.
  * WordGrinder is licensed under the MIT open source licence. See COPYING.
  */
-package com.cowlark.wordgrinder.app.statusbar_wordcount;
+package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.utils.Injector.Inject;

@@ -10,20 +10,7 @@ import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentParagraphAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
-import com.cowlark.wordgrinder.app.autosave.AutosaveAddon;
-import com.cowlark.wordgrinder.app.contents.GotoAddon;
-import com.cowlark.wordgrinder.app.debug.DebugAddon;
-import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon;
-import com.cowlark.wordgrinder.app.recents.RecentsAddon;
-import com.cowlark.wordgrinder.app.scrapbook.ScrapbookAddon;
-import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
-import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon;
-import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
-import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon;
-import com.cowlark.wordgrinder.app.statusbar_position.StatusbarPositionAddon;
-import com.cowlark.wordgrinder.app.statusbar_wordcount.StatusbarWordCountAddon;
-import com.cowlark.wordgrinder.app.undo.UndoAddon;
-import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
+import com.cowlark.wordgrinder.app.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
@@ -123,7 +110,10 @@ public class WordProcessorImpl implements WordProcessor
             LookAndFeelAddon lookAndFeel,
             UndoAddon undo,
             ScrapbookAddon scrapbook,
-            GotoAddon contents)
+            GotoAddon contents,
+            DirectoriesAddon directories,
+            GuiAddon gui,
+            HtmlExportAddon htmlExport)
     {
         @Inject
         public Addons

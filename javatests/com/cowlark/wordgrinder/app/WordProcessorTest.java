@@ -1,8 +1,7 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.BuildInfo;
-import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon.ConfigureLookAndFeelAction;
-import com.cowlark.wordgrinder.app.undo.UndoAddon;
+import com.cowlark.wordgrinder.app.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
