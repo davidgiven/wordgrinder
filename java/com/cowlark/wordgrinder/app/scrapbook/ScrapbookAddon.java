@@ -129,7 +129,7 @@ public final class ScrapbookAddon
                 unsetMark(source);
 
             /* Open or create the scrapbook without switching away from the source document. */
-            Document scrapbook = ds.documentIndex.get(settings.document);
+            Document scrapbook = ds.findDocument(settings.document).orElse(null);
             if (scrapbook == null)
             {
                 scrapbook = new Document();

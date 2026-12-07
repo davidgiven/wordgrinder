@@ -26,8 +26,8 @@ public final class CommandLineConversion
     public static void convert(String source, String destination, GlobalSettings settings) throws IOException
     {
         /* Validate both filenames and formats before reading or replacing a file. */
-        var input = Filename.parse(source);
-        var output = Filename.parse(destination);
+        Filename input = Filename.parse(source);
+        Filename output = Filename.parse(destination);
         if (output.document() != null)
             throw new IllegalArgumentException("you cannot specify a document name for the output file");
         Format importer = input
@@ -49,15 +49,9 @@ public final class CommandLineConversion
             FileIO.upgradeDocumentSet(ds);
             if (input.document() != null)
             {
-                var selected = ds.documents
-                        .stream()
-                        .filter(document -> input
-                                .document()
-                                .equals(document.name))
-                        .findFirst();
-                if (selected.isEmpty())
-                    throw new IllegalArgumentException("no such document '" + input.document() + "'");
-                ds.current = selected.get();
+                ds.current = ds
+                        .findDocument(input.document())
+                        .orElseThrow(() -> new IllegalArgumentException("no such document '" + input.document() + "'"));
             }
         }
         else

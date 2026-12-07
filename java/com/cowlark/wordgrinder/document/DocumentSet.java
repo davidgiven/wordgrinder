@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
@@ -45,6 +47,16 @@ public class DocumentSet
         current.name = "main";
         documents.add(current);
         documentIndex.put(current.name, current);
+    }
+
+    /**
+     * Finds the first document with the given name in document order.
+     */
+    public Optional<Document> findDocument(String name)
+    {
+        return documents.stream()
+                .filter(document -> Objects.equals(name, document.name))
+                .findFirst();
     }
 
     /**

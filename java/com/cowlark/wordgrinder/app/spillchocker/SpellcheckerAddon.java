@@ -169,7 +169,7 @@ public final class SpellcheckerAddon
     /* Use V paragraphs from the user dictionary, which is created on first use. */
     private Document userDictionaryDocument(DocumentSet ds)
     {
-        Document document = ds.documentIndex.get(USER_DICTIONARY_NAME);
+        Document document = ds.findDocument(USER_DICTIONARY_NAME).orElse(null);
         if (document == null)
         {
             document = new Document();

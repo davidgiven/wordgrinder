@@ -149,7 +149,7 @@ public final class ImportExportActions
             var ds = getDocumentSet();
             String name = leaf;
             int suffix = 1;
-            while (ds.documentIndex.containsKey(name))
+            while (ds.findDocument(name).isPresent())
                 name = leaf + "-" + suffix++;
             document.name = name;
             ds.documents.add(document);

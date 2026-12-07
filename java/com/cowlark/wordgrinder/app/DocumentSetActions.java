@@ -44,7 +44,7 @@ public final class DocumentSetActions
     /* Report a duplicate before changing the document index. */
     private static boolean nameInUse(WordProcessor wordProcessor, String name)
     {
-        if (!wordProcessor.getDocumentSet().documentIndex.containsKey(name))
+        if (wordProcessor.getDocumentSet().findDocument(name).isEmpty())
             return false;
         wordProcessor.modalMessage("Name in use",
                 "Sorry! There's already a document with that name in this document set.");
@@ -110,24 +110,12 @@ public final class DocumentSetActions
         public void execute(String name) throws FailedActionException
         {
             var ds = getDocumentSet();
-            Document next = ds.documentIndex.get(name);
-            if (next == null)
-            {
-                /* Recover a document which exists in the list but is missing from the index. */
-                for (Document document : ds.documents)
-                {
-                    if (name.equals(document.name))
-                    {
-                        next = document;
-                        break;
-                    }
-                }
-                if (next == null)
-                    throw new FailedActionException();
+            Document next = ds.findDocument(name).orElseThrow(FailedActionException::new);
+
+            /* Recover a document which is missing from the index. */
+            if (ds.documentIndex.put(name, next) == null)
                 wordProcessor.modalMessage("Document index inconsistency corrected",
                         "Something freaky happened to '" + name + "'.");
-                ds.documentIndex.put(name, next);
-            }
 
             select(next);
         }
