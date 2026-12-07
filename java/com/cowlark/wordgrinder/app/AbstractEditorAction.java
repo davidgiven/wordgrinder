@@ -16,10 +16,12 @@ import com.cowlark.wordgrinder.ui.Action;
 public abstract class AbstractEditorAction implements Action
 {
     protected final WordProcessor wordProcessor;
+    protected final EventBus eventBus;
 
-    protected AbstractEditorAction(WordProcessor wordProcessor)
+    protected AbstractEditorAction(WordProcessor wordProcessor, EventBus eventBus)
     {
         this.wordProcessor = wordProcessor;
+        this.eventBus = eventBus;
     }
 
     /**
@@ -74,13 +76,13 @@ public abstract class AbstractEditorAction implements Action
     /* Schedule a repaint through the editor's event bus. */
     protected final void queueAsyncRedraw()
     {
-        queueAsyncRedraw(wordProcessor.eventBus());
+        queueAsyncRedraw(eventBus);
     }
 
     /* Repaint synchronously before a dialogue draws over the editor. */
     protected final void redrawNow()
     {
-        redrawNow(wordProcessor.eventBus());
+        redrawNow(eventBus);
     }
 
     /* Read the active set and selection from the editor when a command needs them. */

@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -29,17 +30,20 @@ public final class GotoAddon
     /* Open the heading browser for the active document. */
     public static final class GotoAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         @Inject
-        public GotoAction(WordProcessor wordProcessor)
+        public GotoAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         @Override
         public void execute() throws FailedActionException
         {
             /* Show progress while scanning the active document. */
-            Ui ui = wordProcessor.ui();
+
             ui.immediateMessage("Scanning document...");
             Document document = wordProcessor.getCurrentDocument();
             ImmutableList.Builder<BrowserWidget.Item<Integer>> headings = ImmutableList.<BrowserWidget.Item<Integer>>builder();

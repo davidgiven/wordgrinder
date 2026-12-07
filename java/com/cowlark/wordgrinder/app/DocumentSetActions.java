@@ -6,12 +6,14 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.ui.WrappedLabelWidget;
@@ -55,18 +57,18 @@ public final class DocumentSetActions
     }
 
     /* Prompt for a name using the layout of Lua's PromptForString. */
-    private static @Nullable String promptForName(WordProcessor wordProcessor, String title, String message, String initialValue)
+    private static @Nullable String promptForName(Ui ui, EventBus eventBus, String title,
+            String message, String initialValue)
     {
         TextFieldWidget field = new TextFieldWidget()
                 .setBounds(1, -4, -1, -3)
                 .setValue(initialValue);
-        boolean confirmed = wordProcessor
-                .ui()
+        boolean confirmed = ui
                 .newForm()
                 .setTitle(title)
                 .setHeight(4)
                 .setStretchy(true)
-                .setRedraw(() -> AbstractEditorAction.redrawNow(wordProcessor.eventBus()))
+                .setRedraw(() -> AbstractEditorAction.redrawNow(eventBus))
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
                 .on("KEY_RETURN", CONFIRM)
                 .on("KEY_ENTER", CONFIRM)
@@ -75,20 +77,19 @@ public final class DocumentSetActions
                         .setValue(message))
                 .add(field)
                 .run();
-        AbstractEditorAction.queueAsyncRedraw(wordProcessor.eventBus());
+        AbstractEditorAction.queueAsyncRedraw(eventBus);
         return confirmed ? field.value : null;
     }
 
     /* Require explicit confirmation before removing a document. */
-    private static boolean confirmDeletion(WordProcessor wordProcessor, Document document)
+    private static boolean confirmDeletion(Ui ui, EventBus eventBus, Document document)
     {
-        return wordProcessor
-                .ui()
+        return ui
                 .newForm()
                 .setTitle("Delete this document?")
                 .setHeight(2)
                 .setStretchy(true)
-                .setRedraw(() -> AbstractEditorAction.redrawNow(wordProcessor.eventBus()))
+                .setRedraw(() -> AbstractEditorAction.redrawNow(eventBus))
                 .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
                 .on("y", CONFIRM)
                 .on("Y", CONFIRM)
@@ -105,9 +106,9 @@ public final class DocumentSetActions
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
-        public ChangeDocumentAction(WordProcessor wordProcessor)
+        public ChangeDocumentAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         public void execute(String name) throws FailedActionException
@@ -131,15 +132,14 @@ public final class DocumentSetActions
             DocumentSet ds = getDocumentSet();
             /* Ensure any housekeeping on the current document gets done. */
             if (ds.current.changed)
-                wordProcessor
-                        .eventBus()
+                eventBus
                         .fireEvent(new ChangedEvent());
 
             /* Select, renumber and resize the requested document before repainting. */
             ds.current = next;
             next.renumber(wordProcessor.getDocumentStyles());
             Action
-                    .of(WordProcessor.ResizeScreenAction.class)
+                    .of(ResizeScreenAction.class)
                     .execute();
             queueAsyncRedraw();
         }
@@ -148,16 +148,19 @@ public final class DocumentSetActions
     /* Add a blank document and make it current, as in docsetman.lua. */
     public static class AddBlankDocumentAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         @Inject
-        public AddBlankDocumentAction(WordProcessor wordProcessor)
+        public AddBlankDocumentAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         @Override
         public void execute() throws FailedActionException
         {
-            execute(promptForName(wordProcessor, "Name of new document?", "Please enter the new document name:", ""));
+            execute(promptForName(ui, eventBus, "Name of new document?", "Please enter the new document name:", ""));
         }
 
         public void execute(@Nullable String name) throws FailedActionException
@@ -184,10 +187,13 @@ public final class DocumentSetActions
     /* Browse and edit the ordered document list in a modal form. */
     public static class ManageDocumentsAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         @Inject
-        public ManageDocumentsAction(WordProcessor wordProcessor)
+        public ManageDocumentsAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         @Override
@@ -210,8 +216,7 @@ public final class DocumentSetActions
             }.setBounds(1, 2, -1, -4);
 
             /* Reopen the form after each edit so its list reflects the new order and names. */
-            Form form = wordProcessor
-                    .ui()
+            Form form = ui
                     .newForm()
                     .setTitle("Document Manager")
                     .setRedraw(this::redrawNow)
@@ -278,7 +283,7 @@ public final class DocumentSetActions
         {
             DocumentSet ds = getDocumentSet();
             Document document = ds.current;
-            String name = promptForName(wordProcessor,
+            String name = promptForName(ui, eventBus,
                     "Change name of current document",
                     "Please enter the new document name:",
                     document.name == null ? "" : document.name);
@@ -305,7 +310,7 @@ public final class DocumentSetActions
 
             /* Match Lua's close behaviour when the deletion is declined. */
             Document document = ds.current;
-            if (!confirmDeletion(wordProcessor, document))
+            if (!confirmDeletion(ui, eventBus, document))
                 return CANCEL;
             int index = ds.documents.indexOf(document);
             ds.documents.remove(index);

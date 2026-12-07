@@ -86,6 +86,22 @@ public class InjectorTest
         assertThat(Injector.create(Dependency.class)).isNotSameAs(dependency);
     }
 
+    /* An interface binding shares the implementation's cache and allows a test override. */
+    @Test
+    public void resolvesInterfaceThroughItsImplementation()
+    {
+        Injector.bindImplementation(ServiceContract.class, Service.class);
+        ServiceContract service = Injector.create(ServiceContract.class);
+        assertThat(service).isSameAs(Injector.create(Service.class));
+        assertThat(Injector.createFresh(ServiceContract.class)).isNotSameAs(service);
+
+        /* Override the interface without replacing the cached implementation. */
+        ServiceContract replacement = Injector.createFresh(Service.class);
+        Injector.bindInstance(ServiceContract.class, replacement);
+        assertThat(Injector.create(ServiceContract.class)).isSameAs(replacement);
+        assertThat(Injector.create(Service.class)).isSameAs(service);
+    }
+
     /* A public no-argument constructor can be used without an annotation. */
     @Test
     public void fallsBackToNoArgumentConstructor() throws NoSuchMethodException
@@ -169,8 +185,13 @@ public class InjectorTest
         }
     }
 
+    /* Supply an interface for testing constructor bindings. */
+    public interface ServiceContract
+    {
+    }
+
     /* Request two constructor arguments and provide an unannotated alternative. */
-    public static class Service
+    public static class Service implements ServiceContract
     {
         final Dependency dependency;
         final Intermediate intermediate;

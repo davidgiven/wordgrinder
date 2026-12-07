@@ -11,9 +11,11 @@ import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesDocumentSetSettings;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Position;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -31,10 +33,13 @@ public final class FindActions
     /* Ask for literal search and replacement text, then find the first match. */
     public static class FindAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         @Inject
-        public FindAction(WordProcessor wordProcessor)
+        public FindAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         @Override
@@ -43,8 +48,7 @@ public final class FindActions
             /* Lay out the two text fields as in Lua's FindAndReplaceDialogue. */
             TextFieldWidget find = new TextFieldWidget().setBounds(11, 1, -1, 2);
             TextFieldWidget replace = new TextFieldWidget().setBounds(11, 3, -1, 4);
-            boolean confirmed = wordProcessor
-                    .ui()
+            boolean confirmed = ui
                     .newForm()
                     .setTitle("Find and Replace")
                     .setHeight(5)
@@ -77,20 +81,23 @@ public final class FindActions
             ds.findText = findText;
             ds.replaceText = replaceText;
             ds.findPatterns = null;
-            new FindNextAction(wordProcessor).execute();
+            new FindNextAction(wordProcessor, eventBus, ui).execute();
         }
     }
 
     /* Find the next occurrence and select it using offsets into the original styled words. */
     public static class FindNextAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         /* Match Lua's control bytes between visible characters. */
         private static final String CONTROLS = "[\\x00-\\x1f\\x7f]*";
 
         @Inject
-        public FindNextAction(WordProcessor wordProcessor)
+        public FindNextAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         private static @Nullable Position matchRemaining(Document document, Position position, int end, List<Pattern> patterns)
@@ -156,8 +163,7 @@ public final class FindActions
             DocumentSet ds = getDocumentSet();
             if (ds.findText == null)
                 throw new FailedActionException();
-            wordProcessor
-                    .ui()
+            ui
                     .immediateMessage("Searching...");
 
             /* Get the compiled pattern for the text we're searching for. */
@@ -269,11 +275,14 @@ public final class FindActions
     /* Represent Cmd.ReplaceThenFind from navigate.lua. */
     public static class ReplaceThenFindAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public ReplaceThenFindAction(WordProcessor wordProcessor)
+        public ReplaceThenFindAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         @Override
@@ -283,13 +292,13 @@ public final class FindActions
             DocumentSet ds = getDocumentSet();
             if (ds.current.markParagraph >= 0)
             {
-                new DeleteAction(wordProcessor).execute();
+                new DeleteAction(wordProcessor, eventBus).execute();
                 /* Preserve empty words between consecutive spaces in the replacement. */
                 if (ds.replaceText != null && !ds.replaceText.isEmpty())
                 {
                     String[] words = ds.replaceText.split("\\s", -1);
-                    InsertStringIntoWordAction insert = new InsertStringIntoWordAction(wordProcessor);
-                    SplitCurrentWordAction split = new SplitCurrentWordAction(wordProcessor);
+                    InsertStringIntoWordAction insert = new InsertStringIntoWordAction(wordProcessor, eventBus);
+                    SplitCurrentWordAction split = new SplitCurrentWordAction(wordProcessor, eventBus);
                     for (int index = 0; index < words.length; index++)
                     {
                         if (index != 0)
@@ -299,7 +308,7 @@ public final class FindActions
                 }
                 wordProcessor.nonmodalMessage("Replaced text.");
             }
-            new FindNextAction(wordProcessor).execute();
+            new FindNextAction(wordProcessor, eventBus, ui).execute();
         }
     }
 }

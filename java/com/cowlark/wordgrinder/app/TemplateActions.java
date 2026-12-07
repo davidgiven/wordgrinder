@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.app.FileIO.FileAction;
 import com.cowlark.wordgrinder.app.directories.DirectoriesGlobalSettings;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.GlobalSettings;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
@@ -31,9 +32,10 @@ public final class TemplateActions
         private final GlobalSettings settings;
         private final System system;
 
-        protected TemplateAction(WordProcessor wordProcessor, Ui ui, Screen screen, GlobalSettings settings, System system)
+        protected TemplateAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui,
+                Screen screen, GlobalSettings settings, System system)
         {
-            super(wordProcessor, ui, screen);
+            super(wordProcessor, eventBus, ui, screen);
             this.settings = settings;
             this.system = system;
         }
@@ -50,9 +52,10 @@ public final class TemplateActions
     public static final class LoadDefaultTemplateAction extends TemplateAction
     {
         @Inject
-        public LoadDefaultTemplateAction(WordProcessor wordProcessor, Ui ui, Screen screen, GlobalSettings settings, System system)
+        public LoadDefaultTemplateAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui,
+                Screen screen, GlobalSettings settings, System system)
         {
-            super(wordProcessor, ui, screen, settings, system);
+            super(wordProcessor, eventBus, ui, screen, settings, system);
         }
 
         @Override
@@ -95,10 +98,10 @@ public final class TemplateActions
         private final FileBrowser browser;
 
         @Inject
-        public CreateDocumentSetFromTemplateAction(WordProcessor wordProcessor, Ui ui, Screen screen,
+        public CreateDocumentSetFromTemplateAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui, Screen screen,
                 GlobalSettings settings, System system, FileBrowser browser)
         {
-            super(wordProcessor, ui, screen, settings, system);
+            super(wordProcessor, eventBus, ui, screen, settings, system);
             this.browser = browser;
         }
 
@@ -136,10 +139,10 @@ public final class TemplateActions
         private final FileBrowser browser;
 
         @Inject
-        public SaveCurrentDocumentAsTemplateAction(WordProcessor wordProcessor, Ui ui, Screen screen,
+        public SaveCurrentDocumentAsTemplateAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui, Screen screen,
                 GlobalSettings settings, System system, FileBrowser browser)
         {
-            super(wordProcessor, ui, screen, settings, system);
+            super(wordProcessor, eventBus, ui, screen, settings, system);
             this.browser = browser;
         }
 

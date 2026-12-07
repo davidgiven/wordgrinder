@@ -7,6 +7,7 @@ import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.exporter.Exporter;
 import com.cowlark.wordgrinder.exporter.HtmlExporter;
 import com.cowlark.wordgrinder.exporter.LatexExporter;
@@ -25,6 +26,7 @@ import com.cowlark.wordgrinder.importer.TextImporter;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
@@ -98,12 +100,15 @@ public final class ImportExportActions
     /* Import a document from a supplied filename or the file browser. */
     public static class ImportFileAction extends AbstractEditorAction
     {
+        private final Ui ui;
+
         private final FileBrowser browser;
 
         @Inject
-        public ImportFileAction(WordProcessor wordProcessor, FileBrowser browser)
+        public ImportFileAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui, FileBrowser browser)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
             this.browser = browser;
         }
 
@@ -126,8 +131,7 @@ public final class ImportExportActions
             }
 
             /* Finish reading the file before adding anything to the active set. */
-            wordProcessor
-                    .ui()
+            ui
                     .immediateMessage("Importing...");
             Document document;
             String leaf;
@@ -167,13 +171,17 @@ public final class ImportExportActions
     /* Export only the current document, with a filename derived from its name. */
     public static class ExportFileAction extends AbstractEditorAction
     {
+        private final Ui ui;
+
         private final FileBrowser browser;
         private final DocumentStylesSupplier styles;
 
         @Inject
-        public ExportFileAction(WordProcessor wordProcessor, FileBrowser browser, DocumentStylesSupplier styles)
+        public ExportFileAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui,
+                FileBrowser browser, DocumentStylesSupplier styles)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
             this.browser = browser;
             this.styles = styles;
         }
@@ -207,8 +215,7 @@ public final class ImportExportActions
             }
 
             /* Write to a temporary file before replacing the chosen destination. */
-            wordProcessor
-                    .ui()
+            ui
                     .immediateMessage("Exporting " + filename + "...");
             try
             {

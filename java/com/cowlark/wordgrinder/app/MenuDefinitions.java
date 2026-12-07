@@ -46,7 +46,6 @@ import com.cowlark.wordgrinder.app.TypingActions.DeleteSelectionOrPreviousCharAc
 import com.cowlark.wordgrinder.app.TypingActions.DeleteWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SetStyleAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
-import com.cowlark.wordgrinder.app.WordProcessor.TerminateProgramAction;
 import com.cowlark.wordgrinder.app.autosave.AutosaveAddon.ConfigureAutosaveAction;
 import com.cowlark.wordgrinder.app.contents.GotoAddon.GotoAction;
 import com.cowlark.wordgrinder.app.debug.DebugAddon.ConfigureDebugAction;

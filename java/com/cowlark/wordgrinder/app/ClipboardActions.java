@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
@@ -27,9 +28,9 @@ public final class ClipboardActions
         private final DocumentClipboard clipboard;
 
         @Inject
-        public CopyAction(WordProcessor wordProcessor, DocumentClipboard clipboard)
+        public CopyAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
             this.clipboard = clipboard;
         }
 
@@ -102,9 +103,9 @@ public final class ClipboardActions
         private final CopyAction copy;
 
         @Inject
-        public CutAction(WordProcessor wordProcessor, CopyAction copy)
+        public CutAction(WordProcessor wordProcessor, EventBus eventBus, CopyAction copy)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
             this.copy = copy;
         }
 
@@ -113,7 +114,7 @@ public final class ClipboardActions
         {
             /* Delete only after the selection has been copied successfully. */
             copy.execute(true);
-            new DeleteAction(wordProcessor).execute();
+            new DeleteAction(wordProcessor, eventBus).execute();
         }
     }
 
@@ -123,9 +124,9 @@ public final class ClipboardActions
         private final DocumentClipboard clipboard;
 
         @Inject
-        public PasteAction(WordProcessor wordProcessor, DocumentClipboard clipboard)
+        public PasteAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
             this.clipboard = clipboard;
         }
 
@@ -146,7 +147,7 @@ public final class ClipboardActions
                 throw new FailedActionException();
             Document document = getCurrentDocument();
             if (document.markParagraph >= 0)
-                new DeleteAction(wordProcessor).execute();
+                new DeleteAction(wordProcessor, eventBus).execute();
 
             /* Split the destination word and splice in the clipboard's first word. */
             int index = document.cursorParagraph;

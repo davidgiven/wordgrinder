@@ -30,15 +30,18 @@ public class RedrawScreenAction implements VoidAction
     private final Screen screen;
     private final GlobalSettings globalSettings;
     private final EventBus eventBus;
+    private final ResizeScreenAction resizeScreen;
 
     @Inject
-    public RedrawScreenAction(WordProcessor wp, GlobalSettings globalSettings)
+    public RedrawScreenAction(WordProcessor wordProcessor, Ui ui,
+            Screen screen, EventBus eventBus, GlobalSettings globalSettings, ResizeScreenAction resizeScreen)
     {
-        wordProcessor = wp;
-        ui = wp.ui();
-        screen = wp.screen();
+        this.wordProcessor = wordProcessor;
+        this.ui = ui;
+        this.screen = screen;
         this.globalSettings = globalSettings;
-        eventBus = wp.eventBus();
+        this.eventBus = eventBus;
+        this.resizeScreen = resizeScreen;
     }
 
     @Override
@@ -48,7 +51,7 @@ public class RedrawScreenAction implements VoidAction
         int[] size = screen.getScreenSize();
         int width = size[0];
         int height = size[1];
-        int margin = wordProcessor.resize(width, globalSettings);
+        int margin = resizeScreen.execute(width);
         int y = height - 1;
         wordProcessor.setLineIndex(new LinePosition[0]);
         if (width <= 0 || y < 0)
@@ -120,7 +123,7 @@ public class RedrawScreenAction implements VoidAction
     }
 
     /* Record the first word and text origin for each visible document row. */
-    record LinePosition(int paragraph, int word, int x)
+    public record LinePosition(int paragraph, int word, int x)
     {
     }
 

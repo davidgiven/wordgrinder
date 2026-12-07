@@ -6,6 +6,8 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -19,9 +21,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoBeginningOfWordAction(WordProcessor wordProcessor)
+        public GotoBeginningOfWordAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -38,9 +40,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoEndOfWordAction(WordProcessor wordProcessor)
+        public GotoEndOfWordAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -57,9 +59,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoBeginningOfParagraphAction(WordProcessor wordProcessor)
+        public GotoBeginningOfParagraphAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -77,9 +79,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoEndOfParagraphAction(WordProcessor wordProcessor)
+        public GotoEndOfParagraphAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -96,9 +98,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoBeginningOfDocumentAction(WordProcessor wordProcessor)
+        public GotoBeginningOfDocumentAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -117,9 +119,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoEndOfDocumentAction(WordProcessor wordProcessor)
+        public GotoEndOfDocumentAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -137,9 +139,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoPreviousParagraphAction(WordProcessor wordProcessor)
+        public GotoPreviousParagraphAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -156,9 +158,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoNextParagraphAction(WordProcessor wordProcessor)
+        public GotoNextParagraphAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -175,9 +177,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoPreviousParagraphWAction(WordProcessor wordProcessor)
+        public GotoPreviousParagraphWAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -194,9 +196,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoNextParagraphWAction(WordProcessor wordProcessor)
+        public GotoNextParagraphWAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -213,9 +215,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoPreviousWordAction(WordProcessor wordProcessor)
+        public GotoPreviousWordAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -232,9 +234,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoNextWordAction(WordProcessor wordProcessor)
+        public GotoNextWordAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -251,9 +253,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoPreviousWordWAction(WordProcessor wordProcessor)
+        public GotoPreviousWordWAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -270,9 +272,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoNextWordWAction(WordProcessor wordProcessor)
+        public GotoNextWordWAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -289,9 +291,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoPreviousCharAction(WordProcessor wordProcessor)
+        public GotoPreviousCharAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -308,9 +310,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoNextCharAction(WordProcessor wordProcessor)
+        public GotoNextCharAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -327,9 +329,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoPreviousCharWAction(WordProcessor wordProcessor)
+        public GotoPreviousCharWAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -346,9 +348,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoNextCharWAction(WordProcessor wordProcessor)
+        public GotoNextCharWAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -363,9 +365,12 @@ public class NavigationActions
     /* Share column mapping and movement across wrapped lines. */
     private abstract static class ViewportAction extends AbstractEditorAction
     {
-        ViewportAction(WordProcessor wordProcessor)
+        protected final Screen screen;
+
+        ViewportAction(WordProcessor wordProcessor, EventBus eventBus, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.screen = screen;
         }
 
         /* Find the rightmost word which starts at or before the requested column. */
@@ -406,8 +411,7 @@ public class NavigationActions
             while (offset < word.length() && remaining > 0)
             {
                 int end = offset + Character.charCount(word.codePointAt(offset));
-                int cells = wordProcessor
-                        .screen()
+                int cells = screen
                         .getStringWidth(word.substring(offset, end));
                 if (cells > remaining)
                     break;
@@ -427,8 +431,7 @@ public class NavigationActions
             return layout.getIndentOfLine(line) + layout
                     .xs()
                     .get(document.cursorWord)
-                    + wordProcessor
-                    .screen()
+                    + screen
                     .getStringWidth(word(document).substring(0, document.cursorOffset));
         }
 
@@ -505,9 +508,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoXPositionAction(WordProcessor wordProcessor)
+        public GotoXPositionAction(WordProcessor wordProcessor, EventBus eventBus, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus, screen);
         }
 
         public void execute(int position) throws FailedActionException
@@ -521,9 +524,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoXYPositionAction(WordProcessor wordProcessor)
+        public GotoXYPositionAction(WordProcessor wordProcessor, EventBus eventBus, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus, screen);
         }
 
         public void execute(int x, int y) throws FailedActionException
@@ -550,9 +553,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoNextLineAction(WordProcessor wordProcessor)
+        public GotoNextLineAction(WordProcessor wordProcessor, EventBus eventBus, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus, screen);
         }
 
         @Override
@@ -567,9 +570,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoPreviousLineAction(WordProcessor wordProcessor)
+        public GotoPreviousLineAction(WordProcessor wordProcessor, EventBus eventBus, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus, screen);
         }
 
         @Override
@@ -584,9 +587,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoBeginningOfLineAction(WordProcessor wordProcessor)
+        public GotoBeginningOfLineAction(WordProcessor wordProcessor, EventBus eventBus, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus, screen);
         }
 
         @Override
@@ -601,17 +604,16 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoEndOfLineAction(WordProcessor wordProcessor)
+        public GotoEndOfLineAction(WordProcessor wordProcessor, EventBus eventBus, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus, screen);
         }
 
         @Override
         public void execute() throws FailedActionException
         {
             gotoX(getCurrentDocument(),
-                    wordProcessor
-                            .screen()
+                    screen
                             .getScreenSize()[0]);
         }
     }
@@ -621,9 +623,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoPreviousPageAction(WordProcessor wordProcessor)
+        public GotoPreviousPageAction(WordProcessor wordProcessor, EventBus eventBus, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus, screen);
         }
 
         @Override
@@ -638,9 +640,9 @@ public class NavigationActions
     {
         /* Pass the injected processor to the shared navigation action. */
         @Inject
-        public GotoNextPageAction(WordProcessor wordProcessor)
+        public GotoNextPageAction(WordProcessor wordProcessor, EventBus eventBus, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus, screen);
         }
 
         @Override

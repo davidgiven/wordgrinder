@@ -1754,7 +1754,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(current.paragraphs
                 .getFirst()
                 .words()).containsExactly("");
-        new NavigationActions.GotoEndOfDocumentAction(fixture.processor).execute();
+        new NavigationActions.GotoEndOfDocumentAction(fixture.processor, fixture.bus).execute();
         assertThat(current.cursorOffset).isEqualTo(0);
     }
 
@@ -1765,11 +1765,11 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         assertThat(document.markParagraph).isEqualTo(-1);
-        new ApplicationActions.SetMarkAction(fixture.processor).execute();
+        new ApplicationActions.SetMarkAction(fixture.processor, fixture.bus).execute();
         assertThat(document.markParagraph).isEqualTo(0);
         assertThat(document.markWord).isEqualTo(0);
         assertThat(document.markOffset).isEqualTo(0);
-        new ApplicationActions.UnsetMarkAction(fixture.processor).execute();
+        new ApplicationActions.UnsetMarkAction(fixture.processor, fixture.bus).execute();
         assertThat(document.markParagraph).isEqualTo(-1);
         assertThat(document.markWord).isEqualTo(-1);
         assertThat(document.markOffset).isEqualTo(-1);
@@ -1786,20 +1786,20 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.cursorWord = 1;
 
         /* Moving back within the second word must stay in that word. */
-        new NavigationActions.GotoNextCharAction(fixture.processor).execute();
+        new NavigationActions.GotoNextCharAction(fixture.processor, fixture.bus).execute();
         assertThat(document.cursorOffset).isEqualTo(2);
-        new NavigationActions.GotoPreviousWordAction(fixture.processor).execute();
+        new NavigationActions.GotoPreviousWordAction(fixture.processor, fixture.bus).execute();
         assertThat(document.cursorWord).isEqualTo(1);
         assertThat(document.cursorOffset).isEqualTo(0);
 
         /* A wrapped character move at the end of the word enters the next paragraph. */
-        new NavigationActions.GotoEndOfWordAction(fixture.processor).execute();
-        new NavigationActions.GotoNextCharWAction(fixture.processor).execute();
+        new NavigationActions.GotoEndOfWordAction(fixture.processor, fixture.bus).execute();
+        new NavigationActions.GotoNextCharWAction(fixture.processor, fixture.bus).execute();
         assertThat(document.cursorParagraph).isEqualTo(1);
         assertThat(document.cursorWord).isEqualTo(0);
         assertThat(document.cursorOffset).isEqualTo(0);
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> new NavigationActions.GotoNextParagraphAction(
-                fixture.processor).execute());
+                fixture.processor, fixture.bus).execute());
     }
 
     /* Join styled text across a paragraph boundary and mark the document set dirty. */
@@ -1814,7 +1814,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.cursorOffset = bold.length() + "first".length();
 
         /* Delete at the word end to merge it with the first word of the next paragraph. */
-        new TypingActions.DeleteNextCharAction(fixture.processor).execute();
+        new TypingActions.DeleteNextCharAction(fixture.processor, fixture.bus).execute();
         assertThat(document.paragraphs).hasSize(1);
         assertThat(document.paragraphs
                 .getFirst()
@@ -1894,7 +1894,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     public void resizeSetsDocumentWrapWidth() throws FailedActionException
     {
         Fixture fixture = new Fixture();
-        WordProcessor.ResizeScreenAction resize = Action.of(WordProcessor.ResizeScreenAction.class);
+        ResizeScreenAction resize = Action.of(ResizeScreenAction.class);
         Document document = fixture.processor.getCurrentDocument();
         resize.execute();
         assertThat(document.wrapWidth).isEqualTo(80);
@@ -1954,7 +1954,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Action
-                .of(WordProcessor.TerminateProgramAction.class)
+                .of(TerminateProgramAction.class)
                 .execute();
         assertThat(fixture.exitStatuses).containsExactly(0);
     }

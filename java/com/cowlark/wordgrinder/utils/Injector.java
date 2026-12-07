@@ -17,6 +17,7 @@ public final class Injector
 {
     /* Share explicit bindings and constructed instances across the application. */
     private static final HashMap<Class<?>, Object> objects = new HashMap<>();
+    private static final HashMap<Class<?>, Class<?>> implementations = new HashMap<>();
 
     private Injector()
     {
@@ -31,12 +32,21 @@ public final class Injector
     }
 
     /**
+     * Resolves an interface through the implementation's injectable constructor.
+     */
+    public static <T> void bindImplementation(Class<T> type, Class<? extends T> implementation)
+    {
+        implementations.put(type, implementation);
+    }
+
+    /**
      * Clears all bindings and cached instances before setting up a test.
      */
     @VisibleForTesting
     public static void resetForTesting()
     {
         objects.clear();
+        implementations.clear();
     }
 
     /**
@@ -96,6 +106,11 @@ public final class Injector
         /* Resolve the constructor arguments before creating and caching the instance. */
         try
         {
+            /* Resolve an interface through the same cache and cycle checks as its implementation. */
+            Class<?> implementation = implementations.get(theClass);
+            if (implementation != null)
+                return (T) create(implementation, resolving, reuse);
+
             Constructor<T> constructor = findInjectableConstructor(theClass);
             Class<?>[] parameterTypes = constructor.getParameterTypes();
             Object[] parameters = new Object[parameterTypes.length];

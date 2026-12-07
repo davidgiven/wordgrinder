@@ -3,10 +3,12 @@ package com.cowlark.wordgrinder.app.htmlexport;
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -14,12 +16,15 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 /* Configure the tags used for inline HTML formatting. */
 public final class ConfigureHTMLExportAction extends AbstractEditorAction implements VoidAction
 {
+    private final Ui ui;
+
     /* Work with the active editor and its current document set. */
 
     @Inject
-    public ConfigureHTMLExportAction(WordProcessor wordProcessor)
+    public ConfigureHTMLExportAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
     {
-        super(wordProcessor);
+        super(wordProcessor, eventBus);
+        this.ui = ui;
     }
 
     /* Pair each editable tag with its label. */
@@ -43,8 +48,7 @@ public final class ConfigureHTMLExportAction extends AbstractEditorAction implem
         /* Copy the saved values into the dialogue so cancellation leaves them intact. */
         DocumentSet ds = wordProcessor.getDocumentSet();
         HtmlExportDocumentSetSettings settings = ds.addOns.htmlexport;
-        Form form = wordProcessor
-                .ui()
+        Form form = ui
                 .newForm()
                 .setTitle("Configure HTML Export")
                 .setHeight(13)

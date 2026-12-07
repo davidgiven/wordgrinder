@@ -11,6 +11,7 @@ import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
@@ -70,9 +71,9 @@ public final class ScrapbookAddon
     {
         private final DocumentClipboard clipboard;
 
-        protected ScrapbookAction(WordProcessor wordProcessor, DocumentClipboard clipboard)
+        protected ScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
             this.clipboard = clipboard;
         }
 
@@ -171,9 +172,9 @@ public final class ScrapbookAddon
     public static final class CutToScrapbookAction extends ScrapbookAction
     {
         @Inject
-        public CutToScrapbookAction(WordProcessor wordProcessor, DocumentClipboard clipboard)
+        public CutToScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
         {
-            super(wordProcessor, clipboard);
+            super(wordProcessor, eventBus, clipboard);
         }
 
         @Override
@@ -186,9 +187,9 @@ public final class ScrapbookAddon
     public static final class CopyToScrapbookAction extends ScrapbookAction
     {
         @Inject
-        public CopyToScrapbookAction(WordProcessor wordProcessor, DocumentClipboard clipboard)
+        public CopyToScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
         {
-            super(wordProcessor, clipboard);
+            super(wordProcessor, eventBus, clipboard);
         }
 
         @Override
@@ -201,9 +202,9 @@ public final class ScrapbookAddon
     public static final class PasteToScrapbookAction extends ScrapbookAction
     {
         @Inject
-        public PasteToScrapbookAction(WordProcessor wordProcessor, DocumentClipboard clipboard)
+        public PasteToScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, DocumentClipboard clipboard)
         {
-            super(wordProcessor, clipboard);
+            super(wordProcessor, eventBus, clipboard);
         }
 
         @Override
@@ -216,10 +217,13 @@ public final class ScrapbookAddon
     /* Configure the destination document and the optional timestamp heading. */
     public static final class ConfigureScrapbookAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         @Inject
-        public ConfigureScrapbookAction(WordProcessor wordProcessor)
+        public ConfigureScrapbookAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         private static LabelWidget label(int row, String value)
@@ -275,7 +279,6 @@ public final class ScrapbookAddon
                 }
             }
 
-            Ui ui = wordProcessor.ui();
             Form form = ui
                     .newForm()
                     .setTitle("Configure Timestamp")

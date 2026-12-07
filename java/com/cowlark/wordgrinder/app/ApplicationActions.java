@@ -32,9 +32,9 @@ public final class ApplicationActions
         private final MenuTree menuTree;
 
         @Inject
-        public ActivateMenuAction(WordProcessor wordProcessor, MenuTree menuTree)
+        public ActivateMenuAction(WordProcessor wordProcessor, EventBus eventBus, MenuTree menuTree)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
             this.menuTree = menuTree;
         }
 
@@ -69,9 +69,9 @@ public final class ApplicationActions
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
-        public ToggleMarkAction(WordProcessor wordProcessor)
+        public ToggleMarkAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -96,9 +96,9 @@ public final class ApplicationActions
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
-        public SetMarkAction(WordProcessor wordProcessor)
+        public SetMarkAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -115,9 +115,9 @@ public final class ApplicationActions
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
-        public UnsetMarkAction(WordProcessor wordProcessor)
+        public UnsetMarkAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -133,9 +133,9 @@ public final class ApplicationActions
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
-        public MoveWhileSelectedAction(WordProcessor wordProcessor)
+        public MoveWhileSelectedAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -152,9 +152,9 @@ public final class ApplicationActions
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
-        public SelectWordAction(WordProcessor wordProcessor)
+        public SelectWordAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -173,9 +173,9 @@ public final class ApplicationActions
     public static class SetViewModeAction extends AbstractEditorAction
     {
         @Inject
-        public SetViewModeAction(WordProcessor wordProcessor)
+        public SetViewModeAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         public void execute(Document.ViewMode mode)
@@ -193,7 +193,7 @@ public final class ApplicationActions
             getCurrentDocument().viewMode = mode;
             getDocumentSet().touch();
             Action
-                    .of(WordProcessor.ResizeScreenAction.class)
+                    .of(ResizeScreenAction.class)
                     .execute();
             wordProcessor.nonmodalMessage(message);
         }
@@ -204,9 +204,9 @@ public final class ApplicationActions
     {
         /* Pass the injected processor to the shared editor action. */
         @Inject
-        public ToggleStatusBarAction(WordProcessor wordProcessor)
+        public ToggleStatusBarAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override

@@ -16,6 +16,7 @@ import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -113,9 +114,9 @@ public final class SmartQuotesAddon
     {
         private final boolean smart;
 
-        protected ConvertSelectionAction(WordProcessor wordProcessor, boolean smart)
+        protected ConvertSelectionAction(WordProcessor wordProcessor, EventBus eventBus, boolean smart)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
             this.smart = smart;
         }
 
@@ -185,28 +186,31 @@ public final class SmartQuotesAddon
     public static final class SmartquotifyAction extends ConvertSelectionAction
     {
         @Inject
-        public SmartquotifyAction(WordProcessor wordProcessor)
+        public SmartquotifyAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor, true);
+            super(wordProcessor, eventBus, true);
         }
     }
 
     public static final class UnsmartquotifyAction extends ConvertSelectionAction
     {
         @Inject
-        public UnsmartquotifyAction(WordProcessor wordProcessor)
+        public UnsmartquotifyAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor, false);
+            super(wordProcessor, eventBus, false);
         }
     }
 
     /* Configuration user interface. */
     public static final class ConfigureSmartQuotesAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         @Inject
-        public ConfigureSmartQuotesAction(WordProcessor wordProcessor)
+        public ConfigureSmartQuotesAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         private static CheckboxWidget checkbox(int row, String label, boolean value)
@@ -247,8 +251,7 @@ public final class SmartQuotesAddon
             CheckboxWidget raw = checkbox(9, "Don't convert in RAW paragraphs:", settings.notinraw);
 
             /* Lay out the controls in Lua's tab order. */
-            boolean confirmed = wordProcessor
-                    .ui()
+            boolean confirmed = ui
                     .newForm()
                     .setTitle("Configure Smart Quotes")
                     .setHeight(13)

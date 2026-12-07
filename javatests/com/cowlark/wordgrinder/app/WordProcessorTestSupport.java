@@ -38,7 +38,7 @@ abstract class WordProcessorTestSupport
     {
     }
 
-    static class RecordingProcessor extends WordProcessor
+    static class RecordingProcessor extends WordProcessorImpl
     {
         /* Record recovery dialogues and share the production redraw event path. */
         final List<String> dialogues = new ArrayList<>();
@@ -56,7 +56,7 @@ abstract class WordProcessorTestSupport
         }
 
         @Override
-        protected void modalMessage(String title, String text)
+        public void modalMessage(String title, String text)
         {
             dialogues.add(title + "\n" + text);
             bus.fireEvent(RedrawEvent.INSTANCE);

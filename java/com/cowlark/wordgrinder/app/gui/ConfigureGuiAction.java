@@ -4,7 +4,7 @@
 package com.cowlark.wordgrinder.app.gui;
 
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
-import com.cowlark.wordgrinder.app.WordProcessor.ResizeScreenAction;
+import com.cowlark.wordgrinder.app.ResizeScreenAction;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;

@@ -23,6 +23,7 @@ import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
+import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -264,9 +265,9 @@ public final class SpellcheckerAddon
         private final SpellcheckerAddon addon;
 
         @Inject
-        public AddToUserDictionaryAction(WordProcessor wordProcessor, SpellcheckerAddon addon)
+        public AddToUserDictionaryAction(WordProcessor wordProcessor, EventBus eventBus, SpellcheckerAddon addon)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
             this.addon = addon;
         }
 
@@ -305,12 +306,15 @@ public final class SpellcheckerAddon
     /* Scan from the cursor or just after the mark, wrapping at the end of the document. */
     public static final class FindNextMisspeltWordAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         private final SpellcheckerAddon addon;
 
         @Inject
-        public FindNextMisspeltWordAction(WordProcessor wordProcessor, SpellcheckerAddon addon)
+        public FindNextMisspeltWordAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui, SpellcheckerAddon addon)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
             this.addon = addon;
         }
 
@@ -318,8 +322,7 @@ public final class SpellcheckerAddon
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            wordProcessor
-                    .ui()
+            ui
                     .immediateMessage("Searching...");
             int p = document.markParagraph >= 0 ? document.markParagraph : document.cursorParagraph;
             int w = document.markParagraph >= 0 ? document.markWord + 1 : document.cursorWord;
@@ -371,10 +374,13 @@ public final class SpellcheckerAddon
     /* Per-document-set configuration user interface. */
     public static final class ConfigureSpellcheckerAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         @Inject
-        public ConfigureSpellcheckerAction(WordProcessor wordProcessor)
+        public ConfigureSpellcheckerAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         private static CheckboxWidget checkbox(int row, String label, boolean value)
@@ -393,8 +399,7 @@ public final class SpellcheckerAddon
             CheckboxWidget enabled;
             CheckboxWidget system;
             CheckboxWidget user;
-            boolean confirmed = wordProcessor
-                    .ui()
+            boolean confirmed = ui
                     .newForm()
                     .setTitle("Configure Spellchecker")
                     .setHeight(7)
@@ -421,14 +426,18 @@ public final class SpellcheckerAddon
     /* Choose and load a replacement system word list before updating the saved preferences. */
     public static final class ConfigureSystemDictionaryAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         private final SpellcheckerAddon addon;
         private final FileBrowser browser;
         private final System system;
 
         @Inject
-        public ConfigureSystemDictionaryAction(WordProcessor wordProcessor, SpellcheckerAddon addon, FileBrowser browser, System system)
+        public ConfigureSystemDictionaryAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui,
+                SpellcheckerAddon addon, FileBrowser browser, System system)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
             this.addon = addon;
             this.browser = browser;
             this.system = system;
@@ -498,8 +507,7 @@ public final class SpellcheckerAddon
                     choices.setCursor(index);
                     break;
                 }
-            boolean confirmed = wordProcessor
-                    .ui()
+            boolean confirmed = ui
                     .newForm()
                     .setTitle("Load new system dictionary")
                     .setHeight(7)

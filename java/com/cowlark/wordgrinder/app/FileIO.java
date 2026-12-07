@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
@@ -48,9 +49,9 @@ public final class FileIO
         protected final Ui ui;
         protected final Screen screen;
 
-        protected FileAction(WordProcessor wordProcessor, Ui ui, Screen screen)
+        protected FileAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui, Screen screen)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
             this.ui = ui;
             this.screen = screen;
         }
@@ -118,9 +119,10 @@ public final class FileIO
         private final FileBrowser browser;
 
         @Inject
-        public LoadDocumentSetAction(WordProcessor wordProcessor, Ui ui, Screen screen, FileBrowser browser)
+        public LoadDocumentSetAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui,
+                Screen screen, FileBrowser browser)
         {
-            super(wordProcessor, ui, screen);
+            super(wordProcessor, eventBus, ui, screen);
             this.browser = browser;
         }
 
@@ -152,9 +154,10 @@ public final class FileIO
         private final SaveCurrentDocumentAsAction saveAs;
 
         @Inject
-        public SaveCurrentDocumentAction(WordProcessor wordProcessor, Ui ui, Screen screen, SaveCurrentDocumentAsAction saveAs)
+        public SaveCurrentDocumentAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui,
+                Screen screen, SaveCurrentDocumentAsAction saveAs)
         {
-            super(wordProcessor, ui, screen);
+            super(wordProcessor, eventBus, ui, screen);
             this.saveAs = saveAs;
         }
 
@@ -171,9 +174,10 @@ public final class FileIO
         private final FileBrowser browser;
 
         @Inject
-        public SaveCurrentDocumentAsAction(WordProcessor wordProcessor, Ui ui, Screen screen, FileBrowser browser)
+        public SaveCurrentDocumentAsAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui,
+                Screen screen, FileBrowser browser)
         {
-            super(wordProcessor, ui, screen);
+            super(wordProcessor, eventBus, ui, screen);
             this.browser = browser;
         }
 

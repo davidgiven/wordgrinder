@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -40,9 +41,9 @@ public final class TypingActions
     /* Share document mutation helpers across editing actions. */
     private abstract static class TypingAction extends AbstractEditorAction
     {
-        protected TypingAction(WordProcessor wordProcessor)
+        protected TypingAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         /* Join the current paragraph to its successor while retaining its style. */
@@ -131,9 +132,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public InsertStringIntoWordAction(WordProcessor wordProcessor)
+        public InsertStringIntoWordAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         public void execute(String text) throws FailedActionException
@@ -165,17 +166,17 @@ public final class TypingActions
 
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public InsertStringIntoParagraphAction(WordProcessor wordProcessor)
+        public InsertStringIntoParagraphAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         public void execute(String text) throws FailedActionException
         {
             /* Insert the first word at the cursor, then split before each subsequent word. */
             Matcher words = WORDS.matcher(text);
-            InsertStringIntoWordAction insert = new InsertStringIntoWordAction(wordProcessor);
-            SplitCurrentWordAction split = new SplitCurrentWordAction(wordProcessor);
+            InsertStringIntoWordAction insert = new InsertStringIntoWordAction(wordProcessor, eventBus);
+            SplitCurrentWordAction split = new SplitCurrentWordAction(wordProcessor, eventBus);
             boolean first = true;
             while (words.find())
             {
@@ -192,9 +193,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public SplitCurrentWordAction(WordProcessor wordProcessor)
+        public SplitCurrentWordAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -240,9 +241,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public JoinWithNextParagraphAction(WordProcessor wordProcessor)
+        public JoinWithNextParagraphAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -259,9 +260,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public JoinWithNextWordAction(WordProcessor wordProcessor)
+        public JoinWithNextWordAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -278,9 +279,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public DeletePreviousCharAction(WordProcessor wordProcessor)
+        public DeletePreviousCharAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -297,18 +298,18 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public DeleteSelectionOrPreviousCharAction(WordProcessor wordProcessor)
+        public DeleteSelectionOrPreviousCharAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
         public void execute() throws FailedActionException
         {
             if (getCurrentDocument().markParagraph >= 0)
-                new DeleteAction(wordProcessor).execute();
+                new DeleteAction(wordProcessor, eventBus).execute();
             else
-                new DeletePreviousCharAction(wordProcessor).execute();
+                new DeletePreviousCharAction(wordProcessor, eventBus).execute();
         }
     }
 
@@ -317,9 +318,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public DeleteNextCharAction(WordProcessor wordProcessor)
+        public DeleteNextCharAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -336,18 +337,18 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public DeleteSelectionOrNextCharAction(WordProcessor wordProcessor)
+        public DeleteSelectionOrNextCharAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
         public void execute() throws FailedActionException
         {
             if (getCurrentDocument().markParagraph >= 0)
-                new DeleteAction(wordProcessor).execute();
+                new DeleteAction(wordProcessor, eventBus).execute();
             else
-                new DeleteNextCharAction(wordProcessor).execute();
+                new DeleteNextCharAction(wordProcessor, eventBus).execute();
         }
     }
 
@@ -356,9 +357,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public DeleteWordLeftOfCursorAction(WordProcessor wordProcessor)
+        public DeleteWordLeftOfCursorAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -375,9 +376,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public DeleteWordAction(WordProcessor wordProcessor)
+        public DeleteWordAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -407,9 +408,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public SplitCurrentParagraphAction(WordProcessor wordProcessor)
+        public SplitCurrentParagraphAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -423,7 +424,7 @@ public final class TypingActions
             {
                 /* At the beginning of a paragraph, split to give the new empty paragraph a word.
                  * Otherwise, only split if we're not at the beginning of a word. */
-                new SplitCurrentWordAction(wordProcessor).execute();
+                new SplitCurrentWordAction(wordProcessor, eventBus).execute();
                 paragraph = paragraph(document);
             }
 
@@ -457,9 +458,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public ApplyStyleToSelectionAction(WordProcessor wordProcessor)
+        public ApplyStyleToSelectionAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         public void execute(String style) throws FailedActionException
@@ -512,16 +513,16 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public SetStyleAction(WordProcessor wordProcessor)
+        public SetStyleAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         public void execute(String style) throws FailedActionException
         {
             if (getCurrentDocument().markParagraph >= 0)
             {
-                new ApplyStyleToSelectionAction(wordProcessor).execute(style);
+                new ApplyStyleToSelectionAction(wordProcessor, eventBus).execute(style);
                 return;
             }
 
@@ -541,9 +542,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public ChangeParagraphStyleAction(WordProcessor wordProcessor)
+        public ChangeParagraphStyleAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         public void execute(String style) throws FailedActionException
@@ -584,9 +585,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public TypeWhileSelectedAction(WordProcessor wordProcessor)
+        public TypeWhileSelectedAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override
@@ -595,7 +596,7 @@ public final class TypingActions
             /* Typing replaces a non-sticky selection. */
             Document document = getCurrentDocument();
             if (document.markParagraph >= 0 && !document.stickySelection)
-                new DeleteAction(wordProcessor).execute();
+                new DeleteAction(wordProcessor, eventBus).execute();
         }
     }
 
@@ -604,9 +605,9 @@ public final class TypingActions
     {
         /* Pass the injected processor to the shared typing action. */
         @Inject
-        public DeleteAction(WordProcessor wordProcessor)
+        public DeleteAction(WordProcessor wordProcessor, EventBus eventBus)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
         }
 
         @Override

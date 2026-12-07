@@ -45,7 +45,7 @@ public final class AutosaveAddon
     private static final Pattern VALID_PATTERN = Pattern.compile("(?:[^%]|%[%fFtT])+");
 
     /* Reset the timer on load and check whether a recovery copy is due when idle. */
-    public static void register(EventBus eventBus, WordProcessor wordProcessor, GlobalSettings globalSettings)
+    public static void register(EventBus eventBus, WordProcessor wordProcessor, Ui ui, GlobalSettings globalSettings)
     {
         eventBus.addEventListener(DocumentLoadedEvent.class, event -> {
             DocumentSet ds = wordProcessor.getDocumentSet();
@@ -81,16 +81,13 @@ public final class AutosaveAddon
                         recovery)))
                     throw new IOException("The autosave filename refers to the active document set.");
 
-                wordProcessor
-                        .ui()
-                        .immediateMessage("Autosaving...");
+                ui.immediateMessage("Autosaving...");
                 DocumentSetSaver.save(recovery.toString(), ds);
                 wordProcessor.nonmodalMessage("Autosaved as " + recovery);
             }
             catch (IOException | IllegalArgumentException | SecurityException e)
             {
-                wordProcessor
-                        .ui()
+                ui
                         .showModalMessage("Autosave failed",
                                 "The document could not be autosaved: " + e.getMessage(),
                                 () -> AbstractEditorAction.redrawNow(eventBus));
@@ -149,12 +146,14 @@ public final class AutosaveAddon
     /* Configuration user interface. */
     public static final class ConfigureAutosaveAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
         private final GlobalSettings globalSettings;
 
         @Inject
-        public ConfigureAutosaveAction(WordProcessor wordProcessor, GlobalSettings globalSettings)
+        public ConfigureAutosaveAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui, GlobalSettings globalSettings)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
             this.globalSettings = globalSettings;
         }
 
@@ -184,7 +183,6 @@ public final class AutosaveAddon
         {
             /* Autosave needs the manually saved filename to derive its recovery path. */
             DocumentSet ds = getDocumentSet();
-            Ui ui = wordProcessor.ui();
             if (ds.name == null)
             {
                 ui.showModalMessage("Autosave not available",

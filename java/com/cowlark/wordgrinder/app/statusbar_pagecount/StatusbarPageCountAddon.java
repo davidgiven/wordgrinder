@@ -40,10 +40,13 @@ public final class StatusbarPageCountAddon
     /* Configuration user interface. */
     public static final class ConfigurePageCountAction extends AbstractEditorAction implements VoidAction
     {
+        private final Ui ui;
+
         @Inject
-        public ConfigurePageCountAction(WordProcessor wordProcessor)
+        public ConfigurePageCountAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
         {
-            super(wordProcessor);
+            super(wordProcessor, eventBus);
+            this.ui = ui;
         }
 
         @Override
@@ -52,7 +55,7 @@ public final class StatusbarPageCountAddon
             /* Copy the settings into the dialogue so cancellation leaves them intact. */
             DocumentSet ds = wordProcessor.getDocumentSet();
             StatusbarPageCountDocumentSetSettings settings = ds.addOns.pagecount;
-            Ui ui = wordProcessor.ui();
+
             Runnable redraw = this::redrawNow;
             CheckboxWidget enabled = new CheckboxWidget()
                     .setBounds(1, 1, -1, 1)
