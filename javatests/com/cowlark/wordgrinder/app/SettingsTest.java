@@ -1,14 +1,14 @@
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.autosave.AutosaveDocumentSetSettings;
-import com.cowlark.wordgrinder.app.scrapbook.ScrapbookDocumentSetSettings;
-import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesDocumentSetSettings;
-import com.cowlark.wordgrinder.app.spillchocker.SpillchockerDocumentSetSettings;
-import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountDocumentSetSettings;
 import com.cowlark.wordgrinder.fileio.Dumpable;
 import com.cowlark.wordgrinder.fileio.Dumper;
 import com.cowlark.wordgrinder.fileio.Undumper;
+import com.cowlark.wordgrinder.settings.AutosaveDocumentSetSettings;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
+import com.cowlark.wordgrinder.settings.ScrapbookDocumentSetSettings;
+import com.cowlark.wordgrinder.settings.SmartQuotesDocumentSetSettings;
+import com.cowlark.wordgrinder.settings.SpillchockerDocumentSetSettings;
+import com.cowlark.wordgrinder.settings.StatusbarPageCountDocumentSetSettings;
 import org.junit.Test;
 import java.io.BufferedReader;
 import java.io.PrintWriter;

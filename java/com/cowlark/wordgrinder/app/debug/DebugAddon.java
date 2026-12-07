@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.settings.DebugGlobalSettings;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;

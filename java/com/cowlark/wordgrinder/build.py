@@ -82,12 +82,6 @@ javalibrary(
         "./ui+menu-settings",
         "./app",
         "./utils",
-        "./app/debug+settings",
-        "./app/directories+settings",
-        "./app/gui+settings",
-        "./app/lookandfeel+settings",
-        "./app/recents+settings",
-        "./app/spillchocker+settings",
     ]
     + ([".+windows-dictionary"] if IS_WINDOWS else []),
     srcitems={

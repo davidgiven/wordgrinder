@@ -1,4 +1,4 @@
-package com.cowlark.wordgrinder.app.spillchocker;
+package com.cowlark.wordgrinder.settings;
 
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.fileio.DumpableValue;

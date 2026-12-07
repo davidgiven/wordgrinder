@@ -10,6 +10,7 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.RegisterAddonsEvent;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
+import com.cowlark.wordgrinder.settings.LookAndFeelGlobalSettings;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;

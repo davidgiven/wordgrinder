@@ -1,7 +1,6 @@
 package com.cowlark.wordgrinder.exporter;
 
 import com.cowlark.wordgrinder.BuildInfo;
-import com.cowlark.wordgrinder.app.htmlexport.HtmlExportDocumentSetSettings;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
@@ -9,6 +8,7 @@ import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.cowlark.wordgrinder.settings.HtmlExportDocumentSetSettings;
 import com.cowlark.wordgrinder.utils.Injector;
 import org.junit.After;
 import org.junit.Before;

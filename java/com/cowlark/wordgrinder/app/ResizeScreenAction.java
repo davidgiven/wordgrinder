@@ -1,10 +1,10 @@
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelGlobalSettings;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
+import com.cowlark.wordgrinder.settings.LookAndFeelGlobalSettings;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector;
 

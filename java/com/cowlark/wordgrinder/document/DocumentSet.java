@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder.document;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
 import com.cowlark.wordgrinder.fileio.RemainingDumpables;
+import com.cowlark.wordgrinder.settings.DocumentSetSettings;
 import com.cowlark.wordgrinder.ui.MenuSettings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -16,7 +17,7 @@ import java.util.regex.Pattern;
  */
 public class DocumentSet
 {
-    @Dumpable("addons") public final DocumentSetAddOns addOns = new DocumentSetAddOns();
+    @Dumpable("addons") public final DocumentSetSettings addOns = new DocumentSetSettings();
     /* Store the document collection and its current selection. Match FILEFORMAT in config.py. */
     @Dumpable("fileformat") public int fileFormat = 8;
     @Dumpable public String name;

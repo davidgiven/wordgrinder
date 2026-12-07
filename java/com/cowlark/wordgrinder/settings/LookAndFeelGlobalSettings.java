@@ -1,4 +1,4 @@
-package com.cowlark.wordgrinder.app.lookandfeel;
+package com.cowlark.wordgrinder.settings;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
 

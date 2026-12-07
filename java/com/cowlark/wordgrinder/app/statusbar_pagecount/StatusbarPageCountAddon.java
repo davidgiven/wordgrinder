@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
+import com.cowlark.wordgrinder.settings.StatusbarPageCountDocumentSetSettings;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;

@@ -4,11 +4,11 @@
 package com.cowlark.wordgrinder.exporter;
 
 import com.cowlark.wordgrinder.BuildInfo;
-import com.cowlark.wordgrinder.app.htmlexport.HtmlExportDocumentSetSettings;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.settings.HtmlExportDocumentSetSettings;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;

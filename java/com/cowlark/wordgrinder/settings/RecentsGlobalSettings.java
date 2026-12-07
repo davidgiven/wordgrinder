@@ -1,4 +1,4 @@
-package com.cowlark.wordgrinder.app.recents;
+package com.cowlark.wordgrinder.settings;
 
 import java.util.ArrayList;
 

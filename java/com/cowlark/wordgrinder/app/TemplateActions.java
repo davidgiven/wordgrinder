@@ -5,13 +5,13 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.app.FileIO.FileAction;
-import com.cowlark.wordgrinder.app.directories.DirectoriesGlobalSettings;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.settings.DirectoriesGlobalSettings;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;

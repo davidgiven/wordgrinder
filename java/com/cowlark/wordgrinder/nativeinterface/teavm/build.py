@@ -18,7 +18,7 @@ javalibrary(
     },
     deps=[
         "java/com/cowlark/wordgrinder/nativeinterface",
-        "java/com/cowlark/wordgrinder/app/gui+settings",
+
         "java/com/cowlark/wordgrinder/settings",
         "java/com/cowlark/wordgrinder/utils",
         "third_party+org_jspecify_jspecify",

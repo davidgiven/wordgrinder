@@ -42,16 +42,6 @@ junit4(
         "third_party+org_jspecify_jspecify",
         "java/com/cowlark/wordgrinder/fileio",
         "java/com/cowlark/wordgrinder/settings",
-        "java/com/cowlark/wordgrinder/app/debug+settings",
-        "java/com/cowlark/wordgrinder/app/directories+settings",
-        "java/com/cowlark/wordgrinder/app/gui+settings",
-        "java/com/cowlark/wordgrinder/app/lookandfeel+settings",
-        "java/com/cowlark/wordgrinder/app/recents+settings",
-        "java/com/cowlark/wordgrinder/app/autosave+settings",
-        "java/com/cowlark/wordgrinder/app/scrapbook+settings",
-        "java/com/cowlark/wordgrinder/app/smartquotes+settings",
-        "java/com/cowlark/wordgrinder/app/spillchocker+settings",
-        "java/com/cowlark/wordgrinder/app/statusbar_pagecount+settings",
     ],
 )
 

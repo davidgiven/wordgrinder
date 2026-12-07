@@ -9,7 +9,6 @@ javalibrary(
         for f in [
             "Document.java",
             "DocumentSet.java",
-            "DocumentSetAddOns.java",
             "Paragraph.java",
             "Position.java",
             "Word.java",
@@ -24,12 +23,7 @@ javalibrary(
         "third_party+org_jspecify_jspecify",
         "java/com/cowlark/wordgrinder/nativeinterface",
         "java/com/cowlark/wordgrinder/fileio",
+        "java/com/cowlark/wordgrinder/settings",
         "java/com/cowlark/wordgrinder/ui+menu-settings",
-        "java/com/cowlark/wordgrinder/app/autosave+settings",
-        "java/com/cowlark/wordgrinder/app/htmlexport+settings",
-        "java/com/cowlark/wordgrinder/app/scrapbook+settings",
-        "java/com/cowlark/wordgrinder/app/smartquotes+settings",
-        "java/com/cowlark/wordgrinder/app/statusbar_pagecount+settings",
-        "java/com/cowlark/wordgrinder/app/spillchocker+settings",
     ],
 )

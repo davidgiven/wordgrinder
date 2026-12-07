@@ -7,7 +7,6 @@ import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.app.AbstractEditorAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
-import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesDocumentSetSettings;
 import com.cowlark.wordgrinder.app.undo.UndoAddon;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
@@ -18,7 +17,11 @@ import com.cowlark.wordgrinder.eventbus.DocumentModifiedEvent;
 import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.settings.DictionarySource;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
+import com.cowlark.wordgrinder.settings.SmartQuotesDocumentSetSettings;
+import com.cowlark.wordgrinder.settings.SpillchockerDocumentSetSettings;
+import com.cowlark.wordgrinder.settings.SpillchockerGlobalSettings;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
@@ -44,9 +47,9 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
-import static com.cowlark.wordgrinder.app.spillchocker.DictionarySource.AMERICAN_CANADIAN;
-import static com.cowlark.wordgrinder.app.spillchocker.DictionarySource.BRITISH;
-import static com.cowlark.wordgrinder.app.spillchocker.DictionarySource.EXTERNAL;
+import static com.cowlark.wordgrinder.settings.DictionarySource.AMERICAN_CANADIAN;
+import static com.cowlark.wordgrinder.settings.DictionarySource.BRITISH;
+import static com.cowlark.wordgrinder.settings.DictionarySource.EXTERNAL;
 import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
 
 /**

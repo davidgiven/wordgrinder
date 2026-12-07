@@ -54,6 +54,5 @@ javalibrary(
         "java/com/cowlark/wordgrinder/eventbus",
         "java/com/cowlark/wordgrinder/ui",
         "java/com/cowlark/wordgrinder/utils",
-        "./lookandfeel+settings",
     ],
 )
