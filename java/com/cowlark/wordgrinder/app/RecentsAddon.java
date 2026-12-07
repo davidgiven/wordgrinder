@@ -36,7 +36,9 @@ public final class RecentsAddon
         this.settings = settings;
         eventBus.addEventListener(DocumentLoadedEvent.class, event -> {
             /* Ignore unnamed sets and put the newly loaded filename first. */
-            String filename = editor.get().getDocumentSet().name;
+            String filename = editor
+                    .get()
+                    .getDocumentSet().name;
             if (filename == null || filename.isEmpty())
                 return;
             LinkedHashSet<String> filenames = new LinkedHashSet<String>();
@@ -58,7 +60,9 @@ public final class RecentsAddon
             }
             catch (IOException | IllegalArgumentException e)
             {
-                editor.get().nonmodalMessage("Could not save recent documents: " + e.getMessage());
+                editor
+                        .get()
+                        .nonmodalMessage("Could not save recent documents: " + e.getMessage());
             }
         });
     }

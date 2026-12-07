@@ -4,7 +4,9 @@ import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.google.common.collect.ImmutableMap;
 import java.util.List;
 
-/** Builds the standard paragraph styles shared by the editor and conversion. */
+/**
+ * Builds the standard paragraph styles shared by the editor and conversion.
+ */
 public final class DocumentStyles
 {
     private DocumentStyles()

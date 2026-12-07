@@ -113,8 +113,7 @@ public final class Browser
                         .setValue(WINDOWS
                                 ? "enter a path or drive letter ('c:') to go there; TAB completes"
                                 : "enter a path to go there; TAB completes"))
-                .on("KEY_RETURN", Action.CONFIRM)
-                .on("KEY_ENTER", Action.CONFIRM)
+                .onEnter(Action.CONFIRM)
                 .on("KEY_^P", (dialogue, key) -> {
                     text.setValue("..");
                     return Action.CONFIRM;

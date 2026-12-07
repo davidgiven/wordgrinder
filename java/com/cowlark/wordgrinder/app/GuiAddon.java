@@ -95,8 +95,7 @@ public final class GuiAddon
                 .setStretchy(false)
                 .setRedraw(redraw)
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
-                .on("KEY_RETURN", Widget.Action.CONFIRM)
-                .on("KEY_ENTER", Widget.Action.CONFIRM)
+                .onEnter(Widget.Action.CONFIRM)
                 .on("KEY_^R", (dialogue, key) -> {
                     GuiGlobalSettings defaults = new GuiGlobalSettings();
                     width.setValue(Integer.toString(defaults.window_width));

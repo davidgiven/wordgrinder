@@ -368,21 +368,8 @@ public final class MenuTree
         void resetBindings()
         {
             /* Confirm before discarding document-specific bindings. */
-            boolean confirmed = ui
-                    .newForm()
-                    .setTitle("Reset menu keybindings?")
-                    .setHeight(2)
-                    .setStretchy(true)
-                    .setRedraw(redraw)
-                    .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
-                    .add(new WrappedLabelWidget()
-                            .setBounds(1, 1, -1, -3)
-                            .setValue("Are you sure you want to reset all the menu keybindings back to their defaults?"))
-                    .on("y", Widget.Action.CONFIRM)
-                    .on("Y", Widget.Action.CONFIRM)
-                    .on("n", Widget.Action.CANCEL)
-                    .on("N", Widget.Action.CANCEL)
-                    .run();
+            boolean confirmed = ui.confirm("Reset menu keybindings?",
+                    "Are you sure you want to reset all the menu keybindings back to their defaults?", redraw);
             if (confirmed)
             {
                 installDefaults(root, settings);

@@ -204,10 +204,7 @@ public final class FileBrowser
 
     private void showMessage(String title, String message, @Nullable Runnable redraw)
     {
-        messageForm(title, message, redraw)
-                .setHelpText("press SPACE to continue")
-                .on(" ", Action.CONFIRM)
-                .run();
+        ui.showModalMessage(title, message, redraw);
         if (redraw != null)
             redraw.run();
     }
@@ -216,8 +213,9 @@ public final class FileBrowser
     private @Nullable Boolean confirmOverwrite(String name, @Nullable Runnable redraw)
     {
         boolean[] overwrite = {false};
-        Form form = messageForm("Overwrite file?",
-                "The file '" + name + "' already exists. Do you want to overwrite it?", redraw)
+        Form form = ui
+                .newMessageForm("Overwrite file?",
+                        "The file '" + name + "' already exists. Do you want to overwrite it?", redraw)
                 .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
                 .on("n", Action.CONFIRM)
                 .on("N", Action.CONFIRM);
@@ -230,21 +228,5 @@ public final class FileBrowser
         if (redraw != null)
             redraw.run();
         return confirmed ? overwrite[0] : null;
-    }
-
-    /* Use the same wrapped message layout for errors and confirmations. */
-    private Form messageForm(String title, String message, @Nullable Runnable redraw)
-    {
-        Form form = ui
-                .newForm()
-                .setTitle(title)
-                .setHeight(2)
-                .setStretchy(true)
-                .add(new WrappedLabelWidget()
-                        .setBounds(1, 1, -1, -3)
-                        .setValue(message));
-        if (redraw != null)
-            form.setRedraw(redraw);
-        return form;
     }
 }

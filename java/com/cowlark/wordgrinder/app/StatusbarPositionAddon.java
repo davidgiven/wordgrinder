@@ -19,7 +19,9 @@ public final class StatusbarPositionAddon
     public StatusbarPositionAddon(EventBus eventBus, Provider<WordProcessor> editor)
     {
         eventBus.addEventListener(BuildStatusBarEvent.class, event -> {
-            Document document = editor.get().getCurrentDocument();
+            Document document = editor
+                    .get()
+                    .getCurrentDocument();
             int index = document.cursorParagraph;
             String style = document.paragraphs
                     .get(index)

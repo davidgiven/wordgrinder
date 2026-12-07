@@ -137,6 +137,14 @@ public final class Form
     }
 
     /**
+     * Binds both Enter key names to the same action.
+     */
+    public Form onEnter(Action action)
+    {
+        return on("KEY_RETURN", action).on("KEY_ENTER", action);
+    }
+
+    /**
      * Binds a key to a form command. Widget bindings take precedence.
      */
     public Form on(String key, Action action)

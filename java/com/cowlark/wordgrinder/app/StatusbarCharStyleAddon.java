@@ -26,7 +26,9 @@ public final class StatusbarCharStyleAddon
 
         /* Update the style whenever the cursor moves. */
         eventBus.addEventListener(MovedEvent.class,
-                event -> style = styleToLeftOfCursor(editor.get().getCurrentDocument()));
+                event -> style = styleToLeftOfCursor(editor
+                        .get()
+                        .getCurrentDocument()));
     }
 
     /* At the beginning of a word, read the style from the end of its predecessor. */

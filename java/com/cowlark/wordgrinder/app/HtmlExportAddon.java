@@ -54,8 +54,7 @@ public final class HtmlExportAddon
                 .setStretchy(false)
                 .setRedraw(() -> AbstractEditorAction.redrawNow(eventBus))
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
-                .on("KEY_RETURN", Widget.Action.CONFIRM)
-                .on("KEY_ENTER", Widget.Action.CONFIRM);
+                .onEnter(Widget.Action.CONFIRM);
         TextFieldWidget underlineOn = addTagField(form, 1, "Underline on:", settings.underlineOn);
         TextFieldWidget underlineOff = addTagField(form, 3, "Underline off:", settings.underlineOff);
         TextFieldWidget italicOn = addTagField(form, 5, "Italics on:", settings.italicOn);

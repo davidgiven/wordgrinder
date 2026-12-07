@@ -42,7 +42,9 @@ public final class DebugAddon
                 return;
 
             /* Read the current word, including its inline style markers. */
-            Document document = editor.get().getCurrentDocument();
+            Document document = editor
+                    .get()
+                    .getCurrentDocument();
             ImmutableList<String> words = document.paragraphs
                     .get(document.cursorParagraph)
                     .words();
@@ -112,23 +114,16 @@ public final class DebugAddon
             this.eventBus = eventBus;
         }
 
-        /* Position each checkbox on its own row. */
-        private static CheckboxWidget checkbox(int row, String label, boolean value)
-        {
-            return new CheckboxWidget()
-                    .setBounds(1, row, -1, row)
-                    .setLabel(label)
-                    .setValue(value);
-        }
-
         @Override
         public void execute() throws FailedActionException
         {
             /* Copy the settings into the checkboxes so cancellation leaves them intact. */
             DebugGlobalSettings debug = settings.debug;
-            CheckboxWidget memory = checkbox(3, "Show memory usage on status bar", debug.memory);
-            CheckboxWidget location = checkbox(5, "Show detailed location on status bar", debug.location);
-            CheckboxWidget currentWord = checkbox(7, "Show word representation on status bar", debug.currentword);
+            CheckboxWidget memory = CheckboxWidget.inRow(3, "Show memory usage on status bar", debug.memory);
+            CheckboxWidget location = CheckboxWidget.inRow(5, "Show detailed location on status bar", debug.location);
+            CheckboxWidget currentWord = CheckboxWidget.inRow(7,
+                    "Show word representation on status bar",
+                    debug.currentword);
             Runnable redraw = () -> AbstractEditorAction.redrawNow(eventBus);
             boolean confirmed = ui
                     .newForm()
@@ -137,8 +132,7 @@ public final class DebugAddon
                     .setStretchy(false)
                     .setRedraw(redraw)
                     .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
-                    .on("KEY_RETURN", Widget.Action.CONFIRM)
-                    .on("KEY_ENTER", Widget.Action.CONFIRM)
+                    .onEnter(Widget.Action.CONFIRM)
                     .add(new LabelWidget()
                             .setBounds(1, 1, -1, 1)
                             .setAlign(LabelWidget.Alignment.CENTRE)

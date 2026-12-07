@@ -15,8 +15,6 @@ import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.MenuSettings;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
-import com.cowlark.wordgrinder.ui.Widget;
-import com.cowlark.wordgrinder.ui.WrappedLabelWidget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
@@ -90,23 +88,9 @@ public final class FileActions
             if (!getDocumentSet().changed)
                 return true;
 
-            boolean confirmed = ui
-                    .newForm()
-                    .setTitle("Document set not saved!")
-                    .setHeight(2)
-                    .setStretchy(true)
-                    .setRedraw(this::redrawNow)
-                    .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
-                    .on("y", Widget.Action.CONFIRM)
-                    .on("Y", Widget.Action.CONFIRM)
-                    .on("n", Widget.Action.CANCEL)
-                    .on("N", Widget.Action.CANCEL)
-                    .add(new WrappedLabelWidget()
-                            .setBounds(1, 1, -1, -3)
-                            .setValue(
-                                    "Some of the documents in this document set contain unsaved edits. "
-                                            + "Are you sure you want to discard them, without saving first?"))
-                    .run();
+            boolean confirmed = ui.confirm("Document set not saved!",
+                    "Some of the documents in this document set contain unsaved edits. "
+                            + "Are you sure you want to discard them, without saving first?", this::redrawNow);
             if (!confirmed)
                 queueAsyncRedraw();
             return confirmed;

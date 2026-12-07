@@ -31,7 +31,9 @@ public final class SmartQuotesAddon
     public SmartQuotesAddon(EventBus eventBus, Provider<WordProcessor> editor)
     {
         eventBus.addEventListener(KeyTypedEvent.class, event -> {
-            DocumentSet ds = editor.get().getDocumentSet();
+            DocumentSet ds = editor
+                    .get()
+                    .getDocumentSet();
             SmartQuotesDocumentSetSettings settings = ds.addOns.smartquotes;
             if (!(event.value.equals("'") && settings.singlequotes)
                     && !(event.value.equals("\"") && settings.doublequotes))
@@ -161,7 +163,8 @@ public final class SmartQuotesAddon
                     boolean finalWord = p == end.paragraph() && w == last;
                     int to = finalWord ? end.offset() : word.length();
                     String selected = word.substring(from, to);
-                    String converted = smart ? addon.smartquotify(selected, settings) : addon.unsmartquotify(selected, settings);
+                    String converted = smart ? addon.smartquotify(selected, settings) : addon.unsmartquotify(selected,
+                            settings);
                     if (!selected.equals(converted))
                     {
                         if (!changed)
@@ -217,14 +220,6 @@ public final class SmartQuotesAddon
             this.ui = ui;
         }
 
-        private static CheckboxWidget checkbox(int row, String label, boolean value)
-        {
-            return new CheckboxWidget()
-                    .setBounds(1, row, -1, row)
-                    .setLabel(label)
-                    .setValue(value);
-        }
-
         private static TextFieldWidget field(int x, int row, String value)
         {
             return new TextFieldWidget()
@@ -246,13 +241,17 @@ public final class SmartQuotesAddon
             /* Edit copies of the settings so cancelling the form leaves them intact. */
             DocumentSet ds = getDocumentSet();
             SmartQuotesDocumentSetSettings settings = ds.addOns.smartquotes;
-            CheckboxWidget single = checkbox(1, "Convert single quotes while typing:", settings.singlequotes);
-            CheckboxWidget doubles = checkbox(3, "Convert double quotes while typing:", settings.doublequotes);
+            CheckboxWidget single = CheckboxWidget.inRow(1,
+                    "Convert single quotes while typing:",
+                    settings.singlequotes);
+            CheckboxWidget doubles = CheckboxWidget.inRow(3,
+                    "Convert double quotes while typing:",
+                    settings.doublequotes);
             TextFieldWidget leftSingle = field(-16, 5, settings.leftsingle);
             TextFieldWidget rightSingle = field(-6, 5, settings.rightsingle);
             TextFieldWidget leftDouble = field(-16, 7, settings.leftdouble);
             TextFieldWidget rightDouble = field(-6, 7, settings.rightdouble);
-            CheckboxWidget raw = checkbox(9, "Don't convert in RAW paragraphs:", settings.notinraw);
+            CheckboxWidget raw = CheckboxWidget.inRow(9, "Don't convert in RAW paragraphs:", settings.notinraw);
 
             /* Lay out the controls in Lua's tab order. */
             boolean confirmed = ui
@@ -262,8 +261,7 @@ public final class SmartQuotesAddon
                     .setStretchy(false)
                     .setRedraw(this::redrawNow)
                     .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
-                    .on("KEY_RETURN", Widget.Action.CONFIRM)
-                    .on("KEY_ENTER", Widget.Action.CONFIRM)
+                    .onEnter(Widget.Action.CONFIRM)
                     .add(single)
                     .add(doubles)
                     .add(leftSingle)

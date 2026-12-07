@@ -43,19 +43,41 @@ public final class Ui
     /**
      * Shows a modal message over the caller's redraw callback.
      */
-    public void showModalMessage(String title, String text, Runnable redraw)
+    public void showModalMessage(String title, String text, @Nullable Runnable redraw)
     {
-        newForm()
+        newMessageForm(title, text, redraw)
+                .setHelpText("press SPACE to continue")
+                .on(" ", Widget.Action.CONFIRM)
+                .run();
+    }
+
+    /**
+     * Asks for confirmation. No and Escape both cancel the operation.
+     */
+    public boolean confirm(String title, String text, Runnable redraw)
+    {
+        return newMessageForm(title, text, redraw)
+                .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
+                .on("y", Widget.Action.CONFIRM)
+                .on("Y", Widget.Action.CONFIRM)
+                .on("n", Widget.Action.CANCEL)
+                .on("N", Widget.Action.CANCEL)
+                .run();
+    }
+
+    /* Share the wrapped message layout between notifications and questions. */
+    Form newMessageForm(String title, String text, @Nullable Runnable redraw)
+    {
+        Form form = newForm()
                 .setTitle(title)
                 .setHeight(2)
                 .setStretchy(true)
-                .setRedraw(redraw)
-                .setHelpText("press SPACE to continue")
-                .on(" ", Widget.Action.CONFIRM)
                 .add(new WrappedLabelWidget()
                         .setBounds(1, 1, -1, -3)
-                        .setValue(text))
-                .run();
+                        .setValue(text));
+        if (redraw != null)
+            form.setRedraw(redraw);
+        return form;
     }
 
     /**

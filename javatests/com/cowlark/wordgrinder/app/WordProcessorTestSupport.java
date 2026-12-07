@@ -73,7 +73,9 @@ abstract class WordProcessorTestSupport
             doAnswer(invocation -> {
                 dialogues.add(invocation.<String>getArgument(0) + "\n" + invocation.<String>getArgument(1));
                 return invocation.callRealMethod();
-            }).when(frontend).showModalMessage(anyString(), anyString(), any());
+            })
+                    .when(frontend)
+                    .showModalMessage(anyString(), anyString(), any());
             return frontend;
         }
 

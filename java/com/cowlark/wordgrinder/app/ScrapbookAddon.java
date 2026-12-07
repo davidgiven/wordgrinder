@@ -118,7 +118,8 @@ public final class ScrapbookAddon
             Paragraph heading = null;
             if (settings.timestamp)
             {
-                String timestamp = addon.makeTimestamp(settings.pattern, source.name == null ? "(unnamed)" : source.name);
+                String timestamp = addon.makeTimestamp(settings.pattern,
+                        source.name == null ? "(unnamed)" : source.name);
                 String[] words = timestamp
                         .strip()
                         .split("\\s+");
@@ -295,16 +296,12 @@ public final class ScrapbookAddon
                     .setHeight(9)
                     .setRedraw(this::redrawNow)
                     .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
-                    .on("KEY_RETURN", Widget.Action.CONFIRM)
-                    .on("KEY_ENTER", Widget.Action.CONFIRM)
+                    .onEnter(Widget.Action.CONFIRM)
                     .add(label(1, "Name of scrapbook document:"))
                     .add(destination = new TextFieldWidget()
                             .setBounds(33, 1, -1, 1)
                             .setValue(settings.document))
-                    .add(timestamp = new CheckboxWidget()
-                            .setBounds(1, 3, -1, 3)
-                            .setLabel("Enable timestamp")
-                            .setValue(settings.timestamp))
+                    .add(timestamp = CheckboxWidget.inRow(3, "Enable timestamp", settings.timestamp))
                     .add(label(5, "Timestamp pattern:"))
                     .add(example = new LabelWidget().setBounds(1, 7, -1, 7))
                     .add(pattern = new TimestampPatternField(example)

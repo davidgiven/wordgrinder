@@ -14,7 +14,6 @@ import com.cowlark.wordgrinder.ui.TextFieldWidget;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
-import com.cowlark.wordgrinder.ui.WrappedLabelWidget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -67,8 +66,7 @@ public final class DirectoriesAddon
                 .setStretchy(false)
                 .setRedraw(this::redraw)
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
-                .on("KEY_RETURN", Widget.Action.CONFIRM)
-                .on("KEY_ENTER", Widget.Action.CONFIRM)
+                .onEnter(Widget.Action.CONFIRM)
                 .add(label(1, "Template directory:"))
                 .add(templates)
                 .add(label(3, "Autosave directory:"))
@@ -145,21 +143,8 @@ public final class DirectoriesAddon
     /* Follow the Lua yes/no dialogue for missing directories. */
     private boolean confirmCreation(String directory)
     {
-        return ui
-                .newForm()
-                .setTitle("Directory does not exist")
-                .setHeight(2)
-                .setStretchy(true)
-                .setRedraw(this::redraw)
-                .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
-                .on("y", Widget.Action.CONFIRM)
-                .on("Y", Widget.Action.CONFIRM)
-                .on("n", Widget.Action.CANCEL)
-                .on("N", Widget.Action.CANCEL)
-                .add(new WrappedLabelWidget()
-                        .setBounds(1, 1, -1, -3)
-                        .setValue("'" + directory + "' does not exist. Try to create it now?"))
-                .run();
+        return ui.confirm("Directory does not exist",
+                "'" + directory + "' does not exist. Try to create it now?", this::redraw);
     }
 
     /* Draw the editor behind prompts and validation errors. */

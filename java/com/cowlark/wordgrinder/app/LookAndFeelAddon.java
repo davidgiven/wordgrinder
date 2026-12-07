@@ -72,25 +72,17 @@ public final class LookAndFeelAddon
     {
         /* Copy the settings into widgets so cancellation leaves the preferences intact. */
         List<String> themes = List.copyOf(Palette.getThemes());
-        CheckboxWidget enabled = new CheckboxWidget()
-                .setBounds(1, 1, -1, 1)
-                .setLabel("Enable widescreen mode")
-                .setValue(settings.enabled);
+        CheckboxWidget enabled = CheckboxWidget.inRow(1, "Enable widescreen mode", settings.enabled);
         TextFieldWidget width = new TextFieldWidget()
                 .setBounds(-11, 3, -1, 3)
                 .setValue(Integer.toString(settings.maxwidth));
-        CheckboxWidget terminators = new CheckboxWidget()
-                .setBounds(1, 5, -1, 5)
-                .setLabel("Show terminators above and below document")
-                .setValue(settings.terminators);
-        CheckboxWidget dense = new CheckboxWidget()
-                .setBounds(1, 7, -1, 7)
-                .setLabel("Use dense paragraph layout")
-                .setValue(settings.denseparagraphs);
-        CheckboxWidget spaces = new CheckboxWidget()
-                .setBounds(1, 9, -1, 9)
-                .setLabel("Show an extra space after full stops")
-                .setValue(settings.fullstopspaces);
+        CheckboxWidget terminators = CheckboxWidget.inRow(5,
+                "Show terminators above and below document",
+                settings.terminators);
+        CheckboxWidget dense = CheckboxWidget.inRow(7, "Use dense paragraph layout", settings.denseparagraphs);
+        CheckboxWidget spaces = CheckboxWidget.inRow(9,
+                "Show an extra space after full stops",
+                settings.fullstopspaces);
         ToggleWidget palette = new ToggleWidget()
                 .setBounds(1, 11, -1, 11)
                 .setLabel("Colour theme")
@@ -109,8 +101,7 @@ public final class LookAndFeelAddon
                 .setHeight(15)
                 .setRedraw(this::redraw)
                 .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
-                .on("KEY_RETURN", Action.CONFIRM)
-                .on("KEY_ENTER", Action.CONFIRM)
+                .onEnter(Action.CONFIRM)
                 .add(enabled)
                 .add(new LabelWidget()
                         .setBounds(1, 3, -12, 3)

@@ -28,7 +28,9 @@ public final class StatusbarPageCountAddon
     public StatusbarPageCountAddon(EventBus eventBus, Provider<WordProcessor> editor)
     {
         eventBus.addEventListener(BuildStatusBarEvent.class, event -> {
-            DocumentSet ds = editor.get().getDocumentSet();
+            DocumentSet ds = editor
+                    .get()
+                    .getDocumentSet();
             StatusbarPageCountDocumentSetSettings settings = ds.addOns.pagecount;
             if (settings.enabled && settings.wordsperpage > 0)
             {
@@ -58,10 +60,7 @@ public final class StatusbarPageCountAddon
             StatusbarPageCountDocumentSetSettings settings = ds.addOns.pagecount;
 
             Runnable redraw = this::redrawNow;
-            CheckboxWidget enabled = new CheckboxWidget()
-                    .setBounds(1, 1, -1, 1)
-                    .setLabel("Show approximate page count")
-                    .setValue(settings.enabled);
+            CheckboxWidget enabled = CheckboxWidget.inRow(1, "Show approximate page count", settings.enabled);
             TextFieldWidget count = new TextFieldWidget()
                     .setBounds(-11, 3, -1, 3)
                     .setValue(Integer.toString(settings.wordsperpage));
@@ -72,8 +71,7 @@ public final class StatusbarPageCountAddon
                     .setStretchy(false)
                     .setRedraw(redraw)
                     .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
-                    .on("KEY_RETURN", Widget.Action.CONFIRM)
-                    .on("KEY_ENTER", Widget.Action.CONFIRM)
+                    .onEnter(Widget.Action.CONFIRM)
                     .add(enabled)
                     .add(new LabelWidget()
                             .setBounds(1, 3, 32, 3)

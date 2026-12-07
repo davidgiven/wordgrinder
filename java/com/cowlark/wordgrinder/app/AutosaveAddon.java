@@ -49,13 +49,17 @@ public final class AutosaveAddon
     public AutosaveAddon(EventBus eventBus, Provider<WordProcessor> editor, Ui ui, GlobalSettings globalSettings)
     {
         eventBus.addEventListener(DocumentLoadedEvent.class, event -> {
-            DocumentSet ds = editor.get().getDocumentSet();
+            DocumentSet ds = editor
+                    .get()
+                    .getDocumentSet();
             ds.addOns.autosave.lastsaved = null;
             if (ds.name != null && ds.addOns.autosave.enabled)
                 announce(editor.get(), ds.addOns.autosave);
         });
         eventBus.addEventListener(IdleEvent.class, event -> {
-            DocumentSet ds = editor.get().getDocumentSet();
+            DocumentSet ds = editor
+                    .get()
+                    .getDocumentSet();
             AutosaveDocumentSetSettings settings = ds.addOns.autosave;
             if (!settings.enabled || !ds.changed || ds.name == null || settings.period <= 0)
                 return;
@@ -84,7 +88,9 @@ public final class AutosaveAddon
 
                 ui.immediateMessage("Autosaving...");
                 DocumentSetSaver.save(recovery.toString(), ds);
-                editor.get().nonmodalMessage("Autosaved as " + recovery);
+                editor
+                        .get()
+                        .nonmodalMessage("Autosaved as " + recovery);
             }
             catch (IOException | IllegalArgumentException | SecurityException e)
             {
@@ -250,12 +256,8 @@ public final class AutosaveAddon
                     .setHeight(9)
                     .setRedraw(this::redrawNow)
                     .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
-                    .on("KEY_RETURN", Widget.Action.CONFIRM)
-                    .on("KEY_ENTER", Widget.Action.CONFIRM)
-                    .add(enabled = new CheckboxWidget()
-                            .setBounds(1, 1, -1, 1)
-                            .setLabel("Enable autosaving")
-                            .setValue(settings.enabled))
+                    .onEnter(Widget.Action.CONFIRM)
+                    .add(enabled = CheckboxWidget.inRow(1, "Enable autosaving", settings.enabled))
                     .add(label(3, "Period between saves (minutes):"))
                     .add(period = new TextFieldWidget()
                             .setBounds(33, 3, -1, 3)

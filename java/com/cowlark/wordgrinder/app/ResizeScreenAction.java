@@ -36,7 +36,9 @@ public class ResizeScreenAction implements VoidAction
     private int styleMarginWidth()
     {
         int width = 0;
-        for (DocumentStyle style : wordProcessor.getDocumentStyles().values())
+        for (DocumentStyle style : wordProcessor
+                .getDocumentStyles()
+                .values())
             width = max(width, screen.getStringWidth(style.name()));
         return width;
     }

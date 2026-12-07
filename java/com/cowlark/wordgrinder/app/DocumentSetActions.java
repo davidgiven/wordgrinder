@@ -70,8 +70,7 @@ public final class DocumentSetActions
                 .setStretchy(true)
                 .setRedraw(() -> AbstractEditorAction.redrawNow(eventBus))
                 .setHelpText("RETURN to confirm, ESCAPE to cancel")
-                .on("KEY_RETURN", CONFIRM)
-                .on("KEY_ENTER", CONFIRM)
+                .onEnter(CONFIRM)
                 .add(new WrappedLabelWidget()
                         .setBounds(1, 1, -1, -6)
                         .setValue(message))
@@ -79,26 +78,6 @@ public final class DocumentSetActions
                 .run();
         AbstractEditorAction.queueAsyncRedraw(eventBus);
         return confirmed ? field.value : null;
-    }
-
-    /* Require explicit confirmation before removing a document. */
-    private static boolean confirmDeletion(Ui ui, EventBus eventBus, Document document)
-    {
-        return ui
-                .newForm()
-                .setTitle("Delete this document?")
-                .setHeight(2)
-                .setStretchy(true)
-                .setRedraw(() -> AbstractEditorAction.redrawNow(eventBus))
-                .setHelpText("Y for yes, N for no, or ESCAPE to cancel")
-                .on("y", CONFIRM)
-                .on("Y", CONFIRM)
-                .on("n", CANCEL)
-                .on("N", CANCEL)
-                .add(new WrappedLabelWidget()
-                        .setBounds(1, 1, -1, -3)
-                        .setValue("Are you sure you want to delete the document '" + displayName(document) + "'? It will be removed from the current document set, and will be gone forever."))
-                .run();
     }
 
     /* Represent Cmd.ChangeDocument from navigate.lua. */
@@ -220,8 +199,7 @@ public final class DocumentSetActions
                     .newForm()
                     .setTitle("Document Manager")
                     .setRedraw(this::redrawNow)
-                    .on("KEY_RETURN", CANCEL)
-                    .on("KEY_ENTER", CANCEL)
+                    .onEnter(CANCEL)
                     .add(label(1, "Select document:"))
                     .add(label(-3, "U: Move document up              R: Rename document"))
                     .add(label(-2, "D: Move document down            X: Delete document"))
@@ -308,9 +286,12 @@ public final class DocumentSetActions
                 return CONFIRM;
             }
 
-            /* Match Lua's close behaviour when the deletion is declined. */
+            /* Require explicit confirmation before removing a document. */
             Document document = ds.current;
-            if (!confirmDeletion(ui, eventBus, document))
+            if (!ui.confirm("Delete this document?",
+                    "Are you sure you want to delete the document '" + displayName(document)
+                            + "'? It will be removed from the current document set, and will be gone forever.",
+                    this::redrawNow))
                 return CANCEL;
             int index = ds.documents.indexOf(document);
             ds.documents.remove(index);

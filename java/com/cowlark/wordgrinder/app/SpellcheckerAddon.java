@@ -88,7 +88,9 @@ public final class SpellcheckerAddon
             userWords = null;
         });
         eventBus.addEventListener(DocumentModifiedEvent.class, event -> {
-            if (editor.get().getCurrentDocument() == userDocument)
+            if (editor
+                    .get()
+                    .getCurrentDocument() == userDocument)
                 userWords = null;
         });
     }
@@ -166,7 +168,9 @@ public final class SpellcheckerAddon
             catch (IOException | IllegalArgumentException e)
             {
                 systemWords = Set.of();
-                editor.get().nonmodalMessage("Failed to load system dictionary: " + e.getMessage());
+                editor
+                        .get()
+                        .nonmodalMessage("Failed to load system dictionary: " + e.getMessage());
             }
         }
         return systemWords;
@@ -191,9 +195,13 @@ public final class SpellcheckerAddon
                             .build());
             ds.documents.add(document);
             ds.documentIndex.put(document.name, document);
-            document.renumber(editor.get().getDocumentStyles());
+            document.renumber(editor
+                    .get()
+                    .getDocumentStyles());
             ds.touch();
-            editor.get().nonmodalMessage("Creating dictionary in document '" + USER_DICTIONARY_NAME + "'.");
+            editor
+                    .get()
+                    .nonmodalMessage("Creating dictionary in document '" + USER_DICTIONARY_NAME + "'.");
         }
         return document;
     }
@@ -229,7 +237,9 @@ public final class SpellcheckerAddon
     /* Compare exact capitalisation, allowing an initial capital at a sentence boundary. */
     private boolean isMisspelt(String word, boolean firstWord)
     {
-        DocumentSet ds = editor.get().getDocumentSet();
+        DocumentSet ds = editor
+                .get()
+                .getDocumentSet();
         SpillchockerDocumentSetSettings settings = ds.addOns.spellchecker;
         if (!settings.enabled)
             return false;
@@ -389,14 +399,6 @@ public final class SpellcheckerAddon
             this.ui = ui;
         }
 
-        private static CheckboxWidget checkbox(int row, String label, boolean value)
-        {
-            return new CheckboxWidget()
-                    .setBounds(1, row, -1, row)
-                    .setLabel(label)
-                    .setValue(value);
-        }
-
         @Override
         public void execute() throws FailedActionException
         {
@@ -411,11 +413,10 @@ public final class SpellcheckerAddon
                     .setHeight(7)
                     .setRedraw(this::redrawNow)
                     .setHelpText("SPACE to toggle, RETURN to confirm, ESCAPE to cancel")
-                    .on("KEY_RETURN", Widget.Action.CONFIRM)
-                    .on("KEY_ENTER", Widget.Action.CONFIRM)
-                    .add(enabled = checkbox(1, "Display misspelt words:", settings.enabled))
-                    .add(system = checkbox(3, "Use system dictionary:", settings.usesystemdictionary))
-                    .add(user = checkbox(5, "Use user dictionary:", settings.useuserdictionary))
+                    .onEnter(Widget.Action.CONFIRM)
+                    .add(enabled = CheckboxWidget.inRow(1, "Display misspelt words:", settings.enabled))
+                    .add(system = CheckboxWidget.inRow(3, "Use system dictionary:", settings.usesystemdictionary))
+                    .add(user = CheckboxWidget.inRow(5, "Use user dictionary:", settings.useuserdictionary))
                     .run();
             queueAsyncRedraw();
             if (!confirmed)
@@ -519,8 +520,7 @@ public final class SpellcheckerAddon
                     .setHeight(7)
                     .setRedraw(this::redrawNow)
                     .setHelpText("RETURN to confirm, ESCAPE to cancel")
-                    .on("KEY_RETURN", Widget.Action.CONFIRM)
-                    .on("KEY_ENTER", Widget.Action.CONFIRM)
+                    .onEnter(Widget.Action.CONFIRM)
                     .add(choices)
                     .run();
             BrowserWidget.@Nullable Item<DictionarySource> item = choices.getSelectedItem();

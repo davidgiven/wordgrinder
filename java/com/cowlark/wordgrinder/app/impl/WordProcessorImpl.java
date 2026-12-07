@@ -177,7 +177,9 @@ public class WordProcessorImpl implements WordProcessor
         eventBus.fireEvent(new RegisterAddonsEvent());
         updateDocumentStyles();
         getCurrentDocument().renumber(documentStyles);
-        Action.of(ResizeScreenAction.class).execute();
+        Action
+                .of(ResizeScreenAction.class)
+                .execute();
 
         /* Reset the old typing override and let the normal redraw path track the new cursor. */
         addons
@@ -213,7 +215,9 @@ public class WordProcessorImpl implements WordProcessor
                 .lookAndFeel()
                 .applyTheme(globalSettings.lookandfeel);
         updateDocumentStyles();
-        Action.of(ResizeScreenAction.class).execute();
+        Action
+                .of(ResizeScreenAction.class)
+                .execute();
         eventBus.fireAsyncEvent(RedrawEvent.INSTANCE);
     }
 
