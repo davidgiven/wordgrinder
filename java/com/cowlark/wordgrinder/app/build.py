@@ -1,4 +1,5 @@
 from build.java import javalibrary
+
 from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
 
 javalibrary(
@@ -9,6 +10,7 @@ javalibrary(
             "AbstractEditorAction.java",
             "ApplicationActions.java",
             "ClipboardActions.java",
+            "CommandLineConversion.java",
             "DocumentSetActions.java",
             "FileIO.java",
             "FindActions.java",

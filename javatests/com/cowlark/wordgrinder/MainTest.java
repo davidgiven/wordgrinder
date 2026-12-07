@@ -1,28 +1,35 @@
 package com.cowlark.wordgrinder;
 
+import com.cowlark.wordgrinder.app.WordProcessor;
+import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
+import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
+import com.cowlark.wordgrinder.nativeinterface.Display;
+import com.cowlark.wordgrinder.document.GlobalSettings;
+import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.utils.Injector;
+import com.google.common.collect.ImmutableList;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.zip.ZipFile;
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
-
-import com.cowlark.wordgrinder.app.WordProcessor;
-import com.cowlark.wordgrinder.document.GlobalSettings;
-import com.cowlark.wordgrinder.nativeinterface.Screen;
-import com.cowlark.wordgrinder.utils.Injector;
-import com.cowlark.wordgrinder.nativeinterface.System;
-import com.google.common.collect.ImmutableList;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import static org.mockito.Mockito.when;
 
 public class MainTest
 {
@@ -97,8 +104,6 @@ public class MainTest
         for (ImmutableList<String> args : ImmutableList.of(
                 ImmutableList.of("--lua", "script.lua", "argument"),
                 ImmutableList.of("--exec", "code", "argument"),
-                ImmutableList.of("-csource.wg", "destination.odt"),
-                ImmutableList.of("--convert", "source.wg", "destination.odt"),
                 ImmutableList.of("-8"), ImmutableList.of("--no-unicode")))
         {
             Fixture fixture = new Fixture();
@@ -117,17 +122,26 @@ public class MainTest
         var processor = mock(WordProcessor.class);
         Injector.bindInstance(WordProcessor.class, processor);
         Injector.bindInstance(Screen.class, mock(Screen.class));
-        String config = files.newFolder().toString();
+        String config = files
+                .newFolder()
+                .toString();
         when(fixture.system.getConfigDirectory()).thenReturn(config);
-        Injector.createFresh(Main.class).run(new String[]{"relative.wg"});
-        verify(processor).run(Path.of("relative.wg").toAbsolutePath().toString(), true);
+        Injector
+                .createFresh(Main.class)
+                .run(new String[]{"relative.wg"});
+        verify(processor).run(Path
+                .of("relative.wg")
+                .toAbsolutePath()
+                .toString(), true);
 
         /* Both aliases select the first persisted recent path. */
         var settings = new GlobalSettings();
         settings.recents.addAll(List.of("latest.wg", "older.wg"));
         settings.saveGlobalSettings(config);
         for (String option : List.of("-r", "--recent"))
-            Injector.createFresh(Main.class).run(new String[]{option});
+            Injector
+                    .createFresh(Main.class)
+                    .run(new String[]{option});
         verify(processor, org.mockito.Mockito.times(2)).run("latest.wg", false);
     }
 
@@ -138,6 +152,46 @@ public class MainTest
         for (String[] args : List.of(new String[]{"a.wg", "b.wg"}, new String[]{"-r", "a.wg"},
                 new String[]{"a.wg", "--recent"}, new String[]{"-r", "--recent"}))
             assertError("you may only specify one filename", args);
+    }
+
+    /* Convert files headlessly and keep a document suffix with spaces and dots intact. */
+    @Test
+    public void convertsFilesWithoutStartingTheDisplay() throws Exception
+    {
+        var text = files.newFile("source.txt").toPath();
+        Files.writeString(text, "Selected conversion text.");
+        var named = files.getRoot().toPath().resolve("named.wg");
+        var imported = run("-c" + text + ":Chapter 1.2", named.toString(), "--unknown");
+        assertThat(imported.exits()).containsExactly(0);
+        var ds = DocumentSetLoader.load(named.toString());
+        assertThat(ds.current.name).isEqualTo("Chapter 1.2");
+
+        /* Select the named document even when the file's current document is different. */
+        var other = new Document();
+        other.name = "Other";
+        other.paragraphs.set(0, Paragraph.builder().setDocumentStyle("P").setWords("Other", "content.").build());
+        ds.documents.add(other);
+        ds.current = other;
+        DocumentSetSaver.save(named.toString(), ds);
+
+        var odt = files.getRoot().toPath().resolve("out.odt");
+        var exported = run("--convert", named + ":Chapter 1.2", odt.toString());
+        assertThat(exported.exits()).containsExactly(0);
+        try (var zip = new ZipFile(odt.toFile());
+             var content = zip.getInputStream(zip.getEntry("content.xml")))
+        {
+            assertThat(new String(content.readAllBytes(), StandardCharsets.UTF_8))
+                    .contains("Selected<text:s/>conversion<text:s/>text.")
+                    .doesNotContain("Other<text:s/>content.");
+        }
+    }
+
+    /* The output file never accepts a document suffix. */
+    @Test
+    public void rejectsOutputDocumentSelection() throws Exception
+    {
+        assertError("you cannot specify a document name for the output file",
+                "--convert", "source.wg", "destination.odt:Chapter");
     }
 
     /* The backend colour option remains an intentional no-op. */
@@ -200,6 +254,7 @@ public class MainTest
         {
             Injector.resetForTesting();
             Injector.bindInstance(Screen.class, unusedBackend(Screen.class));
+            Injector.bindInstance(Display.class, unusedBackend(Display.class));
             when(system.getConfigDirectory()).thenReturn("/config");
             doAnswer(invocation -> {
                 exits.add(invocation.getArgument(0));

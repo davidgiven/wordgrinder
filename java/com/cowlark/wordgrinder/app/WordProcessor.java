@@ -1,14 +1,5 @@
 package com.cowlark.wordgrinder.app;
 
-import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon;
-import com.cowlark.wordgrinder.app.autosave.AutosaveAddon;
-import com.cowlark.wordgrinder.app.debug.DebugAddon;
-import com.cowlark.wordgrinder.app.recents.RecentsAddon;
-import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
-import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon;
-import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
-import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon;
-import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ActivateMenuAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.UnsetMarkAction;
@@ -19,12 +10,20 @@ import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentParagraphAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
+import com.cowlark.wordgrinder.app.autosave.AutosaveAddon;
+import com.cowlark.wordgrinder.app.debug.DebugAddon;
+import com.cowlark.wordgrinder.app.lookandfeel.LookAndFeelAddon;
+import com.cowlark.wordgrinder.app.recents.RecentsAddon;
+import com.cowlark.wordgrinder.app.smartquotes.SmartQuotesAddon;
+import com.cowlark.wordgrinder.app.spillchocker.SpellcheckerAddon;
+import com.cowlark.wordgrinder.app.statusbar_charstyle.StatusbarCharStyleAddon;
+import com.cowlark.wordgrinder.app.statusbar_pagecount.StatusbarPageCountAddon;
+import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.document.GlobalSettings;
-import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
 import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
@@ -36,13 +35,15 @@ import com.cowlark.wordgrinder.eventbus.MovedEvent;
 import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.eventbus.RegisterAddonsEvent;
 import com.cowlark.wordgrinder.eventbus.WaitingForUserEvent;
+import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
-import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
+import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.ui.FailedActionException;
-import com.cowlark.wordgrinder.ui.*;
+import com.cowlark.wordgrinder.ui.Ui;
+import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableMap;
@@ -181,8 +182,13 @@ public class WordProcessor
      */
     public final void updateDocumentStyles()
     {
+        documentStyles = createDocumentStyles(globalSettings.lookandfeel.denseparagraphs);
+    }
+
+    /* Build the same style registry for the editor and command-line conversion. */
+    static ImmutableMap<String, DocumentStyle> createDocumentStyles(boolean dense)
+    {
         /* Dense paragraphs trade blank lines for a first-line indent. */
-        boolean dense = globalSettings.lookandfeel.denseparagraphs;
         int spacing = dense ? 0 : 1;
         var plainText = DocumentStyle
                 .builder("Plain text", "P")
@@ -259,7 +265,7 @@ public class WordProcessor
                         .builder("Raw data exported to output file", "RAW")
                         .build()))
             styles.put(style.name(), style);
-        documentStyles = styles.buildOrThrow();
+        return styles.buildOrThrow();
     }
 
     /* Apply appearance changes and refresh the active document's layout. */
@@ -576,7 +582,9 @@ public class WordProcessor
             {
                 try
                 {
-                    Action.of(LoadDocumentSetAction.class).execute(filename);
+                    Action
+                            .of(LoadDocumentSetAction.class)
+                            .execute(filename);
                 }
                 catch (FailedActionException e)
                 {

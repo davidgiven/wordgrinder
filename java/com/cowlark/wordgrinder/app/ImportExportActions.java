@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
+import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.exporter.Exporter;
 import com.cowlark.wordgrinder.exporter.HtmlExporter;
 import com.cowlark.wordgrinder.exporter.LatexExporter;
@@ -21,16 +22,16 @@ import com.cowlark.wordgrinder.importer.Importer;
 import com.cowlark.wordgrinder.importer.MarkdownImporter;
 import com.cowlark.wordgrinder.importer.OpenDocumentImporter;
 import com.cowlark.wordgrinder.importer.TextImporter;
-import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Action;
+import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
-import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Import and export commands for the current document set.
@@ -40,27 +41,54 @@ public final class ImportExportActions
     /* Associate the file dialogue titles and extensions with their converters. */
     public enum Format
     {
-        ODT("ODT", ".odt", OpenDocumentImporter::new, OpenDocumentExporter.class),
-        HTML("HTML", ".html", HtmlImporter::new, HtmlExporter.class),
-        MARKDOWN("Markdown", ".md", MarkdownImporter::new, MarkdownExporter.class),
-        TEXT("Text", ".txt", TextImporter::new, TextExporter.class),
-        LATEX("LaTeX", ".tex", null, LatexExporter.class),
-        TROFF("Troff", ".tr", null, TroffExporter.class),
-        ORG("Org", ".org", null, OrgExporter.class),
-        RTF("RTF", ".rtf", null, RtfExporter.class);
+        ODT("ODT", ".odt", OpenDocumentImporter::new, OpenDocumentExporter::new),
+        HTML("HTML", ".html", HtmlImporter::new, HtmlExporter::new),
+        MARKDOWN("Markdown", ".md", MarkdownImporter::new, MarkdownExporter::new),
+        TEXT("Text", ".txt", TextImporter::new, styles -> new TextExporter()),
+        LATEX("LaTeX", ".tex", null, LatexExporter::new),
+        TROFF("Troff", ".tr", null, TroffExporter::new),
+        ORG("Org", ".org", null, OrgExporter::new),
+        RTF("RTF", ".rtf", null, RtfExporter::new);
 
         private final String label;
-        private final String extension;
-        private final @Nullable Supplier<? extends Importer> importer;
-        private final Class<? extends Exporter> exporter;
+        final String extension;
+        final @Nullable Supplier<? extends Importer> importer;
+        private final Function<DocumentStylesSupplier, ? extends Exporter> exporter;
 
         Format(String label, String extension, @Nullable Supplier<? extends Importer> importer,
-                Class<? extends Exporter> exporter)
+                Function<DocumentStylesSupplier, ? extends Exporter> exporter)
         {
             this.label = label;
             this.extension = extension;
             this.importer = importer;
             this.exporter = exporter;
+        }
+
+        /* Read a file without changing the active document set. */
+        Document read(Path path) throws IOException
+        {
+            if (importer == null)
+                throw new IllegalArgumentException("No importer for " + extension);
+            try (var input = Files.newInputStream(path))
+            {
+                return importer.get().importDocument(input);
+            }
+        }
+
+        /* Share atomic output and per-set HTML preferences between the menu and CLI. */
+        void write(Path path, DocumentSet ds, Document document, DocumentStylesSupplier styles) throws IOException
+        {
+            if (this == ODT)
+            {
+                var odt = new OpenDocumentExporter(styles);
+                AtomicFileWriter.writeBytes(path, output -> odt.exportDocument(document, output));
+            }
+            else
+            {
+                Exporter writer = this == HTML
+                        ? new HtmlExporter(styles, ds.addOns.htmlexport) : exporter.apply(styles);
+                AtomicFileWriter.write(path, output -> writer.exportDocument(document, output));
+            }
         }
     }
 
@@ -106,12 +134,7 @@ public final class ImportExportActions
                         .of(filename)
                         .getFileName()
                         .toString();
-                try (var input = new FileInputStream(filename))
-                {
-                    document = format.importer
-                            .get()
-                            .importDocument(input);
-                }
+                document = format.read(Path.of(filename));
             }
             catch (IOException | IllegalArgumentException e)
             {
@@ -173,17 +196,7 @@ public final class ImportExportActions
                     .immediateMessage("Exporting " + filename + "...");
             try
             {
-                Path path = Path.of(filename);
-                if (format == Format.ODT)
-                {
-                    var exporter = Injector.create(OpenDocumentExporter.class);
-                    AtomicFileWriter.writeBytes(path, output -> exporter.exportDocument(document, output));
-                }
-                else
-                {
-                    Exporter exporter = exporter(format);
-                    AtomicFileWriter.write(path, writer -> exporter.exportDocument(document, writer));
-                }
+                format.write(Path.of(filename), getDocumentSet(), document, styles);
             }
             catch (IOException | IllegalArgumentException e)
             {
@@ -192,18 +205,6 @@ public final class ImportExportActions
                 throw new FailedActionException();
             }
             queueAsyncRedraw();
-        }
-
-        /* Read the active set's HTML tag preferences at export time. */
-        private Exporter exporter(Format format)
-        {
-            if (format == Format.HTML)
-            {
-                return new HtmlExporter(styles, getDocumentSet().addOns.htmlexport);
-            }
-            if (format == Format.TEXT)
-                return new TextExporter();
-            return Injector.create(format.exporter);
         }
 
         /* Suggest the current document's leaf name with the selected format's extension. */

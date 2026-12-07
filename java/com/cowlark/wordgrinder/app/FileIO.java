@@ -17,8 +17,8 @@ import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.ui.WrappedLabelWidget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
-import java.io.IOException;
 import org.jspecify.annotations.Nullable;
+import java.io.IOException;
 
 /**
  * Actions that load and save WordGrinder files.
@@ -27,6 +27,18 @@ public final class FileIO
 {
     private FileIO()
     {
+    }
+
+    /* Upgrade older documents and reset their menu bindings, as in Lua. */
+    static boolean upgradeDocumentSet(DocumentSet ds)
+    {
+        if (ds.fileFormat >= BuildInfo.FILE_FORMAT)
+            return false;
+        if (ds.fileFormat < 2)
+            ds.statusBar = true;
+        ds.fileFormat = BuildInfo.FILE_FORMAT;
+        ds.menu = new MenuSettings();
+        return true;
     }
 
     /* Share the editor and its file dialogue helpers with file and template commands. */
@@ -61,15 +73,7 @@ public final class FileIO
                 throw new FailedActionException();
             }
 
-            /* Upgrade older documents and reset their menu bindings, as in Lua. */
-            boolean upgraded = loaded.fileFormat < BuildInfo.FILE_FORMAT;
-            if (upgraded)
-            {
-                if (loaded.fileFormat < 2)
-                    loaded.statusBar = true;
-                loaded.fileFormat = BuildInfo.FILE_FORMAT;
-                loaded.menu = new MenuSettings();
-            }
+            boolean upgraded = upgradeDocumentSet(loaded);
             if (fromTemplate)
                 loaded.name = null;
             wordProcessor.changeDocumentSet(loaded);

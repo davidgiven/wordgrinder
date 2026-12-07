@@ -1,7 +1,6 @@
 package com.cowlark.wordgrinder;
 
-import static java.lang.System.err;
-
+import com.cowlark.wordgrinder.app.CommandLineConversion;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
@@ -13,12 +12,14 @@ import com.cowlark.wordgrinder.nativeinterface.teavm.DisplayImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.ScreenImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.SystemImpl;
 import com.cowlark.wordgrinder.utils.ArgumentParser;
-import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.cowlark.wordgrinder.utils.Injector;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableList;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Path;
-import org.jspecify.annotations.Nullable;
+
+import static java.lang.System.err;
 
 public class Main
 {
@@ -112,11 +113,20 @@ public class Main
         throw new UnsupportedOperationException("--exec is not implemented");
     }
 
-    /* Check conversion arguments before rejecting the unavailable operation. */
+    /* Convert and exit during argument processing, before initialising the display. */
     private int doConvert(ImmutableList<String> args)
     {
         requireArguments(args, 2, "--convert must have two arguments");
-        throw new UnsupportedOperationException("--convert is not implemented");
+        try
+        {
+            CommandLineConversion.convert(args.get(0), args.get(1), loadSettings());
+        }
+        catch (IOException e)
+        {
+            throw new IllegalArgumentException(e.getMessage(), e);
+        }
+        requestExit();
+        return args.size();
     }
 
     /* Configuration overrides affect later help as well as eventual startup. */
@@ -137,7 +147,10 @@ public class Main
     private int doFilename(ImmutableList<String> args)
     {
         checkStartupFile();
-        startupFilename = Path.of(args.getFirst()).toAbsolutePath().toString();
+        startupFilename = Path
+                .of(args.getFirst())
+                .toAbsolutePath()
+                .toString();
         return 1;
     }
 
@@ -209,22 +222,15 @@ public class Main
             return;
 
         /* Load the saved preferences before constructing the editor. */
-        GlobalSettings settings;
-        try
-        {
-            settings = GlobalSettings.loadGlobalSettings(system.getConfigDirectory());
-        }
-        catch (IOException | IllegalArgumentException e)
-        {
-            err.println("wordgrinder: Could not load settings: " + e.getMessage());
-            settings = new GlobalSettings();
-        }
+        GlobalSettings settings = loadSettings();
         Injector.bindInstance(GlobalSettings.class, settings);
 
         /* Resolve --recent only after loading the saved preferences. */
-        String filename = openRecent ? settings.recents.stream()
+        String filename = openRecent ? settings.recents
+                .stream()
                 .filter(path -> path != null && !path.isEmpty())
-                .findFirst().orElse(null) : startupFilename;
+                .findFirst()
+                .orElse(null) : startupFilename;
 
         /* Run the word processor with the display active. */
         try
@@ -246,6 +252,20 @@ public class Main
         {
             e.printStackTrace();
             system.exit(1);
+        }
+    }
+
+    /* Both interactive startup and headless conversion use the saved preferences. */
+    private GlobalSettings loadSettings()
+    {
+        try
+        {
+            return GlobalSettings.loadGlobalSettings(system.getConfigDirectory());
+        }
+        catch (IOException | IllegalArgumentException e)
+        {
+            err.println("wordgrinder: Could not load settings: " + e.getMessage());
+            return new GlobalSettings();
         }
     }
 
