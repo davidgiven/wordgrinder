@@ -12,6 +12,7 @@ import com.cowlark.wordgrinder.app.undo.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ActivateMenuAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.UnsetMarkAction;
+import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoXYPositionAction;
 import com.cowlark.wordgrinder.app.RedrawScreenAction.LinePosition;
 import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
@@ -48,6 +49,8 @@ import com.google.common.collect.ImmutableMap;
 import org.jspecify.annotations.Nullable;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -553,11 +556,34 @@ public class WordProcessor
      */
     public void run()
     {
+        run(null, false);
+    }
+
+    public void run(@Nullable String filename, boolean createIfMissing)
+    {
         /* Update word counts and numbered paragraph styles when the document changes. */
         eventBus.addEventListener(ChangedEvent.class, e -> getCurrentDocument().renumber(documentStyles));
 
         /* Prepare the initial document set once the screen is active. */
         changeDocumentSet(getDocumentSet());
+
+        /* Prime the save name for a new positional file, or open an existing set normally. */
+        if (filename != null)
+        {
+            if (createIfMissing && Files.notExists(Path.of(filename)))
+                getDocumentSet().name = filename;
+            else
+            {
+                try
+                {
+                    Action.of(LoadDocumentSetAction.class).execute(filename);
+                }
+                catch (FailedActionException e)
+                {
+                    /* The load action has reported the failure; keep the initial document. */
+                }
+            }
+        }
 
         /* Resolve master bindings through the injector when their keys are pressed. */
         ImmutableMap<String, VoidAction> masterKeymap = ImmutableMap

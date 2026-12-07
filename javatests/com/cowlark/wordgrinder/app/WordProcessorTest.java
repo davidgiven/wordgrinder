@@ -53,6 +53,39 @@ public class WordProcessorTest
 {
     @Rule public final TemporaryFolder files = new TemporaryFolder();
 
+    /* Open a startup document through the normal loader and update recents. */
+    @Test
+    public void loadsStartupDocument() throws IOException
+    {
+        var fixture = new Fixture();
+        var file = files.newFile("startup.wg").toPath();
+        var ds = new DocumentSet();
+        ds.current.paragraphs.set(0, fixture.paragraph("startup", "content"));
+        DocumentSetSaver.save(file.toString(), ds);
+
+        /* Start the editor and stop at its first request for input. */
+        assertThatExceptionOfType(Stop.class)
+                .isThrownBy(() -> fixture.processor.run(file.toString(), false));
+        assertThat(fixture.processor.getDocumentSet().name).isEqualTo(file.toString());
+        assertThat(fixture.processor.getCurrentDocument().paragraphs.getFirst().words())
+                .containsExactly("startup", "content");
+        assertThat(fixture.settings.recents).containsExactly(file.toString());
+    }
+
+    /* A missing positional path supplies a save name without creating a file. */
+    @Test
+    public void opensBlankDocumentAtNewStartupPath()
+    {
+        var fixture = new Fixture();
+        var file = files.getRoot().toPath().resolve("new.wg");
+
+        assertThatExceptionOfType(Stop.class)
+                .isThrownBy(() -> fixture.processor.run(file.toString(), true));
+        assertThat(fixture.processor.getDocumentSet().name).isEqualTo(file.toString());
+        assertThat(fixture.processor.getDocumentSet().changed).isFalse();
+        assertThat(file).doesNotExist();
+    }
+
     /* Load a system word list, highlight misspellings, and add one to the user dictionary. */
     @Test
     public void spellchecksAndAddsWordsFromTheMenu() throws IOException

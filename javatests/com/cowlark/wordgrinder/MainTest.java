@@ -6,7 +6,10 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
+import com.cowlark.wordgrinder.app.WordProcessor;
+import com.cowlark.wordgrinder.document.GlobalSettings;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.nativeinterface.System;
@@ -14,12 +17,17 @@ import com.google.common.collect.ImmutableList;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 public class MainTest
 {
+    @Rule public final TemporaryFolder files = new TemporaryFolder();
+
     /* Help must retain the Lua wording and spacing, and exit before using the display. */
     @Test
     public void helpMatchesLuaVerbatim() throws Exception
@@ -91,9 +99,7 @@ public class MainTest
                 ImmutableList.of("--exec", "code", "argument"),
                 ImmutableList.of("-csource.wg", "destination.odt"),
                 ImmutableList.of("--convert", "source.wg", "destination.odt"),
-                ImmutableList.of("-8"), ImmutableList.of("--no-unicode"),
-                ImmutableList.of("-r"), ImmutableList.of("--recent"),
-                ImmutableList.of("file.wg")))
+                ImmutableList.of("-8"), ImmutableList.of("--no-unicode")))
         {
             Fixture fixture = new Fixture();
             assertThatExceptionOfType(UnsupportedOperationException.class)
@@ -101,6 +107,37 @@ public class MainTest
                     .isThrownBy(() -> fixture.main.run(args.toArray(new String[0])));
             assertThat(fixture.exits).isEmpty();
         }
+    }
+
+    /* Resolve positional and recent paths before handing startup to the editor. */
+    @Test
+    public void selectsStartupDocument() throws Exception
+    {
+        var fixture = new Fixture();
+        var processor = mock(WordProcessor.class);
+        Injector.bindInstance(WordProcessor.class, processor);
+        Injector.bindInstance(Screen.class, mock(Screen.class));
+        String config = files.newFolder().toString();
+        when(fixture.system.getConfigDirectory()).thenReturn(config);
+        Injector.createFresh(Main.class).run(new String[]{"relative.wg"});
+        verify(processor).run(Path.of("relative.wg").toAbsolutePath().toString(), true);
+
+        /* Both aliases select the first persisted recent path. */
+        var settings = new GlobalSettings();
+        settings.recents.addAll(List.of("latest.wg", "older.wg"));
+        settings.saveGlobalSettings(config);
+        for (String option : List.of("-r", "--recent"))
+            Injector.createFresh(Main.class).run(new String[]{option});
+        verify(processor, org.mockito.Mockito.times(2)).run("latest.wg", false);
+    }
+
+    /* A second startup request is a command-line error. */
+    @Test
+    public void rejectsMultipleStartupRequests() throws Exception
+    {
+        for (String[] args : List.of(new String[]{"a.wg", "b.wg"}, new String[]{"-r", "a.wg"},
+                new String[]{"a.wg", "--recent"}, new String[]{"-r", "--recent"}))
+            assertError("you may only specify one filename", args);
     }
 
     /* The backend colour option remains an intentional no-op. */

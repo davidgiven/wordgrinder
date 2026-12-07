@@ -17,6 +17,8 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.cowlark.wordgrinder.utils.Injector;
 import com.google.common.collect.ImmutableList;
 import java.io.IOException;
+import java.nio.file.Path;
+import org.jspecify.annotations.Nullable;
 
 public class Main
 {
@@ -27,6 +29,8 @@ public class Main
     /* Retain configuration overrides and command-line exit state. */
     private String configFile;
     private boolean exitRequested;
+    private @Nullable String startupFilename = null;
+    private boolean openRecent;
 
     /* Receive the selected backend and defer editor construction until startup. */
     @Inject
@@ -123,15 +127,25 @@ public class Main
         return 1;
     }
 
-    /* Document startup and recent-file loading have not yet been ported. */
+    /* Allow one startup document request, whether explicit or from the recents list. */
+    private void checkStartupFile()
+    {
+        if (startupFilename != null || openRecent)
+            throw new IllegalArgumentException("you may only specify one filename");
+    }
+
     private int doFilename(ImmutableList<String> args)
     {
-        throw new UnsupportedOperationException("Loading a filename is not implemented");
+        checkStartupFile();
+        startupFilename = Path.of(args.getFirst()).toAbsolutePath().toString();
+        return 1;
     }
 
     private int doRecent(ImmutableList<String> args)
     {
-        throw new UnsupportedOperationException("--recent is not implemented");
+        checkStartupFile();
+        openRecent = true;
+        return 0;
     }
 
     /* Unicode switching has not yet been exposed by the native interface. */
@@ -207,6 +221,11 @@ public class Main
         }
         Injector.bindInstance(GlobalSettings.class, settings);
 
+        /* Resolve --recent only after loading the saved preferences. */
+        String filename = openRecent ? settings.recents.stream()
+                .filter(path -> path != null && !path.isEmpty())
+                .findFirst().orElse(null) : startupFilename;
+
         /* Run the word processor with the display active. */
         try
         {
@@ -216,7 +235,7 @@ public class Main
             {
                 Injector
                         .create(WordProcessor.class)
-                        .run();
+                        .run(filename, !openRecent);
             }
             finally
             {
