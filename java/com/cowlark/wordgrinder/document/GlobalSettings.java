@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 public class GlobalSettings
 {
@@ -35,14 +36,28 @@ public class GlobalSettings
     /* Preserve settings which have not yet been given Java definitions. */
     @RemainingDumpables public Map<String, String> remaining;
 
+    /* Route subsequent saves to the file selected by --config. */
+    private @Nullable Path settingsFile = null;
+
     /**
      * Loads settings from the backend configuration directory, or uses the defaults on first run.
      */
     public static GlobalSettings loadGlobalSettings(String configDirectory) throws IOException
     {
-        Path path = Path
-                .of(configDirectory)
-                .resolve("settings.dat");
+        return readSettings(configDirectory, Path.of(configDirectory).resolve("settings.dat"));
+    }
+
+    /** Loads an alternate settings file and remembers it for future saves. */
+    public static GlobalSettings loadGlobalSettings(String configDirectory, Path path) throws IOException
+    {
+        Path absolutePath = path.toAbsolutePath();
+        GlobalSettings settings = readSettings(configDirectory, absolutePath);
+        settings.settingsFile = absolutePath;
+        return settings;
+    }
+
+    private static GlobalSettings readSettings(String configDirectory, Path path) throws IOException
+    {
         /* Supply the platform default before applying any saved directory overrides. */
         var wrapper = new Wrapper();
         wrapper.globalSettings.directories.templates = DirectoriesGlobalSettings.defaultTemplates(configDirectory);
@@ -80,15 +95,14 @@ public class GlobalSettings
      */
     public void saveGlobalSettings(String configDirectory) throws IOException
     {
-        /* Create the configuration directory on first use. */
-        File directory = new File(configDirectory);
+        /* Create the selected file's parent directory on first use. */
+        Path path = settingsFile == null ? Path.of(configDirectory).resolve("settings.dat") : settingsFile;
+        File directory = path.toAbsolutePath().getParent().toFile();
         if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory())
-            throw new IOException("Could not create configuration directory " + configDirectory + ".");
+            throw new IOException("Could not create configuration directory " + directory + ".");
         var wrapper = new Wrapper();
         wrapper.globalSettings = this;
-        AtomicFileWriter.write(Path
-                .of(directory.getPath())
-                .resolve("settings.dat"), writer -> {
+        AtomicFileWriter.write(path, writer -> {
             writer.write(TMagic.TMAGIC + "\n");
             var output = new PrintWriter(writer);
             new Dumper().dump(wrapper, output);

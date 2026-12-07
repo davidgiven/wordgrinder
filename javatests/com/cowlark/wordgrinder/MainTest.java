@@ -36,9 +36,9 @@ public class MainTest
 {
     @Rule public final TemporaryFolder files = new TemporaryFolder();
 
-    /* Help must retain the Lua wording and spacing, and exit before using the display. */
+    /* Help shows the default settings path and exits before using the display. */
     @Test
-    public void helpMatchesLuaVerbatim() throws Exception
+    public void helpShowsDefaultSettingsPath() throws Exception
     {
         String expected = "WordGrinder version " + BuildInfo.VERSION + " © 2007-2020 David Given\n" + """
                 Syntax: wordgrinder [<options...>] [<filename>]
@@ -49,7 +49,7 @@ public class MainTest
                          --exec 'lua code'     Loads and executes the supplied code and then exits
                                                (remaining arguments are passed to the script)
                    -c    --convert src dest    Converts from one file format to another
-                         --config file.lua     Sets the name of the user config file
+                         --config file         Reads and saves settings in this file
                    -r    --recent              Automatically load the most recently used file
                    -8    --no-unicode          Use ISO-8859-1 characters only
                          --no-ncurses-colour   Don't use colours on the terminal
@@ -62,10 +62,9 @@ public class MainTest
                 
                     wordgrinder --convert filename.wg:"Chapter 1" chapter1.odt
                 
-                The user config file is a Lua file which is loaded and executed before
-                the program starts up (but after any --lua files). It defaults to:
+                The settings file for this invocation is:
                 
-                    /config/startup.lua
+                    /config/settings.dat
                 
                 """;
         for (String option : List.of("-h", "--help"))
@@ -80,9 +79,41 @@ public class MainTest
     @Test
     public void configOverridesDefaultHelpPath() throws Exception
     {
-        Result result = run("--config", "custom.lua", "--help");
-        assertThat(result.output()).endsWith("    custom.lua\n\n");
+        Result result = run("--config", "custom.dat", "--help");
+        assertThat(result.output()).endsWith("    custom.dat\n\n");
         assertThat(result.exits()).containsExactly(0);
+    }
+
+    /* Load recents from the selected file and route subsequent saves to it. */
+    @Test
+    public void loadsAndSavesAlternateSettingsFile() throws Exception
+    {
+        var fixture = new Fixture();
+        var screen = mock(Screen.class);
+        var processor = mock(WordProcessor.class);
+        Injector.bindInstance(Screen.class, screen);
+        Injector.bindInstance(WordProcessor.class, processor);
+        String config = files.newFolder("default").toString();
+        Path alternate = files.getRoot().toPath().resolve("alternate.dat");
+        when(fixture.system.getConfigDirectory()).thenReturn(config);
+
+        /* Give each file a distinct first entry, then open the alternate recent. */
+        var defaults = new GlobalSettings();
+        defaults.recents.add("default.wg");
+        defaults.saveGlobalSettings(config);
+        var selected = GlobalSettings.loadGlobalSettings(config, alternate);
+        selected.recents.add("alternate.wg");
+        selected.saveGlobalSettings(config);
+        Injector.createFresh(Main.class).run(new String[]{"--config", alternate.toString(), "--recent"});
+        verify(processor).run("alternate.wg", false);
+
+        /* Persist a session edit and verify the selected file received it. */
+        var active = Injector.create(GlobalSettings.class);
+        active.recents.add("saved.wg");
+        active.saveGlobalSettings(config);
+        assertThat(GlobalSettings.loadGlobalSettings(config, alternate).recents)
+                .containsExactly("alternate.wg", "saved.wg");
+        assertThat(GlobalSettings.loadGlobalSettings(config).recents).containsExactly("default.wg");
     }
 
     /* Validate required arguments before entering any unported callback implementation. */

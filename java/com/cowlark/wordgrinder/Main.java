@@ -28,7 +28,7 @@ public class Main
     private final System system;
 
     /* Retain configuration overrides and command-line exit state. */
-    private String configFile;
+    private @Nullable String configFile = null;
     private boolean exitRequested;
     private @Nullable String startupFilename = null;
     private boolean openRecent;
@@ -40,7 +40,6 @@ public class Main
     {
         this.screen = screen;
         this.system = system;
-        configFile = system.getConfigDirectory() + "/startup.lua";
     }
 
     /* The entry point chooses the backend; application logic receives its interface. */
@@ -56,7 +55,7 @@ public class Main
                 .run(args);
     }
 
-    /* Preserve the Lua help text, including its configuration-file placeholder. */
+    /* Show the settings file selected so far without opening it. */
     private int doHelp(ImmutableList<String> args)
     {
         err.print("WordGrinder version " + BuildInfo.VERSION + " © 2007-2020 David Given\n");
@@ -71,7 +70,7 @@ public class Main
                          --exec 'lua code'     Loads and executes the supplied code and then exits
                                                (remaining arguments are passed to the script)
                    -c    --convert src dest    Converts from one file format to another
-                         --config file.lua     Sets the name of the user config file
+                         --config file         Reads and saves settings in this file
                    -r    --recent              Automatically load the most recently used file
                    -8    --no-unicode          Use ISO-8859-1 characters only
                          --no-ncurses-colour   Don't use colours on the terminal
@@ -84,12 +83,11 @@ public class Main
                 
                     wordgrinder --convert filename.wg:"Chapter 1" chapter1.odt
                 
-                The user config file is a Lua file which is loaded and executed before
-                the program starts up (but after any --lua files). It defaults to:
+                The settings file for this invocation is:
                 
                     %s
                 
-                """.formatted(configFile));
+                """.formatted(configFile == null ? system.getConfigDirectory() + "/settings.dat" : configFile));
         requestExit();
         return args.size();
     }
@@ -224,7 +222,17 @@ public class Main
             return;
 
         /* Load the saved preferences before constructing the editor. */
-        GlobalSettings settings = loadSettings();
+        GlobalSettings settings;
+        try
+        {
+            settings = loadSettings();
+        }
+        catch (IOException | IllegalArgumentException e)
+        {
+            err.println("wordgrinder: " + e.getMessage());
+            system.exit(1);
+            return;
+        }
         Injector.bindInstance(GlobalSettings.class, settings);
 
         /* Resolve --recent only after loading the saved preferences. */
@@ -260,11 +268,24 @@ public class Main
     }
 
     /* Both interactive startup and headless conversion use the saved preferences. */
-    private GlobalSettings loadSettings()
+    private GlobalSettings loadSettings() throws IOException
     {
+        String configDirectory = system.getConfigDirectory();
+        if (configFile != null)
+        {
+            try
+            {
+                return GlobalSettings.loadGlobalSettings(configDirectory, Path.of(configFile));
+            }
+            catch (IOException | IllegalArgumentException e)
+            {
+                throw new IOException("Could not load settings from '" + configFile + "': " + e.getMessage(), e);
+            }
+        }
+
         try
         {
-            return GlobalSettings.loadGlobalSettings(system.getConfigDirectory());
+            return GlobalSettings.loadGlobalSettings(configDirectory);
         }
         catch (IOException | IllegalArgumentException e)
         {
