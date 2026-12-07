@@ -524,7 +524,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         fixture.keys("KEY_ESCAPE", "f", "o", file.toString(), "KEY_RETURN");
         fixture.run();
-        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(fixture.dialogues).isEmpty();
         DocumentSet ds = fixture.processor.getDocumentSet();
         assertThat(ds.name).isEqualTo(file.toString());
         assertThat(ds.current).isSameAs(ds.documents.get(1));
@@ -553,7 +553,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Files.writeString(file, "# Imported heading\n");
         fixture.keys("KEY_ESCAPE", "f", "i", "m", file.toString(), "KEY_RETURN");
         fixture.run();
-        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(fixture.dialogues).isEmpty();
         assertThat(fixture.processor.getDocumentSet()).isSameAs(ds);
         assertThat(ds.current.name).isEqualTo("notes.md");
         assertThat(ds.current.paragraphs
@@ -588,7 +588,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .resolve("output");
         fixture.keys("KEY_ESCAPE", "f", "e", "h", chosen.toString(), "KEY_RETURN");
         fixture.run();
-        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(fixture.dialogues).isEmpty();
         assertThat(Files.readString(chosen.resolveSibling("output.html")))
                 .contains("<title>notes.wg</title>", "<p><strong>é&lt;&amp;</strong></p>");
         assertThat(ds.current.name).isEqualTo("notes.wg");
@@ -644,7 +644,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 "KEY_DOWN", "KEY_^U", "</ins>", "KEY_RETURN",
                 "KEY_ESCAPE", "f", "e", "h", output.toString(), "KEY_RETURN");
         fixture.run();
-        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(fixture.dialogues).isEmpty();
         assertThat(settings.underlineOn).isEqualTo("<ins>");
         assertThat(settings.underlineOff).isEqualTo("</ins>");
         assertThat(settings.boldOn).isEqualTo("<strong>");
@@ -695,7 +695,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(ds.changed).isFalse();
         assertThat(ds.justChanged).isFalse();
         assertThat(destination).exists();
-        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(fixture.dialogues).isEmpty();
 
         /* Saving again should replace the named file without asking for a destination. */
         Files.writeString(destination, "previous text");
@@ -745,13 +745,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .resolve("missing")
                 .resolve("notes.wg");
 
+        fixture.keys(" ");
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> Action
                 .of(FileIO.SaveCurrentDocumentAsAction.class)
                 .execute(destination.toString()));
         assertThat(ds.name).isEqualTo("previous.wg");
         assertThat(ds.changed).isTrue();
         assertThat(ds.justChanged).isTrue();
-        assertThat(fixture.processor.dialogues.getLast()).contains("The document could not be saved");
+        assertThat(fixture.dialogues.getLast()).contains("The document could not be saved");
     }
 
     /* Save a template copy through the File menu without cleaning or renaming the active set. */
@@ -958,7 +959,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
 
         /* Reload the settings and check that theme and layout changed immediately. */
-        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(fixture.dialogues).isEmpty();
         LookAndFeelGlobalSettings saved = GlobalSettings.loadGlobalSettings(directory.toString()).lookandfeel;
         assertThat(saved.enabled).isTrue();
         assertThat(saved.maxwidth).isEqualTo(40);
@@ -1005,9 +1006,10 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath();
         FileIO.LoadDocumentSetAction action = Action.of(FileIO.LoadDocumentSetAction.class);
         Files.writeString(file, "WordGrinder dumpfile v1: this is not a text file!\n");
+        fixture.keys(" ");
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute(file.toString()));
         assertThat(fixture.processor.getDocumentSet()).isSameAs(previous);
-        assertThat(fixture.processor.dialogues.getLast()).contains("Truncated legacy document data");
+        assertThat(fixture.dialogues.getLast()).contains("Truncated legacy document data");
     }
 
     /* Install the selected document and complete the lifecycle before the deferred redraw. */
@@ -1015,7 +1017,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     public void changesDocumentSetAndRefreshesEditorState()
     {
         Fixture fixture = new Fixture();
-        RecordingProcessor processor = fixture.processor;
+        WordProcessor processor = fixture.processor;
         DocumentSet previous = processor.getDocumentSet();
         DocumentSet replacement = new DocumentSet();
         Document selected = new Document();
@@ -1121,8 +1123,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.markOffset = 0;
         TypingActions.ChangeParagraphStyleAction action = Action.of(TypingActions.ChangeParagraphStyleAction.class);
 
+        fixture.keys(" ");
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute("missing"));
-        assertThat(fixture.processor.dialogues.getFirst()).startsWith("Unknown paragraph style");
+        assertThat(fixture.dialogues.getFirst()).startsWith("Unknown paragraph style");
         assertThat(document.markParagraph).isEqualTo(1);
         action.execute("LN");
         assertThat(document.paragraphs
@@ -1140,7 +1143,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     public void updatesDocumentStylesFromLookAndFeel()
     {
         Fixture fixture = new Fixture();
-        RecordingProcessor processor = fixture.processor;
+        WordProcessor processor = fixture.processor;
         Map<String, DocumentStyle> styles = processor.getDocumentStyles();
         assertThat(List.copyOf(styles.keySet()))
                 .containsExactly("P", "H1", "H2", "H3", "H4", "Q", "LB", "LN", "L", "V", "PRE", "RAW");
@@ -1884,7 +1887,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .getLast()
                 .words()).containsExactly(Word.createStyleByte(0));
         assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(fixture.dialogues).isEmpty();
         assertThat(fixture.redraws).isEqualTo(7);
     }
 
@@ -2080,14 +2083,16 @@ public class WordProcessorTest extends WordProcessorTestSupport
                         throw new IllegalStateException("test failure");
                     typed.add(event.value);
                 });
-        fixture.keys("a", "b");
+        fixture.keys("a", " ", "b");
         fixture.run();
         assertThat(typed).containsExactly("b");
-        assertThat(fixture.processor.dialogues).hasSize(1);
-        assertThat(fixture.processor.dialogues.getFirst())
+        assertThat(fixture.dialogues).hasSize(1);
+        assertThat(fixture.dialogues.getFirst())
                 .startsWith("Internal error!\nSomething went wrong")
                 .contains("IllegalStateException: test failure");
-        assertThat(fixture.redraws).isEqualTo(3);
+
+        /* The real form redraws its backdrop and the editor redraws after it closes. */
+        assertThat(fixture.redraws).isEqualTo(4);
     }
 
     /* Exercise both File menu entries and keep document order, names and selection in sync. */
@@ -2112,7 +2117,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .hasSize(2)
                 .containsEntry("Renamed", ds.current);
         assertThat(ds.changed).isTrue();
-        assertThat(fixture.processor.dialogues).isEmpty();
+        assertThat(fixture.dialogues).isEmpty();
     }
 
     /* Exercise the nested-directory and missing-entry checks through the file browser. */
@@ -2150,12 +2155,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath()
                 .resolve("missing.wg");
 
+        fixture.keys(" ");
         assertThatExceptionOfType(FailedActionException.class)
                 .isThrownBy(() -> Action
                         .of(FileIO.LoadDocumentSetAction.class)
                         .execute(missing.toString()));
         assertThat(fixture.processor.getDocumentSet()).isSameAs(original);
-        assertThat(fixture.processor.dialogues).anySatisfy(message -> assertThat(message).startsWith("Load failed"));
+        assertThat(fixture.dialogues).anySatisfy(message -> assertThat(message).startsWith("Load failed"));
     }
 
     /* This should remove an ordinary selection and keep a sticky selection. */

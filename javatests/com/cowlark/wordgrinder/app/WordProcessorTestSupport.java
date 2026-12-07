@@ -1,9 +1,9 @@
 package com.cowlark.wordgrinder.app;
 
+import com.cowlark.wordgrinder.app.impl.WordProcessorImpl;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
-import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
@@ -28,6 +28,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 
 abstract class WordProcessorTestSupport
 {
@@ -36,31 +37,6 @@ abstract class WordProcessorTestSupport
     /* An Error terminates the intentionally endless loop without entering its recovery handler. */
     static final class Stop extends Error
     {
-    }
-
-    static class RecordingProcessor extends WordProcessorImpl
-    {
-        /* Record recovery dialogues and share the production redraw event path. */
-        final List<String> dialogues = new ArrayList<>();
-        private final EventBus bus;
-
-        /* Register the recording subclass under the type used by injected actions. */
-        RecordingProcessor(Ui ui, Screen screen, EventBus bus, GlobalSettings settings)
-        {
-            /* NavigationActions is unused by the input-loop scenarios in this fixture. */
-            super(ui, screen, bus, settings, Injector.create(Addons.class));
-            this.bus = bus;
-
-            /* Let actions resolve this fixture's editor. */
-            Injector.bindInstance(WordProcessor.class, this);
-        }
-
-        @Override
-        public void modalMessage(String title, String text)
-        {
-            dialogues.add(title + "\n" + text);
-            bus.fireEvent(RedrawEvent.INSTANCE);
-        }
     }
 
     /* Retain cell coordinates so tests can distinguish the message and status rows. */
@@ -76,18 +52,30 @@ abstract class WordProcessorTestSupport
         final List<ScreenWrite> reversedGlyphs = new ArrayList<>();
         final EventBus bus = new EventBus();
         final Screen screen = createScreen();
-        final Ui ui = new Ui(screen);
+        final List<String> dialogues = new ArrayList<>();
+        final Ui ui = createUi();
         final Display display = createDisplay();
         final List<Integer> exitStatuses = new ArrayList<>();
         final GlobalSettings settings = new GlobalSettings();
         final Clipboard clipboard = mock(Clipboard.class);
-        final RecordingProcessor processor = createProcessor();
+        final WordProcessor processor = createProcessor();
         ScreenWrite cursor;
         int attributes;
         int redraws;
         boolean idling;
         boolean unicode;
         Clipboard.Contents clipboardContents = new Clipboard.Contents(null, null);
+
+        /* Record modal messages while still exercising form input and redraw. */
+        private Ui createUi()
+        {
+            Ui frontend = spy(new Ui(screen));
+            doAnswer(invocation -> {
+                dialogues.add(invocation.<String>getArgument(0) + "\n" + invocation.<String>getArgument(1));
+                return invocation.callRealMethod();
+            }).when(frontend).showModalMessage(anyString(), anyString(), any());
+            return frontend;
+        }
 
         /* Provide screen metrics and capture the editor's visible output. */
         private Screen createScreen()
@@ -191,7 +179,7 @@ abstract class WordProcessorTestSupport
         }
 
         /* Register the screen and renderer before the editor builds its initial paragraph. */
-        private RecordingProcessor createProcessor()
+        private WordProcessor createProcessor()
         {
             Injector.resetForTesting();
             /* Simulate both clipboard formats with the same backend. */
@@ -233,7 +221,8 @@ abstract class WordProcessorTestSupport
                     .when(system)
                     .getConfigDirectory();
             Injector.bindInstance(System.class, system);
-            return new RecordingProcessor(ui, screen, bus, settings);
+            Injector.bindImplementation(WordProcessor.class, WordProcessorImpl.class);
+            return Injector.create(WordProcessor.class);
         }
 
         /* Message-only assertions exclude the visible status bar's bottom row. */

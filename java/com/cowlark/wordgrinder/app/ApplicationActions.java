@@ -46,7 +46,7 @@ public final class ApplicationActions
         }
 
         /* Run an editor accelerator against the same menu tree and settings as activation. */
-        boolean executeAccelerator(String key) throws FailedActionException
+        public boolean executeAccelerator(String key) throws FailedActionException
         {
             VoidAction action = menuTree.lookupAccelerator(menus.getTopLevel(wordProcessor), getDocumentSet().menu,
                     key, this::redrawNow, wordProcessor::nonmodalMessage);

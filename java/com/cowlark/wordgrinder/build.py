@@ -81,6 +81,7 @@ javalibrary(
         "./ui",
         "./ui+menu-settings",
         "./app",
+        "./app/impl",
         "./utils",
     ]
     + ([".+windows-dictionary"] if IS_WINDOWS else []),

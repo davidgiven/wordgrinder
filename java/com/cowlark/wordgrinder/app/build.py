@@ -15,6 +15,7 @@ javalibrary(
             "DebugAddon.java",
             "DirectoriesAddon.java",
             "DocumentSetActions.java",
+            "DocumentStyles.java",
             "FileIO.java",
             "FindActions.java",
             "GotoAddon.java",
@@ -39,7 +40,6 @@ javalibrary(
             "TypingActions.java",
             "UndoAddon.java",
             "WordProcessor.java",
-            "WordProcessorImpl.java",
         ]
     },
     deps=GUAVA_DEPS

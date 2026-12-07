@@ -79,7 +79,7 @@ public final class CommandLineConversion
         }
         else
         {
-            ImmutableMap<String, DocumentStyle> styles = WordProcessorImpl.createDocumentStyles(settings.lookandfeel.denseparagraphs);
+            ImmutableMap<String, DocumentStyle> styles = DocumentStyles.create(settings.lookandfeel.denseparagraphs);
             exporter.write(output.path(), ds, ds.current, () -> styles);
         }
     }

@@ -29,6 +29,7 @@ public class WeirdnessUpgrade06WithClipboardTest extends WordProcessorTestSuppor
             assertThat(input).isNotNull();
             Files.copy(input, source, StandardCopyOption.REPLACE_EXISTING);
         }
+        fixture.keys(" ");
         Action
                 .of(LoadDocumentSetAction.class)
                 .execute(source.toString());

@@ -19,6 +19,7 @@ EDITOR_TEST_DEPS = (
         "java/com/cowlark/wordgrinder/eventbus",
         "java/com/cowlark/wordgrinder/ui",
         "java/com/cowlark/wordgrinder+build-info",
+        "java/com/cowlark/wordgrinder+main",
     ]
     + (["java/com/cowlark/wordgrinder+windows-dictionary"] if IS_WINDOWS else [])
 )

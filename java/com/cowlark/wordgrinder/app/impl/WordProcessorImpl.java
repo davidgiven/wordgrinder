@@ -1,16 +1,37 @@
-package com.cowlark.wordgrinder.app;
+package com.cowlark.wordgrinder.app.impl;
 
 import com.cowlark.wordgrinder.app.ApplicationActions.ActivateMenuAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.UnsetMarkAction;
+import com.cowlark.wordgrinder.app.AutosaveAddon;
+import com.cowlark.wordgrinder.app.DebugAddon;
+import com.cowlark.wordgrinder.app.DirectoriesAddon;
+import com.cowlark.wordgrinder.app.DocumentStyles;
 import com.cowlark.wordgrinder.app.FileIO.LoadDocumentSetAction;
+import com.cowlark.wordgrinder.app.GotoAddon;
+import com.cowlark.wordgrinder.app.GuiAddon;
+import com.cowlark.wordgrinder.app.HtmlExportAddon;
+import com.cowlark.wordgrinder.app.LookAndFeelAddon;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoXYPositionAction;
+import com.cowlark.wordgrinder.app.RecentsAddon;
 import com.cowlark.wordgrinder.app.RedrawScreenAction.LinePosition;
+import com.cowlark.wordgrinder.app.RedrawScreenAction;
+import com.cowlark.wordgrinder.app.ResizeScreenAction;
+import com.cowlark.wordgrinder.app.ScrapbookAddon;
+import com.cowlark.wordgrinder.app.SmartQuotesAddon;
+import com.cowlark.wordgrinder.app.SpellcheckerAddon;
+import com.cowlark.wordgrinder.app.StatusbarCharStyleAddon;
+import com.cowlark.wordgrinder.app.StatusbarPageCountAddon;
+import com.cowlark.wordgrinder.app.StatusbarPositionAddon;
+import com.cowlark.wordgrinder.app.StatusbarWordCountAddon;
+import com.cowlark.wordgrinder.app.TerminateProgramAction;
 import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentParagraphAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.app.UndoAddon.CheckpointAction;
+import com.cowlark.wordgrinder.app.UndoAddon;
+import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
@@ -121,89 +142,6 @@ public class WordProcessorImpl implements WordProcessor
         }
     }
 
-    /* Build the same style registry for the editor and command-line conversion. */
-    static ImmutableMap<String, DocumentStyle> createDocumentStyles(boolean dense)
-    {
-        /* Dense paragraphs trade blank lines for a first-line indent. */
-        int spacing = dense ? 0 : 1;
-        DocumentStyle plainText = DocumentStyle
-                .builder("Plain text", "P")
-                .setAbove(spacing)
-                .setBelow(spacing)
-                .setFirstIndent(dense ? 4 : 0)
-                .build();
-
-        /* Keep the order and names used by the Lua paragraph styles menu. */
-        ImmutableMap.Builder<String, DocumentStyle> styles = ImmutableMap.<String, DocumentStyle>builder();
-        for (DocumentStyle style : List.of(plainText,
-                DocumentStyle
-                        .builder("Heading #1", "H1")
-                        .setAbove(3)
-                        .setBelow(1)
-                        .setNextStyle("P")
-                        .build(),
-                DocumentStyle
-                        .builder("Heading #2", "H2")
-                        .setAbove(2)
-                        .setBelow(1)
-                        .setNextStyle("P")
-                        .build(),
-                DocumentStyle
-                        .builder("Heading #3", "H3")
-                        .setAbove(1)
-                        .setBelow(1)
-                        .setNextStyle("P")
-                        .build(),
-                DocumentStyle
-                        .builder("Heading #4", "H4")
-                        .setAbove(1)
-                        .setBelow(1)
-                        .setNextStyle("P")
-                        .build(),
-                DocumentStyle
-                        .builder("Indented text", "Q")
-                        .setAbove(1)
-                        .setBelow(1)
-                        .setIndent(4)
-                        .build(),
-                DocumentStyle
-                        .builder("List item with bullet", "LB")
-                        .setAbove(1)
-                        .setBelow(1)
-                        .setIndent(4)
-                        .setBullet("-")
-                        .setList(true)
-                        .build(),
-                DocumentStyle
-                        .builder("List item with number", "LN")
-                        .setAbove(1)
-                        .setBelow(1)
-                        .setIndent(4)
-                        .setNumbered(true)
-                        .setList(true)
-                        .build(),
-                DocumentStyle
-                        .builder("List item without bullet", "L")
-                        .setAbove(1)
-                        .setBelow(1)
-                        .setIndent(4)
-                        .setList(true)
-                        .build(),
-                DocumentStyle
-                        .builder("Indented text, run together", "V")
-                        .setIndent(4)
-                        .build(),
-                DocumentStyle
-                        .builder("Preformatted text", "PRE")
-                        .setIndent(4)
-                        .build(),
-                DocumentStyle
-                        .builder("Raw data exported to output file", "RAW")
-                        .build()))
-            styles.put(style.name(), style);
-        return styles.buildOrThrow();
-    }
-
     /**
      * Returns the document set owned by this editor.
      */
@@ -264,7 +202,7 @@ public class WordProcessorImpl implements WordProcessor
     @Override
     public final void updateDocumentStyles()
     {
-        documentStyles = createDocumentStyles(globalSettings.lookandfeel.denseparagraphs);
+        documentStyles = DocumentStyles.create(globalSettings.lookandfeel.denseparagraphs);
     }
 
     /* Apply appearance changes and refresh the active document's layout. */

@@ -2,7 +2,7 @@ package com.cowlark.wordgrinder;
 
 import com.cowlark.wordgrinder.app.CommandLineConversion;
 import com.cowlark.wordgrinder.app.WordProcessor;
-import com.cowlark.wordgrinder.app.WordProcessorImpl;
+import com.cowlark.wordgrinder.app.impl.WordProcessorImpl;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
@@ -51,11 +51,12 @@ public class Main
         Injector.bindInstance(Display.class, display);
         Injector.bindInstance(Screen.class, new ScreenImpl(display));
         Injector.bindInstance(System.class, new SystemImpl());
-        Injector.bindImplementation(WordProcessor.class, WordProcessorImpl.class);
         Injector
                 .create(Main.class)
                 .run(args);
     }
+
+    /* Compose the editor after the backend and global settings have been bound. */
 
     /* Show the settings file selected so far without opening it. */
     private int doHelp(ImmutableList<String> args)
@@ -251,6 +252,7 @@ public class Main
             screen.initScreen();
             try
             {
+                Injector.bindImplementation(WordProcessor.class, WordProcessorImpl.class);
                 Injector
                         .create(WordProcessor.class)
                         .run(filename, !openRecent);
