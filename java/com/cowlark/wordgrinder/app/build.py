@@ -4,6 +4,10 @@ from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
 
 javalibrary(
     name="app",
+    processors={
+        "com.cowlark.wordgrinder.buildtools.CommandProcessor":
+            "java/com/cowlark/wordgrinder/buildtools+command-processor",
+    },
     srcitems={
         f"com/cowlark/wordgrinder/app/{f}": f"./{f}"
         for f in [

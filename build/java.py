@@ -113,6 +113,7 @@ def javalibrary(
     srcitems: TargetsMap = {},
     dataitems: TargetsMap = {},
     deps: Targets = [],
+    processors: TargetsMap = {},
 ):
     alldeps = collectattrs(targets=deps, name="caller_deps", initial=deps)
     externaldeps = targetswithtraitsof(alldeps, "externaljar")
@@ -122,12 +123,19 @@ def javalibrary(
 
     classpath = filenamesof(internaldeps) + externaljars
     srcfiles = filenamesmatchingof(srcitems.values(), "*.java")
+    processorjars = filenamesof(processors.values())
+    processoroptions = (
+        ["-processorpath " + ":".join(processorjars), "-processor " + ",".join(processors)]
+        if processors
+        else []
+    )
 
     command = " ".join(
         [
             "$(JAVA) build/JavaSrcC.java $(JFLAGS) -o $[outs[0]] ",
             (" -cp " + ":".join(classpath)) if classpath else "",
         ]
+        + processoroptions
         + [abspath(f) for f in filenamesof(srcdeps)]
         + [abspath(f) for f in filenamesof(srcfiles)]
     )
@@ -135,7 +143,7 @@ def javalibrary(
     # Mount every compiler classpath entry and rebuild when any of them changes.
     simplerule(
         replaces=self,
-        ins=classpath + srcdeps + srcfiles + deps + ["build/JavaSrcC.java"],
+        ins=classpath + processorjars + srcdeps + srcfiles + deps + ["build/JavaSrcC.java"],
         outs=[f"={self.localname}.jar"],
         commands=[command],
         label="JAVALIBRARY",
