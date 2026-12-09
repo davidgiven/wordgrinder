@@ -32,6 +32,7 @@
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+net_sf_kxml_kxml2/kxml2-2.3.0.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_commonmark_commonmark/commonmark-0.33.0.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_jspecify_jspecify/jspecify-1.0.0.jar!/" />
+          <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_luaj_luaj_jse/luaj-jse-3.0.1.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_mozilla_rhino/rhino-1.9.1.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_ow2_asm_asm/asm-9.10.1.jar!/" />
           <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_ow2_asm_asm_analysis/asm-analysis-9.10.1.jar!/" />

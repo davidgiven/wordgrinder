@@ -48,6 +48,7 @@ javalibrary(
     },
     deps=GUAVA_DEPS
     + [
+        "third_party+org_luaj_luaj_jse",
         "java/com/cowlark/wordgrinder+build-info",
         "java/com/cowlark/wordgrinder/document",
         "java/com/cowlark/wordgrinder/settings",
