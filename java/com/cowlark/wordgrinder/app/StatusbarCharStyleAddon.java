@@ -35,10 +35,10 @@ public final class StatusbarCharStyleAddon
     private static int styleToLeftOfCursor(Document document)
     {
         ImmutableList<String> words = document.paragraphs
-                .get(document.cursorParagraph)
+                .get(document.getCursor().paragraph())
                 .words();
-        int word = document.cursorWord;
-        int offset = document.cursorOffset;
+        int word = document.getCursor().word();
+        int offset = document.getCursor().offset();
         if (words.isEmpty() || (word == 0 && offset == 0))
             return 0;
 

@@ -59,9 +59,9 @@ public class SimpleEditingTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("foobar");
-        assertThat(document.cursorParagraph).isEqualTo(0);
-        assertThat(document.cursorWord).isEqualTo(0);
-        assertThat(document.cursorOffset).isEqualTo(3);
+        assertThat(document.getCursor().paragraph()).isEqualTo(0);
+        assertThat(document.getCursor().word()).isEqualTo(0);
+        assertThat(document.getCursor().offset()).isEqualTo(3);
         Action
                 .of(SplitCurrentWordAction.class)
                 .execute();
@@ -94,8 +94,8 @@ public class SimpleEditingTest extends WordProcessorTestSupport
         Action
                 .of(DeleteWordAction.class)
                 .execute();
-        assertThat(document.cursorWord).isEqualTo(0);
-        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(0);
+        assertThat(document.getCursor().offset()).isEqualTo(1);
         assertThat(document.paragraphs
                 .get(1)
                 .words()).containsExactly("o");

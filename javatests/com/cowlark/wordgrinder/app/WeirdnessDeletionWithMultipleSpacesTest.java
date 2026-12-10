@@ -38,8 +38,8 @@ public class WeirdnessDeletionWithMultipleSpacesTest extends WordProcessorTestSu
         Action
                 .of(SplitCurrentWordAction.class)
                 .execute();
-        assertThat(document.cursorWord).isEqualTo(2);
-        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(2);
+        assertThat(document.getCursor().offset()).isEqualTo(1);
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("foo", "", "\u0010bar");

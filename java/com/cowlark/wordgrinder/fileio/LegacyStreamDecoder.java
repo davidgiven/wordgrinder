@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.fileio;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
+import com.cowlark.wordgrinder.document.Position;
 import org.jspecify.annotations.Nullable;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -95,12 +96,11 @@ abstract class LegacyStreamDecoder
                     integer(saved, "viewmode", 0), "viewmode");
         document.margin = integer(saved, "margin", document.margin);
         document.stickySelection = bool(saved, "sticky_selection", false);
-        document.cursorParagraph = integer(saved, "cp", 1) - 1;
-        document.cursorWord = integer(saved, "cw", 1) - 1;
-        document.cursorOffset = integer(saved, "co", 1) - 1;
-        document.markParagraph = integer(saved, "mp", 0) - 1;
-        document.markWord = integer(saved, "mw", 0) - 1;
-        document.markOffset = integer(saved, "mo", 0) - 1;
+        document.setCursor(new Position(integer(saved, "cp", 1) - 1, integer(saved, "cw", 1) - 1, integer(saved, "co", 1) - 1));
+        int markParagraph = integer(saved, "mp", 0) - 1;
+        int markWord = integer(saved, "mw", 0) - 1;
+        int markOffset = integer(saved, "mo", 0) - 1;
+        document.setMark(markParagraph < 0 ? null : new Position(markParagraph, markWord, markOffset));
 
         /* Old paragraphs refer to a style table; only its name is needed now. */
         if (saved.get(1) != null)

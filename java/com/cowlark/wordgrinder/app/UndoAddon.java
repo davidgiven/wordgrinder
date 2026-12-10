@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ShadowDocument;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -23,8 +24,8 @@ public final class UndoAddon
     /* Copy the paragraph references and cursor position. Edits replace whole paragraphs. */
     private static ShadowDocument snapshot(Document document)
     {
-        return new ShadowDocument(List.copyOf(document.paragraphs),
-                document.cursorParagraph, document.cursorWord, document.cursorOffset);
+        Position cursor = document.getCursor();
+        return new ShadowDocument(List.copyOf(document.paragraphs), cursor.paragraph(), cursor.word(), cursor.offset());
     }
 
     /* Save the current state to the opposite stack before restoring the top snapshot. */
@@ -40,12 +41,8 @@ public final class UndoAddon
         /* Restore paragraphs and cursor and clear the selection. */
         document.paragraphs.clear();
         document.paragraphs.addAll(previous.paragraphs());
-        document.cursorParagraph = previous.cursorParagraph();
-        document.cursorWord = previous.cursorWord();
-        document.cursorOffset = previous.cursorOffset();
-        document.markParagraph = -1;
-        document.markWord = -1;
-        document.markOffset = -1;
+        document.setCursor(new Position(previous.cursorParagraph(), previous.cursorWord(), previous.cursorOffset()));
+        document.setMark(null);
         document.stickySelection = false;
         return true;
     }

@@ -59,7 +59,7 @@ public class WeirdnessSplittingLinesBeforeSpaceTest extends WordProcessorTestSup
         assertThat(document.paragraphs
                 .get(1)
                 .words()).containsExactly("bar");
-        assertThat(new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset))
+        assertThat(document.getCursor())
                 .isEqualTo(new Position(1, 0, 0));
     }
 }

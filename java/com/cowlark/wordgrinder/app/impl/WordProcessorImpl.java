@@ -218,7 +218,7 @@ public class WordProcessorImpl implements WordProcessor
     private void handleRedraw()
     {
         Document document = getCurrentDocument();
-        Position position = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+        Position position = document.getCursor();
         if (document != lastCursorDocument || !position.equals(lastCursorPosition))
         {
             lastCursorDocument = document;

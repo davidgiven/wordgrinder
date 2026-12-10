@@ -4,6 +4,7 @@
 package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
@@ -45,15 +46,16 @@ public final class DebugAddon
             Document document = editor
                     .get()
                     .getCurrentDocument();
+            Position cursor = document.getCursor();
             ImmutableList<String> words = document.paragraphs
-                    .get(document.cursorParagraph)
+                    .get(cursor.paragraph())
                     .words();
-            String word = words.get(document.cursorWord);
+            String word = words.get(cursor.word());
             if (settings.location)
             {
                 /* Show the editor's zero-based cursor coordinates and UTF-16 word length. */
-                String location = document.cursorParagraph + "." + document.cursorWord
-                        + "." + document.cursorOffset + " / " + document.paragraphs.size()
+                String location = cursor.paragraph() + "." + cursor.word()
+                        + "." + cursor.offset() + " / " + document.paragraphs.size()
                         + "." + words.size() + "." + word.length();
                 event.fields.add(new BuildStatusBarEvent.Field(50, location));
             }

@@ -27,7 +27,7 @@ public class WeirdnessWordLeftOnFirstWordInDocTest extends WordProcessorTestSupp
         Action
                 .of(GotoPreviousWordAction.class)
                 .execute();
-        assertThat(new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset))
+        assertThat(document.getCursor())
                 .isEqualTo(new Position(0, 0, 0));
     }
 }

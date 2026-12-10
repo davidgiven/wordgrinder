@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.ChangedEvent;
 import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
@@ -134,8 +135,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         /* FindNextMisspeltWord accepts sentence-initial capitals and selects the styled word in full. */
         assertThat(ds.getSettings().spellchecker.enabled).isTrue();
-        assertThat(ds.getCurrentDocument().markWord).isEqualTo(1);
-        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(styledMisspelling.length());
+        assertThat(ds.getCurrentDocument().getMark().word()).isEqualTo(1);
+        assertThat(ds.getCurrentDocument().getCursor().offset()).isEqualTo(styledMisspelling.length());
         DrawWordEvent rendered = new DrawWordEvent(styledMisspelling, 0, Word.ITALIC, false);
         fixture.bus.fireEvent(rendered);
         assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC | Word.DIM);
@@ -303,10 +304,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document source = ds.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
         source.paragraphs.set(0, fixture.paragraph(bold + "extract"));
-        source.markParagraph = 0;
-        source.markWord = 0;
-        source.markOffset = 0;
-        source.cursorOffset = 8;
+        source.setMark(new Position(0, 0, 0));
+        source.setCursor(source.getCursor().withOffset(8));
         fixture.keys("KEY_ESCAPE", "f", "t", "s", "KEY_^U", "Clippings", "KEY_RETURN",
                 "KEY_ESCAPE", "e", "s", "c",
                 "KEY_ESCAPE", "e", "s", "p");
@@ -331,9 +330,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .words()).containsExactly(bold + "extract");
 
         /* Cutting appends another entry and removes the original selection. */
-        source.markParagraph = 0;
-        source.markWord = 0;
-        source.markOffset = 0;
+        source.setMark(new Position(0, 0, 0));
         fixture.keys("KEY_ESCAPE", "e", "s", "t");
         fixture.run();
         assertThat(ds.getCurrentDocument()).isSameAs(source);
@@ -396,11 +393,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.paragraphs.add(fixture
                 .paragraph("'raw'")
                 .withStyle("RAW"));
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 0;
-        document.cursorParagraph = 1;
-        document.cursorOffset = 5;
+        document.setMark(new Position(0, 0, 0));
+        document.setCursor(new Position(1, document.getCursor().word(), 5));
         fixture.keys("KEY_ESCAPE", "e", "q");
         fixture.run();
 
@@ -410,12 +404,10 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getLast()
                 .words()).containsExactly("'raw'");
-        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(document.getMark()).isNull();
 
         /* Convert back through the other menu entry, then undo that edit. */
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 0;
+        document.setMark(new Position(0, 0, 0));
         fixture.keys("KEY_ESCAPE", "e", "w");
         fixture.run();
         assertThat(document.paragraphs
@@ -445,10 +437,10 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
 
         /* Match styled punctuation literally and report the original UTF-16 offsets. */
-        assertThat(document.markParagraph).isZero();
-        assertThat(document.markOffset).isZero();
-        assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(4);
+        assertThat(document.getMark().paragraph()).isZero();
+        assertThat(document.getMark().offset()).isZero();
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(4);
 
         /* Replace across the paragraph boundary and select the next match. */
         fixture.keys("KEY_^R");
@@ -459,14 +451,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .words())
                 .extracting(Word::getWordText)
                 .containsExactly("new", "", "words", "a.", "B‘😀");
-        assertThat(document.markWord).isEqualTo(3);
-        assertThat(document.cursorWord).isEqualTo(4);
+        assertThat(document.getMark().word()).isEqualTo(3);
+        assertThat(document.getCursor().word()).isEqualTo(4);
 
         /* Search wraps past the end of the document and reselects the remaining phrase. */
         fixture.keys("KEY_^K");
         fixture.run();
-        assertThat(document.markWord).isEqualTo(3);
-        assertThat(document.cursorOffset).isEqualTo(4);
+        assertThat(document.getMark().word()).isEqualTo(3);
+        assertThat(document.getCursor().offset()).isEqualTo(4);
     }
 
     /* Reopen a named document through the recent-files menu and persist its new position. */
@@ -551,8 +543,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .getFirst().paragraphs
                 .getFirst()
                 .style()).isEqualTo("H1");
-        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(3);
-        assertThat(ds.getCurrentDocument().markOffset).isEqualTo(1);
+        assertThat(ds.getCurrentDocument().getCursor().offset()).isEqualTo(3);
+        assertThat(ds.getCurrentDocument().getMark().offset()).isEqualTo(1);
         assertThat(ds.getMenu().accelerators).isEqualTo(Map.of("F1", "^O", "^O", "F1"));
         assertThat(ds.isChanged()).isFalse();
     }
@@ -894,7 +886,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é"));
-        document.cursorOffset = 2;
+        document.setCursor(document.getCursor().withOffset(2));
         fixture.keys("KEY_ESCAPE", "f", "g", "x", " ", "KEY_DOWN", " ", "KEY_DOWN", " ", "KEY_RETURN");
         fixture.run();
 
@@ -1102,7 +1094,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 fixture
                         .paragraph("heading", "body")
                         .withStyle("H1"));
-        document.cursorWord = 1;
+        document.setCursor(new Position(document.getCursor().paragraph(), 1, document.getCursor().offset()));
 
         Action
                 .of(TypingActions.SplitCurrentParagraphAction.class)
@@ -1119,9 +1111,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getLast()
                 .style()).isEqualTo("P");
-        assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(document.cursorWord).isEqualTo(0);
-        assertThat(document.cursorOffset).isEqualTo(0);
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(0);
+        assertThat(document.getCursor().offset()).isEqualTo(0);
     }
 
     /* A backward selection includes both endpoint paragraphs in a style change. */
@@ -1133,15 +1125,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.paragraphs.set(0, fixture.paragraph("first"));
         document.paragraphs.add(fixture.paragraph("second"));
         document.paragraphs.add(fixture.paragraph("third"));
-        document.markParagraph = 1;
-        document.markWord = 0;
-        document.markOffset = 0;
+        document.setMark(new Position(1, 0, 0));
         TypingActions.ChangeParagraphStyleAction action = Action.of(TypingActions.ChangeParagraphStyleAction.class);
 
         fixture.keys(" ");
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute("missing"));
         assertThat(fixture.dialogues.getFirst()).startsWith("Unknown paragraph style");
-        assertThat(document.markParagraph).isEqualTo(1);
+        assertThat(document.getMark().paragraph()).isEqualTo(1);
         action.execute("LN");
         assertThat(document.paragraphs
                 .stream()
@@ -1150,7 +1140,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .containsExactly("LN", "LN", "P");
         assertThat(document.paragraphs.get(0).number).isEqualTo(1);
         assertThat(document.paragraphs.get(1).number).isEqualTo(2);
-        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(document.getMark()).isNull();
     }
 
     /* Keep the Lua style order and apply dense layout to existing plain text. */
@@ -1197,7 +1187,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph("ab"));
-        document.cursorOffset = 1;
+        document.setCursor(document.getCursor().withOffset(1));
         TypingActions.InsertStringIntoParagraphAction insert = Action.of(TypingActions.InsertStringIntoParagraphAction.class);
 
         insert.execute(" \t\n");
@@ -1206,8 +1196,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("afirst", "secondb");
-        assertThat(document.cursorWord).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(6);
+        assertThat(document.getCursor().word()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(6);
     }
 
     /* Both delete directions consume the selection before falling back to character deletion. */
@@ -1219,10 +1209,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         TypingActions.DeleteSelectionOrPreviousCharAction previous = Action.of(TypingActions.DeleteSelectionOrPreviousCharAction.class);
         TypingActions.DeleteSelectionOrNextCharAction next = Action.of(TypingActions.DeleteSelectionOrNextCharAction.class);
         document.paragraphs.set(0, fixture.paragraph("abc"));
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 1;
-        document.cursorOffset = 2;
+        document.setMark(new Position(0, 0, 1));
+        document.setCursor(document.getCursor().withOffset(2));
 
         /* This should delete the selection only. */
         previous.execute();
@@ -1237,10 +1225,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .words()).containsExactly("c");
 
         document.paragraphs.set(0, fixture.paragraph("abc"));
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 2;
-        document.cursorOffset = 1;
+        document.setMark(new Position(0, 0, 2));
+        document.setCursor(document.getCursor().withOffset(1));
 
         /* This should delete the selection only. */
         next.execute();
@@ -1266,10 +1252,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.paragraphs.set(0, fixture.paragraph(bold + "abc", "discard"));
         document.paragraphs.add(fixture.paragraph("discard"));
         document.paragraphs.add(fixture.paragraph(italic + "xyz", "tail"));
-        document.cursorOffset = 2;
-        document.markParagraph = 2;
-        document.markWord = 0;
-        document.markOffset = 3;
+        document.setCursor(document.getCursor().withOffset(2));
+        document.setMark(new Position(2, 0, 3));
 
         TypingActions.DeleteAction action = Action.of(TypingActions.DeleteAction.class);
         action.execute();
@@ -1277,10 +1261,10 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly(bold + "a" + italic + "z", "tail");
-        assertThat(document.cursorParagraph).isEqualTo(0);
-        assertThat(document.cursorWord).isEqualTo(0);
-        assertThat(document.cursorOffset).isEqualTo(2);
-        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(document.getCursor().paragraph()).isEqualTo(0);
+        assertThat(document.getCursor().word()).isEqualTo(0);
+        assertThat(document.getCursor().offset()).isEqualTo(2);
+        assertThat(document.getMark()).isNull();
         assertThat(document.wordCount).isEqualTo(2);
         assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute());
@@ -1298,11 +1282,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.paragraphs.add(fixture
                 .paragraph("xyz", "after")
                 .withStyle(secondStyle));
-        document.cursorWord = 1;
-        document.cursorOffset = 2;
-        document.markParagraph = 1;
-        document.markWord = 0;
-        document.markOffset = 2;
+        document.setCursor(new Position(document.getCursor().paragraph(), 1, 2));
+        document.setMark(new Position(1, 0, 2));
 
         /* Cut writes both clipboard flavours and removes the selected text. */
         fixture.keys("KEY_^X");
@@ -1333,8 +1314,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getLast()
                 .words()).containsExactly("xyz", "after");
-        assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(2);
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(2);
     }
 
     /* Plain text from another application replaces the selection and retains blank lines. */
@@ -1344,10 +1325,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph("leftDELETEright"));
-        document.cursorOffset = 10;
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 4;
+        document.setCursor(document.getCursor().withOffset(10));
+        document.setMark(new Position(0, 0, 4));
         fixture.clipboardContents = new Clipboard.Contents("one   two\r\n\r\n😀", null);
 
         /* Use the Edit menu's Paste shortcut. */
@@ -1363,8 +1342,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .get(2)
                 .words()).containsExactly("😀right");
-        assertThat(document.cursorOffset).isEqualTo(2);
-        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(document.getCursor().offset()).isEqualTo(2);
+        assertThat(document.getMark()).isNull();
     }
 
     /* Copy leaves document text unchanged, and a bad paste cannot delete a selection. */
@@ -1374,30 +1353,26 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph("abc"));
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 1;
-        document.cursorOffset = 2;
+        document.setMark(new Position(0, 0, 1));
+        document.setCursor(document.getCursor().withOffset(2));
         fixture.keys("KEY_^C");
         fixture.run();
         assertThat(fixture.clipboardContents.text()).isEqualTo("b\n");
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("abc");
-        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(document.getMark()).isNull();
         assertThat(fixture.processor.getDocumentSet().isChanged()).isFalse();
 
         /* Reject malformed rich data before attempting to replace the selection. */
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 1;
+        document.setMark(new Position(0, 0, 1));
         fixture.clipboardContents = new Clipboard.Contents(null, new byte[]{'!'});
         fixture.keys("KEY_^V");
         fixture.run();
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("abc");
-        assertThat(document.markOffset).isEqualTo(1);
+        assertThat(document.getMark().offset()).isEqualTo(1);
         assertThat(fixture.processor.getDocumentSet().isChanged()).isFalse();
     }
 
@@ -1415,8 +1390,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("a");
-        assertThat(document.cursorParagraph).isZero();
-        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.getCursor().paragraph()).isZero();
+        assertThat(document.getCursor().offset()).isEqualTo(1);
         assertThat(document.wordCount).isEqualTo(1);
 
         /* Redo both changes and check that the restored layout has the current word count. */
@@ -1426,8 +1401,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getLast()
                 .words()).containsExactly("b");
-        assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(1);
         assertThat(document.wordCount).isEqualTo(2);
         assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
     }
@@ -1441,7 +1416,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         UndoAddon.CheckpointAction checkpoint = Action.of(UndoAddon.CheckpointAction.class);
         document.paragraphs.set(0, fixture.paragraph("start"));
         checkpoint.execute();
-        document.cursorOffset = 1;
+        document.setCursor(document.getCursor().withOffset(1));
         checkpoint.execute();
         assertThat(document.undoStack).hasSize(1);
 
@@ -1449,17 +1424,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Action
                 .of(TypingActions.InsertStringIntoWordAction.class)
                 .execute("abc");
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 1;
+        document.setMark(new Position(0, 0, 1));
         document.stickySelection = true;
         Action
                 .of(UndoAddon.UndoAction.class)
                 .execute();
-        assertThat(document.cursorOffset).isZero();
-        assertThat(document.markParagraph).isEqualTo(-1);
-        assertThat(document.markWord).isEqualTo(-1);
-        assertThat(document.markOffset).isEqualTo(-1);
+        assertThat(document.getCursor().offset()).isZero();
+        assertThat(document.getMark()).isNull();
         assertThat(document.stickySelection).isFalse();
 
         /* A new checkpoint and edit remove the abandoned redo branch. */
@@ -1482,11 +1453,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph("one", "discard", "three"));
-        document.markParagraph = 0;
-        document.markWord = 1;
-        document.markOffset = 0;
-        document.cursorWord = 2;
-        document.cursorOffset = 2;
+        document.setMark(new Position(0, 1, 0));
+        document.setCursor(new Position(document.getCursor().paragraph(), 2, 2));
 
         /* Sticky. This should *not* delete the selection. */
         document.stickySelection = true;
@@ -1496,7 +1464,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("one", "discard", "three");
-        assertThat(document.markParagraph).isEqualTo(0);
+        assertThat(document.getMark().paragraph()).isEqualTo(0);
 
         /* Non-sticky. This should delete the selection before inserting the typed character. */
         document.stickySelection = false;
@@ -1505,9 +1473,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("one", "Xree");
-        assertThat(document.cursorWord).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(1);
-        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(document.getCursor().word()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(1);
+        assertThat(document.getMark()).isNull();
     }
 
     /* Splitting preserves the typing hint and the styles of the text on either side. */
@@ -1520,7 +1488,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         String bold = Word.createStyleByte(Word.BOLD);
         String normal = Word.createStyleByte(0);
         document.paragraphs.set(0, fixture.paragraph("a" + italic + "bc", "tail"));
-        document.cursorOffset = 1;
+        document.setCursor(document.getCursor().withOffset(1));
         fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
         fixture.bus.flushAsyncEvents();
         Action
@@ -1535,8 +1503,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .getFirst()
                 .words())
                 .containsExactly("a", bold + normal + italic + "bc", "tail");
-        assertThat(document.cursorWord).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(1);
         assertThat(fixture.processor
                 .charStyle()
                 .getCurrentStyleHint()).isEqualTo(Word.BOLD);
@@ -1548,7 +1516,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getFirst()
                 .words()).containsExactly("a", bold + "😀" + italic + "bc", "tail");
-        assertThat(document.cursorOffset).isEqualTo(3);
+        assertThat(document.getCursor().offset()).isEqualTo(3);
         assertThat(document.wordCount).isEqualTo(3);
         assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
     }
@@ -1564,7 +1532,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         TypingActions.SetStyleAction setStyle = Action.of(TypingActions.SetStyleAction.class);
 
         /* Moving to the start of the next word uses the style on the left. */
-        document.cursorWord = 1;
+        document.setCursor(new Position(document.getCursor().paragraph(), 1, document.getCursor().offset()));
         fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
         fixture.bus.flushAsyncEvents();
         assertThat(fixture.processor
@@ -1580,7 +1548,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(statusBar.fields).contains(new BuildStatusBarEvent.Field(110, "IB."));
 
         /* Another cursor move replaces the override with the document style. */
-        document.cursorOffset = 1;
+        document.setCursor(document.getCursor().withOffset(1));
         fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
         fixture.bus.flushAsyncEvents();
         assertThat(fixture.processor
@@ -1605,8 +1573,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.paragraphs = List.of(fixture.paragraph("aa", "bb", "cc", "dd"));
         fixture.settings.lookandfeel.enabled = true;
         fixture.settings.lookandfeel.maxwidth = 8;
-        document.cursorWord = 1;
-        document.cursorOffset = 1;
+        document.setCursor(new Position(document.getCursor().paragraph(), 1, 1));
         Action
                 .of(RedrawScreenAction.class)
                 .execute();
@@ -1615,38 +1582,38 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Action
                 .of(NavigationActions.GotoNextLineAction.class)
                 .execute();
-        assertThat(document.cursorWord).isEqualTo(3);
-        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(3);
+        assertThat(document.getCursor().offset()).isEqualTo(1);
         Action
                 .of(NavigationActions.GotoPreviousLineAction.class)
                 .execute();
-        assertThat(document.cursorWord).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(1);
 
         /* Move through page boundaries and locate a word by its drawn screen coordinates. */
         Action
                 .of(NavigationActions.GotoNextPageAction.class)
                 .execute();
-        assertThat(document.cursorWord).isEqualTo(3);
+        assertThat(document.getCursor().word()).isEqualTo(3);
         Action
                 .of(NavigationActions.GotoPreviousPageAction.class)
                 .execute();
-        assertThat(document.cursorWord).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(1);
         Action
                 .of(NavigationActions.GotoXYPositionAction.class)
                 .execute(38, 12);
-        assertThat(document.cursorWord).isEqualTo(2);
-        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(2);
+        assertThat(document.getCursor().offset()).isEqualTo(1);
         Action
                 .of(NavigationActions.GotoEndOfLineAction.class)
                 .execute();
-        assertThat(document.cursorWord).isEqualTo(3);
-        assertThat(document.cursorOffset).isEqualTo(2);
+        assertThat(document.getCursor().word()).isEqualTo(3);
+        assertThat(document.getCursor().offset()).isEqualTo(2);
         Action
                 .of(NavigationActions.GotoBeginningOfLineAction.class)
                 .execute();
-        assertThat(document.cursorWord).isEqualTo(2);
-        assertThat(document.cursorOffset).isEqualTo(0);
+        assertThat(document.getCursor().word()).isEqualTo(2);
+        assertThat(document.getCursor().offset()).isEqualTo(0);
     }
 
     /* Switching documents refreshes their layout and word count. */
@@ -1685,11 +1652,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.settings.lookandfeel.terminators = true;
         document.redrawParagraph = 0;
         document.redrawWord = 0;
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 1;
-        document.cursorParagraph = 1;
-        document.cursorOffset = 1;
+        document.setMark(new Position(0, 0, 1));
+        document.setCursor(new Position(1, document.getCursor().word(), 1));
 
         /* Keep the anchor while the cursor is visible, and draw the selection between them. */
         Action
@@ -1769,7 +1733,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .getFirst()
                 .words()).containsExactly("");
         new NavigationActions.GotoEndOfDocumentAction(fixture.processor, fixture.bus).execute();
-        assertThat(current.cursorOffset).isEqualTo(0);
+        assertThat(current.getCursor().offset()).isEqualTo(0);
     }
 
     /* A selection starting at index zero is distinct from an unset mark. */
@@ -1778,15 +1742,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(document.getMark()).isNull();
         new ApplicationActions.SetMarkAction(fixture.processor, fixture.bus).execute();
-        assertThat(document.markParagraph).isEqualTo(0);
-        assertThat(document.markWord).isEqualTo(0);
-        assertThat(document.markOffset).isEqualTo(0);
+        assertThat(document.getMark().paragraph()).isEqualTo(0);
+        assertThat(document.getMark().word()).isEqualTo(0);
+        assertThat(document.getMark().offset()).isEqualTo(0);
         new ApplicationActions.UnsetMarkAction(fixture.processor, fixture.bus).execute();
-        assertThat(document.markParagraph).isEqualTo(-1);
-        assertThat(document.markWord).isEqualTo(-1);
-        assertThat(document.markOffset).isEqualTo(-1);
+        assertThat(document.getMark()).isNull();
     }
 
     /* Preserve zero-based offsets while moving over supplementary Unicode characters. */
@@ -1797,21 +1759,21 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document document = fixture.processor.getCurrentDocument();
         document.paragraphs.set(0, fixture.paragraph("first", "😀z"));
         document.paragraphs.add(fixture.paragraph("last"));
-        document.cursorWord = 1;
+        document.setCursor(new Position(document.getCursor().paragraph(), 1, document.getCursor().offset()));
 
         /* Moving back within the second word must stay in that word. */
         new NavigationActions.GotoNextCharAction(fixture.processor, fixture.bus).execute();
-        assertThat(document.cursorOffset).isEqualTo(2);
+        assertThat(document.getCursor().offset()).isEqualTo(2);
         new NavigationActions.GotoPreviousWordAction(fixture.processor, fixture.bus).execute();
-        assertThat(document.cursorWord).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(0);
+        assertThat(document.getCursor().word()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(0);
 
         /* A wrapped character move at the end of the word enters the next paragraph. */
         new NavigationActions.GotoEndOfWordAction(fixture.processor, fixture.bus).execute();
         new NavigationActions.GotoNextCharWAction(fixture.processor, fixture.bus).execute();
-        assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(document.cursorWord).isEqualTo(0);
-        assertThat(document.cursorOffset).isEqualTo(0);
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(0);
+        assertThat(document.getCursor().offset()).isEqualTo(0);
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> new NavigationActions.GotoNextParagraphAction(
                 fixture.processor, fixture.bus).execute());
     }
@@ -1825,7 +1787,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         String bold = Word.createStyleByte(Word.BOLD);
         document.paragraphs.set(0, fixture.paragraph(bold + "first"));
         document.paragraphs.add(fixture.paragraph("second", "third"));
-        document.cursorOffset = bold.length() + "first".length();
+        document.setCursor(document.getCursor().withOffset(bold.length() + "first".length()));
 
         /* Delete at the word end to merge it with the first word of the next paragraph. */
         new TypingActions.DeleteNextCharAction(fixture.processor, fixture.bus).execute();
@@ -1834,7 +1796,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .getFirst()
                 .words())
                 .containsExactly(bold + "first" + Word.createStyleByte(0) + "second", "third");
-        assertThat(document.cursorOffset).isEqualTo(bold.length() + "first".length());
+        assertThat(document.getCursor().offset()).isEqualTo(bold.length() + "first".length());
         assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
         assertThat(fixture.processor.getDocumentSet().isJustChanged()).isTrue();
     }
@@ -1898,7 +1860,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.paragraphs
                 .getLast()
                 .words()).containsExactly(Word.createStyleByte(0));
-        assertThat(document.cursorParagraph).isEqualTo(1);
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
         assertThat(fixture.dialogues).isEmpty();
         assertThat(fixture.redraws).isEqualTo(7);
     }
@@ -2011,7 +1973,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys("KEY_RIGHT", "KEY_RIGHT", "KEY_LEFT");
         fixture.run();
 
-        assertThat(document.cursorOffset).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(1);
         assertThat(fixture.messageWrites()).noneMatch(message -> message.contains("is not bound"));
     }
 
@@ -2028,7 +1990,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys("KEY_F7");
         fixture.run();
 
-        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(1);
+        assertThat(ds.getCurrentDocument().getCursor().offset()).isEqualTo(1);
     }
 
     /* Multiple queued messages appear newest first from the bottom upwards. */
@@ -2211,47 +2173,46 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document document = fixture.processor.getCurrentDocument();
         /* Non-sticky. */
         document.paragraphs.set(0, fixture.paragraph("foo", "bar"));
-        document.cursorOffset = 3;
+        document.setCursor(document.getCursor().withOffset(3));
         Action
                 .of(ApplicationActions.SetMarkAction.class)
                 .execute();
-        document.cursorOffset = 1;
+        document.setCursor(document.getCursor().withOffset(1));
         assertThat(document.stickySelection).isFalse();
-        assertThat(document.markOffset).isEqualTo(3);
+        assertThat(document.getMark().offset()).isEqualTo(3);
 
         /* This should remove the selection. */
         Action
                 .of(ApplicationActions.MoveWhileSelectedAction.class)
                 .execute();
-        assertThat(document.markParagraph).isEqualTo(-1);
+        assertThat(document.getMark()).isNull();
 
         /* Sticky. */
-        document.cursorOffset = 3;
+        document.setCursor(document.getCursor().withOffset(3));
         Action
                 .of(ApplicationActions.ToggleMarkAction.class)
                 .execute();
-        document.cursorOffset = 1;
+        document.setCursor(document.getCursor().withOffset(1));
         assertThat(document.stickySelection).isTrue();
 
         /* This should *not* remove the selection. */
         Action
                 .of(ApplicationActions.MoveWhileSelectedAction.class)
                 .execute();
-        assertThat(document.markParagraph).isZero();
-        assertThat(document.markOffset).isEqualTo(3);
+        assertThat(document.getMark().paragraph()).isZero();
+        assertThat(document.getMark().offset()).isEqualTo(3);
 
         /* Ensure that setting a mark at the beginning of a word works. */
         Action
                 .of(ApplicationActions.UnsetMarkAction.class)
                 .execute();
-        document.cursorWord = 1;
-        document.cursorOffset = 0;
+        document.setCursor(new Position(document.getCursor().paragraph(), 1, 0));
         Action
                 .of(ApplicationActions.SetMarkAction.class)
                 .execute();
         assertThat(document.stickySelection).isFalse();
-        assertThat(document.markWord).isEqualTo(1);
-        assertThat(document.markOffset).isZero();
+        assertThat(document.getMark().word()).isEqualTo(1);
+        assertThat(document.getMark().offset()).isZero();
     }
 
     /* Paste a three-paragraph selection into an existing paragraph without losing its raw style. */
@@ -2265,11 +2226,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .paragraph("over", "the", "lazy")
                 .withStyle("RAW"));
         document.paragraphs.add(fixture.paragraph("dog."));
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 1;
-        document.cursorParagraph = 2;
-        document.cursorOffset = 3;
+        document.setMark(new Position(0, 0, 1));
+        document.setCursor(new Position(2, document.getCursor().word(), 3));
 
         Action
                 .of(ClipboardActions.CopyAction.class)
@@ -2320,28 +2278,28 @@ public class WordProcessorTest extends WordProcessorTestSupport
         FindActions.ReplaceThenFindAction replace = Action.of(FindActions.ReplaceThenFindAction.class);
 
         find.execute("WordTwo", "");
-        assertThat(document.markWord).isEqualTo(1);
-        assertThat(document.markOffset).isZero();
-        assertThat(document.cursorOffset).isEqualTo(7);
+        assertThat(document.getMark().word()).isEqualTo(1);
+        assertThat(document.getMark().offset()).isZero();
+        assertThat(document.getCursor().offset()).isEqualTo(7);
 
         Action
                 .of(NavigationActions.GotoBeginningOfDocumentAction.class)
                 .execute();
         find.execute("One Word", "");
-        assertThat(document.markWord).isZero();
-        assertThat(document.markOffset).isEqualTo(4);
-        assertThat(document.cursorWord).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(4);
+        assertThat(document.getMark().word()).isZero();
+        assertThat(document.getMark().offset()).isEqualTo(4);
+        assertThat(document.getCursor().word()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(4);
 
         Action
                 .of(NavigationActions.GotoBeginningOfDocumentAction.class)
                 .execute();
         find.execute("Two Word", "fred");
-        assertThat(document.markParagraph).isZero();
-        assertThat(document.markWord).isEqualTo(1);
-        assertThat(document.markOffset).isEqualTo(4);
-        assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(4);
+        assertThat(document.getMark().paragraph()).isZero();
+        assertThat(document.getMark().word()).isEqualTo(1);
+        assertThat(document.getMark().offset()).isEqualTo(4);
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(4);
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(replace::execute);
         assertThat(document.paragraphs
                 .getFirst()
@@ -2424,15 +2382,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.paragraphs.add(fixture
                 .paragraph("Next", "section")
                 .withStyle("H2"));
-        document.cursorParagraph = 2;
-        document.cursorOffset = 2;
+        document.setCursor(new Position(2, document.getCursor().word(), 2));
 
         /* Confirm the heading after the initially selected subsection. */
         fixture.keys("KEY_ESCAPE", "e", "g", "KEY_DOWN", "KEY_RETURN");
         fixture.run();
-        assertThat(document.cursorParagraph).isEqualTo(3);
-        assertThat(document.cursorWord).isZero();
-        assertThat(document.cursorOffset).isZero();
+        assertThat(document.getCursor().paragraph()).isEqualTo(3);
+        assertThat(document.getCursor().word()).isZero();
+        assertThat(document.getCursor().offset()).isZero();
         assertThat(fixture.writes).anySatisfy(write -> assertThat(write.text()).contains("1.1. Section"));
         assertThat(fixture.writes).anySatisfy(write -> assertThat(write.text()).contains("2.1. Next section"));
     }

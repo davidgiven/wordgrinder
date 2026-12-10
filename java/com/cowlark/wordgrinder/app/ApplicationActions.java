@@ -79,7 +79,7 @@ public final class ApplicationActions
         public void execute()
         {
             Document document = getCurrentDocument();
-            if (document.markParagraph != -1)
+            if (document.getMark() != null)
             {
                 unsetMark(document);
                 document.stickySelection = false;
@@ -106,7 +106,7 @@ public final class ApplicationActions
         public void execute()
         {
             Document document = getCurrentDocument();
-            if (document.markParagraph == -1)
+            if (document.getMark() == null)
                 setMark(document, false);
         }
     }
@@ -143,7 +143,7 @@ public final class ApplicationActions
         public void execute()
         {
             Document document = getCurrentDocument();
-            if (document.markParagraph != -1 && !document.stickySelection)
+            if (document.getMark() != null && !document.stickySelection)
                 unsetMark(document);
         }
     }
@@ -163,9 +163,9 @@ public final class ApplicationActions
         {
             Document document = getCurrentDocument();
             unsetMark(document);
-            document.cursorOffset = 0;
+            document.setCursor(document.getCursor().withOffset(0));
             setMark(document, false);
-            document.cursorOffset = word(document).length();
+            document.setCursor(document.getCursor().withOffset(word(document).length()));
             queueAsyncRedraw();
         }
     }

@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
@@ -67,7 +68,7 @@ public final class GotoAddon
                         .append(' ')
                         .append(Word.getWordText(word));
             headings.add(itemOf(index, label.toString(), null));
-            if (index <= document.cursorParagraph)
+            if (index <= document.getCursor().paragraph())
                 currentHeading = headingCount;
             headingCount++;
         }
@@ -104,9 +105,7 @@ public final class GotoAddon
         BrowserWidget.@Nullable Item<Integer> selected = browser.getSelectedItem();
         if (confirmed && selected != null)
         {
-            document.cursorParagraph = selected.data();
-            document.cursorWord = 0;
-            document.cursorOffset = 0;
+            document.setCursor(new Position(selected.data(), 0, 0));
         }
         AbstractEditorAction.queueAsyncRedraw(eventBus);
         if (!confirmed || selected == null)

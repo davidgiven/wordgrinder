@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.app.TypingActions.DeleteAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;
 import com.cowlark.wordgrinder.settings.ScrapbookDocumentSetSettings;
@@ -91,7 +92,7 @@ public final class ScrapbookAddon
             /* Copy the selection without clearing it until the clipboard is readable. */
             if (fromSelection)
             {
-                if (source.markParagraph < 0)
+                if (source.getMark() == null)
                     throw new FailedActionException("There's nothing selected.");
                 Action
                         .of(CopyAction.class)
@@ -155,14 +156,12 @@ public final class ScrapbookAddon
                     .getFirst()
                     .withStyle("P"));
             scrapbook.paragraphs.addAll(fragment.paragraphs.subList(1, fragment.paragraphs.size()));
-            scrapbook.cursorParagraph = scrapbook.paragraphs.size() - 1;
             ImmutableList<String> lastWords = scrapbook.paragraphs
                     .getLast()
                     .words();
-            scrapbook.cursorWord = lastWords.size() - 1;
-            scrapbook.cursorOffset = lastWords
+            scrapbook.setCursor(new Position(scrapbook.paragraphs.size() - 1, lastWords.size() - 1, lastWords
                     .getLast()
-                    .length();
+                    .length()));
             unsetMark(scrapbook);
             scrapbook.renumber(wordProcessor.getDocumentStyles());
             ds.touch();

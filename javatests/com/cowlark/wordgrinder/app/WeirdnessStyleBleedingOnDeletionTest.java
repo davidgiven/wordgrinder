@@ -50,7 +50,7 @@ public class WeirdnessStyleBleedingOnDeletionTest extends WordProcessorTestSuppo
         Action
                 .of(GotoNextCharWAction.class)
                 .execute();
-        assertThat(new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset))
+        assertThat(document.getCursor())
                 .isEqualTo(new Position(0, 0, 4));
         Action
                 .of(DeleteNextCharAction.class)

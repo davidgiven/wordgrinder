@@ -31,7 +31,7 @@ public class WeirdnessWordLeftFromEndOfLineTest extends WordProcessorTestSupport
         Action
                 .of(GotoPreviousWordAction.class)
                 .execute();
-        assertThat(new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset))
+        assertThat(document.getCursor())
                 .isEqualTo(new Position(0, 2, 0));
     }
 }

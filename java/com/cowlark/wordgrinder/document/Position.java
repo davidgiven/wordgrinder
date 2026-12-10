@@ -5,6 +5,12 @@ package com.cowlark.wordgrinder.document;
  */
 public record Position(int paragraph, int word, int offset) implements Comparable<Position>
 {
+    /* Keep the paragraph and word when moving within a word. */
+    public Position withOffset(int offset)
+    {
+        return new Position(paragraph, word, offset);
+    }
+
     @Override
     public int compareTo(Position other)
     {

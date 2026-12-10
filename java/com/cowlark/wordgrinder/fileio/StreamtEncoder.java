@@ -7,6 +7,7 @@ package com.cowlark.wordgrinder.fileio;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.document.Position;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -144,10 +145,16 @@ final class StreamtEncoder
                 return switch (field.getName())
                 {
                     case "paragraphs" -> null;
-                    case "cursorOffset" -> utf8Offset(
-                            document, document.cursorParagraph, document.cursorWord, document.cursorOffset);
-                    case "markOffset" -> utf8Offset(
-                            document, document.markParagraph, document.markWord, document.markOffset);
+                    case "cursorOffset" ->
+                    {
+                        Position cursor = document.getCursor();
+                        yield utf8Offset(document, cursor.paragraph(), cursor.word(), cursor.offset());
+                    }
+                    case "markOffset" ->
+                    {
+                        Position mark = document.getMark();
+                        yield mark == null ? -1 : utf8Offset(document, mark.paragraph(), mark.word(), mark.offset());
+                    }
                     default -> super.fieldValue(owner, field);
                 };
             }

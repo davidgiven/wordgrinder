@@ -7,10 +7,12 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.RedrawEvent;
 import com.cowlark.wordgrinder.ui.Action;
+import java.util.List;
 
 /* Share the active editor and cursor operations with navigation and typing commands. */
 public abstract class AbstractEditorAction implements Action
@@ -43,33 +45,32 @@ public abstract class AbstractEditorAction implements Action
     /* Look up the paragraph and word at the current cursor. */
     protected static Paragraph paragraph(Document document)
     {
-        return document.paragraphs.get(document.cursorParagraph);
+        return document.paragraphs.get(document.getCursor().paragraph());
     }
 
     protected static String word(Document document)
     {
         return paragraph(document)
                 .words()
-                .get(document.cursorWord);
+                .get(document.getCursor().word());
     }
 
     /* Position the cursor after the last word of its current paragraph. */
     protected static void endOfParagraph(Document document)
     {
-        document.cursorWord = paragraph(document)
-                .words()
-                .size() - 1;
-        document.cursorOffset = word(document).length();
+        int paragraph = document.getCursor().paragraph();
+        List<String> words = document.paragraphs.get(paragraph).words();
+        int lastWord = words.size() - 1;
+        document.setCursor(new Position(paragraph, lastWord, words.get(lastWord).length()));
     }
 
     /* Capture a mark at the start of any style controls immediately before the cursor. */
     protected static void setMark(Document document, boolean sticky)
     {
         String word = word(document);
-        int previous = Word.prevCharInWord(word, document.cursorOffset);
-        document.markParagraph = document.cursorParagraph;
-        document.markWord = document.cursorWord;
-        document.markOffset = previous < 0 ? 0 : Word.nextCharInWord(word, previous);
+        Position cursor = document.getCursor();
+        int previous = Word.prevCharInWord(word, cursor.offset());
+        document.setMark(cursor.withOffset(previous < 0 ? 0 : Word.nextCharInWord(word, previous)));
         document.stickySelection = sticky;
     }
 
@@ -106,12 +107,12 @@ public abstract class AbstractEditorAction implements Action
     protected boolean moveCharacter(Document document, boolean forward)
     {
         String word = word(document);
-        int offset = document.cursorOffset;
+        int offset = document.getCursor().offset();
         int next = forward ? Word.nextCharInWord(word, offset) : Word.prevCharInWord(word, offset);
         if (next < 0)
             return false;
 
-        document.cursorOffset = next;
+        document.setCursor(document.getCursor().withOffset(next));
         queueAsyncRedraw();
         return true;
     }
@@ -119,14 +120,12 @@ public abstract class AbstractEditorAction implements Action
     /* Move between paragraphs, leaving the cursor unchanged at a document boundary. */
     protected boolean moveParagraph(Document document, int delta)
     {
-        int next = document.cursorParagraph + delta;
+        int next = document.getCursor().paragraph() + delta;
         queueAsyncRedraw();
         if (next < 0 || next >= document.paragraphs.size())
             return false;
 
-        document.cursorParagraph = next;
-        document.cursorWord = 0;
-        document.cursorOffset = 0;
+        document.setCursor(new Position(next, 0, 0));
         return true;
     }
 
@@ -136,27 +135,27 @@ public abstract class AbstractEditorAction implements Action
         boolean moved;
         if (forward)
         {
-            moved = document.cursorWord + 1 < paragraph(document)
+            Position cursor = document.getCursor();
+            moved = cursor.word() + 1 < paragraph(document)
                     .words()
                     .size();
             if (moved)
             {
-                document.cursorWord++;
-                document.cursorOffset = 0;
+                document.setCursor(new Position(cursor.paragraph(), cursor.word() + 1, 0));
             }
             else
-                document.cursorOffset = word(document).length();
+                document.setCursor(document.getCursor().withOffset(word(document).length()));
         }
         else
         {
             boolean insideWord = moveCharacter(document, false);
-            moved = insideWord || document.cursorWord > 0;
+            moved = insideWord || document.getCursor().word() > 0;
             if (moved)
             {
                 /* If moving back a character worked, we weren't at the beginning of the word. */
-                if (!insideWord)
-                    document.cursorWord--;
-                document.cursorOffset = 0;
+                Position cursor = document.getCursor();
+                int word = insideWord ? cursor.word() : cursor.word() - 1;
+                document.setCursor(new Position(cursor.paragraph(), word, 0));
             }
         }
 
@@ -174,9 +173,7 @@ public abstract class AbstractEditorAction implements Action
     /* Clear positional marks and schedule a redraw of the selection. */
     protected void unsetMark(Document document)
     {
-        document.markParagraph = -1;
-        document.markWord = -1;
-        document.markOffset = -1;
+        document.setMark(null);
         queueAsyncRedraw();
     }
 
@@ -188,7 +185,7 @@ public abstract class AbstractEditorAction implements Action
         if (!moveWord(document, forward, true))
             return false;
 
-        document.cursorOffset = forward ? 0 : word(document).length();
+        document.setCursor(document.getCursor().withOffset(forward ? 0 : word(document).length()));
         queueAsyncRedraw();
         return true;
     }

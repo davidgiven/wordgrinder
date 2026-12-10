@@ -6,6 +6,7 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.ui.FailedActionException;
@@ -31,7 +32,7 @@ public class NavigationActions
         public void execute()
         {
             Document document = getCurrentDocument();
-            document.cursorOffset = 0;
+            document.setCursor(document.getCursor().withOffset(0));
             queueAsyncRedraw();
         }
     }
@@ -50,7 +51,7 @@ public class NavigationActions
         public void execute()
         {
             Document document = getCurrentDocument();
-            document.cursorOffset = word(document).length();
+            document.setCursor(document.getCursor().withOffset(word(document).length()));
             queueAsyncRedraw();
         }
     }
@@ -69,8 +70,7 @@ public class NavigationActions
         public void execute()
         {
             Document document = getCurrentDocument();
-            document.cursorWord = 0;
-            document.cursorOffset = 0;
+            document.setCursor(new Position(document.getCursor().paragraph(), 0, 0));
             queueAsyncRedraw();
         }
     }
@@ -108,9 +108,7 @@ public class NavigationActions
         public void execute()
         {
             Document document = getCurrentDocument();
-            document.cursorParagraph = 0;
-            document.cursorWord = 0;
-            document.cursorOffset = 0;
+            document.setCursor(new Position(0, 0, 0));
             queueAsyncRedraw();
         }
     }
@@ -129,7 +127,7 @@ public class NavigationActions
         public void execute()
         {
             Document document = getCurrentDocument();
-            document.cursorParagraph = document.paragraphs.size() - 1;
+            document.setCursor(new Position(document.paragraphs.size() - 1, document.getCursor().word(), document.getCursor().offset()));
             endOfParagraph(document);
             queueAsyncRedraw();
         }
@@ -378,9 +376,9 @@ public class NavigationActions
         protected void gotoX(Document document, int position) throws FailedActionException
         {
             Paragraph paragraph = paragraph(document);
-            Paragraph.WrapData layout = document.wrapParagraph(document.cursorParagraph,
+            Paragraph.WrapData layout = document.wrapParagraph(document.getCursor().paragraph(),
                     wordProcessor.getDocumentStyles());
-            int lineNumber = layout.lineOfWord(document.cursorWord);
+            int lineNumber = layout.lineOfWord(document.getCursor().word());
             if (lineNumber < 0)
                 throw new FailedActionException();
             Paragraph.Line line = layout
@@ -419,8 +417,7 @@ public class NavigationActions
                 remaining -= cells;
                 offset = end;
             }
-            document.cursorWord = wordIndex;
-            document.cursorOffset = offset;
+            document.setCursor(new Position(document.getCursor().paragraph(), wordIndex, offset));
             queueAsyncRedraw();
         }
 
@@ -431,18 +428,18 @@ public class NavigationActions
                 return 0;
             return layout.getIndentOfLine(line) + layout
                     .xs()
-                    .get(document.cursorWord)
+                    .get(document.getCursor().word())
                     + screen
-                    .getStringWidth(word(document).substring(0, document.cursorOffset));
+                    .getStringWidth(word(document).substring(0, document.getCursor().offset()));
         }
 
         /* Keep the same column on the adjacent line or paragraph. */
         protected void moveLine(boolean forward) throws FailedActionException
         {
             Document document = getCurrentDocument();
-            Paragraph.WrapData layout = document.wrapParagraph(document.cursorParagraph,
+            Paragraph.WrapData layout = document.wrapParagraph(document.getCursor().paragraph(),
                     wordProcessor.getDocumentStyles());
-            int line = layout.lineOfWord(document.cursorWord);
+            int line = layout.lineOfWord(document.getCursor().word());
             int x = cursorX(document, layout, line);
             int destination = line + (forward ? 1 : -1);
             if (line >= 0 && destination >= 0 && destination < layout
@@ -456,7 +453,7 @@ public class NavigationActions
                         .words()
                         .isEmpty())
                 {
-                    document.cursorWord = target.firstWord();
+                    document.setCursor(new Position(document.getCursor().paragraph(), target.firstWord(), document.getCursor().offset()));
                     gotoX(document, x);
                     return;
                 }
@@ -471,8 +468,7 @@ public class NavigationActions
                     endOfParagraph(document);
                 else
                 {
-                    document.cursorWord = 0;
-                    document.cursorOffset = 0;
+                    document.setCursor(new Position(document.getCursor().paragraph(), 0, 0));
                 }
                 return;
             }
@@ -492,14 +488,11 @@ public class NavigationActions
             if (paragraph < 0 || paragraph >= document.paragraphs.size() || word < 0)
                 throw new FailedActionException();
 
-            Paragraph.WrapData layout = document.wrapParagraph(document.cursorParagraph,
+            Paragraph.WrapData layout = document.wrapParagraph(document.getCursor().paragraph(),
                     wordProcessor.getDocumentStyles());
-            int x = cursorX(document, layout, layout.lineOfWord(document.cursorWord));
-            document.cursorParagraph = paragraph;
-            document.cursorWord = clamp(paragraph(document)
-                    .words()
-                    .size() - 1, 0, word);
-            document.cursorOffset = 0;
+            int x = cursorX(document, layout, layout.lineOfWord(document.getCursor().word()));
+            int lastWord = document.paragraphs.get(paragraph).words().size() - 1;
+            document.setCursor(new Position(paragraph, clamp(lastWord, 0, word), 0));
             gotoX(document, x);
         }
     }
@@ -540,11 +533,8 @@ public class NavigationActions
             Document document = getCurrentDocument();
             if (position.paragraph() >= document.paragraphs.size())
                 throw new FailedActionException();
-            document.cursorParagraph = position.paragraph();
-            document.cursorWord = clamp(paragraph(document)
-                    .words()
-                    .size() - 1, 0, position.word());
-            document.cursorOffset = 0;
+            int lastWord = document.paragraphs.get(position.paragraph()).words().size() - 1;
+            document.setCursor(new Position(position.paragraph(), clamp(lastWord, 0, position.word()), 0));
             gotoX(document, x - position.x());
         }
     }

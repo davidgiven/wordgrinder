@@ -44,9 +44,9 @@ public class LineDownIntoStyleTest extends WordProcessorTestSupport
         Action
                 .of(GotoBeginningOfDocumentAction.class)
                 .execute();
-        assertThat(document.cursorParagraph).isEqualTo(0);
-        assertThat(document.cursorWord).isEqualTo(0);
-        assertThat(document.cursorOffset).isEqualTo(0);
+        assertThat(document.getCursor().paragraph()).isEqualTo(0);
+        assertThat(document.getCursor().word()).isEqualTo(0);
+        assertThat(document.getCursor().offset()).isEqualTo(0);
         fixture.bus.flushAsyncEvents();
         assertThat(fixture.processor
                 .charStyle()
@@ -54,9 +54,9 @@ public class LineDownIntoStyleTest extends WordProcessorTestSupport
         Action
                 .of(GotoNextLineAction.class)
                 .execute();
-        assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(document.cursorWord).isEqualTo(0);
-        assertThat(document.cursorOffset).isEqualTo(0);
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(0);
+        assertThat(document.getCursor().offset()).isEqualTo(0);
         fixture.bus.flushAsyncEvents();
         assertThat(fixture.processor
                 .charStyle()
@@ -68,9 +68,9 @@ public class LineDownIntoStyleTest extends WordProcessorTestSupport
         Action
                 .of(GotoPreviousCharWAction.class)
                 .execute();
-        assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(document.cursorWord).isEqualTo(0);
-        assertThat(document.cursorOffset).isEqualTo(0);
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
+        assertThat(document.getCursor().word()).isEqualTo(0);
+        assertThat(document.getCursor().offset()).isEqualTo(0);
         fixture.bus.flushAsyncEvents();
         assertThat(fixture.processor
                 .charStyle()

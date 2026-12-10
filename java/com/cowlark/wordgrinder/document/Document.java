@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder.document;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
 import com.cowlark.wordgrinder.fileio.DumpableValue;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,19 @@ import static java.lang.Math.max;
  */
 public class Document
 {
+    @Dumpable public List<Paragraph> paragraphs = new ArrayList<>();
+    @Dumpable public String name;
+    @Dumpable("wordcount") public int wordCount;
+    @Dumpable("viewmode") public ViewMode viewMode = ViewMode.HIDDEN;
+    @Dumpable public int margin;
+    @Dumpable(value = "cp", oneOffset = true) private int cursorParagraph;
+    @Dumpable(value = "cw", oneOffset = true) private int cursorWord;
+    @Dumpable(value = "co", oneOffset = true) private int cursorOffset;
+    @Dumpable("sticky_selection") public boolean stickySelection;
+    @Dumpable(value = "mp", oneOffset = true) private int markParagraph = -1;
+    @Dumpable(value = "mw", oneOffset = true) private int markWord = -1;
+    @Dumpable(value = "mo", oneOffset = true) private int markOffset = -1;
+
     /* Share the normal paragraph style among newly created documents. */
     private static final DocumentStyle DEFAULT_STYLE =
             DocumentStyle
@@ -21,25 +35,12 @@ public class Document
                     .setBelow(1)
                     .setFirstIndent(0)
                     .build();
-    public final List<ShadowDocument> undoStack = new ArrayList<>();
-    public final List<ShadowDocument> redoStack = new ArrayList<>();
-    /* Store the document's paragraphs and view settings. */
-    @Dumpable public List<Paragraph> paragraphs = new ArrayList<>();
-    @Dumpable public String name;
-    @Dumpable("wordcount") public int wordCount;
-    @Dumpable("viewmode") public ViewMode viewMode = ViewMode.HIDDEN;
-    @Dumpable public int margin;
-    /* Store the cursor and selection mode. */
-    @Dumpable(value = "cp", oneOffset = true) public int cursorParagraph;
-    @Dumpable(value = "cw", oneOffset = true) public int cursorWord;
-    @Dumpable(value = "co", oneOffset = true) public int cursorOffset;
-    @Dumpable("sticky_selection") public boolean stickySelection;
-    /* Use -1 for an unset mark and zero-based coordinates for a set mark. */
-    @Dumpable(value = "mp", oneOffset = true) public int markParagraph = -1;
-    @Dumpable(value = "mw", oneOffset = true) public int markWord = -1;
-    @Dumpable(value = "mo", oneOffset = true) public int markOffset = -1;
+
     /* Keep change tracking and undo history in memory. */
     public boolean changed;
+    public final List<ShadowDocument> undoStack = new ArrayList<>();
+    public final List<ShadowDocument> redoStack = new ArrayList<>();
+
     /* Cache viewport positions, using -1 for an unset position. */
     public int wrapWidth;
     public int topParagraph = -1;
@@ -60,6 +61,34 @@ public class Document
                 .setDocumentStyle(DEFAULT_STYLE.name())
                 .setWords("")
                 .build());
+    }
+
+    /* Read the cursor as a single position. */
+    public Position getCursor()
+    {
+        return new Position(cursorParagraph, cursorWord, cursorOffset);
+    }
+
+    /* Update all cursor coordinates together. */
+    public void setCursor(Position cursor)
+    {
+        cursorParagraph = cursor.paragraph();
+        cursorWord = cursor.word();
+        cursorOffset = cursor.offset();
+    }
+
+    /* An unset mark has no position. */
+    public @Nullable Position getMark()
+    {
+        return markParagraph < 0 ? null : new Position(markParagraph, markWord, markOffset);
+    }
+
+    /* Keep the on-disk sentinel values when clearing a mark. */
+    public void setMark(@Nullable Position mark)
+    {
+        markParagraph = mark == null ? -1 : mark.paragraph();
+        markWord = mark == null ? -1 : mark.word();
+        markOffset = mark == null ? -1 : mark.offset();
     }
 
     /* Create a document that does not belong to a set, such as a clipboard fragment. */

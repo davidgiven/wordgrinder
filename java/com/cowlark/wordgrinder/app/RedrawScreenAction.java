@@ -173,8 +173,9 @@ public class RedrawScreenAction implements VoidAction
         /* Lay out the viewport around the scroll anchor and return its line index. */
         @Nullable LinePosition[] draw()
         {
-            int cursorParagraph = document.cursorParagraph;
-            int cursorWord = document.cursorWord;
+            Position cursor = document.getCursor();
+            int cursorParagraph = cursor.paragraph();
+            int cursorWord = cursor.word();
             int anchor = document.redrawParagraph;
             int anchorWord = document.redrawWord;
             if (anchor < 0 || "Fixed".equals(settings.scrollmode))
@@ -219,15 +220,14 @@ public class RedrawScreenAction implements VoidAction
                 cursorX += cursorLayout
                         .xs()
                         .get(cursorWord)
-                        + screen.getStringWidth(word.substring(0, document.cursorOffset));
+                        + screen.getStringWidth(word.substring(0, cursor.offset()));
             }
             screen.gotoXY(min(right, cursorX), cursorY);
 
             /* Cache values for mark drawing. */
-            if (document.markParagraph >= 0)
+            Position mark = document.getMark();
+            if (mark != null)
             {
-                Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
-                Position cursor = new Position(cursorParagraph, cursorWord, document.cursorOffset);
                 boolean markFirst = mark.compareTo(cursor) <= 0;
                 start = markFirst ? mark : cursor;
                 end = markFirst ? cursor : mark;

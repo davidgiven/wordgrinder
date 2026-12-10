@@ -4,6 +4,7 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
@@ -83,7 +84,7 @@ public final class DocumentSetLoaderTest
         assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
         assertThat(ds
                 .getDocuments()
-                .get(1).cursorParagraph).isEqualTo(51);
+                .get(1).getCursor().paragraph()).isEqualTo(51);
     }
 
     /* The oldest file has no version field, and stores the cursor inside a word. */
@@ -94,8 +95,8 @@ public final class DocumentSetLoaderTest
         assertThat(ds.getFileFormat()).isEqualTo(1);
         assertThat(ds.getDocuments()).hasSize(1);
         assertThat(ds.getCurrentDocument().name).isEqualTo("README");
-        assertThat(ds.getCurrentDocument().cursorParagraph).isEqualTo(18);
-        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(4);
+        assertThat(ds.getCurrentDocument().getCursor().paragraph()).isEqualTo(18);
+        assertThat(ds.getCurrentDocument().getCursor().offset()).isEqualTo(4);
     }
 
     /* Version 0.2 stores booleans and a clipboard document in the same object graph. */
@@ -119,8 +120,8 @@ public final class DocumentSetLoaderTest
         assertThat(ds.getDocuments())
                 .extracting(document -> document.name)
                 .containsExactly("Welcome to WordGrinder", "Unicode test document");
-        assertThat(ds.getCurrentDocument().cursorWord).isEqualTo(1);
-        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(2);
+        assertThat(ds.getCurrentDocument().getCursor().word()).isEqualTo(1);
+        assertThat(ds.getCurrentDocument().getCursor().offset()).isEqualTo(2);
     }
 
     /* Check the selected document and the restored first paragraph in every v1 fixture. */
@@ -229,7 +230,7 @@ public final class DocumentSetLoaderTest
         Path file = fixture("0.6-with-clipboard.wg");
         DocumentSet ds = DocumentSetLoader.load(file.toString());
         assertThat(ds.getFileFormat()).isEqualTo(6);
-        assertThat(ds.getCurrentDocument().cursorParagraph).isEqualTo(3);
+        assertThat(ds.getCurrentDocument().getCursor().paragraph()).isEqualTo(3);
         assertThat(ds.getCurrentDocument().wordCount).isEqualTo(41);
         assertThat(ds.getClipboard().paragraphs
                 .getFirst()
@@ -274,10 +275,8 @@ public final class DocumentSetLoaderTest
                         .setDocumentStyle("Custom")
                         .setWords(styled, "", "tail")
                         .build());
-        selected.cursorOffset = 3;
-        selected.markParagraph = 0;
-        selected.markWord = 0;
-        selected.markOffset = 1;
+        selected.setCursor(selected.getCursor().withOffset(3));
+        selected.setMark(new Position(0, 0, 1));
         selected.recountWords();
 
         /* Replace an existing file, then check the Lua-compatible representation and its round trip. */
@@ -311,15 +310,15 @@ public final class DocumentSetLoaderTest
                 .getFirst()
                 .words()).containsExactly(styled, "", "tail");
         assertThat(loaded.getCurrentDocument().viewMode).isSameAs(Document.ViewMode.WORD_COUNTS);
-        assertThat(loaded.getCurrentDocument().cursorOffset).isEqualTo(3);
-        assertThat(loaded.getCurrentDocument().markOffset).isEqualTo(1);
+        assertThat(loaded.getCurrentDocument().getCursor().offset()).isEqualTo(3);
+        assertThat(loaded.getCurrentDocument().getMark().offset()).isEqualTo(1);
         assertThat(loaded.getMenu().accelerators).containsEntry("^O", "FO");
         assertThat(loaded.isStatusBar()).isFalse();
         assertThat(loaded.remaining).containsEntry(".future.flag", "true");
         assertThat(loaded.remaining).containsEntry(".addons.htmlexport.future", "true");
         assertThat(loaded.getSettings().autosave.period).isEqualTo(5);
         assertThat(loaded.getSettings().htmlexport.boldOn).isEqualTo("<strong>");
-        assertThat(selected.cursorOffset).isEqualTo(3);
+        assertThat(selected.getCursor().offset()).isEqualTo(3);
     }
 
     /* Keep the original file when the stream encoder fails after writing metadata. */

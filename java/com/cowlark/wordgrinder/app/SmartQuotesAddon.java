@@ -41,16 +41,16 @@ public final class SmartQuotesAddon
 
             /* Opening quotes and inline style controls can precede another opening quote. */
             Document document = ds.getCurrentDocument();
-            Paragraph paragraph = document.paragraphs.get(document.cursorParagraph);
+            Paragraph paragraph = document.paragraphs.get(document.getCursor().paragraph());
             if (settings.notinraw && paragraph
                     .style()
                     .equals("RAW"))
                 return;
             String word = paragraph
                     .words()
-                    .get(document.cursorWord);
-            boolean opening = openingPrefixLength(word.substring(0, document.cursorOffset), settings)
-                    == document.cursorOffset;
+                    .get(document.getCursor().word());
+            boolean opening = openingPrefixLength(word.substring(0, document.getCursor().offset()), settings)
+                    == document.getCursor().offset();
             event.value = quote(event.value.charAt(0), opening, settings);
         });
     }
@@ -131,12 +131,12 @@ public final class SmartQuotesAddon
         {
             DocumentSet ds = getDocumentSet();
             Document document = ds.getCurrentDocument();
-            if (document.markParagraph < 0)
+            Position mark = document.getMark();
+            if (mark == null)
                 throw new FailedActionException();
 
             /* Order the selection endpoints and retain the final offset through replacements. */
-            Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
-            Position cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+            Position cursor = document.getCursor();
             boolean markFirst = mark.compareTo(cursor) <= 0;
             Position start = markFirst ? mark : cursor;
             Position end = markFirst ? cursor : mark;
@@ -180,9 +180,7 @@ public final class SmartQuotesAddon
             }
 
             /* Leave the cursor at the end of the converted text, as after Lua's paste. */
-            document.cursorParagraph = end.paragraph();
-            document.cursorWord = end.word();
-            document.cursorOffset = endOffset;
+            document.setCursor(new Position(end.paragraph(), end.word(), endOffset));
             unsetMark(document);
             if (changed)
                 textChanged();

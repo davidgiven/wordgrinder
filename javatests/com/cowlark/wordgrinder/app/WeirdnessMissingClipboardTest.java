@@ -5,6 +5,7 @@ import com.cowlark.wordgrinder.app.FileActions.LoadDocumentSetAction;
 import com.cowlark.wordgrinder.app.FileActions.SaveCurrentDocumentAsAction;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;
 import com.cowlark.wordgrinder.ui.Action;
 import com.cowlark.wordgrinder.utils.Injector;
@@ -25,11 +26,8 @@ public class WeirdnessMissingClipboardTest extends WordProcessorTestSupport
                 .paragraph("over", "the", "lazy")
                 .withStyle("RAW"));
         document.paragraphs.add(fixture.paragraph("dog."));
-        document.markParagraph = 0;
-        document.markWord = 0;
-        document.markOffset = 1;
-        document.cursorParagraph = 2;
-        document.cursorOffset = 3;
+        document.setMark(new Position(0, 0, 1));
+        document.setCursor(new Position(2, document.getCursor().word(), 3));
         Action
                 .of(CopyAction.class)
                 .execute();

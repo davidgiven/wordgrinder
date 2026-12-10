@@ -38,7 +38,7 @@ public class WeirdnessWordRightToLastWordInDocTest extends WordProcessorTestSupp
         assertThatThrownBy(() -> Action
                 .of(GotoNextWordAction.class)
                 .execute()).isInstanceOf(FailedActionException.class);
-        assertThat(new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset))
+        assertThat(document.getCursor())
                 .isEqualTo(new Position(0, 2, 3));
     }
 }

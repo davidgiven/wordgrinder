@@ -52,7 +52,7 @@ public final class TypingActions
         /* Join the current paragraph to its successor while retaining its style. */
         protected boolean joinParagraph(Document document)
         {
-            int index = document.cursorParagraph;
+            int index = document.getCursor().paragraph();
             if (index + 1 >= document.paragraphs.size())
                 return false;
 
@@ -71,7 +71,7 @@ public final class TypingActions
         protected boolean joinWord(Document document)
         {
             Paragraph paragraph = paragraph(document);
-            if (document.cursorWord + 1 == paragraph
+            if (document.getCursor().word() + 1 == paragraph
                     .words()
                     .size())
             {
@@ -80,7 +80,7 @@ public final class TypingActions
                 paragraph = paragraph(document);
             }
 
-            int index = document.cursorWord;
+            int index = document.getCursor().word();
             if (index + 1 >= paragraph
                     .words()
                     .size())
@@ -100,8 +100,8 @@ public final class TypingActions
             ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.set(index, joined.word());
             words.remove(index + 1);
-            document.paragraphs.set(document.cursorParagraph, paragraph.withWords(words));
-            document.cursorOffset = joined.endOffset();
+            document.paragraphs.set(document.getCursor().paragraph(), paragraph.withWords(words));
+            document.setCursor(document.getCursor().withOffset(joined.endOffset()));
             textChanged();
             return true;
         }
@@ -110,17 +110,17 @@ public final class TypingActions
         protected void deleteWordRange(Document document, int start, int end)
         {
             Paragraph paragraph = paragraph(document);
-            int index = document.cursorWord;
+            int index = document.getCursor().word();
             ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.set(index, Word.deleteFromWord(words.get(index), start, end));
-            document.paragraphs.set(document.cursorParagraph, paragraph.withWords(words));
+            document.paragraphs.set(document.getCursor().paragraph(), paragraph.withWords(words));
             textChanged();
         }
 
         /* Delete forward across characters, words or paragraphs. */
         protected boolean deleteNextCharacter(Document document)
         {
-            int start = document.cursorOffset;
+            int start = document.getCursor().offset();
             int end = Word.nextCharInWord(word(document), start);
             if (end < 0)
                 return joinWord(document);
@@ -145,7 +145,7 @@ public final class TypingActions
             /* Insert with the current typing style and preserve the surrounding text styles. */
             Document document = getCurrentDocument();
             Paragraph paragraph = paragraph(document);
-            Word.InsertResult inserted = Word.insertIntoWord(word(document), text, document.cursorOffset,
+            Word.InsertResult inserted = Word.insertIntoWord(word(document), text, document.getCursor().offset(),
                     wordProcessor
                             .charStyle()
                             .getCurrentStyleHint());
@@ -154,9 +154,9 @@ public final class TypingActions
 
             /* Replace the word and leave the cursor just after the inserted text. */
             ArrayList<String> words = new ArrayList<>(paragraph.words());
-            words.set(document.cursorWord, inserted.word());
-            document.paragraphs.set(document.cursorParagraph, paragraph.withWords(words));
-            document.cursorOffset = inserted.endOffset();
+            words.set(document.getCursor().word(), inserted.word());
+            document.paragraphs.set(document.getCursor().paragraph(), paragraph.withWords(words));
+            document.setCursor(document.getCursor().withOffset(inserted.endOffset()));
             textChanged();
         }
     }
@@ -208,13 +208,13 @@ public final class TypingActions
             Document document = getCurrentDocument();
             Paragraph paragraph = paragraph(document);
             String word = word(document);
-            int offset = document.cursorOffset;
+            int offset = document.getCursor().offset();
             String left = Word.deleteFromWord(word, offset, word.length());
             String right = Word.deleteFromWord(word, 0, offset);
             int newOffset = 0;
 
             /* Prime the new word so moving the cursor doesn't lose the user's style hint. */
-            if (document.markParagraph < 0)
+            if (document.getMark() == null)
             {
                 int hint = wordProcessor
                         .charStyle()
@@ -230,11 +230,11 @@ public final class TypingActions
 
             /* Place the cursor between the prime and unprime codes, ready for typing. */
             ArrayList<String> words = new ArrayList<>(paragraph.words());
-            words.set(document.cursorWord, left);
-            document.cursorWord++;
-            words.add(document.cursorWord, right);
-            document.paragraphs.set(document.cursorParagraph, paragraph.withWords(words));
-            document.cursorOffset = newOffset;
+            Position cursor = document.getCursor();
+            words.set(cursor.word(), left);
+            words.add(cursor.word() + 1, right);
+            document.paragraphs.set(cursor.paragraph(), paragraph.withWords(words));
+            document.setCursor(new Position(cursor.paragraph(), cursor.word() + 1, newOffset));
             textChanged();
         }
     }
@@ -309,7 +309,7 @@ public final class TypingActions
         @Override
         public void execute() throws FailedActionException
         {
-            if (getCurrentDocument().markParagraph >= 0)
+            if (getCurrentDocument().getMark() != null)
                 new DeleteAction(wordProcessor, eventBus).execute();
             else
                 new DeletePreviousCharAction(wordProcessor, eventBus).execute();
@@ -348,7 +348,7 @@ public final class TypingActions
         @Override
         public void execute() throws FailedActionException
         {
-            if (getCurrentDocument().markParagraph >= 0)
+            if (getCurrentDocument().getMark() != null)
                 new DeleteAction(wordProcessor, eventBus).execute();
             else
                 new DeleteNextCharAction(wordProcessor, eventBus).execute();
@@ -369,8 +369,8 @@ public final class TypingActions
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            deleteWordRange(document, 0, document.cursorOffset);
-            document.cursorOffset = 0;
+            deleteWordRange(document, 0, document.getCursor().offset());
+            document.setCursor(document.getCursor().withOffset(0));
         }
     }
 
@@ -389,19 +389,19 @@ public final class TypingActions
         {
             Document document = getCurrentDocument();
             /* At a paragraph start Lua deletes backwards across the boundary. */
-            if (document.cursorOffset == 0 && document.cursorWord == 0)
+            if (document.getCursor().offset() == 0 && document.getCursor().word() == 0)
             {
                 if (!moveCharacterAcrossWords(document, false) || !deleteNextCharacter(document))
                     throw new FailedActionException();
                 return;
             }
-            if (document.cursorOffset == 0 && moveCharacterAcrossWords(document, false))
+            if (document.getCursor().offset() == 0 && moveCharacterAcrossWords(document, false))
                 deleteNextCharacter(document);
 
             /* Remove the whole current word, then join away its preceding boundary. */
             deleteWordRange(document, 0, word(document).length());
-            document.cursorOffset = 0;
-            if (document.cursorWord != 0 && moveCharacterAcrossWords(document, false))
+            document.setCursor(document.getCursor().withOffset(0));
+            if (document.getCursor().word() != 0 && moveCharacterAcrossWords(document, false))
                 deleteNextCharacter(document);
         }
     }
@@ -423,7 +423,7 @@ public final class TypingActions
             Paragraph paragraph = paragraph(document);
             if (!paragraph
                     .words()
-                    .isEmpty() && (document.cursorWord == 0 || document.cursorOffset > 0))
+                    .isEmpty() && (document.getCursor().word() == 0 || document.getCursor().offset() > 0))
             {
                 /* At the beginning of a paragraph, split to give the new empty paragraph a word.
                  * Otherwise, only split if we're not at the beginning of a word. */
@@ -432,8 +432,8 @@ public final class TypingActions
             }
 
             /* Keep the first paragraph's style and use its next style for the second. */
-            int index = document.cursorParagraph;
-            int word = document.cursorWord;
+            int index = document.getCursor().paragraph();
+            int word = document.getCursor().word();
             Map<String, DocumentStyle> styles = wordProcessor.getDocumentStyles();
             DocumentStyle style = document.styleAt(index, styles);
             String nextStyle = style.nextStyle();
@@ -449,9 +449,7 @@ public final class TypingActions
             /* Insert the split and move the cursor to the beginning of the second paragraph. */
             document.paragraphs.set(index, first);
             document.paragraphs.add(index + 1, second);
-            document.cursorParagraph = index + 1;
-            document.cursorWord = 0;
-            document.cursorOffset = 0;
+            document.setCursor(new Position(index + 1, 0, 0));
             textChanged();
         }
     }
@@ -469,7 +467,8 @@ public final class TypingActions
         public void execute(String style) throws FailedActionException
         {
             Document document = getCurrentDocument();
-            if (document.markParagraph == -1)
+            Position mark = document.getMark();
+            if (mark == null)
                 throw new FailedActionException();
 
             /* Resolve the Lua style masks and order the selection's endpoints. */
@@ -477,8 +476,7 @@ public final class TypingActions
             if (styleOr < 0)
                 throw new FailedActionException();
             int styleAnd = style.equals("o") ? 0 : Word.STYLE_ALL;
-            Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
-            Position cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+            Position cursor = document.getCursor();
             boolean markFirst = mark.compareTo(cursor) <= 0;
             Position first = markFirst ? mark : cursor;
             Position last = markFirst ? cursor : mark;
@@ -500,7 +498,7 @@ public final class TypingActions
                             word, styleOr, styleAnd, from, to, atCursor ? cursor.offset() : 0);
                     words.set(w, styled.word());
                     if (atCursor)
-                        document.cursorOffset = styled.cursorOffset();
+                        document.setCursor(document.getCursor().withOffset(styled.cursorOffset()));
                 }
                 document.paragraphs.set(p, paragraph.withWords(words));
             }
@@ -523,7 +521,7 @@ public final class TypingActions
 
         public void execute(String style) throws FailedActionException
         {
-            if (getCurrentDocument().markParagraph >= 0)
+            if (getCurrentDocument().getMark() != null)
             {
                 new ApplyStyleToSelectionAction(wordProcessor, eventBus).execute(style);
                 return;
@@ -564,12 +562,13 @@ public final class TypingActions
 
             /* Include every paragraph touched by the selection, in either direction. */
             Document document = getCurrentDocument();
-            int first = document.cursorParagraph;
-            int last = document.cursorParagraph;
-            if (document.markParagraph >= 0)
+            int first = document.getCursor().paragraph();
+            int last = document.getCursor().paragraph();
+            Position mark = document.getMark();
+            if (mark != null)
             {
-                first = min(first, document.markParagraph);
-                last = max(last, document.markParagraph);
+                first = min(first, mark.paragraph());
+                last = max(last, mark.paragraph());
             }
             for (int index = first; index <= last; index++)
                 document.paragraphs.set(index,
@@ -598,7 +597,7 @@ public final class TypingActions
         {
             /* Typing replaces a non-sticky selection. */
             Document document = getCurrentDocument();
-            if (document.markParagraph >= 0 && !document.stickySelection)
+            if (document.getMark() != null && !document.stickySelection)
                 new DeleteAction(wordProcessor, eventBus).execute();
         }
     }
@@ -617,12 +616,12 @@ public final class TypingActions
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
-            if (document.markParagraph < 0)
+            Position mark = document.getMark();
+            if (mark == null)
                 throw new FailedActionException();
 
             /* Order the selection endpoints before changing the document. */
-            Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
-            Position cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+            Position cursor = document.getCursor();
             boolean markFirst = mark.compareTo(cursor) <= 0;
             Position start = markFirst ? mark : cursor;
             Position end = markFirst ? cursor : mark;
@@ -650,9 +649,7 @@ public final class TypingActions
             document.paragraphs
                     .subList(start.paragraph() + 1, end.paragraph() + 1)
                     .clear();
-            document.cursorParagraph = start.paragraph();
-            document.cursorWord = start.word();
-            document.cursorOffset = joined.endOffset();
+            document.setCursor(new Position(start.paragraph(), start.word(), joined.endOffset()));
             textChanged();
             wordProcessor.nonmodalMessage("Selected area deleted.");
             unsetMark(document);

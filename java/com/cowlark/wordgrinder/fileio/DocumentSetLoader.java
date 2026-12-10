@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.document.Position;
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.FileInputStream;
@@ -93,10 +94,11 @@ public final class DocumentSetLoader
     static void finishDocument(Document document) throws IOException
     {
         /* Lua indexes UTF-8 bytes, while the editor indexes UTF-16 code units. */
-        document.cursorOffset = utf16Offset(document, document.cursorParagraph, document.cursorWord,
-                document.cursorOffset);
-        if (document.markParagraph >= 0)
-            document.markOffset = utf16Offset(document, document.markParagraph, document.markWord, document.markOffset);
+        Position cursor = document.getCursor();
+        document.setCursor(cursor.withOffset(utf16Offset(document, cursor.paragraph(), cursor.word(), cursor.offset())));
+        Position mark = document.getMark();
+        if (mark != null)
+            document.setMark(mark.withOffset(utf16Offset(document, mark.paragraph(), mark.word(), mark.offset())));
         document.recountWords();
     }
 

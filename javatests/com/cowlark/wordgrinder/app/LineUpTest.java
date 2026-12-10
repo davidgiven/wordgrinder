@@ -34,12 +34,12 @@ public class LineUpTest extends WordProcessorTestSupport
 
         /* GotoPrevious/NextLine won't work without this. */
         document.wrap(80);
-        assertThat(document.cursorParagraph).isEqualTo(1);
-        assertThat(document.cursorOffset).isEqualTo(4);
+        assertThat(document.getCursor().paragraph()).isEqualTo(1);
+        assertThat(document.getCursor().offset()).isEqualTo(4);
         Action
                 .of(GotoPreviousLineAction.class)
                 .execute();
-        assertThat(document.cursorParagraph).isEqualTo(0);
-        assertThat(document.cursorOffset).isEqualTo(4);
+        assertThat(document.getCursor().paragraph()).isEqualTo(0);
+        assertThat(document.getCursor().offset()).isEqualTo(4);
     }
 }

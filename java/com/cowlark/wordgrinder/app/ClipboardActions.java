@@ -43,12 +43,12 @@ public final class ClipboardActions
         public void execute(boolean keepSelection) throws FailedActionException
         {
             Document document = getCurrentDocument();
-            if (document.markParagraph < 0)
+            Position mark = document.getMark();
+            if (mark == null)
                 throw new FailedActionException();
 
             /* Order the selection and copy all the paragraphs from the selected area. */
-            Position mark = new Position(document.markParagraph, document.markWord, document.markOffset);
-            Position cursor = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+            Position cursor = document.getCursor();
             boolean markFirst = mark.compareTo(cursor) <= 0;
             Position start = markFirst ? mark : cursor;
             Position end = markFirst ? cursor : mark;
@@ -146,15 +146,15 @@ public final class ClipboardActions
             if (buffer == null)
                 throw new FailedActionException();
             Document document = getCurrentDocument();
-            if (document.markParagraph >= 0)
+            if (document.getMark() != null)
                 new DeleteAction(wordProcessor, eventBus).execute();
 
             /* Split the destination word and splice in the clipboard's first word. */
-            int index = document.cursorParagraph;
-            int wordIndex = document.cursorWord;
+            int index = document.getCursor().paragraph();
+            int wordIndex = document.getCursor().word();
             Paragraph destination = paragraph(document);
             String word = word(document);
-            int offset = document.cursorOffset;
+            int offset = document.getCursor().offset();
             String left = Word.deleteFromWord(word, offset, word.length());
             String right = Word.deleteFromWord(word, 0, offset);
             ArrayList<String> words = new ArrayList<>(destination.sub(0, wordIndex));
@@ -185,9 +185,7 @@ public final class ClipboardActions
             pasted.add(last.withWords(words));
             document.paragraphs.set(index, pasted.getFirst());
             document.paragraphs.addAll(index + 1, pasted.subList(1, pasted.size()));
-            document.cursorParagraph = index + pasted.size() - 1;
-            document.cursorWord = lastWord;
-            document.cursorOffset = joined.endOffset();
+            document.setCursor(new Position(index + pasted.size() - 1, lastWord, joined.endOffset()));
             textChanged();
             wordProcessor.nonmodalMessage("Clipboard copied to cursor position.");
         }

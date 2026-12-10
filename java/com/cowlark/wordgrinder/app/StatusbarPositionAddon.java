@@ -22,7 +22,7 @@ public final class StatusbarPositionAddon
             Document document = editor
                     .get()
                     .getCurrentDocument();
-            int index = document.cursorParagraph;
+            int index = document.getCursor().paragraph();
             String style = document.paragraphs
                     .get(index)
                     .style();

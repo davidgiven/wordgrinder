@@ -176,7 +176,7 @@ public final class FindActions
 
             /* Start at the current cursor position and loop until we reach its word again. */
             Document document = ds.getCurrentDocument();
-            Position start = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
+            Position start = document.getCursor();
             Position position = start;
             do
             {
@@ -189,12 +189,8 @@ public final class FindActions
                     Position end = matchRemaining(document, position, first.end(), patterns);
                     if (end != null)
                     {
-                        document.markParagraph = position.paragraph();
-                        document.markWord = position.word();
-                        document.markOffset = first.start();
-                        document.cursorParagraph = end.paragraph();
-                        document.cursorWord = end.word();
-                        document.cursorOffset = end.offset();
+                        document.setMark(new Position(position.paragraph(), position.word(), first.start()));
+                        document.setCursor(end);
                         wordProcessor.nonmodalMessage("Found.");
                         return;
                     }
@@ -288,7 +284,7 @@ public final class FindActions
         {
             /* Replace the marked text, then resume searching at the new cursor. */
             DocumentSet ds = getDocumentSet();
-            if (ds.getCurrentDocument().markParagraph >= 0)
+            if (ds.getCurrentDocument().getMark() != null)
             {
                 new DeleteAction(wordProcessor, eventBus).execute();
                 /* Preserve empty words between consecutive spaces in the replacement. */

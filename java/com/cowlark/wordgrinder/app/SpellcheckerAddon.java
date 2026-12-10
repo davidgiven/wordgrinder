@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.DocumentLoadedEvent;
 import com.cowlark.wordgrinder.eventbus.DocumentModifiedEvent;
 import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
@@ -337,8 +338,10 @@ public final class SpellcheckerAddon
             Document document = getCurrentDocument();
             ui
                     .immediateMessage("Searching...");
-            int p = document.markParagraph >= 0 ? document.markParagraph : document.cursorParagraph;
-            int w = document.markParagraph >= 0 ? document.markWord + 1 : document.cursorWord;
+            Position mark = document.getMark();
+            Position cursor = document.getCursor();
+            int p = mark != null ? mark.paragraph() : cursor.paragraph();
+            int w = mark != null ? mark.word() + 1 : cursor.word();
             if (w >= document.paragraphs
                     .get(p)
                     .words()
@@ -363,13 +366,9 @@ public final class SpellcheckerAddon
                                     .sentences()
                                     .contains(w)))
                     {
-                        document.markParagraph = p;
-                        document.markWord = w;
-                        document.markOffset = 0;
+                        document.setMark(new Position(p, w, 0));
                         document.stickySelection = false;
-                        document.cursorParagraph = p;
-                        document.cursorWord = w;
-                        document.cursorOffset = text.length();
+                        document.setCursor(new Position(p, w, text.length()));
                         wordProcessor.nonmodalMessage("Misspelt word found.");
                         return;
                     }
