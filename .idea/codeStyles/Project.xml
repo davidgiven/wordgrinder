@@ -40,6 +40,7 @@
       <option name="KEEP_SIMPLE_LAMBDAS_IN_ONE_LINE" value="true" />
       <option name="KEEP_SIMPLE_CLASSES_IN_ONE_LINE" value="true" />
       <option name="FOR_STATEMENT_WRAP" value="5" />
+      <option name="FIELD_ANNOTATION_WRAP" value="5" />
       <option name="BUILDER_METHODS" value="setAbove,setAccelerator,setAction,setAlign,setBelow,setBounds,setBullet,setCurrentStyleHint,setCursor,setData,setDocumentStyle,setExecutable,setFirstIndent,setFocus,setFocusable,setHeight,setHelpText,setIndent,setKey,setLabel,setList,setNextStyle,setNumbered,setObfuscated,setOffset,setRedraw,setSize,setStretchy,setSubmenu,setText,setTitle,setTransientValue,setValue,setValues,setWords,setX1,setX2,setY1,setY2" />
     </codeStyleSettings>
   </code_scheme>

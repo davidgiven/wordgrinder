@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="WordGrinder Lombok" enabled="true">
+        <processor name="lombok.launch.AnnotationProcessorHider$AnnotationProcessor" />
+        <processorPath useClasspath="false">
+          <entry name="$PROJECT_DIR$/.obj/unix/third_party/+org_projectlombok_lombok/lombok-1.18.48.jar" />
+        </processorPath>
+        <module name="wordgrinder" />
+      </profile>
+    </annotationProcessing>
+  </component>
+</project>

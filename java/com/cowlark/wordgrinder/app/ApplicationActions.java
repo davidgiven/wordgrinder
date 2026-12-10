@@ -48,7 +48,7 @@ public final class ApplicationActions
         /* Run an editor accelerator against the same menu tree and settings as activation. */
         public boolean executeAccelerator(String key) throws FailedActionException
         {
-            VoidAction action = menuTree.lookupAccelerator(menus.getTopLevel(wordProcessor), getDocumentSet().menu,
+            VoidAction action = menuTree.lookupAccelerator(menus.getTopLevel(wordProcessor), getDocumentSet().getMenu(),
                     key, this::redrawNow, wordProcessor::nonmodalMessage);
             if (action == null)
                 return false;
@@ -59,7 +59,7 @@ public final class ApplicationActions
 
         public void execute(Menu menu)
         {
-            menuTree.activate(menu, getDocumentSet().menu,
+            menuTree.activate(menu, getDocumentSet().getMenu(),
                     this::redrawNow,
                     wordProcessor::nonmodalMessage);
         }
@@ -214,8 +214,8 @@ public final class ApplicationActions
         public void execute()
         {
             DocumentSet ds = getDocumentSet();
-            ds.statusBar = !ds.statusBar;
-            wordProcessor.nonmodalMessage(ds.statusBar ? "Status bar enabled." : "Status bar disabled.");
+            ds.setStatusBar(!ds.isStatusBar());
+            wordProcessor.nonmodalMessage(ds.isStatusBar() ? "Status bar enabled." : "Status bar disabled.");
         }
     }
 

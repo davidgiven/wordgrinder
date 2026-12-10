@@ -290,7 +290,7 @@ public final class SmartQuotesAddon
             settings.leftdouble = leftDouble.value;
             settings.rightdouble = rightDouble.value;
             settings.notinraw = raw.value;
-            ds.findPatterns = null;
+            ds.setFindPatterns(null);
             ds.touch();
         }
     }

@@ -34,9 +34,9 @@ public final class FileActions
         if (ds.getFileFormat() >= BuildInfo.FILE_FORMAT)
             return false;
         if (ds.getFileFormat() < 2)
-            ds.statusBar = true;
+            ds.setStatusBar(true);
         ds.setFileFormat(BuildInfo.FILE_FORMAT);
-        ds.menu = new MenuSettings();
+        ds.setMenu(new MenuSettings());
         return true;
     }
 
@@ -85,7 +85,7 @@ public final class FileActions
         /* A negative answer or cancellation leaves the active document set in place. */
         protected final boolean confirmDiscard()
         {
-            if (!getDocumentSet().changed)
+            if (!getDocumentSet().isChanged())
                 return true;
 
             boolean confirmed = ui.confirm("Document set not saved!",
@@ -198,8 +198,8 @@ public final class FileActions
 
             /* Commit the new name and clean state once the file has been replaced. */
             ds.setFilename(filename);
-            ds.changed = false;
-            ds.justChanged = false;
+            ds.setChanged(false);
+            ds.setJustChanged(false);
             wordProcessor.nonmodalMessage("Save succeeded.");
         }
     }

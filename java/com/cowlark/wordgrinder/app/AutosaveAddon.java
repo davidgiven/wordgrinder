@@ -57,7 +57,7 @@ public final class AutosaveAddon
                     .get()
                     .getDocumentSet();
             AutosaveDocumentSetSettings settings = ds.getSettings().autosave;
-            if (!settings.enabled || !ds.changed || ds.getFilename() == null || settings.period <= 0)
+            if (!settings.enabled || !ds.isChanged() || ds.getFilename() == null || settings.period <= 0)
                 return;
 
             /* Start counting from the first idle event after an edit. */

@@ -5,4 +5,5 @@ bin/
 compile_commands.json
 /.idea/*
 !/.idea/codeStyles/
+!/.idea/compiler.xml
 

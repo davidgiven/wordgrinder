@@ -104,7 +104,7 @@ public final class DocumentSetLoaderTest
     {
         DocumentSet ds = loadOriginalReadme("0.2");
         assertThat(ds.getFileFormat()).isEqualTo(2);
-        assertThat(ds.statusBar).isFalse();
+        assertThat(ds.isStatusBar()).isFalse();
         assertThat(ds.getClipboard().paragraphs
                 .getFirst()
                 .words()).startsWith("the", "results", "can");
@@ -258,9 +258,11 @@ public final class DocumentSetLoaderTest
         ds.setFilename("named.wg");
         ds.setFindText("find me");
         ds.setReplaceText("");
-        ds.menu.accelerators.put("^O", "FO");
+        ds.getMenu().accelerators.put("^O", "FO");
+        ds.setStatusBar(false);
         ds.remaining.put(".future.flag", "true");
         ds.remaining.put(".addons.htmlexport.future", "true");
+
         ds.getSettings().autosave.period = 5;
         ds.getSettings().htmlexport.boldOn = "<strong>";
 
@@ -288,6 +290,7 @@ public final class DocumentSetLoaderTest
                 .startsWith("WordGrinder dumpfile v3: this is a text file; diff me!\n")
                 .contains(".current: 2\n", "\n.name: \"named.wg\"\n", ".documents.2.co: 6\n", ".documents.2.mo: 2\n",
                         "\n.fileformat: 8\n",
+                        "\n.menu.accelerators.^O: \"FO\"\n", "\n.statusbar: false\n",
                         ".findtext: \"find me\"\n", ".replacetext: \"\"\n",
                         ".documents.1.viewmode: 1\n", ".documents.2.viewmode: 4\n",
                         ".addons.autosave.period: 5\n", ".addons.htmlexport.bold_on: \"<strong>\"\n",
@@ -310,7 +313,8 @@ public final class DocumentSetLoaderTest
         assertThat(loaded.getCurrentDocument().viewMode).isSameAs(Document.ViewMode.WORD_COUNTS);
         assertThat(loaded.getCurrentDocument().cursorOffset).isEqualTo(3);
         assertThat(loaded.getCurrentDocument().markOffset).isEqualTo(1);
-        assertThat(loaded.menu.accelerators).containsEntry("^O", "FO");
+        assertThat(loaded.getMenu().accelerators).containsEntry("^O", "FO");
+        assertThat(loaded.isStatusBar()).isFalse();
         assertThat(loaded.remaining).containsEntry(".future.flag", "true");
         assertThat(loaded.remaining).containsEntry(".addons.htmlexport.future", "true");
         assertThat(loaded.getSettings().autosave.period).isEqualTo(5);

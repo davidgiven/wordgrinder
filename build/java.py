@@ -12,6 +12,7 @@ from build.ab import (
 from build.utils import targetswithtraitsof, collectattrs, filenamesmatchingof
 from build.zip import zip
 from os.path import *
+from shlex import quote
 import re
 
 G.setdefault("JAR", "jar")
@@ -114,6 +115,7 @@ def javalibrary(
     dataitems: TargetsMap = {},
     deps: Targets = [],
     processors: TargetsMap = {},
+    compiledeps: Targets = [],
 ):
     alldeps = collectattrs(targets=deps, name="caller_deps", initial=deps)
     externaldeps = targetswithtraitsof(alldeps, "externaljar")
@@ -121,11 +123,11 @@ def javalibrary(
     internaldeps = targetswithtraitsof(alldeps, "javalibrary")
     srcdeps = targetswithtraitsof(alldeps, "srcjar")
 
-    classpath = filenamesof(internaldeps) + externaljars
+    classpath = filenamesof(internaldeps) + externaljars + filenamesof(compiledeps)
     srcfiles = filenamesmatchingof(srcitems.values(), "*.java")
     processorjars = filenamesof(processors.values())
     processoroptions = (
-        ["-processorpath " + ":".join(processorjars), "-processor " + ",".join(processors)]
+        ["-processorpath " + quote(":".join(processorjars)), "-processor " + quote(",".join(processors))]
         if processors
         else []
     )

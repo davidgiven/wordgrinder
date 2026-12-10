@@ -7,6 +7,8 @@ TEAVM_VERSION = "0.16.0"
 MAVEN_ARTIFACTS = [
     # Nullness annotations.
     "org.jspecify:jspecify:1.0.0",
+    # Compile-time annotation processing.
+    "org.projectlombok:lombok:1.18.48",
     # Guava's Android variant and its supporting runtime and annotation libraries.
     "com.google.guava:guava:33.8.0-android",
     "com.google.guava:failureaccess:1.0.3",

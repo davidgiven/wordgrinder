@@ -30,7 +30,7 @@ abstract class LegacyStreamDecoder
         DocumentSet ds = new DocumentSet();
         ds.setFileFormat(integer(root, "fileformat", 1));
         DocumentSetLoader.validateVersion(ds.getFileFormat());
-        ds.statusBar = bool(root, "statusbar", true);
+        ds.setStatusBar(bool(root, "statusbar", true));
         ds.setFindText(searchText(root.get("findtext")));
         ds.setReplaceText(searchText(root.get("replacetext")));
         if (root.get("addons") != null)
@@ -49,7 +49,7 @@ abstract class LegacyStreamDecoder
             {
                 Table bindings = table(menu.get("accelerators"), TableKind.TABLE);
                 for (Map.Entry<Object, Object> entry : bindings.entries.entrySet())
-                    ds.menu.accelerators.put(string(entry.getKey()), string(entry.getValue()));
+                    ds.getMenu().accelerators.put(string(entry.getKey()), string(entry.getValue()));
             }
         }
 

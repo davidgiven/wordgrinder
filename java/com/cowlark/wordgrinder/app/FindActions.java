@@ -165,9 +165,9 @@ public final class FindActions
                     .immediateMessage("Searching...");
 
             /* Get the compiled pattern for the text we're searching for. */
-            if (ds.findPatterns == null)
-                ds.findPatterns = compilePatterns(findText);
-            List<Pattern> patterns = ds.findPatterns;
+            if (ds.getFindPatterns() == null)
+                ds.setFindPatterns(compilePatterns(findText));
+            List<Pattern> patterns = ds.getFindPatterns();
             if (patterns.isEmpty())
             {
                 wordProcessor.nonmodalMessage("Nothing to search for.");

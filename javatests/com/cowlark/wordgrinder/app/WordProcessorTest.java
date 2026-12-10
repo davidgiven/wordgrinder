@@ -108,7 +108,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(fixture.processor
                 .getDocumentSet()
                 .getFilename()).isEqualTo(file.toString());
-        assertThat(fixture.processor.getDocumentSet().changed).isFalse();
+        assertThat(fixture.processor.getDocumentSet().isChanged()).isFalse();
         assertThat(file).doesNotExist();
     }
 
@@ -290,8 +290,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(Files.readString(recovery)).contains("P unsaved text");
         assertThat(Files.readString(original)).isEqualTo("previous contents");
         assertThat(ds.getFilename()).isEqualTo(original.toString());
-        assertThat(ds.changed).isTrue();
-        assertThat(ds.justChanged).isTrue();
+        assertThat(ds.isChanged()).isTrue();
+        assertThat(ds.isJustChanged()).isTrue();
     }
 
     /* Configure a scrapbook and append styled selections and clipboard contents through the menu. */
@@ -356,7 +356,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
 
         assertThat(ds.getSettings().smartquotes.singlequotes).isTrue();
-        assertThat(ds.changed).isTrue();
+        assertThat(ds.isChanged()).isTrue();
         assertThat(ds.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly("‘hello’");
@@ -553,8 +553,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .style()).isEqualTo("H1");
         assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(3);
         assertThat(ds.getCurrentDocument().markOffset).isEqualTo(1);
-        assertThat(ds.menu.accelerators).isEqualTo(Map.of("F1", "^O", "^O", "F1"));
-        assertThat(ds.changed).isFalse();
+        assertThat(ds.getMenu().accelerators).isEqualTo(Map.of("F1", "^O", "^O", "F1"));
+        assertThat(ds.isChanged()).isFalse();
     }
 
     /* Import via the File menu and preserve the active set when a name collides. */
@@ -575,7 +575,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(ds.getCurrentDocument().paragraphs
                 .getLast()
                 .style()).isEqualTo("H1");
-        assertThat(ds.changed).isTrue();
+        assertThat(ds.isChanged()).isTrue();
 
         /* A second import keeps the first document and assigns a unique name. */
         Document first = ds.getCurrentDocument();
@@ -607,7 +607,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(Files.readString(chosen.resolveSibling("output.html")))
                 .contains("<title>notes.wg</title>", "<p><strong>é&lt;&amp;</strong></p>");
         assertThat(ds.getCurrentDocument().name).isEqualTo("notes.wg");
-        assertThat(ds.changed).isFalse();
+        assertThat(ds.isChanged()).isFalse();
     }
 
     /* Configure page count through the menu and render it from the active document. */
@@ -625,7 +625,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         assertThat(ds.getSettings().pagecount.enabled).isTrue();
         assertThat(ds.getSettings().pagecount.wordsperpage).isEqualTo(2);
-        assertThat(ds.changed).isTrue();
+        assertThat(ds.isChanged()).isTrue();
         assertThat(fixture.writes).anyMatch(write -> write
                 .text()
                 .contains("Parameter error"));
@@ -648,7 +648,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys("KEY_ESCAPE", "f", "t", "h", "KEY_^U", "<discard>", "KEY_ESCAPE");
         fixture.run();
         assertThat(settings.underlineOn).isEqualTo("<u>");
-        assertThat(ds.changed).isFalse();
+        assertThat(ds.isChanged()).isFalse();
 
         /* Export using the newly saved settings. */
         Path output = files
@@ -663,7 +663,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(settings.underlineOn).isEqualTo("<ins>");
         assertThat(settings.underlineOff).isEqualTo("</ins>");
         assertThat(settings.boldOn).isEqualTo("<strong>");
-        assertThat(ds.changed).isTrue();
+        assertThat(ds.isChanged()).isTrue();
         assertThat(Files.readString(output)).contains("<p><ins>hello</ins></p>");
     }
 
@@ -700,15 +700,15 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath()
                 .resolve("notes");
         Path destination = requested.resolveSibling("notes.wg");
-        ds.changed = true;
-        ds.justChanged = true;
+        ds.setChanged(true);
+        ds.setJustChanged(true);
         fixture.keys("KEY_ESCAPE", "f", "s", requested.toString(), "KEY_RETURN");
         fixture.run();
 
         /* Set the filename and clear both dirty flags only after saving. */
         assertThat(ds.getFilename()).isEqualTo(destination.toString());
-        assertThat(ds.changed).isFalse();
-        assertThat(ds.justChanged).isFalse();
+        assertThat(ds.isChanged()).isFalse();
+        assertThat(ds.isJustChanged()).isFalse();
         assertThat(destination).exists();
         assertThat(fixture.dialogues).isEmpty();
 
@@ -727,7 +727,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
         ds.setFilename("original.wg");
-        ds.changed = true;
+        ds.setChanged(true);
         Path destination = files
                 .newFile("notes.wg")
                 .toPath();
@@ -742,7 +742,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .contains("Overwrite file?"));
         assertThat(Files.readString(destination)).isEqualTo("original destination");
         assertThat(ds.getFilename()).isEqualTo("original.wg");
-        assertThat(ds.changed).isTrue();
+        assertThat(ds.isChanged()).isTrue();
     }
 
     /* Keep the previous filename and dirty flags when the write fails. */
@@ -752,8 +752,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
         ds.setFilename("previous.wg");
-        ds.changed = true;
-        ds.justChanged = true;
+        ds.setChanged(true);
+        ds.setJustChanged(true);
         Path destination = files
                 .getRoot()
                 .toPath()
@@ -765,8 +765,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .of(FileActions.SaveCurrentDocumentAsAction.class)
                 .execute(destination.toString()));
         assertThat(ds.getFilename()).isEqualTo("previous.wg");
-        assertThat(ds.changed).isTrue();
-        assertThat(ds.justChanged).isTrue();
+        assertThat(ds.isChanged()).isTrue();
+        assertThat(ds.isJustChanged()).isTrue();
         assertThat(fixture.dialogues.getLast()).contains("The document could not be saved");
     }
 
@@ -789,8 +789,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
 
         assertThat(ds.getFilename()).isEqualTo("original.wg");
-        assertThat(ds.changed).isTrue();
-        assertThat(ds.justChanged).isTrue();
+        assertThat(ds.isChanged()).isTrue();
+        assertThat(ds.isJustChanged()).isTrue();
         assertThat(Files.readString(directory.resolve("example.wg")))
                 .contains("P template text")
                 .doesNotContain("\n.name:");
@@ -820,11 +820,11 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         DocumentSet ds = fixture.processor.getDocumentSet();
         assertThat(ds.getFilename()).isNull();
-        assertThat(ds.changed).isFalse();
+        assertThat(ds.isChanged()).isFalse();
         assertThat(ds.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly("from", "template");
-        assertThat(original.changed).isTrue();
+        assertThat(original.isChanged()).isTrue();
     }
 
     /* Use default.wg when present and a fresh blank set once it is removed. */
@@ -1065,7 +1065,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(processor
                 .charStyle()
                 .getCurrentStyleHint()).isEqualTo(0);
-        assertThat(replacement.changed).isFalse();
+        assertThat(replacement.isChanged()).isFalse();
         assertThat(previous.getCurrentDocument()).isSameAs(previous
                 .getDocuments()
                 .getFirst());
@@ -1201,7 +1201,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         TypingActions.InsertStringIntoParagraphAction insert = Action.of(TypingActions.InsertStringIntoParagraphAction.class);
 
         insert.execute(" \t\n");
-        assertThat(fixture.processor.getDocumentSet().changed).isFalse();
+        assertThat(fixture.processor.getDocumentSet().isChanged()).isFalse();
         insert.execute(" \tfirst\n second  ");
         assertThat(document.paragraphs
                 .getFirst()
@@ -1282,7 +1282,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.cursorOffset).isEqualTo(2);
         assertThat(document.markParagraph).isEqualTo(-1);
         assertThat(document.wordCount).isEqualTo(2);
-        assertThat(fixture.processor.getDocumentSet().changed).isTrue();
+        assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute());
     }
 
@@ -1385,7 +1385,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .getFirst()
                 .words()).containsExactly("abc");
         assertThat(document.markParagraph).isEqualTo(-1);
-        assertThat(fixture.processor.getDocumentSet().changed).isFalse();
+        assertThat(fixture.processor.getDocumentSet().isChanged()).isFalse();
 
         /* Reject malformed rich data before attempting to replace the selection. */
         document.markParagraph = 0;
@@ -1398,7 +1398,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .getFirst()
                 .words()).containsExactly("abc");
         assertThat(document.markOffset).isEqualTo(1);
-        assertThat(fixture.processor.getDocumentSet().changed).isFalse();
+        assertThat(fixture.processor.getDocumentSet().isChanged()).isFalse();
     }
 
     /* Exercise checkpoints and both history commands through the real key bindings. */
@@ -1429,7 +1429,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.cursorParagraph).isEqualTo(1);
         assertThat(document.cursorOffset).isEqualTo(1);
         assertThat(document.wordCount).isEqualTo(2);
-        assertThat(fixture.processor.getDocumentSet().changed).isTrue();
+        assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
     }
 
     /* Avoid duplicate snapshots and start a new history branch after undo. */
@@ -1550,7 +1550,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .words()).containsExactly("a", bold + "😀" + italic + "bc", "tail");
         assertThat(document.cursorOffset).isEqualTo(3);
         assertThat(document.wordCount).isEqualTo(3);
-        assertThat(fixture.processor.getDocumentSet().changed).isTrue();
+        assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
     }
 
     /* Keep typing overrides until the cursor moves and report the result in the status bar. */
@@ -1724,7 +1724,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
         ds.setFilename("drafts\\novel.wg");
-        ds.changed = true;
+        ds.setChanged(true);
         ds.getCurrentDocument().wordCount = 1;
 
         /* Supply a field to exercise the synchronous build event and priority sorting. */
@@ -1746,7 +1746,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(builds[0]).isEqualTo(1);
 
         /* Hiding the status bar frees its row and skips field collection. */
-        ds.statusBar = false;
+        ds.setStatusBar(false);
         fixture.writes.clear();
         redraw.execute();
         assertThat(fixture.writes).containsExactly(new ScreenWrite(0, 23, "Saved"));
@@ -1835,8 +1835,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .words())
                 .containsExactly(bold + "first" + Word.createStyleByte(0) + "second", "third");
         assertThat(document.cursorOffset).isEqualTo(bold.length() + "first".length());
-        assertThat(fixture.processor.getDocumentSet().changed).isTrue();
-        assertThat(fixture.processor.getDocumentSet().justChanged).isTrue();
+        assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
+        assertThat(fixture.processor.getDocumentSet().isJustChanged()).isTrue();
     }
 
     /* Flush deferred events before waiting and defer idle redraws until the next loop pass. */
@@ -1941,8 +1941,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.viewMode).isSameAs(ViewMode.PARAGRAPH_NUMBERS);
         assertThat(document.margin).isEqualTo(1);
         assertThat(document.wrapWidth).isEqualTo(74);
-        assertThat(fixture.processor.getDocumentSet().changed).isTrue();
-        assertThat(fixture.processor.getDocumentSet().justChanged).isTrue();
+        assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
+        assertThat(fixture.processor.getDocumentSet().isJustChanged()).isTrue();
 
         /* Splitting a paragraph grows the margin at the next redraw. */
         fixture.keys("KEY_RETURN");
@@ -2022,8 +2022,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
         ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("abcd"));
-        ds.menu.accelerators.put("F7", "ZR");
-        ds.menu.accelerators.put("ZR", "F7");
+        ds.getMenu().accelerators.put("F7", "ZR");
+        ds.getMenu().accelerators.put("ZR", "F7");
 
         fixture.keys("KEY_F7");
         fixture.run();
@@ -2130,7 +2130,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(ds.findDocument("First")).isEmpty();
         assertThat(ds.findDocument("Second")).isEmpty();
         assertThat(ds.findDocument("Renamed")).contains(ds.getCurrentDocument());
-        assertThat(ds.changed).isTrue();
+        assertThat(ds.isChanged()).isTrue();
         assertThat(fixture.dialogues).isEmpty();
     }
 

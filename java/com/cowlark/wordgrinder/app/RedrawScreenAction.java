@@ -66,7 +66,7 @@ public class RedrawScreenAction implements VoidAction
             wordProcessor.setLineIndex(new DocumentRedraw(document, height, margin).draw());
 
         /* Reserve the bottom row for the status bar when enabled. */
-        if (wordProcessor.getDocumentSet().statusBar)
+        if (wordProcessor.getDocumentSet().isStatusBar())
             drawStatusBar(width, y--);
 
         /* Stack messages upwards from the bottom, with the newest message last on screen. */
@@ -96,7 +96,7 @@ public class RedrawScreenAction implements VoidAction
         String filename = ds.getFilename() == null ? "(unnamed)" : ds.getFilename();
         int separator = max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
         String name = ds.getCurrentDocument().name == null ? "" : ds.getCurrentDocument().name;
-        String label = filename.substring(separator + 1) + "[" + name + "] " + (ds.changed ? "CHANGED" : "");
+        String label = filename.substring(separator + 1) + "[" + name + "] " + (ds.isChanged() ? "CHANGED" : "");
 
         /* Reversed due to setReverse below. */
         ui.setColour("StatusbarBG", "StatusbarFG");

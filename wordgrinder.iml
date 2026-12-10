@@ -9,6 +9,15 @@
     </content>
     <orderEntry type="jdk" jdkName="25 (2)" jdkType="JavaSDK" />
     <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="module-library" scope="PROVIDED">
+      <library name="Lombok">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/.obj/unix/third_party/+org_projectlombok_lombok/lombok-1.18.48.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
     <orderEntry type="module-library">
       <library name="Generated BuildInfo">
         <CLASSES>

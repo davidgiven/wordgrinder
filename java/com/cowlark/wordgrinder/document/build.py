@@ -4,6 +4,11 @@ from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
 
 javalibrary(
     name="document",
+    compiledeps=["third_party+org_projectlombok_lombok"],
+    processors={
+        "lombok.launch.AnnotationProcessorHider$AnnotationProcessor":
+            "third_party+org_projectlombok_lombok",
+    },
     srcitems={
         f"com/cowlark/wordgrinder/document/{f}": f"./{f}"
         for f in [
