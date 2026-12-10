@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder;
 
+import com.cowlark.wordgrinder.app.ClipboardActions.CopyAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
@@ -27,7 +28,6 @@ import java.util.List;
 import java.util.zip.ZipFile;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.inOrder;
@@ -136,7 +136,7 @@ public class MainTest
         assertThat(GlobalSettings.loadGlobalSettings(config).recents).containsExactly("default.wg");
     }
 
-    /* Validate required arguments before entering any unported callback implementation. */
+    /* Validate required arguments before running command-line actions. */
     @Test
     public void reportsMissingArguments() throws Exception
     {
@@ -149,20 +149,54 @@ public class MainTest
         }
     }
 
-    /* Unavailable operations and their aliases fail before any display or exit calls. */
+    /* Both Lua entry points pass the remaining arguments through and exit headlessly. */
     @Test
-    public void rejectsUnimplementedOptions()
+    public void runsLuaCodeAndFiles() throws Exception
     {
-        for (ImmutableList<String> args : ImmutableList.of(
-                ImmutableList.of("--lua", "script.lua", "argument"),
-                ImmutableList.of("--exec", "code", "argument")))
+        String code = """
+                local first, second = ...
+                assert(first == 'one' and second == '--two')
+                Cmd.InsertStringIntoWord(first)
+                Cmd.GotoBeginningOfDocument()
+                """;
+        Path script = files.newFile("script.lua").toPath();
+        Files.writeString(script, code);
+        for (Result result : List.of(
+                run("--lua", script.toString(), "one", "--two"),
+                run("--exec", code, "one", "--two")))
         {
-            Fixture fixture = new Fixture();
-            assertThatExceptionOfType(UnsupportedOperationException.class)
-                    .as("arguments %s", args)
-                    .isThrownBy(() -> fixture.main.run(args.toArray(new String[0])));
-            assertThat(fixture.exits).isEmpty();
+            assertThat(result.output()).isEmpty();
+            assertThat(result.exits()).containsExactly(0);
         }
+    }
+
+    /* Report Lua failures through the existing command-line error path. */
+    @Test
+    public void reportsLuaErrors() throws Exception
+    {
+        Result result = run("--exec", "error('script failed')");
+        assertThat(result.output()).startsWith("wordgrinder: ").contains("script failed");
+        assertThat(result.exits()).containsExactly(1);
+    }
+
+    /* Dispatch both command overloads and report a call with the wrong arity as a Lua error. */
+    @Test
+    public void dispatchesLuaCommandOverloads() throws Exception
+    {
+        Fixture fixture = new Fixture();
+        CopyAction copy = mock(CopyAction.class);
+        Injector.bindInstance(CopyAction.class, copy);
+
+        /* Call each overload through Lua before checking that extra arguments are rejected. */
+        fixture.main.run(new String[]{"--exec", """
+                Cmd.Copy()
+                Cmd.Copy(true)
+                local ok, message = pcall(Cmd.Copy, true, false)
+                assert(not ok and message:find('unexpected number of arguments', 1, true))
+                """});
+        verify(copy).execute();
+        verify(copy).execute(true);
+        assertThat(fixture.exits).containsExactly(0);
     }
 
     /* Override the backend default after screenInit and before the editor starts. */

@@ -239,6 +239,12 @@ final class ShardedCOutput implements BuildTarget
             throw new IOException("Missing generated resource " + source);
         String text = data.toString(UTF_8);
 
+        /* Give the generated reflection helper local linkage in each shard. */
+        if (source.equals(Path.of("core.h")))
+            text = text.replace(
+                    "int32_t teavm_initNewInstance(void* cls, void* obj) {",
+                    "static inline int32_t teavm_initNewInstance(void* cls, void* obj) {");
+
         /* TeaVM 0.16 treats GCC as Unix. Select its Windows runtime for MinGW too. */
         if (source.equals(Path.of("definitions.h")))
             text = text.replace("#if defined(__GNUC__) || defined(__APPLE__)", """

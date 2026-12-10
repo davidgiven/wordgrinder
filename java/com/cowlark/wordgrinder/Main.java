@@ -1,8 +1,10 @@
 package com.cowlark.wordgrinder;
 
 import com.cowlark.wordgrinder.app.CommandLineConversion;
+import com.cowlark.wordgrinder.app.Commands;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.app.impl.WordProcessorImpl;
+import com.cowlark.wordgrinder.lua.LuaContext;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
@@ -27,6 +29,7 @@ public class Main
     /* Keep backend selection separate from application execution. */
     private final Screen screen;
     private final System system;
+    private final LuaContext lua;
 
     /* Retain configuration overrides and command-line exit state. */
     private @Nullable String configFile = null;
@@ -37,10 +40,12 @@ public class Main
 
     /* Receive the selected backend and defer editor construction until startup. */
     @Inject
-    public Main(Screen screen, System system)
+    public Main(Screen screen, System system, LuaContext lua)
     {
         this.screen = screen;
         this.system = system;
+        this.lua = lua;
+        lua.registerCommands(Commands::luaBindings);
     }
 
     /* The entry point chooses the backend; application logic receives its interface. */
@@ -51,6 +56,7 @@ public class Main
         Injector.bindInstance(Display.class, display);
         Injector.bindInstance(Screen.class, new ScreenImpl(display));
         Injector.bindInstance(System.class, new SystemImpl());
+        Injector.bindInstance(LuaContext.class, new LuaContext());
         Injector
                 .create(Main.class)
                 .run(args);
@@ -100,17 +106,38 @@ public class Main
         system.exit(0);
     }
 
-    /* Reject scripting until the Lua runtime has been ported. */
+    /* Run a script file before starting the editor, passing through the remaining arguments. */
     private int doLua(ImmutableList<String> args)
     {
         requireArguments(args, 1, "--lua must have an argument");
-        throw new UnsupportedOperationException("--lua is not implemented");
+        prepareScripting();
+        lua.runFile(args.getFirst(), args.subList(1, args.size()));
+        requestExit();
+        return args.size();
     }
 
+    /* Run an inline Lua chunk with the same argument convention as a script file. */
     private int doExec(ImmutableList<String> args)
     {
         requireArguments(args, 1, "--exec must have an argument");
-        throw new UnsupportedOperationException("--exec is not implemented");
+        prepareScripting();
+        lua.runCode(args.getFirst(), args.subList(1, args.size()));
+        requestExit();
+        return args.size();
+    }
+
+    /* Supply editor dependencies to scripted commands without starting the display. */
+    private void prepareScripting()
+    {
+        try
+        {
+            Injector.bindInstance(GlobalSettings.class, loadSettings());
+            Injector.bindImplementation(WordProcessor.class, WordProcessorImpl.class);
+        }
+        catch (IOException e)
+        {
+            throw new IllegalArgumentException(e.getMessage(), e);
+        }
     }
 
     /* Convert and exit during argument processing, before initialising the display. */
