@@ -73,7 +73,7 @@ public final class TemplateActions
                 if (!Files.notExists(filename))
                 {
                     DocumentSet loaded = DocumentSetLoader.load(filename.toString());
-                    if (loaded.fileFormat == BuildInfo.FILE_FORMAT)
+                    if (loaded.getFileFormat() == BuildInfo.FILE_FORMAT)
                         ds = loaded;
                     else
                         warning = "Cannot load default template: please update it.";

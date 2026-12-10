@@ -49,7 +49,7 @@ public final class CommandLineConversion
             ds = DocumentSetLoader.load(input
                     .path()
                     .toString());
-            if (ds.fileFormat > BuildInfo.FILE_FORMAT)
+            if (ds.getFileFormat() > BuildInfo.FILE_FORMAT)
                 throw new IOException("This document belongs to a newer version of WordGrinder.");
             FileActions.upgradeDocumentSet(ds);
             if (input.document() != null)

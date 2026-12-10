@@ -85,9 +85,9 @@ final class StreamtDecoder
         }
 
         /* Populate the model with metadata, then resolve the saved document index. */
-        ds.fileFormat = 1;
+        ds.setFileFormat(1);
         new Undumper().undump(ds, new BufferedReader(new StringReader(properties.toString())));
-        DocumentSetLoader.validateVersion(ds.fileFormat);
+        DocumentSetLoader.validateVersion(ds.getFileFormat());
         if (selected < 1 || selected > sections.size())
             throw new IOException("Invalid current document index.");
 

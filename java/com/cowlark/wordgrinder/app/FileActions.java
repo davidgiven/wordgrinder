@@ -31,11 +31,11 @@ public final class FileActions
     /* Upgrade older documents and reset their menu bindings, as in Lua. */
     static boolean upgradeDocumentSet(DocumentSet ds)
     {
-        if (ds.fileFormat >= BuildInfo.FILE_FORMAT)
+        if (ds.getFileFormat() >= BuildInfo.FILE_FORMAT)
             return false;
-        if (ds.fileFormat < 2)
+        if (ds.getFileFormat() < 2)
             ds.statusBar = true;
-        ds.fileFormat = BuildInfo.FILE_FORMAT;
+        ds.setFileFormat(BuildInfo.FILE_FORMAT);
         ds.menu = new MenuSettings();
         return true;
     }

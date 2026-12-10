@@ -68,7 +68,7 @@ public final class DocumentSetLoaderTest
 
         /* Check document order, selection, heading text and a saved cursor. */
         DocumentSet ds = DocumentSetLoader.load(file.toString());
-        assertThat(ds.fileFormat).isEqualTo(8);
+        assertThat(ds.getFileFormat()).isEqualTo(8);
         assertThat(ds
                 .getDocuments()
                 .stream()
@@ -91,7 +91,7 @@ public final class DocumentSetLoaderTest
     public void loadsVersion01Readme() throws IOException
     {
         DocumentSet ds = loadOriginalReadme("0.1");
-        assertThat(ds.fileFormat).isEqualTo(1);
+        assertThat(ds.getFileFormat()).isEqualTo(1);
         assertThat(ds.getDocuments()).hasSize(1);
         assertThat(ds.getCurrentDocument().name).isEqualTo("README");
         assertThat(ds.getCurrentDocument().cursorParagraph).isEqualTo(18);
@@ -103,9 +103,9 @@ public final class DocumentSetLoaderTest
     public void loadsVersion02Readme() throws IOException
     {
         DocumentSet ds = loadOriginalReadme("0.2");
-        assertThat(ds.fileFormat).isEqualTo(2);
+        assertThat(ds.getFileFormat()).isEqualTo(2);
         assertThat(ds.statusBar).isFalse();
-        assertThat(ds.clipboard.paragraphs
+        assertThat(ds.getClipboard().paragraphs
                 .getFirst()
                 .words()).startsWith("the", "results", "can");
     }
@@ -115,7 +115,7 @@ public final class DocumentSetLoaderTest
     public void loadsVersion033Readme() throws IOException
     {
         DocumentSet ds = loadOriginalReadme("0.3.3");
-        assertThat(ds.fileFormat).isEqualTo(3);
+        assertThat(ds.getFileFormat()).isEqualTo(3);
         assertThat(ds.getDocuments())
                 .extracting(document -> document.name)
                 .containsExactly("Welcome to WordGrinder", "Unicode test document");
@@ -228,10 +228,10 @@ public final class DocumentSetLoaderTest
     {
         Path file = fixture("0.6-with-clipboard.wg");
         DocumentSet ds = DocumentSetLoader.load(file.toString());
-        assertThat(ds.fileFormat).isEqualTo(6);
+        assertThat(ds.getFileFormat()).isEqualTo(6);
         assertThat(ds.getCurrentDocument().cursorParagraph).isEqualTo(3);
         assertThat(ds.getCurrentDocument().wordCount).isEqualTo(41);
-        assertThat(ds.clipboard.paragraphs
+        assertThat(ds.getClipboard().paragraphs
                 .getFirst()
                 .words()
                 .getFirst()).isEqualTo("\"Please");
@@ -256,6 +256,8 @@ public final class DocumentSetLoaderTest
         selected.viewMode = Document.ViewMode.WORD_COUNTS;
         ds.setCurrentDocument(selected);
         ds.setFilename("named.wg");
+        ds.setFindText("find me");
+        ds.setReplaceText("");
         ds.menu.accelerators.put("^O", "FO");
         ds.remaining.put(".future.flag", "true");
         ds.remaining.put(".addons.htmlexport.future", "true");
@@ -285,11 +287,15 @@ public final class DocumentSetLoaderTest
         assertThat(Files.readString(file))
                 .startsWith("WordGrinder dumpfile v3: this is a text file; diff me!\n")
                 .contains(".current: 2\n", "\n.name: \"named.wg\"\n", ".documents.2.co: 6\n", ".documents.2.mo: 2\n",
+                        "\n.fileformat: 8\n",
+                        ".findtext: \"find me\"\n", ".replacetext: \"\"\n",
                         ".documents.1.viewmode: 1\n", ".documents.2.viewmode: 4\n",
                         ".addons.autosave.period: 5\n", ".addons.htmlexport.bold_on: \"<strong>\"\n",
                         "#2\nCustom " + styled + "  tail\n.\n")
                 .doesNotContain(".current.", ".currentDocument", "\n.filename:", ".documents.1.mo:");
         DocumentSet loaded = DocumentSetLoader.load(file.toString());
+        assertThat(loaded.getFindText()).isEqualTo("find me");
+        assertThat(loaded.getReplaceText()).isEmpty();
         assertThat(loaded.getDocuments()).hasSize(2);
         assertThat(loaded.getCurrentDocument()).isSameAs(loaded
                 .getDocuments()

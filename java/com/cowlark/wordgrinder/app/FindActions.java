@@ -77,9 +77,8 @@ public final class FindActions
 
             /* Cache the compiled patterns until the query changes. */
             DocumentSet ds = getDocumentSet();
-            ds.findText = findText;
-            ds.replaceText = replaceText;
-            ds.findPatterns = null;
+            ds.setFindText(findText);
+            ds.setReplaceText(replaceText);
             new FindNextAction(wordProcessor, eventBus, ui).execute();
         }
     }
@@ -159,14 +158,15 @@ public final class FindActions
         public void execute() throws FailedActionException
         {
             DocumentSet ds = getDocumentSet();
-            if (ds.findText == null)
+            String findText = ds.getFindText();
+            if (findText == null)
                 throw new FailedActionException();
             ui
                     .immediateMessage("Searching...");
 
             /* Get the compiled pattern for the text we're searching for. */
             if (ds.findPatterns == null)
-                ds.findPatterns = compilePatterns();
+                ds.findPatterns = compilePatterns(findText);
             List<Pattern> patterns = ds.findPatterns;
             if (patterns.isEmpty())
             {
@@ -211,14 +211,14 @@ public final class FindActions
         }
 
         /* Compile one pattern per word so internal phrase boundaries match whole words. */
-        private List<Pattern> compilePatterns()
+        private List<Pattern> compilePatterns(String findText)
         {
             DocumentSet ds = getDocumentSet();
-            if (ds.findText.isEmpty())
+            if (findText.isEmpty())
                 return List.of();
 
             /* Split on individual whitespace characters to retain empty words, as in Lua. */
-            String[] words = ds.findText.split("\\s", -1);
+            String[] words = findText.split("\\s", -1);
             ArrayList<Pattern> patterns = new ArrayList<Pattern>();
             SmartQuotesDocumentSetSettings quotes = ds.getSettings().smartquotes;
             for (int word = 0; word < words.length; word++)
@@ -292,9 +292,10 @@ public final class FindActions
             {
                 new DeleteAction(wordProcessor, eventBus).execute();
                 /* Preserve empty words between consecutive spaces in the replacement. */
-                if (ds.replaceText != null && !ds.replaceText.isEmpty())
+                String replaceText = ds.getReplaceText();
+                if (replaceText != null && !replaceText.isEmpty())
                 {
-                    String[] words = ds.replaceText.split("\\s", -1);
+                    String[] words = replaceText.split("\\s", -1);
                     InsertStringIntoWordAction insert = new InsertStringIntoWordAction(wordProcessor, eventBus);
                     SplitCurrentWordAction split = new SplitCurrentWordAction(wordProcessor, eventBus);
                     for (int index = 0; index < words.length; index++)

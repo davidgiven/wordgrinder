@@ -28,11 +28,11 @@ abstract class LegacyStreamDecoder
     {
         /* Restore set preferences, including search text saved as a list in older files. */
         DocumentSet ds = new DocumentSet();
-        ds.fileFormat = integer(root, "fileformat", 1);
-        DocumentSetLoader.validateVersion(ds.fileFormat);
+        ds.setFileFormat(integer(root, "fileformat", 1));
+        DocumentSetLoader.validateVersion(ds.getFileFormat());
         ds.statusBar = bool(root, "statusbar", true);
-        ds.findText = searchText(root.get("findtext"));
-        ds.replaceText = searchText(root.get("replacetext"));
+        ds.setFindText(searchText(root.get("findtext")));
+        ds.setReplaceText(searchText(root.get("replacetext")));
         if (root.get("addons") != null)
         {
             /* Apply the same typed fields and preserve the same unknown paths as streamt. */
@@ -75,7 +75,7 @@ abstract class LegacyStreamDecoder
             Document clipboard = Document.createDetached();
             clipboard.name = documentName(saved);
             readDocument(saved, clipboard);
-            ds.clipboard = clipboard;
+            ds.setClipboard(clipboard);
         }
         return ds;
     }
