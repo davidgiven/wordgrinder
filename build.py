@@ -57,6 +57,7 @@ export(
             if IS_WINDOWS
             else "java/com/cowlark/wordgrinder+wordgrinder-ncurses"
         ),
+        "bin/wordgrinder-concat$(EXT)": "java/com/cowlark/wordgrinder/tools+concat"
     }
     | (
         {
