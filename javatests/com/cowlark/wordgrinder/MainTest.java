@@ -1,6 +1,5 @@
 package com.cowlark.wordgrinder;
 
-import com.cowlark.wordgrinder.app.ClipboardActions.CopyAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
@@ -57,10 +56,6 @@ public class MainTest
                 Syntax: wordgrinder [<options...>] [<filename>]
                 Options:
                    -h    --help                Displays this message.
-                         --lua file.lua        Loads and executes file.lua and then exits
-                                               (remaining arguments are passed to the script)
-                         --exec 'lua code'     Loads and executes the supplied code and then exits
-                                               (remaining arguments are passed to the script)
                    -c    --convert src dest    Converts from one file format to another
                          --config file         Reads and saves settings in this file
                    -r    --recent              Automatically load the most recently used file
@@ -140,63 +135,12 @@ public class MainTest
     @Test
     public void reportsMissingArguments() throws Exception
     {
-        for (String option : List.of("lua", "exec", "config"))
-            assertError("--" + option + " must have an argument", "--" + option);
+        assertError("--config must have an argument", "--config");
         for (String option : List.of("-c", "--convert"))
         {
             assertError("--convert must have two arguments", option);
             assertError("--convert must have two arguments", option, "source.wg");
         }
-    }
-
-    /* Both Lua entry points pass the remaining arguments through and exit headlessly. */
-    @Test
-    public void runsLuaCodeAndFiles() throws Exception
-    {
-        String code = """
-                local first, second = ...
-                assert(first == 'one' and second == '--two')
-                Cmd.InsertStringIntoWord(first)
-                Cmd.GotoBeginningOfDocument()
-                """;
-        Path script = files.newFile("script.lua").toPath();
-        Files.writeString(script, code);
-        for (Result result : List.of(
-                run("--lua", script.toString(), "one", "--two"),
-                run("--exec", code, "one", "--two")))
-        {
-            assertThat(result.output()).isEmpty();
-            assertThat(result.exits()).containsExactly(0);
-        }
-    }
-
-    /* Report Lua failures through the existing command-line error path. */
-    @Test
-    public void reportsLuaErrors() throws Exception
-    {
-        Result result = run("--exec", "error('script failed')");
-        assertThat(result.output()).startsWith("wordgrinder: ").contains("script failed");
-        assertThat(result.exits()).containsExactly(1);
-    }
-
-    /* Dispatch both command overloads and report a call with the wrong arity as a Lua error. */
-    @Test
-    public void dispatchesLuaCommandOverloads() throws Exception
-    {
-        Fixture fixture = new Fixture();
-        CopyAction copy = mock(CopyAction.class);
-        Injector.bindInstance(CopyAction.class, copy);
-
-        /* Call each overload through Lua before checking that extra arguments are rejected. */
-        fixture.main.run(new String[]{"--exec", """
-                Cmd.Copy()
-                Cmd.Copy(true)
-                local ok, message = pcall(Cmd.Copy, true, false)
-                assert(not ok and message:find('unexpected number of arguments', 1, true))
-                """});
-        verify(copy).execute();
-        verify(copy).execute(true);
-        assertThat(fixture.exits).containsExactly(0);
     }
 
     /* Override the backend default after screenInit and before the editor starts. */
@@ -328,11 +272,12 @@ public class MainTest
         new Fixture().main.parseArguments(ImmutableList.of("--no-ncurses-colour"));
     }
 
-    /* CLI errors have the Lua prefix, no stack trace, and exit status one. */
+    /* Unknown options, including the removed scripting flags, exit with a CLI error. */
     @Test
     public void reportsUnknownOptions() throws Exception
     {
-        assertError("unrecognised option 'unknown' --- try --help for help", "--unknown");
+        for (String option : List.of("unknown", "lua", "exec"))
+            assertError("unrecognised option '" + option + "' --- try --help for help", "--" + option);
     }
 
     private void assertError(String message, String... args) throws Exception

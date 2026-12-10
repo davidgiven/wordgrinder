@@ -15,8 +15,6 @@ MAVEN_ARTIFACTS = [
     # Markdown and OpenDocument parsers.
     "org.commonmark:commonmark:0.33.0",
     "net.sf.kxml:kxml2:2.3.0",
-    # Embedded Lua interpreter.
-    "org.luaj:luaj-jse:3.0.1",
     # Java test assertions.
     "org.assertj:assertj-core:3.27.6",
     # Mockito and its test-only runtime dependencies.

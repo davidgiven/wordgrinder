@@ -11,7 +11,6 @@ import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -36,13 +35,11 @@ public final class ClipboardActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             execute(false);
         }
 
-        @Command
         public void execute(boolean keepSelection) throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -113,7 +110,6 @@ public final class ClipboardActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             /* Delete only after the selection has been copied successfully. */
@@ -135,7 +131,6 @@ public final class ClipboardActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             /* Read and validate the clipboard before deleting any selected text. */

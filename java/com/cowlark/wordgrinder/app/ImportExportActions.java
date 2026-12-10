@@ -24,7 +24,6 @@ import com.cowlark.wordgrinder.importer.MarkdownImporter;
 import com.cowlark.wordgrinder.importer.OpenDocumentImporter;
 import com.cowlark.wordgrinder.importer.TextImporter;
 import com.cowlark.wordgrinder.ui.Action;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.Ui;
@@ -113,13 +112,11 @@ public final class ImportExportActions
             this.browser = browser;
         }
 
-        @Command
         public void execute(Format format) throws FailedActionException
         {
             execute(format, null);
         }
 
-        @Command
         public void execute(Format format, @Nullable String filename) throws FailedActionException
         {
             if (format.importer == null)
@@ -200,13 +197,11 @@ public final class ImportExportActions
             return (dot > 0 ? leaf.substring(0, dot) : leaf) + extension;
         }
 
-        @Command
         public void execute(Format format) throws FailedActionException
         {
             execute(format, null);
         }
 
-        @Command
         public void execute(Format format, @Nullable String filename) throws FailedActionException
         {
             Document document = getCurrentDocument();

@@ -10,7 +10,6 @@ import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.eventbus.KeyTypedEvent;
 import com.cowlark.wordgrinder.settings.SmartQuotesDocumentSetSettings;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -128,7 +127,6 @@ public final class SmartQuotesAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             DocumentSet ds = getDocumentSet();
@@ -238,7 +236,6 @@ public final class SmartQuotesAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             /* Edit copies of the settings so cancelling the form leaves them intact. */

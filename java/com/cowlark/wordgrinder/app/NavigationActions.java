@@ -8,7 +8,6 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -28,7 +27,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -48,7 +46,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -68,7 +65,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -89,7 +85,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -109,7 +104,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -131,7 +125,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute()
         {
             Document document = getCurrentDocument();
@@ -152,7 +145,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -172,7 +164,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -192,7 +183,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -212,7 +202,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -232,7 +221,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -252,7 +240,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -272,7 +259,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -292,7 +278,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -312,7 +297,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -332,7 +316,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -352,7 +335,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -372,7 +354,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             Document document = getCurrentDocument();
@@ -532,7 +513,6 @@ public class NavigationActions
             super(wordProcessor, eventBus, screen);
         }
 
-        @Command
         public void execute(int position) throws FailedActionException
         {
             gotoX(getCurrentDocument(), position);
@@ -549,7 +529,6 @@ public class NavigationActions
             super(wordProcessor, eventBus, screen);
         }
 
-        @Command
         public void execute(int x, int y) throws FailedActionException
         {
             RedrawScreenAction.LinePosition position = wordProcessor.getPositionOfLine(y);
@@ -580,7 +559,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             moveLine(true);
@@ -598,7 +576,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             moveLine(false);
@@ -616,7 +593,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             gotoX(getCurrentDocument(), 0);
@@ -634,7 +610,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             gotoX(getCurrentDocument(),
@@ -654,7 +629,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             movePage(false);
@@ -672,7 +646,6 @@ public class NavigationActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             movePage(true);

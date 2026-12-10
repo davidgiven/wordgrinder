@@ -11,7 +11,6 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
 import com.cowlark.wordgrinder.settings.LookAndFeelGlobalSettings;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
@@ -46,7 +45,6 @@ public class RedrawScreenAction implements VoidAction
     }
 
     @Override
-    @Command
     public void execute()
     {
         /* We can't draw until the backend reports a usable screen size. */

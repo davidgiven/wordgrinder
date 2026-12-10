@@ -7,7 +7,6 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.settings.DirectoriesGlobalSettings;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -171,7 +170,6 @@ public final class DirectoriesAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             addon.configure();

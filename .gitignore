@@ -1,10 +1,8 @@
 .obj/
 bin/
-/generated-sources/
 *.swp
 .ninja_log
 compile_commands.json
 /.idea/*
 !/.idea/codeStyles/
-!/.idea/compiler.xml
 

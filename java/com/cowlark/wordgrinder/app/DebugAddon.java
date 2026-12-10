@@ -9,7 +9,6 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.settings.DebugGlobalSettings;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -116,7 +115,6 @@ public final class DebugAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             /* Copy the settings into the checkboxes so cancellation leaves them intact. */

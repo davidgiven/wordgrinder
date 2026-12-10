@@ -1,10 +1,8 @@
 package com.cowlark.wordgrinder;
 
 import com.cowlark.wordgrinder.app.CommandLineConversion;
-import com.cowlark.wordgrinder.app.Commands;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.app.impl.WordProcessorImpl;
-import com.cowlark.wordgrinder.lua.LuaContext;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.nativeinterface.Display;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
@@ -29,7 +27,6 @@ public class Main
     /* Keep backend selection separate from application execution. */
     private final Screen screen;
     private final System system;
-    private final LuaContext lua;
 
     /* Retain configuration overrides and command-line exit state. */
     private @Nullable String configFile = null;
@@ -40,12 +37,10 @@ public class Main
 
     /* Receive the selected backend and defer editor construction until startup. */
     @Inject
-    public Main(Screen screen, System system, LuaContext lua)
+    public Main(Screen screen, System system)
     {
         this.screen = screen;
         this.system = system;
-        this.lua = lua;
-        lua.registerCommands(Commands::luaBindings);
     }
 
     /* The entry point chooses the backend; application logic receives its interface. */
@@ -55,9 +50,7 @@ public class Main
         Injector.bindInstance(Clipboard.class, new ClipboardImpl());
         Injector.bindInstance(Display.class, display);
         Injector.bindInstance(Screen.class, new ScreenImpl(display));
-        System system = new SystemImpl();
-        Injector.bindInstance(System.class, system);
-        Injector.bindInstance(LuaContext.class, new LuaContext(system));
+        Injector.bindInstance(System.class, new SystemImpl());
         Injector
                 .create(Main.class)
                 .run(args);
@@ -73,10 +66,6 @@ public class Main
                 Syntax: wordgrinder [<options...>] [<filename>]
                 Options:
                    -h    --help                Displays this message.
-                         --lua file.lua        Loads and executes file.lua and then exits
-                                               (remaining arguments are passed to the script)
-                         --exec 'lua code'     Loads and executes the supplied code and then exits
-                                               (remaining arguments are passed to the script)
                    -c    --convert src dest    Converts from one file format to another
                          --config file         Reads and saves settings in this file
                    -r    --recent              Automatically load the most recently used file
@@ -104,47 +93,6 @@ public class Main
     {
         exitRequested = true;
         system.exit(0);
-    }
-
-    /* Run a script file before starting the editor, passing through the remaining arguments. */
-    private int doLua(ImmutableList<String> args)
-    {
-        requireArguments(args, 1, "--lua must have an argument");
-        prepareScripting();
-        finishScript(lua.runFile(args.getFirst(), args.subList(1, args.size())));
-        return args.size();
-    }
-
-    /* Run an inline Lua chunk with the same argument convention as a script file. */
-    private int doExec(ImmutableList<String> args)
-    {
-        requireArguments(args, 1, "--exec must have an argument");
-        prepareScripting();
-        finishScript(lua.runCode(args.getFirst(), args.subList(1, args.size())));
-        return args.size();
-    }
-
-    /* End startup and use the default status when the script ran to completion. */
-    private void finishScript(boolean exited)
-    {
-        if (exited)
-            exitRequested = true;
-        else
-            requestExit();
-    }
-
-    /* Supply editor dependencies to scripted commands without starting the display. */
-    private void prepareScripting()
-    {
-        try
-        {
-            Injector.bindInstance(GlobalSettings.class, loadSettings());
-            Injector.bindImplementation(WordProcessor.class, WordProcessorImpl.class);
-        }
-        catch (IOException e)
-        {
-            throw new IllegalArgumentException(e.getMessage(), e);
-        }
     }
 
     /* Convert and exit during argument processing, before initialising the display. */
@@ -215,15 +163,13 @@ public class Main
             throw new IllegalArgumentException(message);
     }
 
-    /* Register all Lua command-line options and aliases before processing the input. */
+    /* Register command-line options and aliases before processing the input. */
     void parseArguments(ImmutableList<String> args)
     {
         ArgumentParser
                 .builder()
                 .onOption("h", this::doHelp)
                 .onOption("help", this::doHelp)
-                .onOption("lua", this::doLua)
-                .onOption("exec", this::doExec)
                 .onOption("c", this::doConvert)
                 .onOption("convert", this::doConvert)
                 .onOption("config", this::doConfig)

@@ -12,7 +12,6 @@ import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.fileio.DocumentClipboard;
 import com.cowlark.wordgrinder.settings.ScrapbookDocumentSetSettings;
 import com.cowlark.wordgrinder.ui.Action;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;
@@ -183,7 +182,6 @@ public final class ScrapbookAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             append(true, true);
@@ -199,7 +197,6 @@ public final class ScrapbookAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             append(true, false);
@@ -215,7 +212,6 @@ public final class ScrapbookAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             append(false, false);
@@ -259,7 +255,6 @@ public final class ScrapbookAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             TextFieldWidget destination;

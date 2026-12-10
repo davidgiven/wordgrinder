@@ -12,7 +12,6 @@ import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.settings.SmartQuotesDocumentSetSettings;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
 import com.cowlark.wordgrinder.ui.TextFieldWidget;
@@ -44,7 +43,6 @@ public final class FindActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             /* Lay out the two text fields as in Lua's FindAndReplaceDialogue. */
@@ -72,7 +70,6 @@ public final class FindActions
             execute(find.value, replace.value);
         }
 
-        @Command
         public void execute(String findText, String replaceText) throws FailedActionException
         {
             if (findText.isEmpty())
@@ -160,7 +157,6 @@ public final class FindActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             DocumentSet ds = getDocumentSet();
@@ -289,7 +285,6 @@ public final class FindActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             /* Replace the marked text, then resume searching at the new cursor. */

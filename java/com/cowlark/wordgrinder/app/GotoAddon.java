@@ -7,7 +7,6 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
 import com.cowlark.wordgrinder.eventbus.EventBus;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.BrowserWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.LabelWidget;
@@ -127,7 +126,6 @@ public final class GotoAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             addon.browse(getCurrentDocument());

@@ -13,7 +13,6 @@ import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.settings.DirectoriesGlobalSettings;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.Ui;
@@ -60,7 +59,6 @@ public final class TemplateActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             if (!confirmDiscard())
@@ -108,7 +106,6 @@ public final class TemplateActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             if (!confirmDiscard())
@@ -150,7 +147,6 @@ public final class TemplateActions
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             /* Create the template directory on first use so it can be browsed. */

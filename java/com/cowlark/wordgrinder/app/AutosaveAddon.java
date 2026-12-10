@@ -11,7 +11,6 @@ import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.settings.AutosaveDocumentSetSettings;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
-import com.cowlark.wordgrinder.ui.Command;
 import com.cowlark.wordgrinder.ui.CheckboxWidget;
 import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.Form;
@@ -181,7 +180,6 @@ public final class AutosaveAddon
         }
 
         @Override
-        @Command
         public void execute() throws FailedActionException
         {
             /* Autosave needs the manually saved filename to derive its recovery path. */

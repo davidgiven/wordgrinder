@@ -82,7 +82,6 @@ javalibrary(
         "./ui+menu-settings",
         "./app",
         "./app/impl",
-        "./lua",
         "./utils",
     ]
     + ([".+windows-dictionary"] if IS_WINDOWS else []),
@@ -154,7 +153,7 @@ teavm = javaprogram(
 teavm_native = simplerule(
     name="wordgrinder-teavm-lib-src",
     ins=[teavm],
-    deps=TEAVM_EXTERNAL_DEPS + ["third_party+org_luaj_luaj_jse"],
+    deps=TEAVM_EXTERNAL_DEPS,
     outs=[f"=wordgrinder-{index:02x}.c" for index in range(32)],
     commands=["$[ins[0]] com.cowlark.wordgrinder.Main $[outs]"],
     label="TEAVM",

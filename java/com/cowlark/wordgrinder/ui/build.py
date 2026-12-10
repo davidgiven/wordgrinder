@@ -16,7 +16,6 @@ javalibrary(
         f"com/cowlark/wordgrinder/ui/{f}": f"./{f}"
         for f in [
             "Action.java",
-            "Command.java",
             "BrowserWidget.java",
             "CheckboxWidget.java",
             "ClassicPalette.java",
