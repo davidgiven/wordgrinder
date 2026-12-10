@@ -25,9 +25,6 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 
 /**
  * Collects styled fragments in a document within the current set.
@@ -45,9 +42,7 @@ public final class ScrapbookAddon
     /* Expand Lua's timestamp fields without interpreting percent signs in the document name. */
     private String makeTimestamp(String pattern, String name)
     {
-        String time = LocalDateTime
-                .now()
-                .format(DateTimeFormatter.ofPattern("uuuu-MM-dd.HHmm", Locale.ROOT));
+        String time = FilenameTimestamp.now();
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < pattern.length(); i++)
         {

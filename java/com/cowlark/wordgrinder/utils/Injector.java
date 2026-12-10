@@ -131,7 +131,7 @@ public final class Injector
                IllegalAccessException e)
         {
             throw new RuntimeException(
-                    String.format("Couldn't inject %s", theClass.getCanonicalName()),
+                    "Couldn't inject " + theClass.getCanonicalName(),
                     e);
         }
         finally

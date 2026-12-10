@@ -3,6 +3,9 @@
   <component name="CompilerConfiguration">
     <annotationProcessing>
       <profile name="WordGrinder command processor" enabled="true">
+        <sourceOutputDir name="generated-sources/annotations" />
+        <sourceTestOutputDir name="generated-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
         <processor name="com.cowlark.wordgrinder.buildtools.CommandProcessor" />
         <processorPath useClasspath="false">
           <entry name="$PROJECT_DIR$/.obj/unix/java/com/cowlark/wordgrinder/buildtools/+command-processor/command-processor.jar" />

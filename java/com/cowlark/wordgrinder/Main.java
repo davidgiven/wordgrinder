@@ -55,8 +55,9 @@ public class Main
         Injector.bindInstance(Clipboard.class, new ClipboardImpl());
         Injector.bindInstance(Display.class, display);
         Injector.bindInstance(Screen.class, new ScreenImpl(display));
-        Injector.bindInstance(System.class, new SystemImpl());
-        Injector.bindInstance(LuaContext.class, new LuaContext());
+        System system = new SystemImpl();
+        Injector.bindInstance(System.class, system);
+        Injector.bindInstance(LuaContext.class, new LuaContext(system));
         Injector
                 .create(Main.class)
                 .run(args);
@@ -92,9 +93,8 @@ public class Main
                 
                 The settings file for this invocation is:
                 
-                    %s
-                
-                """.formatted(configFile == null ? system.getConfigDirectory() + "/settings.dat" : configFile));
+                """ + "    " + (configFile == null ? system.getConfigDirectory() + "/settings.dat" : configFile)
+                + "\n\n");
         requestExit();
         return args.size();
     }
@@ -111,8 +111,7 @@ public class Main
     {
         requireArguments(args, 1, "--lua must have an argument");
         prepareScripting();
-        lua.runFile(args.getFirst(), args.subList(1, args.size()));
-        requestExit();
+        finishScript(lua.runFile(args.getFirst(), args.subList(1, args.size())));
         return args.size();
     }
 
@@ -121,9 +120,17 @@ public class Main
     {
         requireArguments(args, 1, "--exec must have an argument");
         prepareScripting();
-        lua.runCode(args.getFirst(), args.subList(1, args.size()));
-        requestExit();
+        finishScript(lua.runCode(args.getFirst(), args.subList(1, args.size())));
         return args.size();
+    }
+
+    /* End startup and use the default status when the script ran to completion. */
+    private void finishScript(boolean exited)
+    {
+        if (exited)
+            exitRequested = true;
+        else
+            requestExit();
     }
 
     /* Supply editor dependencies to scripted commands without starting the display. */

@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.lua;
 
+import com.cowlark.wordgrinder.nativeinterface.System;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.util.List;
 import java.util.function.Supplier;
@@ -19,12 +20,14 @@ import org.luaj.vm2.lib.jse.JseMathLib;
 /* Hosts the shared Lua environment for command-line scripts. */
 public final class LuaContext
 {
+    private final System system;
     private @Nullable Globals globals;
     private Supplier<LuaTable> commands = LuaTable::new;
 
     @Inject
-    public LuaContext()
+    public LuaContext(System system)
     {
+        this.system = system;
     }
 
     /* Install the application's generated command table when Lua starts. */
@@ -48,18 +51,20 @@ public final class LuaContext
         globals.load(new TableLib());
         globals.load(new StringLib());
         globals.load(new JseMathLib());
+        LuaOsLibrary.install(globals, system);
         LoadState.install(globals);
         LuaC.install(globals);
         globals.set("Cmd", commands.get());
         return this.globals = globals;
     }
 
-    /* Load a file using its path as the chunk name for diagnostics. */
-    public void runFile(String filename, List<String> arguments)
+    /* Load a named file and report whether the script already called the exit binding. */
+    public boolean runFile(String filename, List<String> arguments)
     {
         try
         {
             invoke(globals().loadfile(filename), arguments);
+            return false;
         }
         catch (LuaError e)
         {
@@ -67,12 +72,13 @@ public final class LuaContext
         }
     }
 
-    /* Give inline code a short chunk name for diagnostics. */
-    public void runCode(String code, List<String> arguments)
+    /* Run a named inline chunk and report whether it already called the exit binding. */
+    public boolean runCode(String code, List<String> arguments)
     {
         try
         {
             invoke(globals().load(code, "--exec"), arguments);
+            return false;
         }
         catch (LuaError e)
         {

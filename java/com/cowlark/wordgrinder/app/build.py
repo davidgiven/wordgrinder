@@ -20,6 +20,7 @@ javalibrary(
             "DirectoriesAddon.java",
             "DocumentSetActions.java",
             "DocumentStyles.java",
+            "FilenameTimestamp.java",
             "FileActions.java",
             "FindActions.java",
             "GotoAddon.java",

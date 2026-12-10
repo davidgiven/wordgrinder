@@ -26,9 +26,6 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -40,8 +37,7 @@ import static java.lang.System.currentTimeMillis;
  */
 public final class AutosaveAddon
 {
-    /* Match the timestamp and substitution fields used by Lua. */
-    private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("uuuu-MM-dd.HHmm", Locale.ROOT);
+    /* Match the substitution fields used by Lua. */
     private static final Pattern FIELDS = Pattern.compile("%([%fFtT])");
     private static final Pattern VALID_PATTERN = Pattern.compile("(?:[^%]|%[%fFtT])+");
 
@@ -122,9 +118,7 @@ public final class AutosaveAddon
         StringBuilder filename = new StringBuilder();
         Matcher fields = FIELDS.matcher(pattern);
         int end = 0;
-        String time = LocalDateTime
-                .now()
-                .format(TIMESTAMP);
+        String time = FilenameTimestamp.now();
         while (fields.find())
         {
             filename.append(pattern, end, fields.start());
