@@ -20,7 +20,7 @@ public abstract class AbstractImporter implements Importer
     public final Document importDocument(InputStream input) throws IOException
     {
         /* Keep all parser state local to one import. */
-        Document document = new Document();
+        Document document = Document.createDetached();
         read(input, new ImportState(document));
 
         /* Remove the initial blank paragraph if anything was imported. */

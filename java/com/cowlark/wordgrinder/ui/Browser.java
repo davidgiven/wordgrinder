@@ -14,6 +14,9 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import static java.lang.Math.max;
+import static java.lang.Math.min;
+
 /**
  * A modal browser with an editable selection translated from BrowserForm in browser.lua.
  */
@@ -171,7 +174,7 @@ public final class Browser
     {
         int separator = filename.lastIndexOf('/');
         if (WINDOWS)
-            separator = Math.max(separator, filename.lastIndexOf('\\'));
+            separator = max(separator, filename.lastIndexOf('\\'));
         String directory = filename.substring(0, separator + 1);
         String leaf = filename.substring(separator + 1);
         File parent = new File(directory);
@@ -206,7 +209,7 @@ public final class Browser
 
         /* Display the autocompletion list to the user. */
         int width = x2 - x1;
-        int height = Math.min(y - 1, candidates.size());
+        int height = min(y - 1, candidates.size());
         if (width > 0 && height > 0)
         {
             ui.drawBox(x1, y - 1 - height, width, height);

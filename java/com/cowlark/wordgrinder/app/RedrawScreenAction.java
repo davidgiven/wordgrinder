@@ -3,8 +3,8 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
-import com.cowlark.wordgrinder.document.Paragraph.WrapData;
 import com.cowlark.wordgrinder.document.Paragraph;
+import com.cowlark.wordgrinder.document.Paragraph.WrapData;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.BuildStatusBarEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
@@ -93,9 +93,9 @@ public class RedrawScreenAction implements VoidAction
     private void drawStatusBar(int width, int y)
     {
         DocumentSet ds = wordProcessor.getDocumentSet();
-        String filename = ds.name == null ? "(unnamed)" : ds.name;
+        String filename = ds.getFilename() == null ? "(unnamed)" : ds.getFilename();
         int separator = max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
-        String name = ds.current.name == null ? "" : ds.current.name;
+        String name = ds.getCurrentDocument().name == null ? "" : ds.getCurrentDocument().name;
         String label = filename.substring(separator + 1) + "[" + name + "] " + (ds.changed ? "CHANGED" : "");
 
         /* Reversed due to setReverse below. */

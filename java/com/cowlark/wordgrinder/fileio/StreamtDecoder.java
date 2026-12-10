@@ -74,9 +74,17 @@ final class StreamtDecoder
                     .append('\n');
         }
 
-        /* Populate the model with metadata, then resolve the saved document index. */
+        /* Create the numbered documents before applying their metadata. */
         DocumentSet ds = new DocumentSet();
-        ds.documents.clear();
+        ds.removeDocument(ds.getCurrentDocument());
+        for (int index = 1; index <= sections.size(); index++)
+        {
+            if (!sections.containsKey(index))
+                throw new IOException("Missing document section #" + index);
+            ds.addDocument(null);
+        }
+
+        /* Populate the model with metadata, then resolve the saved document index. */
         ds.fileFormat = 1;
         new Undumper().undump(ds, new BufferedReader(new StringReader(properties.toString())));
         DocumentSetLoader.validateVersion(ds.fileFormat);
@@ -85,21 +93,16 @@ final class StreamtDecoder
 
         for (int index = 1; index <= sections.size(); index++)
         {
-            List<String> section = sections.get(index);
-            if (section == null)
-                throw new IOException("Missing document section #" + index);
-            while (ds.documents.size() < index)
-                ds.documents.add(null);
-            Document document = ds.documents.get(index - 1);
-            if (document == null)
-            {
-                document = new Document();
-                ds.documents.set(index - 1, document);
-            }
-            readParagraphs(document, section);
+            Document document = ds
+                    .getDocuments()
+                    .get(index - 1);
+            readParagraphs(document, sections.get(index));
             DocumentSetLoader.finishDocument(document);
         }
-        ds.current = ds.documents.get(selected - 1);
+        ds.setCurrentDocument(ds
+                .getDocuments()
+                .get(selected - 1));
+        ds.rebuildDocumentIndex();
         return ds;
     }
 

@@ -31,10 +31,10 @@ public final class StatusbarPageCountAddon
             DocumentSet ds = editor
                     .get()
                     .getDocumentSet();
-            StatusbarPageCountDocumentSetSettings settings = ds.addOns.pagecount;
+            StatusbarPageCountDocumentSetSettings settings = ds.getSettings().pagecount;
             if (settings.enabled && settings.wordsperpage > 0)
             {
-                int pages = ds.current.wordCount / settings.wordsperpage;
+                int pages = ds.getCurrentDocument().wordCount / settings.wordsperpage;
                 event.fields.add(new BuildStatusBarEvent.Field(80, pages + (pages == 1 ? " page" : " pages")));
             }
         });
@@ -57,7 +57,7 @@ public final class StatusbarPageCountAddon
         {
             /* Copy the settings into the dialogue so cancellation leaves them intact. */
             DocumentSet ds = wordProcessor.getDocumentSet();
-            StatusbarPageCountDocumentSetSettings settings = ds.addOns.pagecount;
+            StatusbarPageCountDocumentSetSettings settings = ds.getSettings().pagecount;
 
             Runnable redraw = this::redrawNow;
             CheckboxWidget enabled = CheckboxWidget.inRow(1, "Show approximate page count", settings.enabled);

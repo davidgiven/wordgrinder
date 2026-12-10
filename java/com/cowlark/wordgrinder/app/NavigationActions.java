@@ -13,6 +13,7 @@ import com.cowlark.wordgrinder.ui.VoidAction;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 
 import static java.lang.Math.clamp;
+import static java.lang.Math.max;
 
 public class NavigationActions
 {
@@ -385,7 +386,7 @@ public class NavigationActions
             Paragraph.Line line = layout
                     .lines()
                     .get(lineNumber);
-            int column = Math.max(0, position - layout.getIndentOfLine(lineNumber));
+            int column = max(0, position - layout.getIndentOfLine(lineNumber));
             int index = line
                     .words()
                     .size() - 1;
@@ -403,7 +404,7 @@ public class NavigationActions
             String word = paragraph
                     .words()
                     .get(wordIndex);
-            int remaining = Math.max(0,
+            int remaining = max(0,
                     column - layout
                             .xs()
                             .get(wordIndex));

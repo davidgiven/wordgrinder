@@ -56,31 +56,40 @@ abstract class LegacyStreamDecoder
         /* Restore the ordered documents, using the saved table identity to select the current one. */
         Table documents = table(root.get("documents"), TableKind.TABLE);
         Table selected = table(root.get("current"), TableKind.DOCUMENT);
-        ds.documents.clear();
-        ds.documentIndex.clear();
+        ds.removeDocument(ds.getCurrentDocument());
         for (int index = 1; documents.get(index) != null; index++)
         {
             Table saved = table(documents.get(index), TableKind.DOCUMENT);
-            Document document = toDocument(saved);
-            ds.documents.add(document);
-            if (document.name != null)
-                ds.documentIndex.put(document.name, document);
+            Document document = ds.addDocument(documentName(saved));
+            readDocument(saved, document);
             if (saved == selected)
-                ds.current = document;
+                ds.setCurrentDocument(document);
         }
-        if (!ds.documents.contains(ds.current))
+        if (!ds
+                .getDocuments()
+                .contains(ds.getCurrentDocument()))
             throw new IOException("Invalid current document reference.");
         if (root.get("clipboard") != null)
-            ds.clipboard = toDocument(table(root.get("clipboard"), TableKind.DOCUMENT));
+        {
+            Table saved = table(root.get("clipboard"), TableKind.DOCUMENT);
+            Document clipboard = Document.createDetached();
+            clipboard.name = documentName(saved);
+            readDocument(saved, clipboard);
+            ds.clipboard = clipboard;
+        }
         return ds;
     }
 
-    private static Document toDocument(Table saved) throws IOException
+    /* Older files can omit a document name. */
+    private static @Nullable String documentName(Table saved) throws IOException
+    {
+        Object name = saved.get("name");
+        return name == null ? null : string(name);
+    }
+
+    private static void readDocument(Table saved, Document document) throws IOException
     {
         /* Lua stores cursor and mark coordinates one-based, with absent marks left unset. */
-        Document document = new Document();
-        if (saved.get("name") != null)
-            document.name = string(saved.get("name"));
         if (saved.get("viewmode") != null)
             document.viewMode = DumpFields.enumConstant(Document.ViewMode.class,
                     integer(saved, "viewmode", 0), "viewmode");
@@ -108,7 +117,6 @@ abstract class LegacyStreamDecoder
             document.paragraphs.add(DocumentSetLoader.paragraph(string(style), words));
         }
         DocumentSetLoader.finishDocument(document);
-        return document;
     }
 
     /* Translate add-on tables into the same string-keyed maps and scalar types as streamt. */

@@ -2,8 +2,8 @@ package com.cowlark.wordgrinder.app;
 
 import com.cowlark.wordgrinder.BuildInfo;
 import com.cowlark.wordgrinder.app.LookAndFeelAddon.ConfigureLookAndFeelAction;
-import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.document.Document;
+import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.Paragraph;
@@ -77,13 +77,15 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .newFile("startup.wg")
                 .toPath();
         DocumentSet ds = new DocumentSet();
-        ds.current.paragraphs.set(0, fixture.paragraph("startup", "content"));
+        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("startup", "content"));
         DocumentSetSaver.save(file.toString(), ds);
 
         /* Start the editor and stop at its first request for input. */
         assertThatExceptionOfType(Stop.class)
                 .isThrownBy(() -> fixture.processor.run(file.toString(), false));
-        assertThat(fixture.processor.getDocumentSet().name).isEqualTo(file.toString());
+        assertThat(fixture.processor
+                .getDocumentSet()
+                .getFilename()).isEqualTo(file.toString());
         assertThat(fixture.processor.getCurrentDocument().paragraphs
                 .getFirst()
                 .words())
@@ -103,7 +105,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         assertThatExceptionOfType(Stop.class)
                 .isThrownBy(() -> fixture.processor.run(file.toString(), true));
-        assertThat(fixture.processor.getDocumentSet().name).isEqualTo(file.toString());
+        assertThat(fixture.processor
+                .getDocumentSet()
+                .getFilename()).isEqualTo(file.toString());
         assertThat(fixture.processor.getDocumentSet().changed).isFalse();
         assertThat(file).doesNotExist();
     }
@@ -119,7 +123,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath();
         Files.writeString(dictionary, "hello\n");
         String styledMisspelling = Word.createStyleByte(Word.BOLD) + "(wrng!)";
-        ds.current.paragraphs.set(0, fixture.paragraph("Hello", styledMisspelling, "123"));
+        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("Hello", styledMisspelling, "123"));
         fixture.keys("KEY_ESCAPE", "f", "g", "d");
         if (BuildInfo.WINDOWS)
             fixture.keys("KEY_DOWN", "KEY_DOWN", "KEY_RETURN");
@@ -129,9 +133,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
 
         /* FindNextMisspeltWord accepts sentence-initial capitals and selects the styled word in full. */
-        assertThat(ds.addOns.spellchecker.enabled).isTrue();
-        assertThat(ds.current.markWord).isEqualTo(1);
-        assertThat(ds.current.cursorOffset).isEqualTo(styledMisspelling.length());
+        assertThat(ds.getSettings().spellchecker.enabled).isTrue();
+        assertThat(ds.getCurrentDocument().markWord).isEqualTo(1);
+        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(styledMisspelling.length());
         DrawWordEvent rendered = new DrawWordEvent(styledMisspelling, 0, Word.ITALIC, false);
         fixture.bus.fireEvent(rendered);
         assertThat(rendered.currentStyle).isEqualTo(Word.ITALIC | Word.DIM);
@@ -145,7 +149,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Adding the word strips the controls and punctuation and updates highlighting immediately. */
         fixture.keys("KEY_ESCAPE", "e", "k", "a", "KEY_ESCAPE", "e", "k", "f");
         fixture.run();
-        Document user = ds.documentIndex.get("User dictionary");
+        Document user = ds
+                .findDocument("User dictionary")
+                .orElseThrow();
         assertThat(user.paragraphs
                 .getLast()
                 .style()).isEqualTo("V");
@@ -170,8 +176,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.settings.systemdictionary.filename = dictionary.toString();
         fixture.settings.systemdictionary.source = DictionarySource.EXTERNAL;
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.addOns.spellchecker.enabled = true;
-        ds.addOns.spellchecker.useuserdictionary = false;
+        ds.getSettings().spellchecker.enabled = true;
+        ds.getSettings().spellchecker.useuserdictionary = false;
 
         assertThat(spellingStyle(fixture, "lower", false)).isZero();
         assertThat(spellingStyle(fixture, "Lower", true)).isZero();
@@ -191,7 +197,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.addOns.spellchecker.enabled = true;
+        ds.getSettings().spellchecker.enabled = true;
         Path dictionary = files
                 .newFile("words.gz")
                 .toPath();
@@ -222,7 +228,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assumeTrue(BuildInfo.WINDOWS);
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.addOns.spellchecker.enabled = true;
+        ds.getSettings().spellchecker.enabled = true;
         String configDirectory = files
                 .getRoot()
                 .toPath()
@@ -264,14 +270,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath();
         fixture.settings.directories.autosaves = recoveryDirectory.toString();
         Files.writeString(original, "previous contents");
-        ds.name = original.toString();
-        ds.current.paragraphs.set(0, fixture.paragraph("unsaved", "text"));
+        ds.setFilename(original.toString());
+        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("unsaved", "text"));
         fixture.keys("KEY_ESCAPE", "f", "t", "a", " ", "KEY_DOWN", "KEY_^U", "1",
                 "KEY_DOWN", "KEY_^U", "%F.%%.recovery.wg", "KEY_RETURN");
         fixture.run();
 
         /* The first idle event starts the timer, and an elapsed interval writes the copy. */
-        AutosaveDocumentSetSettings settings = ds.addOns.autosave;
+        AutosaveDocumentSetSettings settings = ds.getSettings().autosave;
         assertThat(settings.enabled).isTrue();
         assertThat(settings.period).isEqualTo(1);
         assertThat(settings.lastsaved).isNull();
@@ -283,7 +289,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         assertThat(Files.readString(recovery)).contains("P unsaved text");
         assertThat(Files.readString(original)).isEqualTo("previous contents");
-        assertThat(ds.name).isEqualTo(original.toString());
+        assertThat(ds.getFilename()).isEqualTo(original.toString());
         assertThat(ds.changed).isTrue();
         assertThat(ds.justChanged).isTrue();
     }
@@ -294,7 +300,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        Document source = ds.current;
+        Document source = ds.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
         source.paragraphs.set(0, fixture.paragraph(bold + "extract"));
         source.markParagraph = 0;
@@ -306,8 +312,10 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 "KEY_ESCAPE", "e", "s", "p");
         fixture.run();
 
-        Document scrapbook = ds.documentIndex.get("Clippings");
-        assertThat(ds.current).isSameAs(source);
+        Document scrapbook = ds
+                .findDocument("Clippings")
+                .orElseThrow();
+        assertThat(ds.getCurrentDocument()).isSameAs(source);
         assertThat(source.paragraphs
                 .getFirst()
                 .words()).containsExactly(bold + "extract");
@@ -328,7 +336,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         source.markOffset = 0;
         fixture.keys("KEY_ESCAPE", "e", "s", "t");
         fixture.run();
-        assertThat(ds.current).isSameAs(source);
+        assertThat(ds.getCurrentDocument()).isSameAs(source);
         assertThat(source.paragraphs
                 .getFirst()
                 .words()).containsExactly("");
@@ -347,9 +355,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys("KEY_ESCAPE", "f", "t", "q", " ", "KEY_RETURN", "'", "hello", "'");
         fixture.run();
 
-        assertThat(ds.addOns.smartquotes.singlequotes).isTrue();
+        assertThat(ds.getSettings().smartquotes.singlequotes).isTrue();
         assertThat(ds.changed).isTrue();
-        assertThat(ds.current.paragraphs
+        assertThat(ds.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly("‘hello’");
     }
@@ -360,19 +368,19 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.addOns.smartquotes.singlequotes = true;
-        ds.addOns.smartquotes.doublequotes = true;
-        ds.addOns.smartquotes.rightsingle = "%";
+        ds.getSettings().smartquotes.singlequotes = true;
+        ds.getSettings().smartquotes.doublequotes = true;
+        ds.getSettings().smartquotes.rightsingle = "%";
         fixture.keys("b", "l", "o", "r", "b", "'", "s");
         fixture.run();
-        assertThat(ds.current.paragraphs
+        assertThat(ds.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly("blorb%s");
 
-        ds.addOns.smartquotes.rightsingle = "’";
+        ds.getSettings().smartquotes.rightsingle = "’";
         fixture.keys("KEY_RETURN", "\"", "'", "n", "e", "s", "t", "e", "d", "'", "\"");
         fixture.run();
-        assertThat(ds.current.paragraphs
+        assertThat(ds.getCurrentDocument().paragraphs
                 .getLast()
                 .words()).containsExactly("“‘nested’”");
     }
@@ -483,7 +491,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys("KEY_ESCAPE", "f", "r", "2", "KEY_ESCAPE", "f", "r", "2");
         fixture.run();
 
-        assertThat(fixture.processor.getDocumentSet().name).isEqualTo(first.toString());
+        assertThat(fixture.processor
+                .getDocumentSet()
+                .getFilename()).isEqualTo(first.toString());
         assertThat(fixture.settings.recents)
                 .hasSize(9)
                 .doesNotHaveDuplicates()
@@ -526,17 +536,23 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
         assertThat(fixture.dialogues).isEmpty();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        assertThat(ds.name).isEqualTo(file.toString());
-        assertThat(ds.current).isSameAs(ds.documents.get(1));
-        assertThat(ds.documentIndex.get("Second")).isSameAs(ds.current);
-        assertThat(ds.documents.getFirst().paragraphs
+        assertThat(ds.getFilename()).isEqualTo(file.toString());
+        assertThat(ds.getCurrentDocument()).isSameAs(ds
+                .getDocuments()
+                .get(1));
+        assertThat(ds.findDocument("Second")).contains(ds.getCurrentDocument());
+        assertThat(ds
+                .getDocuments()
+                .getFirst().paragraphs
                 .getFirst()
                 .words()).containsExactly("First", "", "heading");
-        assertThat(ds.documents.getFirst().paragraphs
+        assertThat(ds
+                .getDocuments()
+                .getFirst().paragraphs
                 .getFirst()
                 .style()).isEqualTo("H1");
-        assertThat(ds.current.cursorOffset).isEqualTo(3);
-        assertThat(ds.current.markOffset).isEqualTo(1);
+        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(3);
+        assertThat(ds.getCurrentDocument().markOffset).isEqualTo(1);
         assertThat(ds.menu.accelerators).isEqualTo(Map.of("F1", "^O", "^O", "F1"));
         assertThat(ds.changed).isFalse();
     }
@@ -555,21 +571,20 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
         assertThat(fixture.dialogues).isEmpty();
         assertThat(fixture.processor.getDocumentSet()).isSameAs(ds);
-        assertThat(ds.current.name).isEqualTo("notes.md");
-        assertThat(ds.current.paragraphs
+        assertThat(ds.getCurrentDocument().name).isEqualTo("notes.md");
+        assertThat(ds.getCurrentDocument().paragraphs
                 .getLast()
                 .style()).isEqualTo("H1");
         assertThat(ds.changed).isTrue();
 
         /* A second import keeps the first document and assigns a unique name. */
-        Document first = ds.current;
+        Document first = ds.getCurrentDocument();
         ImportExportActions.ImportFileAction importer = Action.of(ImportExportActions.ImportFileAction.class);
         importer.execute(ImportExportActions.Format.MARKDOWN,
                 file.toString());
-        assertThat(ds.documents).hasSize(3);
-        assertThat(ds.documentIndex)
-                .containsEntry("notes.md", first)
-                .containsEntry("notes.md-1", ds.current);
+        assertThat(ds.getDocuments()).hasSize(3);
+        assertThat(ds.findDocument("notes.md")).contains(first);
+        assertThat(ds.findDocument("notes.md-1")).contains(ds.getCurrentDocument());
     }
 
     /* Export the active document through the File menu using its HTML settings. */
@@ -578,10 +593,10 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.current.name = "notes.wg";
-        ds.current.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é<&"));
-        ds.addOns.htmlexport.boldOn = "<strong>";
-        ds.addOns.htmlexport.boldOff = "</strong>";
+        ds.renameDocument(ds.getCurrentDocument(), "notes.wg");
+        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é<&"));
+        ds.getSettings().htmlexport.boldOn = "<strong>";
+        ds.getSettings().htmlexport.boldOff = "</strong>";
         Path chosen = files
                 .getRoot()
                 .toPath()
@@ -591,7 +606,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(fixture.dialogues).isEmpty();
         assertThat(Files.readString(chosen.resolveSibling("output.html")))
                 .contains("<title>notes.wg</title>", "<p><strong>é&lt;&amp;</strong></p>");
-        assertThat(ds.current.name).isEqualTo("notes.wg");
+        assertThat(ds.getCurrentDocument().name).isEqualTo("notes.wg");
         assertThat(ds.changed).isFalse();
     }
 
@@ -601,15 +616,15 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.current.paragraphs.set(0, fixture.paragraph("one", "two", "three", "four", "five"));
+        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("one", "two", "three", "four", "five"));
 
         /* Reject zero, then confirm a page size of two words. */
         fixture.keys("KEY_ESCAPE", "f", "t", "p", " ", "KEY_DOWN",
                 "KEY_^U", "0", "KEY_RETURN", " ", "KEY_^U", "2", "KEY_RETURN");
         fixture.run();
 
-        assertThat(ds.addOns.pagecount.enabled).isTrue();
-        assertThat(ds.addOns.pagecount.wordsperpage).isEqualTo(2);
+        assertThat(ds.getSettings().pagecount.enabled).isTrue();
+        assertThat(ds.getSettings().pagecount.wordsperpage).isEqualTo(2);
         assertThat(ds.changed).isTrue();
         assertThat(fixture.writes).anyMatch(write -> write
                 .text()
@@ -625,8 +640,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.current.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.UNDERLINE) + "hello"));
-        HtmlExportDocumentSetSettings settings = ds.addOns.htmlexport;
+        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.UNDERLINE) + "hello"));
+        HtmlExportDocumentSetSettings settings = ds.getSettings().htmlexport;
         settings.boldOn = "<strong>";
 
         /* Cancel an edit, then reopen the dialogue and confirm new underline tags. */
@@ -658,7 +673,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.current.paragraphs.set(0, fixture.paragraph("hello", "😀"));
+        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("hello", "😀"));
         Path file = files
                 .newFile("notes.odt")
                 .toPath();
@@ -668,10 +683,10 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Import the exported file through the same application action as the menu. */
         ImportExportActions.ImportFileAction importer = Action.of(ImportExportActions.ImportFileAction.class);
         importer.execute(ImportExportActions.Format.ODT, file.toString());
-        assertThat(ds.current.paragraphs
+        assertThat(ds.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly("hello", "😀");
-        assertThat(ds.current.name).isEqualTo("notes.odt");
+        assertThat(ds.getCurrentDocument().name).isEqualTo("notes.odt");
     }
 
     /* Save an unnamed set through the menu, then reuse the chosen file on the next save. */
@@ -691,7 +706,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
 
         /* Set the filename and clear both dirty flags only after saving. */
-        assertThat(ds.name).isEqualTo(destination.toString());
+        assertThat(ds.getFilename()).isEqualTo(destination.toString());
         assertThat(ds.changed).isFalse();
         assertThat(ds.justChanged).isFalse();
         assertThat(destination).exists();
@@ -711,7 +726,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.name = "original.wg";
+        ds.setFilename("original.wg");
         ds.changed = true;
         Path destination = files
                 .newFile("notes.wg")
@@ -726,7 +741,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .text()
                 .contains("Overwrite file?"));
         assertThat(Files.readString(destination)).isEqualTo("original destination");
-        assertThat(ds.name).isEqualTo("original.wg");
+        assertThat(ds.getFilename()).isEqualTo("original.wg");
         assertThat(ds.changed).isTrue();
     }
 
@@ -736,7 +751,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.name = "previous.wg";
+        ds.setFilename("previous.wg");
         ds.changed = true;
         ds.justChanged = true;
         Path destination = files
@@ -749,7 +764,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> Action
                 .of(FileActions.SaveCurrentDocumentAsAction.class)
                 .execute(destination.toString()));
-        assertThat(ds.name).isEqualTo("previous.wg");
+        assertThat(ds.getFilename()).isEqualTo("previous.wg");
         assertThat(ds.changed).isTrue();
         assertThat(ds.justChanged).isTrue();
         assertThat(fixture.dialogues.getLast()).contains("The document could not be saved");
@@ -766,14 +781,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .resolve("templates");
         fixture.settings.directories.templates = directory.toString();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.name = "original.wg";
+        ds.setFilename("original.wg");
         ds.touch();
-        ds.current.paragraphs.set(0, fixture.paragraph("template", "text"));
+        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("template", "text"));
 
         fixture.keys("KEY_ESCAPE", "f", "m", "example", "KEY_RETURN");
         fixture.run();
 
-        assertThat(ds.name).isEqualTo("original.wg");
+        assertThat(ds.getFilename()).isEqualTo("original.wg");
         assertThat(ds.changed).isTrue();
         assertThat(ds.justChanged).isTrue();
         assertThat(Files.readString(directory.resolve("example.wg")))
@@ -792,7 +807,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath();
         fixture.settings.directories.templates = directory.toString();
         DocumentSet template = new DocumentSet();
-        template.current.paragraphs.set(0, fixture.paragraph("from", "template"));
+        template.getCurrentDocument().paragraphs.set(0, fixture.paragraph("from", "template"));
         DocumentSetSaver.saveTemplate(directory
                 .resolve("example.wg")
                 .toString(), template);
@@ -804,9 +819,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
 
         DocumentSet ds = fixture.processor.getDocumentSet();
-        assertThat(ds.name).isNull();
+        assertThat(ds.getFilename()).isNull();
         assertThat(ds.changed).isFalse();
-        assertThat(ds.current.paragraphs
+        assertThat(ds.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly("from", "template");
         assertThat(original.changed).isTrue();
@@ -822,15 +837,15 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath();
         fixture.settings.directories.templates = directory.toString();
         DocumentSet template = new DocumentSet();
-        template.current.paragraphs.set(0, fixture.paragraph("default", "text"));
+        template.getCurrentDocument().paragraphs.set(0, fixture.paragraph("default", "text"));
         Path filename = directory.resolve("default.wg");
         DocumentSetSaver.saveTemplate(filename.toString(), template);
 
         fixture.keys("KEY_ESCAPE", "f", "n");
         fixture.run();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        assertThat(ds.name).isNull();
-        assertThat(ds.current.paragraphs
+        assertThat(ds.getFilename()).isNull();
+        assertThat(ds.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly("default", "text");
 
@@ -838,8 +853,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         TemplateActions.LoadDefaultTemplateAction action = Action.of(TemplateActions.LoadDefaultTemplateAction.class);
         action.execute();
         ds = fixture.processor.getDocumentSet();
-        assertThat(ds.name).isNull();
-        assertThat(ds.current.paragraphs
+        assertThat(ds.getFilename()).isNull();
+        assertThat(ds.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly("");
     }
@@ -1020,11 +1035,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         WordProcessor processor = fixture.processor;
         DocumentSet previous = processor.getDocumentSet();
         DocumentSet replacement = new DocumentSet();
-        Document selected = new Document();
-        selected.name = "notes";
+        Document selected = replacement.addDocument("notes");
         selected.viewMode = ViewMode.WORD_COUNTS;
-        replacement.documents.add(selected);
-        replacement.current = selected;
+        replacement.setCurrentDocument(selected);
         fixture.settings.lookandfeel.denseparagraphs = true;
         processor
                 .charStyle()
@@ -1047,13 +1060,15 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.bus.addEventListener(RedrawEvent.class, event -> events.add("redraw"));
 
         processor.changeDocumentSet(replacement);
-        assertThat(replacement.documentIndex.get("notes")).isSameAs(selected);
+        assertThat(replacement.findDocument("notes")).contains(selected);
         assertThat(selected.wordCount).isEqualTo(1);
         assertThat(processor
                 .charStyle()
                 .getCurrentStyleHint()).isEqualTo(0);
         assertThat(replacement.changed).isFalse();
-        assertThat(previous.current).isSameAs(previous.documents.getFirst());
+        assertThat(previous.getCurrentDocument()).isSameAs(previous
+                .getDocuments()
+                .getFirst());
         assertThat(events).containsExactly("register", "loaded");
         fixture.bus.flushAsyncEvents();
         assertThat(events).containsExactly("register", "loaded", "redraw");
@@ -1640,20 +1655,17 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        Document next = new Document();
-        next.name = "notes";
+        Document next = ds.addDocument("notes");
         next.viewMode = ViewMode.PARAGRAPH_NUMBERS;
         next.paragraphs.set(0, fixture.paragraph("one", "two"));
-        ds.documents.add(next);
-        ds.documentIndex.put(next.name, next);
 
         DocumentSetActions.ChangeDocumentAction action = Action.of(DocumentSetActions.ChangeDocumentAction.class);
         action.execute("notes");
-        assertThat(ds.current).isSameAs(next);
+        assertThat(ds.getCurrentDocument()).isSameAs(next);
         assertThat(next.wordCount).isEqualTo(2);
         assertThat(next.wrapWidth).isEqualTo(74);
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute("absent"));
-        assertThat(ds.current).isSameAs(next);
+        assertThat(ds.getCurrentDocument()).isSameAs(next);
     }
 
     /* Draw the document around its scroll anchor and retain the visible row positions. */
@@ -1711,9 +1723,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.name = "drafts\\novel.wg";
+        ds.setFilename("drafts\\novel.wg");
         ds.changed = true;
-        ds.current.wordCount = 1;
+        ds.getCurrentDocument().wordCount = 1;
 
         /* Supply a field to exercise the synchronous build event and priority sorting. */
         int[] builds = {0};
@@ -1750,8 +1762,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document current = fixture.processor.getCurrentDocument();
 
         /* Use the same document for the selection, list and name index. */
-        assertThat(ds.documents).containsExactly(current);
-        assertThat(ds.documentIndex.get("main")).isSameAs(current);
+        assertThat(ds.getDocuments()).containsExactly(current);
+        assertThat(ds.findDocument("main")).contains(current);
         assertThat(current.paragraphs).hasSize(1);
         assertThat(current.paragraphs
                 .getFirst()
@@ -2009,14 +2021,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.current.paragraphs.set(0, fixture.paragraph("abcd"));
+        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("abcd"));
         ds.menu.accelerators.put("F7", "ZR");
         ds.menu.accelerators.put("ZR", "F7");
 
         fixture.keys("KEY_F7");
         fixture.run();
 
-        assertThat(ds.current.cursorOffset).isEqualTo(1);
+        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(1);
     }
 
     /* Multiple queued messages appear newest first from the bottom upwards. */
@@ -2109,15 +2121,42 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 "KEY_DOWN", "x", "y", "KEY_RETURN");
         fixture.run();
 
-        assertThat(ds.documents)
+        assertThat(ds.getDocuments())
                 .extracting(document -> document.name)
                 .containsExactly("main", "Renamed");
-        assertThat(ds.current).isSameAs(ds.documents.getLast());
-        assertThat(ds.documentIndex)
-                .hasSize(2)
-                .containsEntry("Renamed", ds.current);
+        assertThat(ds.getCurrentDocument()).isSameAs(ds
+                .getDocuments()
+                .getLast());
+        assertThat(ds.findDocument("First")).isEmpty();
+        assertThat(ds.findDocument("Second")).isEmpty();
+        assertThat(ds.findDocument("Renamed")).contains(ds.getCurrentDocument());
         assertThat(ds.changed).isTrue();
         assertThat(fixture.dialogues).isEmpty();
+    }
+
+    /* Keep duplicate-name lookups in document order and protect the list from direct edits. */
+    @Test
+    public void keepsDocumentLookupInOrder()
+    {
+        Fixture fixture = new Fixture();
+        DocumentSet ds = fixture.processor.getDocumentSet();
+        List<Document> documents = ds.getDocuments();
+        Document first = ds.addDocument("duplicate");
+        Document second = ds.addDocument("duplicate");
+        assertThat(ds.findDocument("duplicate")).contains(first);
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+                .isThrownBy(() -> documents.remove(first));
+
+        /* Reordering, renaming and removing the first match each update the lookup. */
+        assertThat(ds.moveDocument(second, -1)).isTrue();
+        assertThat(documents).endsWith(second, first);
+        assertThat(ds.findDocument("duplicate")).contains(second);
+        ds.renameDocument(second, "renamed");
+        assertThat(ds.findDocument("renamed")).contains(second);
+        assertThat(ds.findDocument("duplicate")).contains(first);
+        ds.renameDocument(second, "duplicate");
+        ds.removeDocument(second);
+        assertThat(ds.findDocument("duplicate")).contains(first);
     }
 
     /* Exercise the nested-directory and missing-entry checks through the file browser. */

@@ -130,6 +130,11 @@ public class InjectorTest
                 .isSameAs(Failing.FAILURE);
     }
 
+    /* Supply an interface for testing constructor bindings. */
+    public interface ServiceContract
+    {
+    }
+
     /* Hold a lazy reference to a type that has a direct dependency on this one. */
     public static class LazyFirst
     {
@@ -183,11 +188,6 @@ public class InjectorTest
         {
             this.dependency = dependency;
         }
-    }
-
-    /* Supply an interface for testing constructor bindings. */
-    public interface ServiceContract
-    {
     }
 
     /* Request two constructor arguments and provide an unannotated alternative. */

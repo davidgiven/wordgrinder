@@ -2,6 +2,8 @@ package com.cowlark.wordgrinder.app;
 
 import java.time.LocalDateTime;
 
+import static java.lang.Math.max;
+
 /* Formats local timestamps for recovery filenames and scrapbook entries. */
 final class FilenameTimestamp
 {
@@ -26,6 +28,6 @@ final class FilenameTimestamp
     private static String padded(int value, int width)
     {
         String digits = Integer.toString(value);
-        return "0".repeat(Math.max(0, width - digits.length())) + digits;
+        return "0".repeat(max(0, width - digits.length())) + digits;
     }
 }

@@ -45,6 +45,6 @@ public class WeirdnessUpgrade06WithClipboardTest extends WordProcessorTestSuppor
         DocumentSet upgraded = DocumentSetLoader.load(filename);
 
         assertThat(upgraded.fileFormat).isEqualTo(BuildInfo.FILE_FORMAT);
-        assertThat(upgraded.current.paragraphs).isNotEmpty();
+        assertThat(upgraded.getCurrentDocument().paragraphs).isNotEmpty();
     }
 }

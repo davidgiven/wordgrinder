@@ -38,7 +38,8 @@ public final class RecentsAddon
             /* Ignore unnamed sets and put the newly loaded filename first. */
             String filename = editor
                     .get()
-                    .getDocumentSet().name;
+                    .getDocumentSet()
+                    .getFilename();
             if (filename == null || filename.isEmpty())
                 return;
             LinkedHashSet<String> filenames = new LinkedHashSet<String>();

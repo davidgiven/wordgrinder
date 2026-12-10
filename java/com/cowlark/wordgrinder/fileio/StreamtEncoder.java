@@ -28,9 +28,15 @@ final class StreamtEncoder
     {
         /* Save the selection as a one-based index rather than duplicating its metadata. */
         int current = 0;
-        for (int index = 0; index < ds.documents.size(); index++)
+        for (int index = 0;
+                index < ds
+                        .getDocuments()
+                        .size();
+                index++)
         {
-            if (ds.current != null && ds.documents.get(index) == ds.current)
+            if (ds.getCurrentDocument() != null && ds
+                    .getDocuments()
+                    .get(index) == ds.getCurrentDocument())
             {
                 current = index + 1;
                 break;
@@ -47,10 +53,16 @@ final class StreamtEncoder
         writer.write(".current: " + current + "\n");
 
         /* Write the numbered document sections with raw styled words. */
-        for (int index = 0; index < ds.documents.size(); index++)
+        for (int index = 0;
+                index < ds
+                        .getDocuments()
+                        .size();
+                index++)
         {
             writer.write("#" + (index + 1) + "\n");
-            writeParagraphs(ds.documents.get(index), writer);
+            writeParagraphs(ds
+                    .getDocuments()
+                    .get(index), writer);
             writer.write(".\n");
         }
     }
@@ -123,8 +135,8 @@ final class StreamtEncoder
             if (owner instanceof DocumentSet)
             {
                 String name = field.getName();
-                if (name.equals("current") || (!includeAddOns && name.equals("addOns"))
-                        || (!includeName && name.equals("name")))
+                if (name.equals("currentDocument") || (!includeAddOns && name.equals("settings"))
+                        || (!includeName && name.equals("filename")))
                     return null;
             }
             if (owner instanceof Document document)

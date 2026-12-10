@@ -34,13 +34,13 @@ public final class SmartQuotesAddon
             DocumentSet ds = editor
                     .get()
                     .getDocumentSet();
-            SmartQuotesDocumentSetSettings settings = ds.addOns.smartquotes;
+            SmartQuotesDocumentSetSettings settings = ds.getSettings().smartquotes;
             if (!(event.value.equals("'") && settings.singlequotes)
                     && !(event.value.equals("\"") && settings.doublequotes))
                 return;
 
             /* Opening quotes and inline style controls can precede another opening quote. */
-            Document document = ds.current;
+            Document document = ds.getCurrentDocument();
             Paragraph paragraph = document.paragraphs.get(document.cursorParagraph);
             if (settings.notinraw && paragraph
                     .style()
@@ -81,6 +81,11 @@ public final class SmartQuotesAddon
         return opening ? settings.leftdouble : settings.rightdouble;
     }
 
+    private static String replaceQuote(String word, String from, String to)
+    {
+        return from.isEmpty() ? word : word.replace(from, to);
+    }
+
     /* Convert straight quotes while retaining the word's inline style controls. */
     private String smartquotify(String word, SmartQuotesDocumentSetSettings settings)
     {
@@ -106,11 +111,6 @@ public final class SmartQuotesAddon
         return replaceQuote(word, settings.rightsingle, "'");
     }
 
-    private static String replaceQuote(String word, String from, String to)
-    {
-        return from.isEmpty() ? word : word.replace(from, to);
-    }
-
     /* Process the selection in place, retaining its paragraphs and surrounding text. */
     private abstract static class ConvertSelectionAction extends AbstractEditorAction implements VoidAction
     {
@@ -130,7 +130,7 @@ public final class SmartQuotesAddon
         public void execute() throws FailedActionException
         {
             DocumentSet ds = getDocumentSet();
-            Document document = ds.current;
+            Document document = ds.getCurrentDocument();
             if (document.markParagraph < 0)
                 throw new FailedActionException();
 
@@ -141,7 +141,7 @@ public final class SmartQuotesAddon
             Position start = markFirst ? mark : cursor;
             Position end = markFirst ? cursor : mark;
             int endOffset = end.offset();
-            SmartQuotesDocumentSetSettings settings = ds.addOns.smartquotes;
+            SmartQuotesDocumentSetSettings settings = ds.getSettings().smartquotes;
             boolean changed = false;
             for (int p = start.paragraph(); p <= end.paragraph(); p++)
             {
@@ -240,7 +240,7 @@ public final class SmartQuotesAddon
         {
             /* Edit copies of the settings so cancelling the form leaves them intact. */
             DocumentSet ds = getDocumentSet();
-            SmartQuotesDocumentSetSettings settings = ds.addOns.smartquotes;
+            SmartQuotesDocumentSetSettings settings = ds.getSettings().smartquotes;
             CheckboxWidget single = CheckboxWidget.inRow(1,
                     "Convert single quotes while typing:",
                     settings.singlequotes);

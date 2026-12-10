@@ -227,19 +227,17 @@ public class MainTest
         Result imported = run("-c" + text + ":Chapter 1.2", named.toString(), "--unknown");
         assertThat(imported.exits()).containsExactly(0);
         DocumentSet ds = DocumentSetLoader.load(named.toString());
-        assertThat(ds.current.name).isEqualTo("Chapter 1.2");
+        assertThat(ds.getCurrentDocument().name).isEqualTo("Chapter 1.2");
 
         /* Select the named document even when the file's current document is different. */
-        Document other = new Document();
-        other.name = "Other";
+        Document other = ds.addDocument("Other");
         other.paragraphs.set(0,
                 Paragraph
                         .builder()
                         .setDocumentStyle("P")
                         .setWords("Other", "content.")
                         .build());
-        ds.documents.add(other);
-        ds.current = other;
+        ds.setCurrentDocument(other);
         DocumentSetSaver.save(named.toString(), ds);
 
         Path odt = files

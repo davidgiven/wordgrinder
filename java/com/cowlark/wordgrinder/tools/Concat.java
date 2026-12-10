@@ -14,6 +14,7 @@ import com.cowlark.wordgrinder.nativeinterface.teavm.ScreenImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.SystemImpl;
 import com.cowlark.wordgrinder.utils.Injector;
 import java.io.IOException;
+import java.util.List;
 
 /* Concatenate all subdocuments of a WordGrinder file into one called 'all'. */
 public final class Concat
@@ -58,26 +59,27 @@ public final class Concat
             System.out.println("Failed to load document: " + e.getMessage());
             return 1;
         }
-        if (set.findDocument("all").isPresent())
+        if (set
+                .findDocument("all")
+                .isPresent())
         {
             System.out.println("The input file already has a subdocument called 'all'.");
             return 1;
         }
 
-        /* Append paragraphs in document order after the new document's initial blank paragraph. */
-        Document all = new Document();
-        all.name = "all";
-        for (Document document : set.documents)
-            all.paragraphs.addAll(document.paragraphs);
-        all.recountWords();
-
         /* Keep the set's metadata and select its sole replacement document. */
-        set.documents.clear();
-        set.documents.add(all);
-        set.documentIndex.clear();
-        set.documentIndex.put(all.name, all);
-        set.current = all;
-        set.name = output;
+        List<Document> originals = List.copyOf(set.getDocuments());
+        Document all = set.addDocument("all");
+        set.setCurrentDocument(all);
+        set.setFilename(output);
+
+        /* Append paragraphs in document order after the new document's initial blank paragraph. */
+        for (Document document : originals)
+        {
+            all.paragraphs.addAll(document.paragraphs);
+            set.removeDocument(document);
+        }
+        all.recountWords();
 
         /* Write the result with the normal atomic document-set saver. */
         System.out.println("Writing " + output);

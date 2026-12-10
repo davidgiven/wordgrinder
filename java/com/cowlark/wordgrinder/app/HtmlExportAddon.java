@@ -46,7 +46,7 @@ public final class HtmlExportAddon
     {
         /* Copy the saved values into the dialogue so cancellation leaves them intact. */
         DocumentSet ds = wordProcessor.getDocumentSet();
-        HtmlExportDocumentSetSettings settings = ds.addOns.htmlexport;
+        HtmlExportDocumentSetSettings settings = ds.getSettings().htmlexport;
         Form form = ui
                 .newForm()
                 .setTitle("Configure HTML Export")

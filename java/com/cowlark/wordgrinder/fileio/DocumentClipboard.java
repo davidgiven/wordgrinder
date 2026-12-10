@@ -31,10 +31,10 @@ public final class DocumentClipboard
     private static byte[] encode(Document document) throws IOException
     {
         DocumentSet ds = new DocumentSet();
-        ds.current.name = "clipboard";
-        ds.current.paragraphs.clear();
-        ds.current.paragraphs.addAll(document.paragraphs);
-        ds.current.wordCount = document.wordCount;
+        ds.renameDocument(ds.getCurrentDocument(), "clipboard");
+        ds.getCurrentDocument().paragraphs.clear();
+        ds.getCurrentDocument().paragraphs.addAll(document.paragraphs);
+        ds.getCurrentDocument().wordCount = document.wordCount;
         StringWriter output = new StringWriter();
         StreamtEncoder.write(ds, output, false);
         return output
@@ -46,7 +46,10 @@ public final class DocumentClipboard
     private static Document decode(byte[] data) throws IOException
     {
         BufferedReader input = new BufferedReader(new StringReader(new String(data, StandardCharsets.UTF_8)));
-        return StreamtDecoder.read(input).documents.getFirst();
+        return StreamtDecoder
+                .read(input)
+                .getDocuments()
+                .getFirst();
     }
 
     /* Publish both formats together so other applications can read the plain text. */

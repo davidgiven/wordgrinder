@@ -19,12 +19,12 @@ import com.cowlark.wordgrinder.ui.Widget;
 import com.cowlark.wordgrinder.ui.WrappedLabelWidget;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
-import java.util.Collections;
 
 import static com.cowlark.wordgrinder.ui.BrowserWidget.itemOf;
 import static com.cowlark.wordgrinder.ui.Widget.Action.CANCEL;
 import static com.cowlark.wordgrinder.ui.Widget.Action.CONFIRM;
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static java.lang.Math.min;
 
 /**
  * Commands for managing the documents in the active set.
@@ -97,11 +97,6 @@ public final class DocumentSetActions
                     .findDocument(name)
                     .orElseThrow(FailedActionException::new);
 
-            /* Recover a document which is missing from the index. */
-            if (ds.documentIndex.put(name, next) == null)
-                wordProcessor.modalMessage("Document index inconsistency corrected",
-                        "Something freaky happened to '" + name + "'.");
-
             select(next);
         }
 
@@ -110,12 +105,12 @@ public final class DocumentSetActions
         {
             DocumentSet ds = getDocumentSet();
             /* Ensure any housekeeping on the current document gets done. */
-            if (ds.current.changed)
+            if (ds.getCurrentDocument().changed)
                 eventBus
                         .fireEvent(new ChangedEvent());
 
             /* Select, renumber and resize the requested document before repainting. */
-            ds.current = next;
+            ds.setCurrentDocument(next);
             next.renumber(wordProcessor.getDocumentStyles());
             Action
                     .of(ResizeScreenAction.class)
@@ -152,10 +147,7 @@ public final class DocumentSetActions
                 throw new FailedActionException();
 
             /* Append the new document and run the normal selection housekeeping. */
-            Document document = new Document();
-            document.name = name;
-            ds.documents.add(document);
-            ds.documentIndex.put(name, document);
+            Document document = ds.addDocument(name);
             ds.touch();
             Action
                     .of(ChangeDocumentAction.class)
@@ -233,11 +225,14 @@ public final class DocumentSetActions
             do
             {
                 browser
-                        .setData(ds.documents
+                        .setData(ds
+                                .getDocuments()
                                 .stream()
                                 .map(doc -> itemOf(doc, displayName(doc), null))
                                 .collect(toImmutableList()))
-                        .setCursor(ds.documents.indexOf(ds.current));
+                        .setCursor(ds
+                                .getDocuments()
+                                .indexOf(ds.getCurrentDocument()));
             } while (form.run());
 
             queueAsyncRedraw();
@@ -247,11 +242,8 @@ public final class DocumentSetActions
         private Widget.Action move(int direction)
         {
             DocumentSet ds = getDocumentSet();
-            int from = ds.documents.indexOf(ds.current);
-            int to = from + direction;
-            if (to < 0 || to >= ds.documents.size())
+            if (!ds.moveDocument(ds.getCurrentDocument(), direction))
                 return Widget.Action.NOP;
-            Collections.swap(ds.documents, from, to);
             ds.touch();
             return CONFIRM;
         }
@@ -260,16 +252,14 @@ public final class DocumentSetActions
         private Widget.Action rename()
         {
             DocumentSet ds = getDocumentSet();
-            Document document = ds.current;
+            Document document = ds.getCurrentDocument();
             String name = promptForName(ui, eventBus,
                     "Change name of current document",
                     "Please enter the new document name:",
                     document.name == null ? "" : document.name);
             if (name != null && !name.equals(document.name) && !nameInUse(wordProcessor, name))
             {
-                ds.documentIndex.remove(document.name, document);
-                document.name = name;
-                ds.documentIndex.put(name, document);
+                ds.renameDocument(document, name);
                 ds.touch();
             }
             return CONFIRM;
@@ -279,7 +269,9 @@ public final class DocumentSetActions
         private Widget.Action delete(ChangeDocumentAction changeDocument)
         {
             DocumentSet ds = getDocumentSet();
-            if (ds.documents.size() == 1)
+            if (ds
+                    .getDocuments()
+                    .size() == 1)
             {
                 wordProcessor.modalMessage("Unable to delete document",
                         "You can't delete the last document from the document set.");
@@ -287,17 +279,22 @@ public final class DocumentSetActions
             }
 
             /* Require explicit confirmation before removing a document. */
-            Document document = ds.current;
+            Document document = ds.getCurrentDocument();
             if (!ui.confirm("Delete this document?",
                     "Are you sure you want to delete the document '" + displayName(document)
                             + "'? It will be removed from the current document set, and will be gone forever.",
                     this::redrawNow))
                 return CANCEL;
-            int index = ds.documents.indexOf(document);
-            ds.documents.remove(index);
-            ds.documentIndex.remove(document.name, document);
+            int index = ds.removeDocument(document);
+            if (index < 0)
+                return CONFIRM;
             ds.touch();
-            changeDocument.select(ds.documents.get(Math.min(index, ds.documents.size() - 1)));
+            changeDocument.select(ds
+                    .getDocuments()
+                    .get(min(index,
+                            ds
+                                    .getDocuments()
+                                    .size() - 1)));
             return CONFIRM;
         }
     }

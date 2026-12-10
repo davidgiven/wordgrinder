@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static java.lang.Math.max;
+
 /**
  * The stored and transient state of a document. Position fields use zero-based indices.
  */
@@ -51,13 +53,19 @@ public class Document
     /**
      * Starts the cursor in a single blank paragraph containing one empty word.
      */
-    public Document()
+    Document()
     {
         paragraphs.add(Paragraph
                 .builder()
                 .setDocumentStyle(DEFAULT_STYLE.name())
                 .setWords("")
                 .build());
+    }
+
+    /* Create a document that does not belong to a set, such as a clipboard fragment. */
+    public static Document createDetached()
+    {
+        return new Document();
     }
 
     /* Preserve the saved style name even when the editor has no definition for it. */
@@ -110,7 +118,7 @@ public class Document
     public int spaceAbove(int paragraph, Map<String, DocumentStyle> styles)
     {
         int belowPrevious = paragraph > 0 ? styleAt(paragraph - 1, styles).below() : 0;
-        return Math.max(styleAt(paragraph, styles).above(), belowPrevious);
+        return max(styleAt(paragraph, styles).above(), belowPrevious);
     }
 
     /**
@@ -119,7 +127,7 @@ public class Document
     public int spaceBelow(int paragraph, Map<String, DocumentStyle> styles)
     {
         int aboveNext = paragraph + 1 < paragraphs.size() ? styleAt(paragraph + 1, styles).above() : 0;
-        return Math.max(styleAt(paragraph, styles).below(), aboveNext);
+        return max(styleAt(paragraph, styles).below(), aboveNext);
     }
 
     /**

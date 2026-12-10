@@ -14,14 +14,20 @@ public class WeirdnessDocumentsetDefaultNameTest extends WordProcessorTestSuppor
     public void keepsBlankDocumentSetsUnnamed() throws Exception
     {
         Fixture fixture = new Fixture();
-        assertThat(fixture.processor.getDocumentSet().name).isNull();
+        assertThat(fixture.processor
+                .getDocumentSet()
+                .getFilename()).isNull();
 
         fixture.processor.changeDocumentSet(new DocumentSet());
-        assertThat(fixture.processor.getDocumentSet().name).isNull();
+        assertThat(fixture.processor
+                .getDocumentSet()
+                .getFilename()).isNull();
 
         Action
                 .of(LoadDefaultTemplateAction.class)
                 .execute();
-        assertThat(fixture.processor.getDocumentSet().name).isNull();
+        assertThat(fixture.processor
+                .getDocumentSet()
+                .getFilename()).isNull();
     }
 }

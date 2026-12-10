@@ -10,10 +10,7 @@ from java.com.cowlark.wordgrinder.build import (
 
 javalibrary(
     name="concat-classes",
-    srcitems={
-        f"com/cowlark/wordgrinder/tools/{f}": f"./{f}"
-        for f in ["Concat.java"]
-    },
+    srcitems={f"com/cowlark/wordgrinder/tools/{f}": f"./{f}" for f in ["Concat.java"]},
     deps=[
         "java/com/cowlark/wordgrinder/fileio+stream-codecs",
         "java/com/cowlark/wordgrinder/nativeinterface/teavm",

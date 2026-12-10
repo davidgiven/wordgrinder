@@ -7,9 +7,12 @@ import com.cowlark.wordgrinder.app.ApplicationActions.SetMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.SetViewModeAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ToggleMarkAction;
 import com.cowlark.wordgrinder.app.ApplicationActions.ToggleStatusBarAction;
+import com.cowlark.wordgrinder.app.AutosaveAddon.ConfigureAutosaveAction;
 import com.cowlark.wordgrinder.app.ClipboardActions.CopyAction;
 import com.cowlark.wordgrinder.app.ClipboardActions.CutAction;
 import com.cowlark.wordgrinder.app.ClipboardActions.PasteAction;
+import com.cowlark.wordgrinder.app.DebugAddon.ConfigureDebugAction;
+import com.cowlark.wordgrinder.app.DirectoriesAddon.ConfigureDirectoriesAction;
 import com.cowlark.wordgrinder.app.DocumentSetActions.AddBlankDocumentAction;
 import com.cowlark.wordgrinder.app.DocumentSetActions.ChangeDocumentAction;
 import com.cowlark.wordgrinder.app.DocumentSetActions.ManageDocumentsAction;
@@ -19,9 +22,13 @@ import com.cowlark.wordgrinder.app.FileActions.SaveCurrentDocumentAsAction;
 import com.cowlark.wordgrinder.app.FindActions.FindAction;
 import com.cowlark.wordgrinder.app.FindActions.FindNextAction;
 import com.cowlark.wordgrinder.app.FindActions.ReplaceThenFindAction;
+import com.cowlark.wordgrinder.app.GotoAddon.GotoAction;
+import com.cowlark.wordgrinder.app.GuiAddon.ConfigureGuiAction;
+import com.cowlark.wordgrinder.app.HtmlExportAddon.ConfigureHTMLExportAction;
 import com.cowlark.wordgrinder.app.ImportExportActions.ExportFileAction;
 import com.cowlark.wordgrinder.app.ImportExportActions.Format;
 import com.cowlark.wordgrinder.app.ImportExportActions.ImportFileAction;
+import com.cowlark.wordgrinder.app.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoBeginningOfDocumentAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoBeginningOfLineAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoEndOfDocumentAction;
@@ -36,23 +43,6 @@ import com.cowlark.wordgrinder.app.NavigationActions.GotoPreviousLineAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoPreviousPageAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoPreviousParagraphWAction;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoPreviousWordWAction;
-import com.cowlark.wordgrinder.app.TemplateActions.CreateDocumentSetFromTemplateAction;
-import com.cowlark.wordgrinder.app.TemplateActions.LoadDefaultTemplateAction;
-import com.cowlark.wordgrinder.app.TemplateActions.SaveCurrentDocumentAsTemplateAction;
-import com.cowlark.wordgrinder.app.TypingActions.ChangeParagraphStyleAction;
-import com.cowlark.wordgrinder.app.TypingActions.DeleteAction;
-import com.cowlark.wordgrinder.app.TypingActions.DeleteSelectionOrNextCharAction;
-import com.cowlark.wordgrinder.app.TypingActions.DeleteSelectionOrPreviousCharAction;
-import com.cowlark.wordgrinder.app.TypingActions.DeleteWordAction;
-import com.cowlark.wordgrinder.app.TypingActions.SetStyleAction;
-import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
-import com.cowlark.wordgrinder.app.AutosaveAddon.ConfigureAutosaveAction;
-import com.cowlark.wordgrinder.app.GotoAddon.GotoAction;
-import com.cowlark.wordgrinder.app.DebugAddon.ConfigureDebugAction;
-import com.cowlark.wordgrinder.app.DirectoriesAddon.ConfigureDirectoriesAction;
-import com.cowlark.wordgrinder.app.GuiAddon.ConfigureGuiAction;
-import com.cowlark.wordgrinder.app.HtmlExportAddon.ConfigureHTMLExportAction;
-import com.cowlark.wordgrinder.app.LookAndFeelAddon.ConfigureLookAndFeelAction;
 import com.cowlark.wordgrinder.app.ScrapbookAddon.ConfigureScrapbookAction;
 import com.cowlark.wordgrinder.app.ScrapbookAddon.CopyToScrapbookAction;
 import com.cowlark.wordgrinder.app.ScrapbookAddon.CutToScrapbookAction;
@@ -65,6 +55,16 @@ import com.cowlark.wordgrinder.app.SpellcheckerAddon.ConfigureSpellcheckerAction
 import com.cowlark.wordgrinder.app.SpellcheckerAddon.ConfigureSystemDictionaryAction;
 import com.cowlark.wordgrinder.app.SpellcheckerAddon.FindNextMisspeltWordAction;
 import com.cowlark.wordgrinder.app.StatusbarPageCountAddon.ConfigurePageCountAction;
+import com.cowlark.wordgrinder.app.TemplateActions.CreateDocumentSetFromTemplateAction;
+import com.cowlark.wordgrinder.app.TemplateActions.LoadDefaultTemplateAction;
+import com.cowlark.wordgrinder.app.TemplateActions.SaveCurrentDocumentAsTemplateAction;
+import com.cowlark.wordgrinder.app.TypingActions.ChangeParagraphStyleAction;
+import com.cowlark.wordgrinder.app.TypingActions.DeleteAction;
+import com.cowlark.wordgrinder.app.TypingActions.DeleteSelectionOrNextCharAction;
+import com.cowlark.wordgrinder.app.TypingActions.DeleteSelectionOrPreviousCharAction;
+import com.cowlark.wordgrinder.app.TypingActions.DeleteWordAction;
+import com.cowlark.wordgrinder.app.TypingActions.SetStyleAction;
+import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
 import com.cowlark.wordgrinder.app.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.UndoAddon.RedoAction;
 import com.cowlark.wordgrinder.app.UndoAddon.UndoAction;
@@ -72,10 +72,10 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.Document.ViewMode;
 import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.ui.Action;
-import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.cowlark.wordgrinder.ui.Menu;
 import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.ui.VoidAction;
+import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 
@@ -88,10 +88,9 @@ public class MenuDefinitions
     private final Menu recentDocumentsMenu = new Menu("Recent documents");
     private final Menu documentsMenu = new Menu("Documents");
     private final Menu paragraphStylesMenu = new Menu("Paragraph Styles");
-
+    private final RecentsAddon recents;
     /* Build the menus on first use, once the editor and its actions can be injected. */
     private @Nullable Menu topLevel;
-    private final RecentsAddon recents;
 
     @Inject
     public MenuDefinitions(RecentsAddon recents)
@@ -633,7 +632,9 @@ public class MenuDefinitions
     private void refreshDynamicMenus(WordProcessor wordProcessor)
     {
         ArrayList<Item> documents = new ArrayList<Item>();
-        for (Document document : wordProcessor.getDocumentSet().documents)
+        for (Document document : wordProcessor
+                .getDocumentSet()
+                .getDocuments())
         {
             int index = documents.size() + 1;
             String name = document.name;

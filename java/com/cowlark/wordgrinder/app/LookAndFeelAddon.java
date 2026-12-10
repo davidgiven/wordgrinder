@@ -23,6 +23,8 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import java.io.IOException;
 import java.util.List;
 
+import static java.lang.Math.max;
+
 /**
  * Configuration dialogue and theme selection from look-and-feel.lua.
  */
@@ -38,12 +40,6 @@ public final class LookAndFeelAddon
         this.ui = ui;
         this.eventBus = eventBus;
         eventBus.addEventListener(RegisterAddonsEvent.class, event -> applyTheme(settings.lookandfeel));
-    }
-
-    /* Apply the saved theme when registering add-ons, with Light as the default. */
-    public void applyTheme(LookAndFeelGlobalSettings settings)
-    {
-        ui.setTheme(themeName(settings));
     }
 
     /* Use the Lua default for saved themes that are no longer available. */
@@ -63,6 +59,12 @@ public final class LookAndFeelAddon
         {
             return 0;
         }
+    }
+
+    /* Apply the saved theme when registering add-ons, with Light as the default. */
+    public void applyTheme(LookAndFeelGlobalSettings settings)
+    {
+        ui.setTheme(themeName(settings));
     }
 
     /**
@@ -92,7 +94,7 @@ public final class LookAndFeelAddon
                 .setBounds(1, 13, -1, 13)
                 .setLabel("Scroll mode")
                 .setValues(SCROLL_MODES)
-                .setValue(Math.max(0, SCROLL_MODES.indexOf(settings.scrollmode)));
+                .setValue(max(0, SCROLL_MODES.indexOf(settings.scrollmode)));
 
         /* Match the Lua layout and let RETURN confirm or ESCAPE cancel. */
         Form dialogue = ui

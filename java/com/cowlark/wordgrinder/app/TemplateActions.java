@@ -85,7 +85,7 @@ public final class TemplateActions
             }
 
             /* Install the new set without a filename, even when it came from a template. */
-            ds.name = null;
+            ds.setFilename(null);
             wordProcessor.changeDocumentSet(ds);
             if (warning != null)
                 wordProcessor.nonmodalMessage(warning);

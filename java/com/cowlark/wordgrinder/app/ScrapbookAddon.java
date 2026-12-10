@@ -83,8 +83,8 @@ public final class ScrapbookAddon
         protected void append(boolean fromSelection, boolean cut) throws FailedActionException
         {
             DocumentSet ds = getDocumentSet();
-            Document source = ds.current;
-            ScrapbookDocumentSetSettings settings = ds.addOns.scrapbook;
+            Document source = ds.getCurrentDocument();
+            ScrapbookDocumentSetSettings settings = ds.getSettings().scrapbook;
             if (settings.document.isEmpty())
                 throw new FailedActionException("The scrapbook document name cannot be empty.");
 
@@ -142,10 +142,7 @@ public final class ScrapbookAddon
                     .orElse(null);
             if (scrapbook == null)
             {
-                scrapbook = new Document();
-                scrapbook.name = settings.document;
-                ds.documents.add(scrapbook);
-                ds.documentIndex.put(scrapbook.name, scrapbook);
+                scrapbook = ds.addDocument(settings.document);
                 wordProcessor.nonmodalMessage("Creating scrapbook in document '" + scrapbook.name + "'.");
             }
             if (!cut || scrapbook != source)
@@ -263,8 +260,8 @@ public final class ScrapbookAddon
             TextFieldWidget pattern;
 
             DocumentSet ds = getDocumentSet();
-            ScrapbookDocumentSetSettings settings = ds.addOns.scrapbook;
-            String name = ds.current.name == null ? "(unnamed)" : ds.current.name;
+            ScrapbookDocumentSetSettings settings = ds.getSettings().scrapbook;
+            String name = ds.getCurrentDocument().name == null ? "(unnamed)" : ds.getCurrentDocument().name;
 
             /* Refresh the example whenever the pattern field is drawn. */
             class TimestampPatternField extends TextFieldWidget

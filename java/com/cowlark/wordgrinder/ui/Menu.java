@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static java.lang.Math.max;
+
 /**
  * An ordered menu definition, translated from the Menu type and CreateMenu in menu.lua.
  */
@@ -89,7 +91,7 @@ public final class Menu
     {
         int width = screen.getStringWidth(label);
         for (Item item : items)
-            width = Math.max(width, screen.getStringWidth(item.label()));
+            width = max(width, screen.getStringWidth(item.label()));
         return width;
     }
 

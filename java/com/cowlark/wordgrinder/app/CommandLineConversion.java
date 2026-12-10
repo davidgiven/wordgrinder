@@ -17,6 +17,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Locale;
 
+import static java.lang.Math.max;
+
 /**
  * Converts files without starting the editor, following cli.lua.
  */
@@ -52,35 +54,35 @@ public final class CommandLineConversion
             FileActions.upgradeDocumentSet(ds);
             if (input.document() != null)
             {
-                ds.current = ds
+                ds.setCurrentDocument(ds
                         .findDocument(input.document())
-                        .orElseThrow(() -> new IllegalArgumentException("no such document '" + input.document() + "'"));
+                        .orElseThrow(() -> new IllegalArgumentException("no such document '" + input.document() + "'")));
             }
         }
         else
         {
             Document document = importer.read(input.path());
-            document.name = input.document() == null ? input
+            String name = input.document() == null ? input
                     .path()
                     .getFileName()
                     .toString() : input.document();
             ds = new DocumentSet();
-            ds.documents.set(0, document);
-            ds.current = document;
+            ds.removeDocument(ds.getCurrentDocument());
+            ds.setCurrentDocument(ds.addDocument(name, document));
         }
 
         /* Preserve the whole set for .wg output and export only the selected document otherwise. */
         if (exporter == null)
         {
-            ds.name = output
+            ds.setFilename(output
                     .path()
-                    .toString();
-            DocumentSetSaver.save(ds.name, ds);
+                    .toString());
+            DocumentSetSaver.save(ds.getFilename(), ds);
         }
         else
         {
             ImmutableMap<String, DocumentStyle> styles = DocumentStyles.create(settings.lookandfeel.denseparagraphs);
-            exporter.write(output.path(), ds, ds.current, () -> styles);
+            exporter.write(output.path(), ds, ds.getCurrentDocument(), () -> styles);
         }
     }
 
@@ -102,7 +104,7 @@ public final class CommandLineConversion
             int separator = argument.indexOf(':', argument.matches("^[A-Za-z]:.*") ? 2 : 0);
             String filename = separator < 0 ? argument : argument.substring(0, separator);
             String document = separator < 0 ? null : argument.substring(separator + 1);
-            int leaf = Math.max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
+            int leaf = max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
             int dot = filename.lastIndexOf('.');
             if (dot <= leaf || dot == filename.length() - 1)
                 throw new IllegalArgumentException("unable to parse filename '" + argument + "'");

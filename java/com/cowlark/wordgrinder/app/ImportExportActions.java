@@ -36,6 +36,8 @@ import java.nio.file.Path;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import static java.lang.Math.max;
+
 /**
  * Import and export commands for the current document set.
  */
@@ -91,7 +93,7 @@ public final class ImportExportActions
             else
             {
                 Exporter writer = this == HTML
-                        ? new HtmlExporter(styles, ds.addOns.htmlexport) : exporter.apply(styles);
+                        ? new HtmlExporter(styles, ds.getSettings().htmlexport) : exporter.apply(styles);
                 AtomicFileWriter.write(path, output -> writer.exportDocument(document, output));
             }
         }
@@ -158,9 +160,7 @@ public final class ImportExportActions
                     .findDocument(name)
                     .isPresent())
                 name = leaf + "-" + suffix++;
-            document.name = name;
-            ds.documents.add(document);
-            ds.documentIndex.put(name, document);
+            ds.addDocument(name, document);
             ds.touch();
             Action
                     .of(ChangeDocumentAction.class)
@@ -191,7 +191,7 @@ public final class ImportExportActions
         {
             if (document.name == null || document.name.isEmpty())
                 return "(unnamed)" + extension;
-            String leaf = document.name.substring(Math.max(document.name.lastIndexOf('/'),
+            String leaf = document.name.substring(max(document.name.lastIndexOf('/'),
                     document.name.lastIndexOf('\\')) + 1);
             int dot = leaf.lastIndexOf('.');
             return (dot > 0 ? leaf.substring(0, dot) : leaf) + extension;

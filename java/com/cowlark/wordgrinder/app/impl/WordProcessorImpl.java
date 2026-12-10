@@ -14,8 +14,8 @@ import com.cowlark.wordgrinder.app.HtmlExportAddon;
 import com.cowlark.wordgrinder.app.LookAndFeelAddon;
 import com.cowlark.wordgrinder.app.NavigationActions.GotoXYPositionAction;
 import com.cowlark.wordgrinder.app.RecentsAddon;
-import com.cowlark.wordgrinder.app.RedrawScreenAction.LinePosition;
 import com.cowlark.wordgrinder.app.RedrawScreenAction;
+import com.cowlark.wordgrinder.app.RedrawScreenAction.LinePosition;
 import com.cowlark.wordgrinder.app.ResizeScreenAction;
 import com.cowlark.wordgrinder.app.ScrapbookAddon;
 import com.cowlark.wordgrinder.app.SmartQuotesAddon;
@@ -29,8 +29,8 @@ import com.cowlark.wordgrinder.app.TypingActions.InsertStringIntoWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentParagraphAction;
 import com.cowlark.wordgrinder.app.TypingActions.SplitCurrentWordAction;
 import com.cowlark.wordgrinder.app.TypingActions.TypeWhileSelectedAction;
-import com.cowlark.wordgrinder.app.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.UndoAddon;
+import com.cowlark.wordgrinder.app.UndoAddon.CheckpointAction;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
@@ -113,33 +113,8 @@ public class WordProcessorImpl implements WordProcessor
         Injector.bindInstance(DocumentStylesSupplier.class, this::getDocumentStyles);
 
         /* Notify listeners only when the cursor or active document changes. */
-        lastCursorDocument = documentSet.current;
+        lastCursorDocument = documentSet.getCurrentDocument();
         eventBus.addEventListener(RedrawEvent.class, event -> handleRedraw());
-    }
-
-    /* Construct the add-ons through injection before the editor starts dispatching events. */
-    public record Addons(
-            StatusbarCharStyleAddon charStyle,
-            StatusbarPageCountAddon pageCount,
-            StatusbarWordCountAddon wordCount,
-            StatusbarPositionAddon position,
-            RecentsAddon recents,
-            DebugAddon debug,
-            SmartQuotesAddon smartQuotes,
-            AutosaveAddon autosave,
-            SpellcheckerAddon spellchecker,
-            LookAndFeelAddon lookAndFeel,
-            UndoAddon undo,
-            ScrapbookAddon scrapbook,
-            GotoAddon contents,
-            DirectoriesAddon directories,
-            GuiAddon gui,
-            HtmlExportAddon htmlExport)
-    {
-        @Inject
-        public Addons
-        {
-        }
     }
 
     /**
@@ -157,7 +132,7 @@ public class WordProcessorImpl implements WordProcessor
     @Override
     public Document getCurrentDocument()
     {
-        return getDocumentSet().current;
+        return getDocumentSet().getCurrentDocument();
     }
 
     /**
@@ -168,9 +143,7 @@ public class WordProcessorImpl implements WordProcessor
     {
         /* Install the set before notifying listeners so they see its selected document. */
         documentSet = ds;
-        ds.documentIndex.clear();
-        for (Document document : ds.documents)
-            ds.documentIndex.put(document.name, document);
+        ds.rebuildDocumentIndex();
         lineIndex = new LinePosition[0];
 
         /* Register add-ons against the new set and prepare the current document for display. */
@@ -442,7 +415,7 @@ public class WordProcessorImpl implements WordProcessor
         if (filename != null)
         {
             if (createIfMissing && Files.notExists(Path.of(filename)))
-                getDocumentSet().name = filename;
+                getDocumentSet().setFilename(filename);
             else
             {
                 try
@@ -490,6 +463,31 @@ public class WordProcessorImpl implements WordProcessor
                 modalMessage("Internal error!",
                         "Something went wrong inside WordGrinder! I'll try and " + "continue but you should save your work immediately (under a " + "different filename), exit, and send the following technical " + "information to the author:\n\n" + traceback);
             }
+        }
+    }
+
+    /* Construct the add-ons through injection before the editor starts dispatching events. */
+    public record Addons(
+            StatusbarCharStyleAddon charStyle,
+            StatusbarPageCountAddon pageCount,
+            StatusbarWordCountAddon wordCount,
+            StatusbarPositionAddon position,
+            RecentsAddon recents,
+            DebugAddon debug,
+            SmartQuotesAddon smartQuotes,
+            AutosaveAddon autosave,
+            SpellcheckerAddon spellchecker,
+            LookAndFeelAddon lookAndFeel,
+            UndoAddon undo,
+            ScrapbookAddon scrapbook,
+            GotoAddon contents,
+            DirectoriesAddon directories,
+            GuiAddon gui,
+            HtmlExportAddon htmlExport)
+    {
+        @Inject
+        public Addons
+        {
         }
     }
 

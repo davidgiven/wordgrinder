@@ -69,16 +69,21 @@ public final class DocumentSetLoaderTest
         /* Check document order, selection, heading text and a saved cursor. */
         DocumentSet ds = DocumentSetLoader.load(file.toString());
         assertThat(ds.fileFormat).isEqualTo(8);
-        assertThat(ds.documents
+        assertThat(ds
+                .getDocuments()
                 .stream()
                 .map(document -> document.name)
                 .toList())
                 .containsExactly("Welcome to WordGrinder", "Unicode test document", "User dictionary");
-        assertThat(ds.current).isSameAs(ds.documents.getFirst());
-        Paragraph heading = ds.current.paragraphs.getFirst();
+        assertThat(ds.getCurrentDocument()).isSameAs(ds
+                .getDocuments()
+                .getFirst());
+        Paragraph heading = ds.getCurrentDocument().paragraphs.getFirst();
         assertThat(heading.style()).isEqualTo("H1");
         assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
-        assertThat(ds.documents.get(1).cursorParagraph).isEqualTo(51);
+        assertThat(ds
+                .getDocuments()
+                .get(1).cursorParagraph).isEqualTo(51);
     }
 
     /* The oldest file has no version field, and stores the cursor inside a word. */
@@ -87,10 +92,10 @@ public final class DocumentSetLoaderTest
     {
         DocumentSet ds = loadOriginalReadme("0.1");
         assertThat(ds.fileFormat).isEqualTo(1);
-        assertThat(ds.documents).hasSize(1);
-        assertThat(ds.current.name).isEqualTo("README");
-        assertThat(ds.current.cursorParagraph).isEqualTo(18);
-        assertThat(ds.current.cursorOffset).isEqualTo(4);
+        assertThat(ds.getDocuments()).hasSize(1);
+        assertThat(ds.getCurrentDocument().name).isEqualTo("README");
+        assertThat(ds.getCurrentDocument().cursorParagraph).isEqualTo(18);
+        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(4);
     }
 
     /* Version 0.2 stores booleans and a clipboard document in the same object graph. */
@@ -111,11 +116,11 @@ public final class DocumentSetLoaderTest
     {
         DocumentSet ds = loadOriginalReadme("0.3.3");
         assertThat(ds.fileFormat).isEqualTo(3);
-        assertThat(ds.documents)
+        assertThat(ds.getDocuments())
                 .extracting(document -> document.name)
                 .containsExactly("Welcome to WordGrinder", "Unicode test document");
-        assertThat(ds.current.cursorWord).isEqualTo(1);
-        assertThat(ds.current.cursorOffset).isEqualTo(2);
+        assertThat(ds.getCurrentDocument().cursorWord).isEqualTo(1);
+        assertThat(ds.getCurrentDocument().cursorOffset).isEqualTo(2);
     }
 
     /* Check the selected document and the restored first paragraph in every v1 fixture. */
@@ -123,8 +128,10 @@ public final class DocumentSetLoaderTest
     {
         Path file = fixture("README-v" + version + ".wg");
         DocumentSet ds = DocumentSetLoader.load(file.toString());
-        assertThat(ds.current).isSameAs(ds.documents.getFirst());
-        Paragraph heading = ds.current.paragraphs.getFirst();
+        assertThat(ds.getCurrentDocument()).isSameAs(ds
+                .getDocuments()
+                .getFirst());
+        Paragraph heading = ds.getCurrentDocument().paragraphs.getFirst();
         assertThat(heading.style()).isEqualTo("H1");
         assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
         return ds;
@@ -138,13 +145,17 @@ public final class DocumentSetLoaderTest
         {
             Path file = fixture("README-v" + version + ".wg");
             DocumentSet ds = DocumentSetLoader.load(file.toString());
-            assertThat(ds.current)
+            assertThat(ds.getCurrentDocument())
                     .as("WordGrinder %s", version)
-                    .isSameAs(ds.documents.getFirst());
-            assertThat(ds.documents.get(1).name)
+                    .isSameAs(ds
+                            .getDocuments()
+                            .getFirst());
+            assertThat(ds
+                    .getDocuments()
+                    .get(1).name)
                     .as("WordGrinder %s", version)
                     .isEqualTo("Unicode test document");
-            Paragraph heading = ds.current.paragraphs.getFirst();
+            Paragraph heading = ds.getCurrentDocument().paragraphs.getFirst();
             assertThat(heading.style())
                     .as("WordGrinder %s", version)
                     .isEqualTo("H1");
@@ -167,10 +178,10 @@ public final class DocumentSetLoaderTest
         {
             Path file = fixture("README-v" + version + ".wg");
             DocumentSet ds = DocumentSetLoader.load(file.toString());
-            assertThat(ds.documents)
+            assertThat(ds.getDocuments())
                     .as("WordGrinder %s", version)
-                    .contains(ds.current);
-            assertThat(ds.current.paragraphs).isNotEmpty();
+                    .contains(ds.getCurrentDocument());
+            assertThat(ds.getCurrentDocument().paragraphs).isNotEmpty();
         }
     }
 
@@ -218,8 +229,8 @@ public final class DocumentSetLoaderTest
         Path file = fixture("0.6-with-clipboard.wg");
         DocumentSet ds = DocumentSetLoader.load(file.toString());
         assertThat(ds.fileFormat).isEqualTo(6);
-        assertThat(ds.current.cursorParagraph).isEqualTo(3);
-        assertThat(ds.current.wordCount).isEqualTo(41);
+        assertThat(ds.getCurrentDocument().cursorParagraph).isEqualTo(3);
+        assertThat(ds.getCurrentDocument().wordCount).isEqualTo(41);
         assertThat(ds.clipboard.paragraphs
                 .getFirst()
                 .words()
@@ -241,16 +252,15 @@ public final class DocumentSetLoaderTest
     public void roundTripsSavedDocuments() throws IOException
     {
         DocumentSet ds = new DocumentSet();
-        Document selected = new Document();
-        selected.name = "Second";
+        Document selected = ds.addDocument("Second");
         selected.viewMode = Document.ViewMode.WORD_COUNTS;
-        ds.documents.add(selected);
-        ds.current = selected;
+        ds.setCurrentDocument(selected);
+        ds.setFilename("named.wg");
         ds.menu.accelerators.put("^O", "FO");
         ds.remaining.put(".future.flag", "true");
         ds.remaining.put(".addons.htmlexport.future", "true");
-        ds.addOns.autosave.period = 5;
-        ds.addOns.htmlexport.boldOn = "<strong>";
+        ds.getSettings().autosave.period = 5;
+        ds.getSettings().htmlexport.boldOn = "<strong>";
 
         /* The style byte and the supplementary character both count towards the saved offset. */
         String styled = Word.createStyleByte(Word.BOLD) + "😀a";
@@ -274,28 +284,31 @@ public final class DocumentSetLoaderTest
         DocumentSetSaver.save(file.toString(), ds);
         assertThat(Files.readString(file))
                 .startsWith("WordGrinder dumpfile v3: this is a text file; diff me!\n")
-                .contains(".current: 2\n", ".documents.2.co: 6\n", ".documents.2.mo: 2\n",
+                .contains(".current: 2\n", "\n.name: \"named.wg\"\n", ".documents.2.co: 6\n", ".documents.2.mo: 2\n",
                         ".documents.1.viewmode: 1\n", ".documents.2.viewmode: 4\n",
                         ".addons.autosave.period: 5\n", ".addons.htmlexport.bold_on: \"<strong>\"\n",
                         "#2\nCustom " + styled + "  tail\n.\n")
-                .doesNotContain(".current.", ".documents.1.mo:");
+                .doesNotContain(".current.", ".currentDocument", "\n.filename:", ".documents.1.mo:");
         DocumentSet loaded = DocumentSetLoader.load(file.toString());
-        assertThat(loaded.documents).hasSize(2);
-        assertThat(loaded.current).isSameAs(loaded.documents.get(1));
-        assertThat(loaded.current.paragraphs
+        assertThat(loaded.getDocuments()).hasSize(2);
+        assertThat(loaded.getCurrentDocument()).isSameAs(loaded
+                .getDocuments()
+                .get(1));
+        assertThat(loaded.findDocument("Second")).contains(loaded.getCurrentDocument());
+        assertThat(loaded.getCurrentDocument().paragraphs
                 .getFirst()
                 .style()).isEqualTo("Custom");
-        assertThat(loaded.current.paragraphs
+        assertThat(loaded.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly(styled, "", "tail");
-        assertThat(loaded.current.viewMode).isSameAs(Document.ViewMode.WORD_COUNTS);
-        assertThat(loaded.current.cursorOffset).isEqualTo(3);
-        assertThat(loaded.current.markOffset).isEqualTo(1);
+        assertThat(loaded.getCurrentDocument().viewMode).isSameAs(Document.ViewMode.WORD_COUNTS);
+        assertThat(loaded.getCurrentDocument().cursorOffset).isEqualTo(3);
+        assertThat(loaded.getCurrentDocument().markOffset).isEqualTo(1);
         assertThat(loaded.menu.accelerators).containsEntry("^O", "FO");
         assertThat(loaded.remaining).containsEntry(".future.flag", "true");
         assertThat(loaded.remaining).containsEntry(".addons.htmlexport.future", "true");
-        assertThat(loaded.addOns.autosave.period).isEqualTo(5);
-        assertThat(loaded.addOns.htmlexport.boldOn).isEqualTo("<strong>");
+        assertThat(loaded.getSettings().autosave.period).isEqualTo(5);
+        assertThat(loaded.getSettings().htmlexport.boldOn).isEqualTo("<strong>");
         assertThat(selected.cursorOffset).isEqualTo(3);
     }
 
@@ -304,7 +317,7 @@ public final class DocumentSetLoaderTest
     public void leavesPreviousFileIntactWhenEncodingFails() throws IOException
     {
         DocumentSet ds = new DocumentSet();
-        ds.current.paragraphs.set(0,
+        ds.getCurrentDocument().paragraphs.set(0,
                 Paragraph
                         .builder()
                         .setDocumentStyle("P")

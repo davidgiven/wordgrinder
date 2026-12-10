@@ -11,21 +11,9 @@ import com.cowlark.wordgrinder.nativeinterface.Screen;
  */
 public class CheckboxWidget extends Widget<CheckboxWidget>
 {
-    /**
-     * Creates a checkbox spanning one form row.
-     */
-    public static CheckboxWidget inRow(int row, String label, boolean value)
-    {
-        return new CheckboxWidget()
-                .setBounds(1, row, -1, row)
-                .setLabel(label)
-                .setValue(value);
-    }
-
     /* Store the selected value and its descriptive label. */
     public boolean value;
     public String label = "Checkbox";
-
     /* Install this widget's keybindings. */
     public CheckboxWidget()
     {
@@ -37,6 +25,17 @@ public class CheckboxWidget extends Widget<CheckboxWidget>
                     draw();
                     return Action.NOP;
                 });
+    }
+
+    /**
+     * Creates a checkbox spanning one form row.
+     */
+    public static CheckboxWidget inRow(int row, String label, boolean value)
+    {
+        return new CheckboxWidget()
+                .setBounds(1, row, -1, row)
+                .setLabel(label)
+                .setValue(value);
     }
 
     /**

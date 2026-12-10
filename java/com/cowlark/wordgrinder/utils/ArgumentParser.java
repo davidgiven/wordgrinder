@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.ToIntFunction;
 
+import static java.lang.Math.min;
+
 /**
  * Callback-driven command-line parsing, translated from ParseArguments in utils.lua.
  */
@@ -119,7 +121,7 @@ public final class ArgumentParser
             /* Callback counts refer to arguments after the option token, excluding attachments. */
             if (consumed < 0)
                 throw new IllegalArgumentException("malformed argument");
-            position += (int) Math.min(consumed, argv.size() - position);
+            position += (int) min(consumed, argv.size() - position);
         }
     }
 }

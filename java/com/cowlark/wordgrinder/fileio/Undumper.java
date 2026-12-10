@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import static java.lang.Math.max;
+
 /**
  * Reads Dumper's headerless text metadata into a mutable object. The caller owns
  * the reader. Missing properties retain their current values. Nested objects
@@ -205,7 +207,7 @@ public class Undumper
         /* Allocate enough room while retaining any existing elements. */
         int length = current == null ? 0 : Array.getLength(current);
         for (String key : node.children.keySet())
-            length = Math.max(length, index(key) + 1);
+            length = max(length, index(key) + 1);
         Object array = current;
         if (array == null || Array.getLength(array) != length)
         {

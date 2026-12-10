@@ -11,6 +11,8 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 
+import static java.lang.Math.min;
+
 /**
  * Screen helpers shared by forms, translated from ui.lua and redraw.lua.
  */
@@ -294,7 +296,7 @@ public final class Ui
         boolean shown = true;
         while (timeout > 0)
         {
-            double period = Math.min(shown ? BLINK_ON_TIME : BLINK_OFF_TIME, timeout);
+            double period = min(shown ? BLINK_ON_TIME : BLINK_OFF_TIME, timeout);
             InputEvent event = screen.getEvent(period);
             if (!(event instanceof KeyInputEvent key) || !key
                     .key()

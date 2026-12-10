@@ -41,7 +41,7 @@ public final class DocumentSetLoader
             else
                 throw new IOException("'" + filename + "' is not a valid WordGrinder file.");
 
-            ds.name = filename;
+            ds.setFilename(filename);
             return ds;
         }
         catch (IllegalArgumentException e)

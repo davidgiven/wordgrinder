@@ -20,6 +20,9 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static java.lang.Math.max;
+import static java.lang.Math.min;
+
 /**
  * Commands that edit document text or styles.
  */
@@ -565,8 +568,8 @@ public final class TypingActions
             int last = document.cursorParagraph;
             if (document.markParagraph >= 0)
             {
-                first = Math.min(first, document.markParagraph);
-                last = Math.max(last, document.markParagraph);
+                first = min(first, document.markParagraph);
+                last = max(last, document.markParagraph);
             }
             for (int index = first; index <= last; index++)
                 document.paragraphs.set(index,

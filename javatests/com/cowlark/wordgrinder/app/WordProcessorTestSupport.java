@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 
+import static java.lang.Math.min;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -105,7 +106,7 @@ abstract class WordProcessorTestSupport
             doAnswer(invocation -> {
                 String value = invocation.getArgument(0);
                 int width = invocation.getArgument(1);
-                return value.substring(0, Math.min(value.length(), width));
+                return value.substring(0, min(value.length(), width));
             })
                     .when(backend)
                     .getBoundedString(anyString(), anyInt());

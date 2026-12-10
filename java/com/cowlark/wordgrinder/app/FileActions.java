@@ -74,7 +74,7 @@ public final class FileActions
 
             boolean upgraded = upgradeDocumentSet(loaded);
             if (fromTemplate)
-                loaded.name = null;
+                loaded.setFilename(null);
             wordProcessor.changeDocumentSet(loaded);
             if (upgraded)
                 wordProcessor.modalMessage("Document upgraded",
@@ -148,7 +148,7 @@ public final class FileActions
         @Override
         public void execute() throws FailedActionException
         {
-            saveAs.execute(getDocumentSet().name);
+            saveAs.execute(getDocumentSet().getFilename());
         }
     }
 
@@ -197,7 +197,7 @@ public final class FileActions
             }
 
             /* Commit the new name and clean state once the file has been replaced. */
-            ds.name = filename;
+            ds.setFilename(filename);
             ds.changed = false;
             ds.justChanged = false;
             wordProcessor.nonmodalMessage("Save succeeded.");

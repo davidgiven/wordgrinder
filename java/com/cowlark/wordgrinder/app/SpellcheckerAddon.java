@@ -95,21 +95,6 @@ public final class SpellcheckerAddon
         });
     }
 
-    /* Strip formatting and punctuation, and convert configured quotes back to straight quotes. */
-    private String simpleText(String word, SmartQuotesDocumentSetSettings quotes)
-    {
-        String text = smartQuotes.unsmartquotify(Word.getWordText(word), quotes);
-        text = IGNORED_PUNCTUATION
-                .matcher(text)
-                .replaceAll("");
-        text = OPENING_PUNCTUATION
-                .matcher(text)
-                .replaceFirst("");
-        return CLOSING_PUNCTUATION
-                .matcher(text)
-                .replaceFirst("");
-    }
-
     /* Open a dictionary from the filesystem or the bundled Windows resources. */
     private static InputStream openSystemDictionary(String path, DictionarySource source) throws IOException
     {
@@ -151,6 +136,21 @@ public final class SpellcheckerAddon
         return settings.source == null ? BRITISH : settings.source;
     }
 
+    /* Strip formatting and punctuation, and convert configured quotes back to straight quotes. */
+    private String simpleText(String word, SmartQuotesDocumentSetSettings quotes)
+    {
+        String text = smartQuotes.unsmartquotify(Word.getWordText(word), quotes);
+        text = IGNORED_PUNCTUATION
+                .matcher(text)
+                .replaceAll("");
+        text = OPENING_PUNCTUATION
+                .matcher(text)
+                .replaceFirst("");
+        return CLOSING_PUNCTUATION
+                .matcher(text)
+                .replaceFirst("");
+    }
+
     /* Load lazily and report an unreadable dictionary once per configured path. */
     private Set<String> systemDictionary()
     {
@@ -184,8 +184,7 @@ public final class SpellcheckerAddon
                 .orElse(null);
         if (document == null)
         {
-            document = new Document();
-            document.name = USER_DICTIONARY_NAME;
+            document = ds.addDocument(USER_DICTIONARY_NAME);
             document.paragraphs.set(0,
                     Paragraph
                             .builder()
@@ -193,8 +192,6 @@ public final class SpellcheckerAddon
                             .setWords(("This is your user dictionary --- place words, one at a time, in V paragraphs " + "and they will be considered valid in your document.").split(
                                     " "))
                             .build());
-            ds.documents.add(document);
-            ds.documentIndex.put(document.name, document);
             document.renumber(editor
                     .get()
                     .getDocumentStyles());
@@ -209,7 +206,7 @@ public final class SpellcheckerAddon
     private Set<String> userDictionary(DocumentSet ds)
     {
         Document document = userDictionaryDocument(ds);
-        SmartQuotesDocumentSetSettings quotes = ds.addOns.smartquotes;
+        SmartQuotesDocumentSetSettings quotes = ds.getSettings().smartquotes;
         if (userWords == null || document != userDocument || userQuotes == null || !userQuotes.matches(quotes))
         {
             HashSet<String> words = new HashSet<String>();
@@ -240,11 +237,11 @@ public final class SpellcheckerAddon
         DocumentSet ds = editor
                 .get()
                 .getDocumentSet();
-        SpillchockerDocumentSetSettings settings = ds.addOns.spellchecker;
+        SpillchockerDocumentSetSettings settings = ds.getSettings().spellchecker;
         if (!settings.enabled)
             return false;
 
-        String text = simpleText(word, ds.addOns.smartquotes);
+        String text = simpleText(word, ds.getSettings().smartquotes);
         if (!ASCII_LETTER
                 .matcher(text)
                 .find())
@@ -291,7 +288,7 @@ public final class SpellcheckerAddon
         public void execute()
         {
             DocumentSet ds = getDocumentSet();
-            String text = addon.simpleText(word(ds.current), ds.addOns.smartquotes);
+            String text = addon.simpleText(word(ds.getCurrentDocument()), ds.getSettings().smartquotes);
             if (text.isEmpty())
                 return;
             if (addon
@@ -403,7 +400,7 @@ public final class SpellcheckerAddon
         public void execute() throws FailedActionException
         {
             DocumentSet ds = getDocumentSet();
-            SpillchockerDocumentSetSettings settings = ds.addOns.spellchecker;
+            SpillchockerDocumentSetSettings settings = ds.getSettings().spellchecker;
             CheckboxWidget enabled;
             CheckboxWidget system;
             CheckboxWidget user;

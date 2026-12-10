@@ -87,10 +87,9 @@ public final class FindActions
     /* Find the next occurrence and select it using offsets into the original styled words. */
     public static class FindNextAction extends AbstractEditorAction implements VoidAction
     {
-        private final Ui ui;
-
         /* Match Lua's control bytes between visible characters. */
         private static final String CONTROLS = "[\\x00-\\x1f\\x7f]*";
+        private final Ui ui;
 
         @Inject
         public FindNextAction(WordProcessor wordProcessor, EventBus eventBus, Ui ui)
@@ -176,7 +175,7 @@ public final class FindActions
             }
 
             /* Start at the current cursor position and loop until we reach its word again. */
-            Document document = ds.current;
+            Document document = ds.getCurrentDocument();
             Position start = new Position(document.cursorParagraph, document.cursorWord, document.cursorOffset);
             Position position = start;
             do
@@ -221,7 +220,7 @@ public final class FindActions
             /* Split on individual whitespace characters to retain empty words, as in Lua. */
             String[] words = ds.findText.split("\\s", -1);
             ArrayList<Pattern> patterns = new ArrayList<Pattern>();
-            SmartQuotesDocumentSetSettings quotes = ds.addOns.smartquotes;
+            SmartQuotesDocumentSetSettings quotes = ds.getSettings().smartquotes;
             for (int word = 0; word < words.length; word++)
             {
                 /* Anchor the start of each word after the first and the end of each word before the last. */
@@ -289,7 +288,7 @@ public final class FindActions
         {
             /* Replace the marked text, then resume searching at the new cursor. */
             DocumentSet ds = getDocumentSet();
-            if (ds.current.markParagraph >= 0)
+            if (ds.getCurrentDocument().markParagraph >= 0)
             {
                 new DeleteAction(wordProcessor, eventBus).execute();
                 /* Preserve empty words between consecutive spaces in the replacement. */

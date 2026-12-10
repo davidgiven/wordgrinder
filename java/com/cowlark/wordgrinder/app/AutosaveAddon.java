@@ -48,16 +48,16 @@ public final class AutosaveAddon
             DocumentSet ds = editor
                     .get()
                     .getDocumentSet();
-            ds.addOns.autosave.lastsaved = null;
-            if (ds.name != null && ds.addOns.autosave.enabled)
-                announce(editor.get(), ds.addOns.autosave);
+            ds.getSettings().autosave.lastsaved = null;
+            if (ds.getFilename() != null && ds.getSettings().autosave.enabled)
+                announce(editor.get(), ds.getSettings().autosave);
         });
         eventBus.addEventListener(IdleEvent.class, event -> {
             DocumentSet ds = editor
                     .get()
                     .getDocumentSet();
-            AutosaveDocumentSetSettings settings = ds.addOns.autosave;
-            if (!settings.enabled || !ds.changed || ds.name == null || settings.period <= 0)
+            AutosaveDocumentSetSettings settings = ds.getSettings().autosave;
+            if (!settings.enabled || !ds.changed || ds.getFilename() == null || settings.period <= 0)
                 return;
 
             /* Start counting from the first idle event after an edit. */
@@ -72,7 +72,7 @@ public final class AutosaveAddon
             try
             {
                 Path original = Path
-                        .of(ds.name)
+                        .of(ds.getFilename())
                         .toAbsolutePath();
                 Path recovery = recoveryPath(original, globalSettings.directories.autosaves, settings.pattern);
                 if (original
@@ -184,7 +184,7 @@ public final class AutosaveAddon
         {
             /* Autosave needs the manually saved filename to derive its recovery path. */
             DocumentSet ds = getDocumentSet();
-            if (ds.name == null)
+            if (ds.getFilename() == null)
             {
                 ui.showModalMessage("Autosave not available",
                         "You cannot use autosave until you have manually saved your document at least once, " + "so that Autosave knows what base filename to use.",
@@ -210,7 +210,7 @@ public final class AutosaveAddon
                     try
                     {
                         String filename = recoveryPath(Path
-                                .of(ds.name)
+                                .of(ds.getFilename())
                                 .toAbsolutePath(), globalSettings.directories.autosaves, value).toString();
                         /* Keep the filename end visible when the directory path is long. */
                         Screen screen = getScreen();
@@ -239,7 +239,7 @@ public final class AutosaveAddon
             }
 
             /* Keep the pending edits in the widgets until the user confirms valid settings. */
-            AutosaveDocumentSetSettings settings = ds.addOns.autosave;
+            AutosaveDocumentSetSettings settings = ds.getSettings().autosave;
             CheckboxWidget enabled;
             TextFieldWidget period;
             TextFieldWidget pattern;

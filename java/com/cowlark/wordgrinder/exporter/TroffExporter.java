@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Locale;
 
+import static java.lang.Math.max;
+
 /**
  * Writes troff using the ms macro package, as in export/troff.lua.
  */
@@ -115,7 +117,7 @@ public final class TroffExporter extends AbstractCallbackExporter
                         String hex = Integer
                                 .toHexString(c)
                                 .toUpperCase(Locale.ROOT);
-                        writer.write("\\[u" + "0".repeat(Math.max(0, 4 - hex.length())) + hex + "]");
+                        writer.write("\\[u" + "0".repeat(max(0, 4 - hex.length())) + hex + "]");
                     }
                 }
             }

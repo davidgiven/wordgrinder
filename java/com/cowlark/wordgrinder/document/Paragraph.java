@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import static java.lang.Math.min;
+
 /**
  * An immutable sequence of styled words, translated from paragraph.lua.
  * Word and line indices are zero-based. Layout uses terminal cell widths from the
@@ -318,7 +320,7 @@ public final class Paragraph implements Iterable<String>
         /* Clamp the requested count to the available words, as in Lua. */
         if (start < 0 || start > words.size() || count < 0)
             throw new IndexOutOfBoundsException("Invalid paragraph slice: " + start + ", " + count);
-        int length = Math.min(count, words.size() - start);
+        int length = min(count, words.size() - start);
         return words.subList(start, start + length);
     }
 

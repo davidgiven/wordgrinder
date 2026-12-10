@@ -20,36 +20,6 @@ public final class UndoAddon
     {
     }
 
-    /* Commit an undo checkpoint only when the paragraph references differ. */
-    public void checkpoint(Document document)
-    {
-        List<ShadowDocument> undoStack = document.undoStack;
-        if (!undoStack.isEmpty() && undoStack
-                .getLast()
-                .paragraphs()
-                .equals(document.paragraphs))
-            return;
-
-        undoStack.addLast(snapshot(document));
-        if (undoStack.size() > HISTORY_LIMIT)
-            undoStack.removeFirst();
-
-        /* Nuke the redo stack. */
-        document.redoStack.clear();
-    }
-
-    /* Undo a change. */
-    public boolean undo(Document document)
-    {
-        return moveChange(document, document.undoStack, document.redoStack);
-    }
-
-    /* Redo an undone change. */
-    public boolean redo(Document document)
-    {
-        return moveChange(document, document.redoStack, document.undoStack);
-    }
-
     /* Copy the paragraph references and cursor position. Edits replace whole paragraphs. */
     private static ShadowDocument snapshot(Document document)
     {
@@ -78,6 +48,36 @@ public final class UndoAddon
         document.markOffset = -1;
         document.stickySelection = false;
         return true;
+    }
+
+    /* Commit an undo checkpoint only when the paragraph references differ. */
+    public void checkpoint(Document document)
+    {
+        List<ShadowDocument> undoStack = document.undoStack;
+        if (!undoStack.isEmpty() && undoStack
+                .getLast()
+                .paragraphs()
+                .equals(document.paragraphs))
+            return;
+
+        undoStack.addLast(snapshot(document));
+        if (undoStack.size() > HISTORY_LIMIT)
+            undoStack.removeFirst();
+
+        /* Nuke the redo stack. */
+        document.redoStack.clear();
+    }
+
+    /* Undo a change. */
+    public boolean undo(Document document)
+    {
+        return moveChange(document, document.undoStack, document.redoStack);
+    }
+
+    /* Redo an undone change. */
+    public boolean redo(Document document)
+    {
+        return moveChange(document, document.redoStack, document.undoStack);
     }
 
     /* Commit an undo checkpoint before an editing command. */

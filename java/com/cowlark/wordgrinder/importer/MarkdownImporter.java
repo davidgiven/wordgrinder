@@ -28,6 +28,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+import static java.lang.Math.min;
+
 /**
  * Imports a CommonMark parse tree using the paragraph and character styles from markdown.lua.
  */
@@ -59,7 +61,7 @@ public final class MarkdownImporter extends AbstractImporter
             case Heading heading ->
             {
                 visitChildren(heading, state, style);
-                state.flushParagraph("H" + Math.min(4, heading.getLevel()));
+                state.flushParagraph("H" + min(4, heading.getLevel()));
             }
             case FencedCodeBlock block -> literal(state, block.getLiteral(), "PRE");
             case IndentedCodeBlock block -> literal(state, block.getLiteral(), "PRE");
