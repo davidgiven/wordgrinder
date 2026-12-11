@@ -17,7 +17,23 @@ import re
 
 G.setdefault("JAR", "jar")
 G.setdefault("JAVA", "java")
+G.setdefault("JAVAC", "javac")
 G.setdefault("JFLAGS", "")
+
+# Compile the library compiler once, without depending on javalibrary itself.
+JAVA_SRC_C = simplerule(
+    name="java-src-c",
+    cwd="build",
+    ins=["./JavaSrcC.java"],
+    outs=["=JavaSrcC.jar"],
+    commands=[
+        "rm -rf $[dir]/classes",
+        "mkdir -p $[dir]/classes",
+        "$(JAVAC) -d $[dir]/classes $[ins[0]]",
+        "$(JAR) --create --file=$[outs[0]] -C $[dir]/classes .",
+    ],
+    label="JAVASRCC",
+)
 
 
 def _batched(items, n):
@@ -134,7 +150,7 @@ def javalibrary(
 
     command = " ".join(
         [
-            "$(JAVA) build/JavaSrcC.java $(JFLAGS) -o $[outs[0]] ",
+            "$(JAVA) -cp " + quote(filenameof(JAVA_SRC_C)) + " JavaSrcC $(JFLAGS) -o $[outs[0]] ",
             (" -cp " + ":".join(classpath)) if classpath else "",
         ]
         + processoroptions
@@ -145,7 +161,7 @@ def javalibrary(
     # Mount every compiler classpath entry and rebuild when any of them changes.
     simplerule(
         replaces=self,
-        ins=classpath + processorjars + srcdeps + srcfiles + deps + ["build/JavaSrcC.java"],
+        ins=classpath + processorjars + srcdeps + srcfiles + deps + [JAVA_SRC_C],
         outs=[f"={self.localname}.jar"],
         commands=[command],
         label="JAVALIBRARY",
