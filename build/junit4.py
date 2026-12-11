@@ -18,7 +18,7 @@ def junit4(
     self, name, srcitems: TargetsMap = {}, deps: Targets = [], testclasses=None,
     dataitems: TargetsMap = {},
 ):
-    """Compile srcitems and run exactly one test class through JUnitCore.
+    """Compile srcitems and run its test classes through JUnitCore.
 
     Helpers can be included in srcitems without being run. Set testclasses explicitly
     for other class names or generated sources. Runtime dependencies, including
@@ -32,8 +32,8 @@ def junit4(
             package = re.search(r"^\s*package\s+([\w.]+)\s*;", source, re.MULTILINE)
             prefix = package.group(1) + "." if package else ""
             testclasses.append(prefix + Path(filename).stem)
-    if len(testclasses) != 1:
-        error("junit4 requires exactly one test class per invocation")
+    if not testclasses:
+        error("junit4 requires at least one test class")
 
     classes = javalibrary(
         name=self.localname + "_classes",
@@ -60,13 +60,14 @@ def junit4(
             break
 
     # Capture both output streams, replaying them only when the runner fails.
+    test_arguments = " ".join(quote(classname) for classname in testclasses)
     test(
         replaces=self,
         ins=classpath,
         commands=[
             f"if $(JAVA) {agent} "
             "-cp '$[\":\".join(filenamesof(ins))]' "
-            "org.junit.runner.JUnitCore " + testclasses[0] + " > $[dir]/junit.log 2>&1\n"
+            f"org.junit.runner.JUnitCore {test_arguments} > $[dir]/junit.log 2>&1\n"
             "then\n"
             "    :\n"
             "else\n"

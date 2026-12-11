@@ -3,27 +3,14 @@ from build.junit4 import junit4
 from third_party.build import ASSERTJ_DEPS, MOCKITO_DEPS
 
 junit4(
-    name="dumper-test",
-    srcitems={
-        f"com/cowlark/wordgrinder/fileio/{f}": f"./{f}" for f in ["DumperTest.java"]
-    },
-    deps=ASSERTJ_DEPS + ["java/com/cowlark/wordgrinder/fileio"],
-)
-
-junit4(
-    name="undumper-test",
-    srcitems={
-        f"com/cowlark/wordgrinder/fileio/{f}": f"./{f}" for f in ["UndumperTest.java"]
-    },
-    deps=ASSERTJ_DEPS + ["java/com/cowlark/wordgrinder/fileio"],
-)
-
-
-junit4(
-    name="document-set-loader-test",
+    name="tests",
     srcitems={
         f"com/cowlark/wordgrinder/fileio/{f}": f"./{f}"
-        for f in ["DocumentSetLoaderTest.java"]
+        for f in [
+            "DocumentSetLoaderTest.java",
+            "DumperTest.java",
+            "UndumperTest.java",
+        ]
     },
     dataitems={
         f: f"testdocs/{f}"
@@ -44,6 +31,7 @@ junit4(
     deps=ASSERTJ_DEPS
     + MOCKITO_DEPS
     + [
+        "java/com/cowlark/wordgrinder/fileio",
         "java/com/cowlark/wordgrinder/fileio+stream-codecs",
         "java/com/cowlark/wordgrinder/document",
         "java/com/cowlark/wordgrinder/eventbus",
