@@ -95,7 +95,7 @@ public class RedrawScreenAction implements VoidAction
         DocumentSet ds = wordProcessor.getDocumentSet();
         String filename = ds.getFilename() == null ? "(unnamed)" : ds.getFilename();
         int separator = max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
-        String name = ds.getCurrentDocument().getName() == null ? "" : ds.getCurrentDocument().getName();
+        String name = ds.getCurrentDocument().getName();
         String label = filename.substring(separator + 1) + "[" + name + "] " + (ds.isChanged() ? "CHANGED" : "");
 
         /* Reversed due to setReverse below. */

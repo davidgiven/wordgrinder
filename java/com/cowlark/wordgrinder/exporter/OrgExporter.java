@@ -26,7 +26,7 @@ public final class OrgExporter extends AbstractCallbackExporter
             @Override
             public void prologue() throws IOException
             {
-                writer.write("#+TITLE: " + (document.getName() == null ? "" : document.getName()) + "\n");
+                writer.write("#+TITLE: " + (document.getName()) + "\n");
             }
 
             @Override

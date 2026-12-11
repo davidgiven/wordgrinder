@@ -55,8 +55,7 @@ public final class HtmlExporterTest
     {
         String underline = Word.createStyleByte(Word.UNDERLINE);
         String boldItalic = Word.createStyleByte(Word.BOLD | Word.ITALIC);
-        Document document = Document.createDetached();
-        document.setName("<Title & text>");
+        Document document = Document.createDetached("<Title & text>");
         document.paragraphs.clear();
         document.paragraphs.add(paragraph("H1", "A&B"));
         document.paragraphs.add(paragraph("P", underline + "first", "second", boldItalic + "<third>"));
@@ -126,7 +125,7 @@ public final class HtmlExporterTest
         AtomicReference<Map<String, DocumentStyle>> styles = new AtomicReference<Map<String, DocumentStyle>>(Map.of());
         Injector.bindInstance(DocumentStylesSupplier.class, styles::get);
         HtmlExporter exporter = Injector.create(HtmlExporter.class);
-        Document document = Document.createDetached();
+        Document document = Document.createDetached("test");
         document.paragraphs.set(0, paragraph("LN", "first"));
         document.paragraphs.add(paragraph("LN", "second"));
 

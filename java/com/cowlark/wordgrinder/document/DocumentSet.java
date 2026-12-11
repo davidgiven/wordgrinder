@@ -12,7 +12,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -64,17 +63,23 @@ public class DocumentSet
     }
 
     /* Append a blank subdocument and index it by name. */
-    public Document addDocument(@Nullable String name)
+    public Document addDocument(String name)
     {
-        return addDocument(name, new Document());
+        return attachDocument(new Document(name));
     }
 
     /* Attach an existing document, such as the result of an import. */
-    public Document addDocument(@Nullable String name, Document document)
+    public Document addDocument(String name, Document document)
     {
         document.setName(name);
+        return attachDocument(document);
+    }
+
+    /* Keep the first document in the index when names are duplicated. */
+    private Document attachDocument(Document document)
+    {
         documents.add(document);
-        documentIndex.putIfAbsent(name, document);
+        documentIndex.putIfAbsent(document.getName(), document);
         return document;
     }
 
@@ -92,7 +97,7 @@ public class DocumentSet
         {
             for (Document remaining : documents)
             {
-                if (Objects.equals(name, remaining.getName()))
+                if (name.equals(remaining.getName()))
                 {
                     documentIndex.put(name, remaining);
                     break;
@@ -115,7 +120,7 @@ public class DocumentSet
     }
 
     /* Apply a new name and refresh the lookup. */
-    public void renameDocument(Document document, @Nullable String name)
+    public void renameDocument(Document document, String name)
     {
         document.setName(name);
         rebuildDocumentIndex();
@@ -132,7 +137,7 @@ public class DocumentSet
     /**
      * Finds the first document with the given name in document order.
      */
-    public Optional<Document> findDocument(@Nullable String name)
+    public Optional<Document> findDocument(String name)
     {
         return Optional.ofNullable(documentIndex.get(name));
     }

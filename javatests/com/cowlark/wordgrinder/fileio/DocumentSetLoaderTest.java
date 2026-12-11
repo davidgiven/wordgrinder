@@ -214,8 +214,11 @@ public final class DocumentSetLoaderTest
             tokens.write(new byte[]{0, 0});
         }
 
-        /* Unknown add-on values survive the conversion into streamt metadata. */
+        /* The fixture omits a name, so the reader supplies and indexes one. */
         DocumentSet ds = StreamzDecoder.read(new ByteArrayInputStream(compressed.toByteArray()));
+        assertThat(ds.findDocument("Document 1")).contains(ds.getCurrentDocument());
+
+        /* Unknown add-on values survive the conversion into streamt metadata. */
         for (int index = 0; index < values.size(); index++)
             assertThat(ds.remaining).containsEntry(".addons.number" + index,
                     values

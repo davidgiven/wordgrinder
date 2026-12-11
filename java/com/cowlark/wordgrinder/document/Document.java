@@ -2,6 +2,7 @@ package com.cowlark.wordgrinder.document;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
 import com.cowlark.wordgrinder.fileio.DumpableValue;
+import com.google.common.base.Preconditions;
 import lombok.Getter;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
@@ -17,7 +18,7 @@ import static java.lang.Math.max;
 public class Document
 {
     @Dumpable public List<Paragraph> paragraphs = new ArrayList<>();
-    @Dumpable @Getter @Setter private @Nullable String name;
+    @Dumpable @Getter private String name;
     @Dumpable("wordcount") @Getter private int wordCount;
     @Dumpable("viewmode") @Getter @Setter private ViewMode viewMode = ViewMode.HIDDEN;
     @Dumpable @Getter @Setter private int margin;
@@ -56,13 +57,21 @@ public class Document
     /**
      * Starts the cursor in a single blank paragraph containing one empty word.
      */
-    Document()
+    Document(String name)
     {
+        setName(name);
         paragraphs.add(Paragraph
                 .builder()
                 .setDocumentStyle(DEFAULT_STYLE.name())
                 .setWords("")
                 .build());
+    }
+
+    /* Keep every document named, including detached documents. */
+    public void setName(String name)
+    {
+        Preconditions.checkNotNull(name);
+        this.name = name;
     }
 
     /* Read the cursor as a single position. */
@@ -94,9 +103,9 @@ public class Document
     }
 
     /* Create a document that does not belong to a set, such as a clipboard fragment. */
-    public static Document createDetached()
+    public static Document createDetached(String name)
     {
-        return new Document();
+        return new Document(name);
     }
 
     /* Preserve the saved style name even when the editor has no definition for it. */

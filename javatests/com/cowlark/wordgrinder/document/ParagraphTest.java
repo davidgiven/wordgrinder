@@ -82,7 +82,7 @@ public final class ParagraphTest
     public void renumbersDocumentListsAndCountsWords()
     {
         Paragraph.Builder builder = builder();
-        Document document = new Document();
+        Document document = new Document("test");
         DocumentStyle numbered = DocumentStyle
                 .builder("Numbered", "N")
                 .setList(true)
@@ -316,7 +316,7 @@ public final class ParagraphTest
     public void indentationUsesFirstLineOverrideThenOrdinaryIndentThenZero()
     {
         /* Resolve indentation from the current style definition for the same paragraph. */
-        Document document = new Document();
+        Document document = new Document("test");
         Paragraph.WrapData zeroOverride = document.wrapParagraph(0, Map.of("P", style(4, 0)));
         assertThat(zeroOverride.getIndentOfLine(0)).isZero();
         assertThat(zeroOverride.getIndentOfLine(1)).isEqualTo(4);

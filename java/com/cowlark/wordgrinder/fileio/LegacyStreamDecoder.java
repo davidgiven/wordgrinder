@@ -61,7 +61,7 @@ abstract class LegacyStreamDecoder
         for (int index = 1; documents.get(index) != null; index++)
         {
             Table saved = table(documents.get(index), TableKind.DOCUMENT);
-            Document document = ds.addDocument(documentName(saved));
+            Document document = ds.addDocument(documentName(saved, "Document " + index));
             readDocument(saved, document);
             if (saved == selected)
                 ds.setCurrentDocument(document);
@@ -73,8 +73,7 @@ abstract class LegacyStreamDecoder
         if (root.get("clipboard") != null)
         {
             Table saved = table(root.get("clipboard"), TableKind.DOCUMENT);
-            Document clipboard = Document.createDetached();
-            clipboard.setName(documentName(saved));
+            Document clipboard = Document.createDetached(documentName(saved, "clipboard"));
             readDocument(saved, clipboard);
             ds.setClipboard(clipboard);
         }
@@ -82,10 +81,10 @@ abstract class LegacyStreamDecoder
     }
 
     /* Older files can omit a document name. */
-    private static @Nullable String documentName(Table saved) throws IOException
+    private static String documentName(Table saved, String fallback) throws IOException
     {
         Object name = saved.get("name");
-        return name == null ? null : string(name);
+        return name == null ? fallback : string(name);
     }
 
     private static void readDocument(Table saved, Document document) throws IOException

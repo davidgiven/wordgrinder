@@ -5,6 +5,7 @@
 
 package com.cowlark.wordgrinder.document;
 
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 
 import static com.cowlark.wordgrinder.nativeinterface.Display.DPY_BOLD;
@@ -73,8 +74,8 @@ public record DocumentStyle(String desc, String name, int above, int below,
      */
     public static Builder builder(String description, String name)
     {
-        if (description == null || name == null)
-            throw new IllegalArgumentException("A document style requires a description and name");
+        Preconditions.checkNotNull(description, "A document style requires a description");
+        Preconditions.checkNotNull(name, "A document style requires a name");
         return new Builder(description, name);
     }
 

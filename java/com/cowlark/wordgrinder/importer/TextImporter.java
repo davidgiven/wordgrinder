@@ -21,7 +21,7 @@ public final class TextImporter implements Importer
     public Document importDocument(InputStream input) throws IOException
     {
         /* Keep the initial blank paragraph if there is no input. */
-        Document document = Document.createDetached();
+        Document document = Document.createDetached("Imported document");
         BufferedReader lines = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
         String line = lines.readLine();
         if (line != null)

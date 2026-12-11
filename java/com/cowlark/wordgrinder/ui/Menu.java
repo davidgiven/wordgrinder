@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
 import java.util.HashMap;
@@ -181,10 +182,8 @@ public final class Menu
 
             private Builder(String id, String label)
             {
-                if (id == null || label == null)
-                    throw new IllegalArgumentException("A menu item requires an ID and label");
-                this.id = id;
-                this.label = label;
+                this.id = Preconditions.checkNotNull(id, "A menu item requires an ID");
+                this.label = Preconditions.checkNotNull(label, "A menu item requires a label");
             }
 
             /**

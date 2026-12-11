@@ -35,8 +35,7 @@ public abstract class ExporterTestFixture
     /* Use the same title and paragraph builder across the format fixtures. */
     protected static Document document(Paragraph... paragraphs)
     {
-        Document document = Document.createDetached();
-        document.setName("sample");
+        Document document = Document.createDetached("sample");
         document.paragraphs.clear();
         document.paragraphs.addAll(List.of(paragraphs));
         return document;

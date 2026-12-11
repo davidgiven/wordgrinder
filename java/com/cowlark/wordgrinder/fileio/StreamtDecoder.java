@@ -81,7 +81,7 @@ final class StreamtDecoder
         {
             if (!sections.containsKey(index))
                 throw new IOException("Missing document section #" + index);
-            ds.addDocument(null);
+            ds.addDocument("Document " + index);
         }
 
         /* Populate the model with metadata, then resolve the saved document index. */

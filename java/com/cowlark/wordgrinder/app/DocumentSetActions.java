@@ -38,11 +38,6 @@ public final class DocumentSetActions
                 .setValue(text);
     }
 
-    private static String displayName(Document document)
-    {
-        return document.getName() == null ? "(unnamed)" : document.getName();
-    }
-
     /* Report a duplicate before changing the document index. */
     private static boolean nameInUse(WordProcessor wordProcessor, String name)
     {
@@ -228,7 +223,7 @@ public final class DocumentSetActions
                         .setData(ds
                                 .getDocuments()
                                 .stream()
-                                .map(doc -> itemOf(doc, displayName(doc), null))
+                                .map(doc -> itemOf(doc, doc.getName(), null))
                                 .collect(toImmutableList()))
                         .setCursor(ds
                                 .getDocuments()
@@ -256,7 +251,7 @@ public final class DocumentSetActions
             String name = promptForName(ui, eventBus,
                     "Change name of current document",
                     "Please enter the new document name:",
-                    document.getName() == null ? "" : document.getName());
+                    document.getName());
             if (name != null && !name.equals(document.getName()) && !nameInUse(wordProcessor, name))
             {
                 ds.renameDocument(document, name);
@@ -281,7 +276,7 @@ public final class DocumentSetActions
             /* Require explicit confirmation before removing a document. */
             Document document = ds.getCurrentDocument();
             if (!ui.confirm("Delete this document?",
-                    "Are you sure you want to delete the document '" + displayName(document)
+                    "Are you sure you want to delete the document '" + document.getName()
                             + "'? It will be removed from the current document set, and will be gone forever.",
                     this::redrawNow))
                 return CANCEL;

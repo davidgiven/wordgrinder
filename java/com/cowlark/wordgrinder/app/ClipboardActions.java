@@ -52,7 +52,7 @@ public final class ClipboardActions
             boolean markFirst = mark.compareTo(cursor) <= 0;
             Position start = markFirst ? mark : cursor;
             Position end = markFirst ? cursor : mark;
-            Document buffer = Document.createDetached();
+            Document buffer = Document.createDetached("clipboard");
             buffer.paragraphs.clear();
             for (int index = start.paragraph(); index <= end.paragraph(); index++)
             {

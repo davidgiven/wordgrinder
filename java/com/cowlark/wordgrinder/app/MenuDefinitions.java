@@ -638,9 +638,8 @@ public class MenuDefinitions
         {
             int index = documents.size() + 1;
             String name = document.getName();
-            String label = name == null ? "Document " + index : name;
             documents.add(Item
-                    .builder("D" + index, label)
+                    .builder("D" + index, name)
                     .setKey(numberedKey(index))
                     .setAction(() -> Action
                             .of(ChangeDocumentAction.class)
