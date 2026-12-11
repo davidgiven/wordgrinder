@@ -6,6 +6,7 @@ import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.document.DocumentStylesSupplier;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.document.WordRenderer;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.settings.HtmlExportDocumentSetSettings;
@@ -39,7 +40,7 @@ public final class HtmlExporterTest
     {
         Injector.resetForTesting();
         Injector.bindInstance(Screen.class, mock(Screen.class));
-        Injector.bindInstance(Word.class, mock(Word.class));
+        Injector.bindInstance(WordRenderer.class, mock(WordRenderer.class));
         Injector.bindInstance(EventBus.class, new EventBus());
     }
 

@@ -47,14 +47,14 @@ public final class ParagraphTest
     }
 
     /* Pure paragraph operations must not attempt to draw through their injected renderer. */
-    private static Word wordRenderer()
+    private static WordRenderer wordRenderer()
     {
         Display display = mock(Display.class, invocation -> {
             throw new AssertionError("Unexpected display operation: " + invocation
                     .getMethod()
                     .getName());
         });
-        return new Word(display);
+        return new WordRenderer(display);
     }
 
     /* Bind deterministic collaborators for each independent paragraph builder. */
@@ -62,7 +62,7 @@ public final class ParagraphTest
     {
         Injector.resetForTesting();
         Injector.bindInstance(Screen.class, screen());
-        Injector.bindInstance(Word.class, wordRenderer());
+        Injector.bindInstance(WordRenderer.class, wordRenderer());
         Injector.bindInstance(EventBus.class, new EventBus());
         return Paragraph.builder();
     }

@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.document.WordRenderer;
 import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Display;
@@ -185,7 +186,7 @@ public class WrappedLabelWidgetTest
         Drawing()
         {
             Injector.bindInstance(Screen.class, screen);
-            Injector.bindInstance(Word.class, new Word(display));
+            Injector.bindInstance(WordRenderer.class, new WordRenderer(display));
             Injector.bindInstance(EventBus.class, events);
             events.addEventListener(DrawWordEvent.class, event -> fail("Labels must suppress DrawWord"));
         }

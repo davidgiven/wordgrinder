@@ -29,7 +29,7 @@ public final class Paragraph implements Iterable<String>
     /* Screen metrics remain fixed for this paragraph; only the most recent layout is cached. */
     private final Screen screen;
     /* Rendering uses the supplied word renderer and the application's shared event bus. */
-    private final Word wordRenderer;
+    private final WordRenderer wordRenderer;
     private final EventBus eventBus;
     /* Cache the list number assigned by the document. */
     public int number;
@@ -40,7 +40,7 @@ public final class Paragraph implements Iterable<String>
 
     /* Receive the collaborators shared by layout and rendering. */
     @Inject
-    public Paragraph(Screen screen, Word wordRenderer, EventBus eventBus)
+    public Paragraph(Screen screen, WordRenderer wordRenderer, EventBus eventBus)
     {
         this.screen = screen;
         this.wordRenderer = wordRenderer;

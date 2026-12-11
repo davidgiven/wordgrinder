@@ -8,6 +8,15 @@ junit4(
     srcitems={
         f"com/cowlark/wordgrinder/document/{f}": f"./{f}" for f in ["WordTest.java"]
     },
+    deps=ASSERTJ_DEPS + ["java/com/cowlark/wordgrinder/document"],
+)
+
+junit4(
+    name="word-renderer-test",
+    srcitems={
+        f"com/cowlark/wordgrinder/document/{f}": f"./{f}"
+        for f in ["WordRendererTest.java"]
+    },
     deps=ASSERTJ_DEPS
     + MOCKITO_DEPS
     + [

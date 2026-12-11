@@ -4,6 +4,7 @@ import com.cowlark.wordgrinder.document.Document;
 import com.cowlark.wordgrinder.document.DocumentSet;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.document.WordRenderer;
 import com.cowlark.wordgrinder.document.Position;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Display;
@@ -51,7 +52,7 @@ public final class DocumentSetLoaderTest
     {
         Injector.resetForTesting();
         Injector.bindInstance(Screen.class, unusedBackend(Screen.class));
-        Injector.bindInstance(Word.class, new Word(unusedBackend(Display.class)));
+        Injector.bindInstance(WordRenderer.class, new WordRenderer(unusedBackend(Display.class)));
         Injector.bindInstance(EventBus.class, new EventBus());
     }
 

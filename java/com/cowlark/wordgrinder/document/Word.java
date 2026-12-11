@@ -5,8 +5,6 @@
 
 package com.cowlark.wordgrinder.document;
 
-import com.cowlark.wordgrinder.nativeinterface.Display;
-import com.cowlark.wordgrinder.utils.Injector.Inject;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,32 +31,9 @@ public final class Word
     public static final int STYLE_MARKER = 16;
     public static final int STYLE_ALL = 15;
 
-    /* Adapt the injected display to the styled-word renderer. */
-    private final Renderer renderer;
-
-    @Inject
-    public Word(Display display)
+    /* Word operations use no instance state. */
+    private Word()
     {
-        renderer = new Renderer()
-        {
-            @Override
-            public void setAttributes(int attributes)
-            {
-                display.dpy_setattr(0, attributes);
-            }
-
-            @Override
-            public void writeCodePoint(int x, int y, int codePoint)
-            {
-                display.dpy_writechar(x, y, codePoint);
-            }
-
-            @Override
-            public int width(int codePoint)
-            {
-                return display.getCharacterWidth(codePoint);
-            }
-        };
     }
 
     /**
@@ -96,72 +71,6 @@ public final class Word
         }
         if (start < word.length())
             callback.accept(style | defaultStyle, word.substring(start));
-    }
-
-    /**
-     * Draws a styled word through Java callbacks and returns its final attributes.
-     * A -1 reverse offset disables that boundary. Selection boundaries are checked
-     * before each code point, as in the original renderer. An end boundary at the end
-     * of the string leaves REVERSE in the returned attributes for inter-word spacing.
-     *
-     * <p>If the first character continues reverse/underline from the previous word,
-     * a non-breaking space is also drawn at x-1. Attributes are reset on return.
-     */
-    public static int writeStyled(
-            int x,
-            int y,
-            String word,
-            int oldAttributes,
-            int reverseOn,
-            int reverseOff,
-            int defaultStyle,
-            Renderer renderer)
-    {
-        if (reverseOn != -1)
-            checkOffset(word, reverseOn);
-        if (reverseOff != -1)
-            checkOffset(word, reverseOff);
-        int attributes = defaultStyle;
-        int mark = 0;
-        boolean first = true;
-        renderer.setAttributes(attributes);
-        try
-        {
-            for (int i = 0; i < word.length(); )
-            {
-                if (i == reverseOn)
-                {
-                    mark = REVERSE;
-                    renderer.setAttributes(attributes | mark);
-                }
-                if (i == reverseOff)
-                {
-                    mark = 0;
-                    renderer.setAttributes(attributes | mark);
-                }
-                int codePoint = word.codePointAt(i);
-                i += Character.charCount(codePoint);
-                if (Character.isISOControl(codePoint))
-                {
-                    attributes = (codePoint & STYLE_ALL) | defaultStyle;
-                    renderer.setAttributes(attributes | mark);
-                }
-                else
-                {
-                    if (first && (oldAttributes & (REVERSE | UNDERLINE)) != 0 &&
-                            (attributes | mark) == oldAttributes)
-                        renderer.writeCodePoint(x - 1, y, 160);
-                    renderer.writeCodePoint(x, y, codePoint);
-                    x += renderer.width(codePoint);
-                    first = false;
-                }
-            }
-            return attributes | mark;
-        }
-        finally
-        {
-            renderer.setAttributes(0);
-        }
     }
 
     /**
@@ -328,7 +237,7 @@ public final class Word
         return codePoint >= 0 && codePoint <= 31;
     }
 
-    private static void checkOffset(String word, int offset)
+    static void checkOffset(String word, int offset)
     {
         if (offset < 0 || offset > word.length())
             throw new IndexOutOfBoundsException("word offset: " + offset);
@@ -379,41 +288,6 @@ public final class Word
             destination.text.appendCodePoint(codePoint);
         }
         return true;
-    }
-
-    /**
-     * Draws a styled word through the display supplied to the constructor.
-     */
-    public int writeStyled(
-            int x,
-            int y,
-            String word,
-            int oldAttributes,
-            int reverseOn,
-            int reverseOff,
-            int defaultStyle)
-    {
-        return writeStyled(
-                x,
-                y,
-                word,
-                oldAttributes,
-                reverseOn,
-                reverseOff,
-                defaultStyle,
-                renderer);
-    }
-
-    /**
-     * Java drawing operations; cell widths are supplied by the caller's renderer.
-     */
-    public interface Renderer
-    {
-        void setAttributes(int attributes);
-
-        void writeCodePoint(int x, int y, int codePoint);
-
-        int width(int codePoint);
     }
 
     public record StyledRun(int style, String text)

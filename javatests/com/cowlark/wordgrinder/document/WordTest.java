@@ -1,15 +1,11 @@
 package com.cowlark.wordgrinder.document;
 
-import com.cowlark.wordgrinder.nativeinterface.Display;
 import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
 
 public final class WordTest
 {
@@ -181,31 +177,6 @@ public final class WordTest
     }
 
     @Test
-    public void styledDrawingUsesCodePointsAndRendererWidths()
-    {
-        RecordingRenderer renderer = new RecordingRenderer();
-        assertThat(Word.writeStyled(5, 2, "a😀b", 0, 1, 3, 0, renderer)).isEqualTo(0);
-        assertThat(renderer.glyphs)
-                .containsExactly(
-                        new Glyph(5, 2, 'a', 0),
-                        new Glyph(6, 2, 0x1f600, Word.REVERSE),
-                        new Glyph(8, 2, 'b', 0));
-        assertThat(renderer.attributes).isEqualTo(0);
-    }
-
-    @Test
-    public void styledDrawingBridgesMatchingUnderlinedWordsAndKeepsFinalStyle()
-    {
-        RecordingRenderer renderer = new RecordingRenderer();
-        assertThat(Word.writeStyled(3, 0, UNDERLINE + "x", Word.UNDERLINE, -1, -1, 0, renderer))
-                .isEqualTo(Word.UNDERLINE);
-        assertThat(renderer.glyphs)
-                .containsExactly(new Glyph(2, 0, 160, Word.UNDERLINE), new Glyph(3, 0, 'x', Word.UNDERLINE));
-        assertThat(Word.writeStyled(0, 0, "x", 0, 0, 1, 0, renderer)).isEqualTo(Word.REVERSE);
-        assertThat(renderer.attributes).isEqualTo(0);
-    }
-
-    @Test
     public void offsetsCannotSplitSurrogatePairsOrLeaveTheString()
     {
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Word.nextCharInWord("😀", 1));
@@ -220,75 +191,5 @@ public final class WordTest
                 1));
         assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> Word.getStyleFromWord("a", 2));
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Word.deleteFromWord("a", 1, 0));
-    }
-
-    /* The constructor must route default rendering to the supplied display only. */
-    @Test
-    public void styledDrawingUsesInjectedDisplay()
-    {
-        RecordingRenderer renderer = new RecordingRenderer();
-        Display display = mock(Display.class, invocation -> {
-            throw new AssertionError("Unexpected display call: " + invocation
-                    .getMethod()
-                    .getName());
-        });
-
-        /* Forward the renderer calls while checking the attributes mask. */
-        doAnswer(invocation -> {
-            assertThat(invocation
-                    .<Integer>getArgument(0)
-                    .intValue()).isEqualTo(0);
-            renderer.setAttributes(invocation.getArgument(1));
-            return null;
-        })
-                .when(display)
-                .dpy_setattr(anyInt(), anyInt());
-        doAnswer(invocation -> {
-            renderer.writeCodePoint(invocation.getArgument(0), invocation.getArgument(1),
-                    invocation.getArgument(2));
-            return null;
-        })
-                .when(display)
-                .dpy_writechar(anyInt(), anyInt(), anyInt());
-        doAnswer(invocation -> renderer.width(invocation.getArgument(0)))
-                .when(display)
-                .getCharacterWidth(anyInt());
-
-        /* Draw the styled text and check the glyphs and final attributes. */
-        Word word = new Word(display);
-        assertThat(word.writeStyled(5, 2, BOLD + "😀a", 0, -1, -1, 0)).isEqualTo(Word.BOLD);
-        assertThat(renderer.glyphs)
-                .containsExactly(new Glyph(5, 2, 0x1f600, Word.BOLD), new Glyph(7, 2, 'a', Word.BOLD));
-        assertThat(renderer.attributes).isEqualTo(0);
-    }
-
-    private record Glyph(int x, int y, int codePoint, int style)
-    {
-    }
-
-    private static final class RecordingRenderer implements Word.Renderer
-    {
-        final List<Glyph> glyphs = new ArrayList<>();
-        int attributes;
-
-        @Override
-        public void setAttributes(int attributes)
-        {
-            this.attributes = attributes;
-        }
-
-        @Override
-        public void writeCodePoint(int x, int y, int codePoint)
-        {
-            glyphs.add(new Glyph(x, y, codePoint, attributes));
-        }
-
-        @Override
-        public int width(int codePoint)
-        {
-            if (codePoint == 0x301)
-                return 0;
-            return codePoint == 0x1f600 ? 2 : 1;
-        }
     }
 }

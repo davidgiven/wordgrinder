@@ -1,6 +1,6 @@
 package com.cowlark.wordgrinder.importer;
 
-import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.document.WordRenderer;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.utils.Injector;
@@ -28,7 +28,7 @@ public abstract class ImporterTestFixture
     {
         Injector.resetForTesting();
         Injector.bindInstance(Screen.class, mock(Screen.class));
-        Injector.bindInstance(Word.class, mock(Word.class));
+        Injector.bindInstance(WordRenderer.class, mock(WordRenderer.class));
         Injector.bindInstance(EventBus.class, new EventBus());
     }
 

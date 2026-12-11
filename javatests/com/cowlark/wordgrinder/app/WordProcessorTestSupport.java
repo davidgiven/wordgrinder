@@ -3,6 +3,7 @@ package com.cowlark.wordgrinder.app;
 import com.cowlark.wordgrinder.app.impl.WordProcessorImpl;
 import com.cowlark.wordgrinder.document.Paragraph;
 import com.cowlark.wordgrinder.document.Word;
+import com.cowlark.wordgrinder.document.WordRenderer;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
 import com.cowlark.wordgrinder.nativeinterface.Display;
@@ -199,7 +200,7 @@ abstract class WordProcessorTestSupport
 
             Injector.bindInstance(Screen.class, screen);
             Injector.bindInstance(Ui.class, ui);
-            Injector.bindInstance(Word.class, new Word(display));
+            Injector.bindInstance(WordRenderer.class, new WordRenderer(display));
             Injector.bindInstance(EventBus.class, bus);
             settings.lookandfeel.terminators = false;
             Injector.bindInstance(GlobalSettings.class, settings);

@@ -17,6 +17,7 @@ javalibrary(
             "Paragraph.java",
             "Position.java",
             "Word.java",
+            "WordRenderer.java",
             "DocumentStyle.java",
             "DocumentStylesSupplier.java",
         ]

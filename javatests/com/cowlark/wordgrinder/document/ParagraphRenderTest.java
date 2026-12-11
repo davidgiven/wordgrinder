@@ -281,7 +281,7 @@ public class ParagraphRenderTest
         Paragraph paragraph(String style, String... words)
         {
             Injector.bindInstance(Screen.class, screen);
-            Injector.bindInstance(Word.class, new Word(display));
+            Injector.bindInstance(WordRenderer.class, new WordRenderer(display));
             Injector.bindInstance(EventBus.class, events);
             return Paragraph
                     .builder()
