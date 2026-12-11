@@ -91,7 +91,7 @@ public final class ClipboardActions
             {
                 throw new FailedActionException("Could not copy to the clipboard: " + e.getMessage());
             }
-            wordProcessor.nonmodalMessage(buffer.wordCount + " words copied to clipboard.");
+            wordProcessor.nonmodalMessage(buffer.getWordCount() + " words copied to clipboard.");
             if (!keepSelection)
                 unsetMark(document);
         }

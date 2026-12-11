@@ -189,10 +189,10 @@ public final class ImportExportActions
         /* Suggest the current document's leaf name with the selected format's extension. */
         private static String suggestedName(Document document, String extension)
         {
-            if (document.name == null || document.name.isEmpty())
+            if (document.getName() == null || document.getName().isEmpty())
                 return "(unnamed)" + extension;
-            String leaf = document.name.substring(max(document.name.lastIndexOf('/'),
-                    document.name.lastIndexOf('\\')) + 1);
+            String leaf = document.getName().substring(max(document.getName().lastIndexOf('/'),
+                    document.getName().lastIndexOf('\\')) + 1);
             int dot = leaf.lastIndexOf('.');
             return (dot > 0 ? leaf.substring(0, dot) : leaf) + extension;
         }

@@ -56,7 +56,7 @@ public final class HtmlExporterTest
         String underline = Word.createStyleByte(Word.UNDERLINE);
         String boldItalic = Word.createStyleByte(Word.BOLD | Word.ITALIC);
         Document document = Document.createDetached();
-        document.name = "<Title & text>";
+        document.setName("<Title & text>");
         document.paragraphs.clear();
         document.paragraphs.add(paragraph("H1", "A&B"));
         document.paragraphs.add(paragraph("P", underline + "first", "second", boldItalic + "<third>"));

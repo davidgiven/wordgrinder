@@ -43,7 +43,7 @@ public final class UndoAddon
         document.paragraphs.addAll(previous.paragraphs());
         document.setCursor(new Position(previous.cursorParagraph(), previous.cursorWord(), previous.cursorOffset()));
         document.setMark(null);
-        document.stickySelection = false;
+        document.setStickySelection(false);
         return true;
     }
 

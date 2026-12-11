@@ -367,7 +367,7 @@ public final class SpellcheckerAddon
                                     .contains(w)))
                     {
                         document.setMark(new Position(p, w, 0));
-                        document.stickySelection = false;
+                        document.setStickySelection(false);
                         document.setCursor(new Position(p, w, text.length()));
                         wordProcessor.nonmodalMessage("Misspelt word found.");
                         return;

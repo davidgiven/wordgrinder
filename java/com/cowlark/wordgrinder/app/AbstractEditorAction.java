@@ -71,7 +71,7 @@ public abstract class AbstractEditorAction implements Action
         Position cursor = document.getCursor();
         int previous = Word.prevCharInWord(word, cursor.offset());
         document.setMark(cursor.withOffset(previous < 0 ? 0 : Word.nextCharInWord(word, previous)));
-        document.stickySelection = sticky;
+        document.setStickySelection(sticky);
     }
 
     /* Schedule a repaint through the editor's event bus. */

@@ -2,6 +2,8 @@ package com.cowlark.wordgrinder.document;
 
 import com.cowlark.wordgrinder.fileio.Dumpable;
 import com.cowlark.wordgrinder.fileio.DumpableValue;
+import lombok.Getter;
+import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,14 +17,14 @@ import static java.lang.Math.max;
 public class Document
 {
     @Dumpable public List<Paragraph> paragraphs = new ArrayList<>();
-    @Dumpable public String name;
-    @Dumpable("wordcount") public int wordCount;
-    @Dumpable("viewmode") public ViewMode viewMode = ViewMode.HIDDEN;
-    @Dumpable public int margin;
+    @Dumpable @Getter @Setter private @Nullable String name;
+    @Dumpable("wordcount") @Getter private int wordCount;
+    @Dumpable("viewmode") @Getter @Setter private ViewMode viewMode = ViewMode.HIDDEN;
+    @Dumpable @Getter @Setter private int margin;
     @Dumpable(value = "cp", oneOffset = true) private int cursorParagraph;
     @Dumpable(value = "cw", oneOffset = true) private int cursorWord;
     @Dumpable(value = "co", oneOffset = true) private int cursorOffset;
-    @Dumpable("sticky_selection") public boolean stickySelection;
+    @Dumpable("sticky_selection") @Getter @Setter private boolean stickySelection;
     @Dumpable(value = "mp", oneOffset = true) private int markParagraph = -1;
     @Dumpable(value = "mw", oneOffset = true) private int markWord = -1;
     @Dumpable(value = "mo", oneOffset = true) private int markOffset = -1;

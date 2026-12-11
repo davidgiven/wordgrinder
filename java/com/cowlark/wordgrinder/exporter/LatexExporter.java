@@ -64,7 +64,7 @@ public final class LatexExporter extends AbstractCallbackExporter
                         \\onehalfspacing
                         \\begin{document}
                         """);
-                writer.write("\\title{" + escape(document.name == null ? "" : document.name) + "}\n");
+                writer.write("\\title{" + escape(document.getName() == null ? "" : document.getName()) + "}\n");
                 writer.write("\\author{(no author)}\n\\maketitle\n");
             }
 

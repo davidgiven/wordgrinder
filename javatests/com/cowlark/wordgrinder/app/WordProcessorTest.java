@@ -563,7 +563,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
         assertThat(fixture.dialogues).isEmpty();
         assertThat(fixture.processor.getDocumentSet()).isSameAs(ds);
-        assertThat(ds.getCurrentDocument().name).isEqualTo("notes.md");
+        assertThat(ds.getCurrentDocument().getName()).isEqualTo("notes.md");
         assertThat(ds.getCurrentDocument().paragraphs
                 .getLast()
                 .style()).isEqualTo("H1");
@@ -598,7 +598,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(fixture.dialogues).isEmpty();
         assertThat(Files.readString(chosen.resolveSibling("output.html")))
                 .contains("<title>notes.wg</title>", "<p><strong>é&lt;&amp;</strong></p>");
-        assertThat(ds.getCurrentDocument().name).isEqualTo("notes.wg");
+        assertThat(ds.getCurrentDocument().getName()).isEqualTo("notes.wg");
         assertThat(ds.isChanged()).isFalse();
     }
 
@@ -678,7 +678,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(ds.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly("hello", "😀");
-        assertThat(ds.getCurrentDocument().name).isEqualTo("notes.odt");
+        assertThat(ds.getCurrentDocument().getName()).isEqualTo("notes.odt");
     }
 
     /* Save an unnamed set through the menu, then reuse the chosen file on the next save. */
@@ -1028,7 +1028,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         DocumentSet previous = processor.getDocumentSet();
         DocumentSet replacement = new DocumentSet();
         Document selected = replacement.addDocument("notes");
-        selected.viewMode = ViewMode.WORD_COUNTS;
+        selected.setViewMode(ViewMode.WORD_COUNTS);
         replacement.setCurrentDocument(selected);
         fixture.settings.lookandfeel.denseparagraphs = true;
         processor
@@ -1053,7 +1053,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         processor.changeDocumentSet(replacement);
         assertThat(replacement.findDocument("notes")).contains(selected);
-        assertThat(selected.wordCount).isEqualTo(1);
+        assertThat(selected.getWordCount()).isEqualTo(1);
         assertThat(processor
                 .charStyle()
                 .getCurrentStyleHint()).isEqualTo(0);
@@ -1265,7 +1265,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.getCursor().word()).isEqualTo(0);
         assertThat(document.getCursor().offset()).isEqualTo(2);
         assertThat(document.getMark()).isNull();
-        assertThat(document.wordCount).isEqualTo(2);
+        assertThat(document.getWordCount()).isEqualTo(2);
         assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute());
     }
@@ -1392,7 +1392,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .words()).containsExactly("a");
         assertThat(document.getCursor().paragraph()).isZero();
         assertThat(document.getCursor().offset()).isEqualTo(1);
-        assertThat(document.wordCount).isEqualTo(1);
+        assertThat(document.getWordCount()).isEqualTo(1);
 
         /* Redo both changes and check that the restored layout has the current word count. */
         fixture.keys("KEY_^Y", "KEY_^Y");
@@ -1403,7 +1403,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .words()).containsExactly("b");
         assertThat(document.getCursor().paragraph()).isEqualTo(1);
         assertThat(document.getCursor().offset()).isEqualTo(1);
-        assertThat(document.wordCount).isEqualTo(2);
+        assertThat(document.getWordCount()).isEqualTo(2);
         assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
     }
 
@@ -1425,13 +1425,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .of(TypingActions.InsertStringIntoWordAction.class)
                 .execute("abc");
         document.setMark(new Position(0, 0, 1));
-        document.stickySelection = true;
+        document.setStickySelection(true);
         Action
                 .of(UndoAddon.UndoAction.class)
                 .execute();
         assertThat(document.getCursor().offset()).isZero();
         assertThat(document.getMark()).isNull();
-        assertThat(document.stickySelection).isFalse();
+        assertThat(document.isStickySelection()).isFalse();
 
         /* A new checkpoint and edit remove the abandoned redo branch. */
         checkpoint.execute();
@@ -1457,7 +1457,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.setCursor(new Position(document.getCursor().paragraph(), 2, 2));
 
         /* Sticky. This should *not* delete the selection. */
-        document.stickySelection = true;
+        document.setStickySelection(true);
         Action
                 .of(TypingActions.TypeWhileSelectedAction.class)
                 .execute();
@@ -1467,7 +1467,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.getMark().paragraph()).isEqualTo(0);
 
         /* Non-sticky. This should delete the selection before inserting the typed character. */
-        document.stickySelection = false;
+        document.setStickySelection(false);
         fixture.keys("X");
         fixture.run();
         assertThat(document.paragraphs
@@ -1517,7 +1517,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .getFirst()
                 .words()).containsExactly("a", bold + "😀" + italic + "bc", "tail");
         assertThat(document.getCursor().offset()).isEqualTo(3);
-        assertThat(document.wordCount).isEqualTo(3);
+        assertThat(document.getWordCount()).isEqualTo(3);
         assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
     }
 
@@ -1623,13 +1623,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
         Document next = ds.addDocument("notes");
-        next.viewMode = ViewMode.PARAGRAPH_NUMBERS;
+        next.setViewMode(ViewMode.PARAGRAPH_NUMBERS);
         next.paragraphs.set(0, fixture.paragraph("one", "two"));
 
         DocumentSetActions.ChangeDocumentAction action = Action.of(DocumentSetActions.ChangeDocumentAction.class);
         action.execute("notes");
         assertThat(ds.getCurrentDocument()).isSameAs(next);
-        assertThat(next.wordCount).isEqualTo(2);
+        assertThat(next.getWordCount()).isEqualTo(2);
         assertThat(next.wrapWidth).isEqualTo(74);
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> action.execute("absent"));
         assertThat(ds.getCurrentDocument()).isSameAs(next);
@@ -1689,7 +1689,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         DocumentSet ds = fixture.processor.getDocumentSet();
         ds.setFilename("drafts\\novel.wg");
         ds.setChanged(true);
-        ds.getCurrentDocument().wordCount = 1;
+        ds.getCurrentDocument().recountWords();
 
         /* Supply a field to exercise the synchronous build event and priority sorting. */
         int[] builds = {0};
@@ -1883,7 +1883,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         /* A visible document margin gets two extra columns on each side. */
         fixture.settings.lookandfeel.maxwidth = 77;
-        document.viewMode = ViewMode.WORD_COUNTS;
+        document.setViewMode(ViewMode.WORD_COUNTS);
         resize.execute();
         assertThat(document.wrapWidth).isEqualTo(70);
     }
@@ -1900,8 +1900,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Selecting the numbered margin reserves one digit for nine paragraphs. */
         fixture.keys("KEY_ESCAPE", "s", "m", "n");
         fixture.run();
-        assertThat(document.viewMode).isSameAs(ViewMode.PARAGRAPH_NUMBERS);
-        assertThat(document.margin).isEqualTo(1);
+        assertThat(document.getViewMode()).isSameAs(ViewMode.PARAGRAPH_NUMBERS);
+        assertThat(document.getMargin()).isEqualTo(1);
         assertThat(document.wrapWidth).isEqualTo(74);
         assertThat(fixture.processor.getDocumentSet().isChanged()).isTrue();
         assertThat(fixture.processor.getDocumentSet().isJustChanged()).isTrue();
@@ -1910,17 +1910,17 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys("KEY_RETURN");
         fixture.run();
         assertThat(document.paragraphs).hasSize(10);
-        assertThat(document.margin).isEqualTo(2);
+        assertThat(document.getMargin()).isEqualTo(2);
         assertThat(document.wrapWidth).isEqualTo(72);
 
         /* The style and word count modes reserve three columns. Hiding restores full width. */
         ApplicationActions.SetViewModeAction action = Action.of(ApplicationActions.SetViewModeAction.class);
         action.execute(ViewMode.PARAGRAPH_STYLES);
-        assertThat(document.margin).isEqualTo(3);
+        assertThat(document.getMargin()).isEqualTo(3);
         action.execute(ViewMode.WORD_COUNTS);
-        assertThat(document.margin).isEqualTo(3);
+        assertThat(document.getMargin()).isEqualTo(3);
         action.execute(ViewMode.HIDDEN);
-        assertThat(document.margin).isZero();
+        assertThat(document.getMargin()).isZero();
         assertThat(document.wrapWidth).isEqualTo(80);
     }
 
@@ -2084,7 +2084,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
 
         assertThat(ds.getDocuments())
-                .extracting(document -> document.name)
+                .extracting(document -> document.getName())
                 .containsExactly("main", "Renamed");
         assertThat(ds.getCurrentDocument()).isSameAs(ds
                 .getDocuments()
@@ -2178,7 +2178,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .of(ApplicationActions.SetMarkAction.class)
                 .execute();
         document.setCursor(document.getCursor().withOffset(1));
-        assertThat(document.stickySelection).isFalse();
+        assertThat(document.isStickySelection()).isFalse();
         assertThat(document.getMark().offset()).isEqualTo(3);
 
         /* This should remove the selection. */
@@ -2193,7 +2193,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .of(ApplicationActions.ToggleMarkAction.class)
                 .execute();
         document.setCursor(document.getCursor().withOffset(1));
-        assertThat(document.stickySelection).isTrue();
+        assertThat(document.isStickySelection()).isTrue();
 
         /* This should *not* remove the selection. */
         Action
@@ -2210,7 +2210,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Action
                 .of(ApplicationActions.SetMarkAction.class)
                 .execute();
-        assertThat(document.stickySelection).isFalse();
+        assertThat(document.isStickySelection()).isFalse();
         assertThat(document.getMark().word()).isEqualTo(1);
         assertThat(document.getMark().offset()).isZero();
     }

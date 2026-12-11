@@ -115,7 +115,7 @@ public final class ScrapbookAddon
             if (settings.timestamp)
             {
                 String timestamp = addon.makeTimestamp(settings.pattern,
-                        source.name == null ? "(unnamed)" : source.name);
+                        source.getName() == null ? "(unnamed)" : source.getName());
                 String[] words = timestamp
                         .strip()
                         .split("\\s+");
@@ -144,7 +144,7 @@ public final class ScrapbookAddon
             if (scrapbook == null)
             {
                 scrapbook = ds.addDocument(settings.document);
-                wordProcessor.nonmodalMessage("Creating scrapbook in document '" + scrapbook.name + "'.");
+                wordProcessor.nonmodalMessage("Creating scrapbook in document '" + scrapbook.getName() + "'.");
             }
             if (!cut || scrapbook != source)
                 addon.undo.checkpoint(scrapbook);
@@ -260,7 +260,7 @@ public final class ScrapbookAddon
 
             DocumentSet ds = getDocumentSet();
             ScrapbookDocumentSetSettings settings = ds.getSettings().scrapbook;
-            String name = ds.getCurrentDocument().name == null ? "(unnamed)" : ds.getCurrentDocument().name;
+            String name = ds.getCurrentDocument().getName() == null ? "(unnamed)" : ds.getCurrentDocument().getName();
 
             /* Refresh the example whenever the pattern field is drawn. */
             class TimestampPatternField extends TextFieldWidget

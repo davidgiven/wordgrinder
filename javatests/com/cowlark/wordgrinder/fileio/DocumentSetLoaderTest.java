@@ -73,7 +73,7 @@ public final class DocumentSetLoaderTest
         assertThat(ds
                 .getDocuments()
                 .stream()
-                .map(document -> document.name)
+                .map(document -> document.getName())
                 .toList())
                 .containsExactly("Welcome to WordGrinder", "Unicode test document", "User dictionary");
         assertThat(ds.getCurrentDocument()).isSameAs(ds
@@ -94,7 +94,7 @@ public final class DocumentSetLoaderTest
         DocumentSet ds = loadOriginalReadme("0.1");
         assertThat(ds.getFileFormat()).isEqualTo(1);
         assertThat(ds.getDocuments()).hasSize(1);
-        assertThat(ds.getCurrentDocument().name).isEqualTo("README");
+        assertThat(ds.getCurrentDocument().getName()).isEqualTo("README");
         assertThat(ds.getCurrentDocument().getCursor().paragraph()).isEqualTo(18);
         assertThat(ds.getCurrentDocument().getCursor().offset()).isEqualTo(4);
     }
@@ -118,7 +118,7 @@ public final class DocumentSetLoaderTest
         DocumentSet ds = loadOriginalReadme("0.3.3");
         assertThat(ds.getFileFormat()).isEqualTo(3);
         assertThat(ds.getDocuments())
-                .extracting(document -> document.name)
+                .extracting(document -> document.getName())
                 .containsExactly("Welcome to WordGrinder", "Unicode test document");
         assertThat(ds.getCurrentDocument().getCursor().word()).isEqualTo(1);
         assertThat(ds.getCurrentDocument().getCursor().offset()).isEqualTo(2);
@@ -153,7 +153,7 @@ public final class DocumentSetLoaderTest
                             .getFirst());
             assertThat(ds
                     .getDocuments()
-                    .get(1).name)
+                    .get(1).getName())
                     .as("WordGrinder %s", version)
                     .isEqualTo("Unicode test document");
             Paragraph heading = ds.getCurrentDocument().paragraphs.getFirst();
@@ -231,7 +231,7 @@ public final class DocumentSetLoaderTest
         DocumentSet ds = DocumentSetLoader.load(file.toString());
         assertThat(ds.getFileFormat()).isEqualTo(6);
         assertThat(ds.getCurrentDocument().getCursor().paragraph()).isEqualTo(3);
-        assertThat(ds.getCurrentDocument().wordCount).isEqualTo(41);
+        assertThat(ds.getCurrentDocument().getWordCount()).isEqualTo(41);
         assertThat(ds.getClipboard().paragraphs
                 .getFirst()
                 .words()
@@ -254,7 +254,7 @@ public final class DocumentSetLoaderTest
     {
         DocumentSet ds = new DocumentSet();
         Document selected = ds.addDocument("Second");
-        selected.viewMode = Document.ViewMode.WORD_COUNTS;
+        selected.setViewMode(Document.ViewMode.WORD_COUNTS);
         ds.setCurrentDocument(selected);
         ds.setFilename("named.wg");
         ds.setFindText("find me");
@@ -309,7 +309,7 @@ public final class DocumentSetLoaderTest
         assertThat(loaded.getCurrentDocument().paragraphs
                 .getFirst()
                 .words()).containsExactly(styled, "", "tail");
-        assertThat(loaded.getCurrentDocument().viewMode).isSameAs(Document.ViewMode.WORD_COUNTS);
+        assertThat(loaded.getCurrentDocument().getViewMode()).isSameAs(Document.ViewMode.WORD_COUNTS);
         assertThat(loaded.getCurrentDocument().getCursor().offset()).isEqualTo(3);
         assertThat(loaded.getCurrentDocument().getMark().offset()).isEqualTo(1);
         assertThat(loaded.getMenu().accelerators).containsEntry("^O", "FO");

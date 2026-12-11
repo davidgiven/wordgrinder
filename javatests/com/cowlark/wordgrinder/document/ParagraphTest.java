@@ -122,7 +122,7 @@ public final class ParagraphTest
         assertThat(second.number).isEqualTo(2);
         assertThat(plain.number).isEqualTo(0);
         assertThat(restarted.number).isEqualTo(1);
-        assertThat(document.wordCount).isEqualTo(6);
+        assertThat(document.getWordCount()).isEqualTo(6);
     }
 
     @Test

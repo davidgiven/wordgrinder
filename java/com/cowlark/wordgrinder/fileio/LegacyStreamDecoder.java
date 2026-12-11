@@ -74,7 +74,7 @@ abstract class LegacyStreamDecoder
         {
             Table saved = table(root.get("clipboard"), TableKind.DOCUMENT);
             Document clipboard = Document.createDetached();
-            clipboard.name = documentName(saved);
+            clipboard.setName(documentName(saved));
             readDocument(saved, clipboard);
             ds.setClipboard(clipboard);
         }
@@ -92,10 +92,10 @@ abstract class LegacyStreamDecoder
     {
         /* Lua stores cursor and mark coordinates one-based, with absent marks left unset. */
         if (saved.get("viewmode") != null)
-            document.viewMode = DumpFields.enumConstant(Document.ViewMode.class,
-                    integer(saved, "viewmode", 0), "viewmode");
-        document.margin = integer(saved, "margin", document.margin);
-        document.stickySelection = bool(saved, "sticky_selection", false);
+            document.setViewMode(DumpFields.enumConstant(Document.ViewMode.class,
+                    integer(saved, "viewmode", 0), "viewmode"));
+        document.setMargin(integer(saved, "margin", document.getMargin()));
+        document.setStickySelection(bool(saved, "sticky_selection", false));
         document.setCursor(new Position(integer(saved, "cp", 1) - 1, integer(saved, "cw", 1) - 1, integer(saved, "co", 1) - 1));
         int markParagraph = integer(saved, "mp", 0) - 1;
         int markWord = integer(saved, "mw", 0) - 1;

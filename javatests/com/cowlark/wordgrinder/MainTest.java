@@ -227,7 +227,7 @@ public class MainTest
         Result imported = run("-c" + text + ":Chapter 1.2", named.toString(), "--unknown");
         assertThat(imported.exits()).containsExactly(0);
         DocumentSet ds = DocumentSetLoader.load(named.toString());
-        assertThat(ds.getCurrentDocument().name).isEqualTo("Chapter 1.2");
+        assertThat(ds.getCurrentDocument().getName()).isEqualTo("Chapter 1.2");
 
         /* Select the named document even when the file's current document is different. */
         Document other = ds.addDocument("Other");

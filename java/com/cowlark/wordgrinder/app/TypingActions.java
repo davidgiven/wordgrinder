@@ -597,7 +597,7 @@ public final class TypingActions
         {
             /* Typing replaces a non-sticky selection. */
             Document document = getCurrentDocument();
-            if (document.getMark() != null && !document.stickySelection)
+            if (document.getMark() != null && !document.isStickySelection())
                 new DeleteAction(wordProcessor, eventBus).execute();
         }
     }

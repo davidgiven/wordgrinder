@@ -40,7 +40,7 @@ public final class DocumentSetActions
 
     private static String displayName(Document document)
     {
-        return document.name == null ? "(unnamed)" : document.name;
+        return document.getName() == null ? "(unnamed)" : document.getName();
     }
 
     /* Report a duplicate before changing the document index. */
@@ -256,8 +256,8 @@ public final class DocumentSetActions
             String name = promptForName(ui, eventBus,
                     "Change name of current document",
                     "Please enter the new document name:",
-                    document.name == null ? "" : document.name);
-            if (name != null && !name.equals(document.name) && !nameInUse(wordProcessor, name))
+                    document.getName() == null ? "" : document.getName());
+            if (name != null && !name.equals(document.getName()) && !nameInUse(wordProcessor, name))
             {
                 ds.renameDocument(document, name);
                 ds.touch();

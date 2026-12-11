@@ -95,7 +95,7 @@ public class RedrawScreenAction implements VoidAction
         DocumentSet ds = wordProcessor.getDocumentSet();
         String filename = ds.getFilename() == null ? "(unnamed)" : ds.getFilename();
         int separator = max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
-        String name = ds.getCurrentDocument().name == null ? "" : ds.getCurrentDocument().name;
+        String name = ds.getCurrentDocument().getName() == null ? "" : ds.getCurrentDocument().getName();
         String label = filename.substring(separator + 1) + "[" + name + "] " + (ds.isChanged() ? "CHANGED" : "");
 
         /* Reversed due to setReverse below. */
@@ -333,7 +333,7 @@ public class RedrawScreenAction implements VoidAction
         /* Draw the selected margin label and the paragraph's bullet or number. */
         private void drawMargin(Paragraph paragraph, DocumentStyle style, int index, int y)
         {
-            String label = switch (document.viewMode)
+            String label = switch (document.getViewMode())
             {
                 case PARAGRAPH_STYLES -> paragraph.style();
                 case PARAGRAPH_NUMBERS -> Integer.toString(index + 1);

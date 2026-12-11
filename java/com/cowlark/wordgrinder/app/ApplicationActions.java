@@ -82,7 +82,7 @@ public final class ApplicationActions
             if (document.getMark() != null)
             {
                 unsetMark(document);
-                document.stickySelection = false;
+                document.setStickySelection(false);
             }
             else
             {
@@ -143,7 +143,7 @@ public final class ApplicationActions
         public void execute()
         {
             Document document = getCurrentDocument();
-            if (document.getMark() != null && !document.stickySelection)
+            if (document.getMark() != null && !document.isStickySelection())
                 unsetMark(document);
         }
     }
@@ -191,7 +191,7 @@ public final class ApplicationActions
             };
 
             /* Touch the document set, resize the paper and queue a redraw. */
-            getCurrentDocument().viewMode = mode;
+            getCurrentDocument().setViewMode(mode);
             getDocumentSet().touch();
             Action
                     .of(ResizeScreenAction.class)

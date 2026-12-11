@@ -91,7 +91,7 @@ public final class HtmlExporter extends AbstractCallbackExporter
             writer.write("<html xmlns=\"http://www.w3.org/1999/xhtml\"><head>\n");
             writer.write("<meta http-equiv=\"Content-Type\" content=\"text/html;charset=utf-8\"/>\n");
             writer.write("<meta name=\"generator\" content=\"WordGrinder " + escape(BuildInfo.VERSION) + "\"/>\n");
-            writer.write("<title>" + escape(document.name == null ? "" : document.name) + "</title>\n");
+            writer.write("<title>" + escape(document.getName() == null ? "" : document.getName()) + "</title>\n");
             writer.write("</head><body>\n");
         }
 

@@ -34,7 +34,7 @@ public final class DocumentClipboard
         ds.renameDocument(ds.getCurrentDocument(), "clipboard");
         ds.getCurrentDocument().paragraphs.clear();
         ds.getCurrentDocument().paragraphs.addAll(document.paragraphs);
-        ds.getCurrentDocument().wordCount = document.wordCount;
+        ds.getCurrentDocument().recountWords();
         StringWriter output = new StringWriter();
         StreamtEncoder.write(ds, output, false);
         return output

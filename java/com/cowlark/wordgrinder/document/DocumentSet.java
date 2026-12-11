@@ -72,7 +72,7 @@ public class DocumentSet
     /* Attach an existing document, such as the result of an import. */
     public Document addDocument(@Nullable String name, Document document)
     {
-        document.name = name;
+        document.setName(name);
         documents.add(document);
         documentIndex.putIfAbsent(name, document);
         return document;
@@ -87,12 +87,12 @@ public class DocumentSet
 
         /* Preserve the lookup if an older set has another document with the same name. */
         documents.remove(index);
-        String name = document.name;
+        String name = document.getName();
         if (documentIndex.remove(name, document))
         {
             for (Document remaining : documents)
             {
-                if (Objects.equals(name, remaining.name))
+                if (Objects.equals(name, remaining.getName()))
                 {
                     documentIndex.put(name, remaining);
                     break;
@@ -117,7 +117,7 @@ public class DocumentSet
     /* Apply a new name and refresh the lookup. */
     public void renameDocument(Document document, @Nullable String name)
     {
-        document.name = name;
+        document.setName(name);
         rebuildDocumentIndex();
     }
 
@@ -126,7 +126,7 @@ public class DocumentSet
     {
         documentIndex.clear();
         for (Document document : documents)
-            documentIndex.putIfAbsent(document.name, document);
+            documentIndex.putIfAbsent(document.getName(), document);
     }
 
     /**

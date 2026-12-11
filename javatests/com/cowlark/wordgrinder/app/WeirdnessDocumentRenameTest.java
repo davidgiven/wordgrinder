@@ -15,13 +15,13 @@ public class WeirdnessDocumentRenameTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
         Document current = ds.getCurrentDocument();
-        assertThat(current.name).isEqualTo("main");
+        assertThat(current.getName()).isEqualTo("main");
 
         fixture.keys("KEY_ESCAPE", "f", "d", "r", "KEY_^U", "new", "KEY_RETURN", "KEY_ESCAPE");
         fixture.run();
 
         assertThat(ds.getCurrentDocument()).isSameAs(current);
-        assertThat(current.name).isEqualTo("new");
+        assertThat(current.getName()).isEqualTo("new");
         assertThat(ds.findDocument("new")).contains(current);
         assertThat(ds.findDocument("main")).isEmpty();
     }

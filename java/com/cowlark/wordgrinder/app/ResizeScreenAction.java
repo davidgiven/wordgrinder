@@ -51,7 +51,7 @@ public class ResizeScreenAction implements VoidAction
         Document document = wordProcessor.getCurrentDocument();
 
         /* Recalculate the margin for the active document, including after edits and loads. */
-        document.margin = switch (document.viewMode)
+        document.setMargin(switch (document.getViewMode())
         {
             case PARAGRAPH_STYLES -> styleMarginWidth();
             case PARAGRAPH_NUMBERS -> Integer
@@ -59,11 +59,11 @@ public class ResizeScreenAction implements VoidAction
                     .length();
             case WORD_COUNTS -> 3;
             case HIDDEN -> 0;
-        };
+        });
 
         /* Wrap the paper with room for the margin on each side. */
         int centredMargin = (width - maximumWidth) / 2;
-        int paperMargin = document.margin > 0 ? max(document.margin + 2, centredMargin) : centredMargin;
+        int paperMargin = document.getMargin() > 0 ? max(document.getMargin() + 2, centredMargin) : centredMargin;
         document.wrap(width - 2 * paperMargin, settings.fullstopspaces);
         return paperMargin;
     }

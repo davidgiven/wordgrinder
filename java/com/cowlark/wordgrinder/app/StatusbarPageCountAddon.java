@@ -34,7 +34,7 @@ public final class StatusbarPageCountAddon
             StatusbarPageCountDocumentSetSettings settings = ds.getSettings().pagecount;
             if (settings.enabled && settings.wordsperpage > 0)
             {
-                int pages = ds.getCurrentDocument().wordCount / settings.wordsperpage;
+                int pages = ds.getCurrentDocument().getWordCount() / settings.wordsperpage;
                 event.fields.add(new BuildStatusBarEvent.Field(80, pages + (pages == 1 ? " page" : " pages")));
             }
         });

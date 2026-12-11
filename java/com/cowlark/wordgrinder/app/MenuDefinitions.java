@@ -637,7 +637,7 @@ public class MenuDefinitions
                 .getDocuments())
         {
             int index = documents.size() + 1;
-            String name = document.name;
+            String name = document.getName();
             String label = name == null ? "Document " + index : name;
             documents.add(Item
                     .builder("D" + index, label)

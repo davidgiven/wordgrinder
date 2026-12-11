@@ -20,7 +20,7 @@ public final class StatusbarWordCountAddon
         eventBus.addEventListener(BuildStatusBarEvent.class, event -> {
             int words = editor
                     .get()
-                    .getCurrentDocument().wordCount;
+                    .getCurrentDocument().getWordCount();
             event.fields.add(new BuildStatusBarEvent.Field(90, words + (words == 1 ? " word" : " words")));
         });
     }
