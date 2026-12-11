@@ -25,7 +25,7 @@ public final class UndoAddon
     private static ShadowDocument snapshot(Document document)
     {
         Position cursor = document.getCursor();
-        return new ShadowDocument(List.copyOf(document.paragraphs), cursor.paragraph(), cursor.word(), cursor.offset());
+        return new ShadowDocument(List.copyOf(document.getParagraphs()), cursor.paragraph(), cursor.word(), cursor.offset());
     }
 
     /* Save the current state to the opposite stack before restoring the top snapshot. */
@@ -39,8 +39,7 @@ public final class UndoAddon
         ShadowDocument previous = source.removeLast();
 
         /* Restore paragraphs and cursor and clear the selection. */
-        document.paragraphs.clear();
-        document.paragraphs.addAll(previous.paragraphs());
+        document.setParagraphs(previous.paragraphs());
         document.setCursor(new Position(previous.cursorParagraph(), previous.cursorWord(), previous.cursorOffset()));
         document.setMark(null);
         document.setStickySelection(false);
@@ -54,7 +53,7 @@ public final class UndoAddon
         if (!undoStack.isEmpty() && undoStack
                 .getLast()
                 .paragraphs()
-                .equals(document.paragraphs))
+                .equals(document.getParagraphs()))
             return;
 
         undoStack.addLast(snapshot(document));

@@ -45,7 +45,7 @@ public abstract class AbstractEditorAction implements Action
     /* Look up the paragraph and word at the current cursor. */
     protected static Paragraph paragraph(Document document)
     {
-        return document.paragraphs.get(document.getCursor().paragraph());
+        return document.getParagraphs().get(document.getCursor().paragraph());
     }
 
     protected static String word(Document document)
@@ -59,7 +59,7 @@ public abstract class AbstractEditorAction implements Action
     protected static void endOfParagraph(Document document)
     {
         int paragraph = document.getCursor().paragraph();
-        List<String> words = document.paragraphs.get(paragraph).words();
+        List<String> words = document.getParagraphs().get(paragraph).words();
         int lastWord = words.size() - 1;
         document.setCursor(new Position(paragraph, lastWord, words.get(lastWord).length()));
     }
@@ -122,7 +122,7 @@ public abstract class AbstractEditorAction implements Action
     {
         int next = document.getCursor().paragraph() + delta;
         queueAsyncRedraw();
-        if (next < 0 || next >= document.paragraphs.size())
+        if (next < 0 || next >= document.getParagraphs().size())
             return false;
 
         document.setCursor(new Position(next, 0, 0));

@@ -24,7 +24,7 @@ public class WeirdnessWordLeftFromEndOfLineTest extends WordProcessorTestSupport
         Action
                 .of(InsertStringIntoParagraphAction.class)
                 .execute("foo bar baz");
-        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.getParagraphs()).hasSize(1);
         Action
                 .of(GotoEndOfLineAction.class)
                 .execute();

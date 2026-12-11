@@ -45,9 +45,9 @@ public final class GotoAddon
         int headingCount = 0;
         int[] levelCounts = new int[4];
         int currentHeading = 0;
-        for (int index = 0; index < document.paragraphs.size(); index++)
+        for (int index = 0; index < document.getParagraphs().size(); index++)
         {
-            Paragraph paragraph = document.paragraphs.get(index);
+            Paragraph paragraph = document.getParagraphs().get(index);
             String style = paragraph.style();
             if (style.length() != 2 || style.charAt(0) != 'H')
                 continue;

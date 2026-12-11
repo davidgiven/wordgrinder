@@ -23,7 +23,7 @@ public class WeirdnessWordLeftOnFirstWordInDocTest extends WordProcessorTestSupp
         Action
                 .of(InsertStringIntoParagraphAction.class)
                 .execute("foobarbaz");
-        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.getParagraphs()).hasSize(1);
         Action
                 .of(GotoPreviousWordAction.class)
                 .execute();

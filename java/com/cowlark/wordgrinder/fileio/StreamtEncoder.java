@@ -71,7 +71,7 @@ final class StreamtEncoder
     /* Preserve empty words and inline style markers in each paragraph line. */
     private static void writeParagraphs(Document document, Writer writer) throws IOException
     {
-        for (Paragraph paragraph : document.paragraphs)
+        for (Paragraph paragraph : document.getParagraphs())
         {
             String style = paragraph.style();
             if (style.isEmpty() || style.equals("."))
@@ -99,13 +99,13 @@ final class StreamtEncoder
     {
         if (offset == -1)
             return -1;
-        if (paragraph < 0 || paragraph >= document.paragraphs.size()
-                || word < 0 || word >= document.paragraphs
+        if (paragraph < 0 || paragraph >= document.getParagraphs().size()
+                || word < 0 || word >= document.getParagraphs()
                 .get(paragraph)
                 .words()
                 .size() || offset < 0)
             throw new IllegalArgumentException("Invalid cursor or mark position.");
-        String text = document.paragraphs
+        String text = document.getParagraphs()
                 .get(paragraph)
                 .words()
                 .get(word);

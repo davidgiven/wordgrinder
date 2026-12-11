@@ -34,7 +34,7 @@ public final class StatusbarCharStyleAddon
     /* At the beginning of a word, read the style from the end of its predecessor. */
     private static int styleToLeftOfCursor(Document document)
     {
-        ImmutableList<String> words = document.paragraphs
+        ImmutableList<String> words = document.getParagraphs()
                 .get(document.getCursor().paragraph())
                 .words();
         int word = document.getCursor().word();

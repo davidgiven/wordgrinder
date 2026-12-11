@@ -53,16 +53,16 @@ public final class TypingActions
         protected boolean joinParagraph(Document document)
         {
             int index = document.getCursor().paragraph();
-            if (index + 1 >= document.paragraphs.size())
+            if (index + 1 >= document.getParagraphs().size())
                 return false;
 
             Paragraph paragraph = paragraph(document);
             ArrayList<String> words = new ArrayList<>(paragraph.words());
-            words.addAll(document.paragraphs
+            words.addAll(document.getParagraphs()
                     .get(index + 1)
                     .words());
-            document.paragraphs.set(index, paragraph.withWords(words));
-            document.paragraphs.remove(index + 1);
+            document.setParagraph(index, paragraph.withWords(words));
+            document.removeParagraph(index + 1);
             textChanged();
             return true;
         }
@@ -100,7 +100,7 @@ public final class TypingActions
             ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.set(index, joined.word());
             words.remove(index + 1);
-            document.paragraphs.set(document.getCursor().paragraph(), paragraph.withWords(words));
+            document.setParagraph(document.getCursor().paragraph(), paragraph.withWords(words));
             document.setCursor(document.getCursor().withOffset(joined.endOffset()));
             textChanged();
             return true;
@@ -113,7 +113,7 @@ public final class TypingActions
             int index = document.getCursor().word();
             ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.set(index, Word.deleteFromWord(words.get(index), start, end));
-            document.paragraphs.set(document.getCursor().paragraph(), paragraph.withWords(words));
+            document.setParagraph(document.getCursor().paragraph(), paragraph.withWords(words));
             textChanged();
         }
 
@@ -155,7 +155,7 @@ public final class TypingActions
             /* Replace the word and leave the cursor just after the inserted text. */
             ArrayList<String> words = new ArrayList<>(paragraph.words());
             words.set(document.getCursor().word(), inserted.word());
-            document.paragraphs.set(document.getCursor().paragraph(), paragraph.withWords(words));
+            document.setParagraph(document.getCursor().paragraph(), paragraph.withWords(words));
             document.setCursor(document.getCursor().withOffset(inserted.endOffset()));
             textChanged();
         }
@@ -233,7 +233,7 @@ public final class TypingActions
             Position cursor = document.getCursor();
             words.set(cursor.word(), left);
             words.add(cursor.word() + 1, right);
-            document.paragraphs.set(cursor.paragraph(), paragraph.withWords(words));
+            document.setParagraph(cursor.paragraph(), paragraph.withWords(words));
             document.setCursor(new Position(cursor.paragraph(), cursor.word() + 1, newOffset));
             textChanged();
         }
@@ -447,8 +447,8 @@ public final class TypingActions
                     .withStyle(nextStyle);
 
             /* Insert the split and move the cursor to the beginning of the second paragraph. */
-            document.paragraphs.set(index, first);
-            document.paragraphs.add(index + 1, second);
+            document.setParagraph(index, first);
+            document.insertParagraph(index + 1, second);
             document.setCursor(new Position(index + 1, 0, 0));
             textChanged();
         }
@@ -484,7 +484,7 @@ public final class TypingActions
             /* Apply the style to the selected part of each paragraph. */
             for (int p = first.paragraph(); p <= last.paragraph(); p++)
             {
-                Paragraph paragraph = document.paragraphs.get(p);
+                Paragraph paragraph = document.getParagraphs().get(p);
                 ArrayList<String> words = new ArrayList<>(paragraph.words());
                 int start = p == first.paragraph() ? first.word() : 0;
                 int end = p == last.paragraph() ? last.word() : words.size() - 1;
@@ -500,7 +500,7 @@ public final class TypingActions
                     if (atCursor)
                         document.setCursor(document.getCursor().withOffset(styled.cursorOffset()));
                 }
-                document.paragraphs.set(p, paragraph.withWords(words));
+                document.setParagraph(p, paragraph.withWords(words));
             }
 
             /* Clear the selection and mark the document set dirty. */
@@ -571,8 +571,8 @@ public final class TypingActions
                 last = max(last, mark.paragraph());
             }
             for (int index = first; index <= last; index++)
-                document.paragraphs.set(index,
-                        document.paragraphs
+                document.setParagraph(index,
+                        document.getParagraphs()
                                 .get(index)
                                 .withStyle(replacement.name()));
 
@@ -627,8 +627,8 @@ public final class TypingActions
             Position end = markFirst ? cursor : mark;
 
             /* Split at the beginning and end of the selection, retaining the styles of both areas. */
-            Paragraph first = document.paragraphs.get(start.paragraph());
-            Paragraph last = document.paragraphs.get(end.paragraph());
+            Paragraph first = document.getParagraphs().get(start.paragraph());
+            Paragraph last = document.getParagraphs().get(end.paragraph());
             String firstWord = first
                     .words()
                     .get(start.word());
@@ -645,10 +645,8 @@ public final class TypingActions
             Paragraph replacement = first.withWords(words);
 
             /* Delete the selected paragraphs and replace their surviving parts with the merged paragraph. */
-            document.paragraphs.set(start.paragraph(), replacement);
-            document.paragraphs
-                    .subList(start.paragraph() + 1, end.paragraph() + 1)
-                    .clear();
+            document.setParagraph(start.paragraph(), replacement);
+            document.removeParagraphs(start.paragraph() + 1, end.paragraph() + 1);
             document.setCursor(new Position(start.paragraph(), start.word(), joined.endOffset()));
             textChanged();
             wordProcessor.nonmodalMessage("Selected area deleted.");

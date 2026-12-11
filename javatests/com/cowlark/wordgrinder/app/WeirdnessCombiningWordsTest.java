@@ -36,7 +36,7 @@ public class WeirdnessCombiningWordsTest extends WordProcessorTestSupport
         Action
                 .of(InsertStringIntoParagraphAction.class)
                 .execute("bar");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("\u0018foo", "bar");
         Action
@@ -56,13 +56,13 @@ public class WeirdnessCombiningWordsTest extends WordProcessorTestSupport
         assertThat(fixture.processor
                 .charStyle()
                 .getCurrentStyleHint()).isEqualTo(Word.BOLD);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("\u0018foo\u0010bar");
         Action
                 .of(SplitCurrentWordAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("\u0018foo", "\u0018\u0010bar");
     }

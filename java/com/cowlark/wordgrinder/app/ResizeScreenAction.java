@@ -55,7 +55,7 @@ public class ResizeScreenAction implements VoidAction
         {
             case PARAGRAPH_STYLES -> styleMarginWidth();
             case PARAGRAPH_NUMBERS -> Integer
-                    .toString(document.paragraphs.size())
+                    .toString(document.getParagraphs().size())
                     .length();
             case WORD_COUNTS -> 3;
             case HIDDEN -> 0;

@@ -36,8 +36,7 @@ public abstract class ExporterTestFixture
     protected static Document document(Paragraph... paragraphs)
     {
         Document document = Document.createDetached("sample");
-        document.paragraphs.clear();
-        document.paragraphs.addAll(List.of(paragraphs));
+        document.setParagraphs(List.of(paragraphs));
         return document;
     }
 

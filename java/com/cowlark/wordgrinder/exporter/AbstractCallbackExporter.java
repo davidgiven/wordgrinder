@@ -129,9 +129,9 @@ public abstract class AbstractCallbackExporter implements Exporter
 
         /* Render the document by calling the appropriate functions on the callback table. */
         String listStyle = null;
-        for (int index = 0; index < document.paragraphs.size(); index++)
+        for (int index = 0; index < document.getParagraphs().size(); index++)
         {
-            Paragraph paragraph = document.paragraphs.get(index);
+            Paragraph paragraph = document.getParagraphs().get(index);
             boolean listItem = document
                     .styleAt(index, styles)
                     .list();

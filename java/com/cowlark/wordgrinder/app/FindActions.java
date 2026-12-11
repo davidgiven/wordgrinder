@@ -119,19 +119,19 @@ public final class FindActions
         {
             int paragraph = position.paragraph();
             int word = position.word() + 1;
-            if (word < document.paragraphs
+            if (word < document.getParagraphs()
                     .get(paragraph)
                     .words()
                     .size())
                 return new Position(paragraph, word, 0);
-            if (paragraph + 1 < document.paragraphs.size())
+            if (paragraph + 1 < document.getParagraphs().size())
                 return new Position(paragraph + 1, 0, 0);
             return null;
         }
 
         private static String wordAt(Document document, Position position)
         {
-            return document.paragraphs
+            return document.getParagraphs()
                     .get(position.paragraph())
                     .words()
                     .get(position.word());

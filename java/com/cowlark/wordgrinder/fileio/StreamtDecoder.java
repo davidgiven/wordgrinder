@@ -110,11 +110,11 @@ final class StreamtDecoder
     {
         /* Preserve empty words and embedded style bytes in each line. */
         if (!section.isEmpty())
-            document.paragraphs.clear();
+            document.clearParagraphs();
         for (String line : section)
         {
             String[] fields = line.split(" ", -1);
-            document.paragraphs.add(DocumentSetLoader.paragraph(
+            document.addParagraph(DocumentSetLoader.paragraph(
                     fields[0],
                     List
                             .of(fields)

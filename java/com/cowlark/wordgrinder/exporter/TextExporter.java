@@ -14,7 +14,7 @@ public final class TextExporter implements Exporter
     public void exportDocument(Document document, Writer writer) throws IOException
     {
         /* Write the unstyled words, then end each paragraph with a newline. */
-        for (Paragraph paragraph : document.paragraphs)
+        for (Paragraph paragraph : document.getParagraphs())
         {
             writer.write(paragraph.toString());
             writer.write('\n');

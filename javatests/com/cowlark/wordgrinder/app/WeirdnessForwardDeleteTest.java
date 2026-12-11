@@ -32,10 +32,10 @@ public class WeirdnessForwardDeleteTest extends WordProcessorTestSupport
         Action
                 .of(DeleteNextCharAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(0)
                 .style()).isEqualTo("P");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("bcd");
         assertThat(document.getCursor())

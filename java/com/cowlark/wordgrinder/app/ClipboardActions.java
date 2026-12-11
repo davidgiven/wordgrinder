@@ -53,10 +53,10 @@ public final class ClipboardActions
             Position start = markFirst ? mark : cursor;
             Position end = markFirst ? cursor : mark;
             Document buffer = Document.createDetached("clipboard");
-            buffer.paragraphs.clear();
+            buffer.clearParagraphs();
             for (int index = start.paragraph(); index <= end.paragraph(); index++)
             {
-                Paragraph paragraph = document.paragraphs.get(index);
+                Paragraph paragraph = document.getParagraphs().get(index);
                 int first = index == start.paragraph() ? start.word() : 0;
                 int last = index == end.paragraph() ? end.word() : paragraph
                         .words()
@@ -78,7 +78,7 @@ public final class ClipboardActions
                                                 Word.getStyleFromWord(word, from))
                                         .word());
                 }
-                buffer.paragraphs.add(paragraph.withWords(words));
+                buffer.addParagraph(paragraph.withWords(words));
             }
 
             /* Copy both formats before clearing the selection. */
@@ -158,7 +158,7 @@ public final class ClipboardActions
             String left = Word.deleteFromWord(word, offset, word.length());
             String right = Word.deleteFromWord(word, 0, offset);
             ArrayList<String> words = new ArrayList<>(destination.sub(0, wordIndex));
-            Paragraph first = buffer.paragraphs.getFirst();
+            Paragraph first = buffer.getParagraphs().getFirst();
             words.add(Word
                     .insertIntoWord(first
                             .words()
@@ -168,12 +168,12 @@ public final class ClipboardActions
 
             ArrayList<Paragraph> pasted = new ArrayList<Paragraph>();
             Paragraph last = destination;
-            if (buffer.paragraphs.size() > 1)
+            if (buffer.getParagraphs().size() > 1)
             {
                 /* Copy whole interior paragraphs, keeping their paragraph styles. */
                 pasted.add(destination.withWords(words));
-                pasted.addAll(buffer.paragraphs.subList(1, buffer.paragraphs.size() - 1));
-                last = buffer.paragraphs.getLast();
+                pasted.addAll(buffer.getParagraphs().subList(1, buffer.getParagraphs().size() - 1));
+                last = buffer.getParagraphs().getLast();
                 words = new ArrayList<>(last.words());
             }
 
@@ -183,8 +183,8 @@ public final class ClipboardActions
             words.set(lastWord, joined.word());
             words.addAll(destination.sub(wordIndex + 1));
             pasted.add(last.withWords(words));
-            document.paragraphs.set(index, pasted.getFirst());
-            document.paragraphs.addAll(index + 1, pasted.subList(1, pasted.size()));
+            document.setParagraph(index, pasted.getFirst());
+            document.insertParagraph(index + 1, pasted.subList(1, pasted.size()));
             document.setCursor(new Position(index + pasted.size() - 1, lastWord, joined.endOffset()));
             textChanged();
             wordProcessor.nonmodalMessage("Clipboard copied to cursor position.");

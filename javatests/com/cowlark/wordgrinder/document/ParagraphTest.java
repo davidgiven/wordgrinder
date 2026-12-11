@@ -77,6 +77,22 @@ public final class ParagraphTest
                 .build();
     }
 
+    /* The paragraph view follows document edits and rejects direct mutation. */
+    @Test
+    public void exposesLiveReadOnlyParagraphs()
+    {
+        Paragraph.Builder builder = builder();
+        Document document = new Document("test");
+        List<Paragraph> view = document.getParagraphs();
+        Paragraph paragraph = builder.setDocumentStyle("P").setWords("text").build();
+
+        /* Replace the contents with a slice of the same view. */
+        document.addParagraph(paragraph);
+        document.setParagraphs(view.subList(1, 2));
+        assertThat(view).containsExactly(paragraph);
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(view::clear);
+    }
+
     /* Unnumbered list paragraphs continue numbering, while normal text resets it. */
     @Test
     public void renumbersDocumentListsAndCountsWords()
@@ -113,7 +129,7 @@ public final class ParagraphTest
                 .setDocumentStyle(numbered.name())
                 .setWords("six")
                 .build();
-        document.paragraphs = List.of(first, bullet, second, plain, restarted);
+        document.setParagraphs(List.of(first, bullet, second, plain, restarted));
 
         /* Verify the visible list numbers and the total across all paragraphs. */
         document.renumber(Map.of(numbered.name(), numbered, bulleted.name(), bulleted));

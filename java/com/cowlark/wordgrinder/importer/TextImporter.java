@@ -25,12 +25,12 @@ public final class TextImporter implements Importer
         BufferedReader lines = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
         String line = lines.readLine();
         if (line != null)
-            document.paragraphs.clear();
+            document.clearParagraphs();
 
         /* Discard controls before splitting each line into normal paragraph words. */
         while (line != null)
         {
-            document.paragraphs.add(Paragraph
+            document.addParagraph(Paragraph
                     .builder()
                     .setDocumentStyle("P")
                     .setText(CONTROLS

@@ -78,7 +78,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .newFile("startup.wg")
                 .toPath();
         DocumentSet ds = new DocumentSet();
-        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("startup", "content"));
+        ds.getCurrentDocument().setParagraph(0, fixture.paragraph("startup", "content"));
         DocumentSetSaver.save(file.toString(), ds);
 
         /* Start the editor and stop at its first request for input. */
@@ -87,7 +87,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(fixture.processor
                 .getDocumentSet()
                 .getFilename()).isEqualTo(file.toString());
-        assertThat(fixture.processor.getCurrentDocument().paragraphs
+        assertThat(fixture.processor.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .words())
                 .containsExactly("startup", "content");
@@ -124,7 +124,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath();
         Files.writeString(dictionary, "hello\n");
         String styledMisspelling = Word.createStyleByte(Word.BOLD) + "(wrng!)";
-        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("Hello", styledMisspelling, "123"));
+        ds.getCurrentDocument().setParagraph(0, fixture.paragraph("Hello", styledMisspelling, "123"));
         fixture.keys("KEY_ESCAPE", "f", "g", "d");
         if (BuildInfo.WINDOWS)
             fixture.keys("KEY_DOWN", "KEY_DOWN", "KEY_RETURN");
@@ -153,10 +153,10 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document user = ds
                 .findDocument("User dictionary")
                 .orElseThrow();
-        assertThat(user.paragraphs
+        assertThat(user.getParagraphs()
                 .getLast()
                 .style()).isEqualTo("V");
-        assertThat(user.paragraphs
+        assertThat(user.getParagraphs()
                 .getLast()
                 .words()).containsExactly("wrng");
         rendered = new DrawWordEvent(styledMisspelling, 0, Word.ITALIC, false);
@@ -272,7 +272,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.settings.directories.autosaves = recoveryDirectory.toString();
         Files.writeString(original, "previous contents");
         ds.setFilename(original.toString());
-        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("unsaved", "text"));
+        ds.getCurrentDocument().setParagraph(0, fixture.paragraph("unsaved", "text"));
         fixture.keys("KEY_ESCAPE", "f", "t", "a", " ", "KEY_DOWN", "KEY_^U", "1",
                 "KEY_DOWN", "KEY_^U", "%F.%%.recovery.wg", "KEY_RETURN");
         fixture.run();
@@ -303,7 +303,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         DocumentSet ds = fixture.processor.getDocumentSet();
         Document source = ds.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
-        source.paragraphs.set(0, fixture.paragraph(bold + "extract"));
+        source.setParagraph(0, fixture.paragraph(bold + "extract"));
         source.setMark(new Position(0, 0, 0));
         source.setCursor(source.getCursor().withOffset(8));
         fixture.keys("KEY_ESCAPE", "f", "t", "s", "KEY_^U", "Clippings", "KEY_RETURN",
@@ -315,17 +315,17 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .findDocument("Clippings")
                 .orElseThrow();
         assertThat(ds.getCurrentDocument()).isSameAs(source);
-        assertThat(source.paragraphs
+        assertThat(source.getParagraphs()
                 .getFirst()
                 .words()).containsExactly(bold + "extract");
-        assertThat(scrapbook.paragraphs)
+        assertThat(scrapbook.getParagraphs())
                 .extracting(Paragraph::style)
                 .containsExactly("P", "H1", "P", "H1", "P");
-        assertThat(scrapbook.paragraphs
+        assertThat(scrapbook.getParagraphs()
                 .get(1)
                 .words()
                 .getLast()).matches("[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]{4}:");
-        assertThat(scrapbook.paragraphs
+        assertThat(scrapbook.getParagraphs()
                 .getLast()
                 .words()).containsExactly(bold + "extract");
 
@@ -334,11 +334,11 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys("KEY_ESCAPE", "e", "s", "t");
         fixture.run();
         assertThat(ds.getCurrentDocument()).isSameAs(source);
-        assertThat(source.paragraphs
+        assertThat(source.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("");
-        assertThat(scrapbook.paragraphs).hasSize(7);
-        assertThat(scrapbook.paragraphs
+        assertThat(scrapbook.getParagraphs()).hasSize(7);
+        assertThat(scrapbook.getParagraphs()
                 .getLast()
                 .words()).containsExactly(bold + "extract");
     }
@@ -354,7 +354,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         assertThat(ds.getSettings().smartquotes.singlequotes).isTrue();
         assertThat(ds.isChanged()).isTrue();
-        assertThat(ds.getCurrentDocument().paragraphs
+        assertThat(ds.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .words()).containsExactly("‘hello’");
     }
@@ -370,14 +370,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
         ds.getSettings().smartquotes.rightsingle = "%";
         fixture.keys("b", "l", "o", "r", "b", "'", "s");
         fixture.run();
-        assertThat(ds.getCurrentDocument().paragraphs
+        assertThat(ds.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .words()).containsExactly("blorb%s");
 
         ds.getSettings().smartquotes.rightsingle = "’";
         fixture.keys("KEY_RETURN", "\"", "'", "n", "e", "s", "t", "e", "d", "'", "\"");
         fixture.run();
-        assertThat(ds.getCurrentDocument().paragraphs
+        assertThat(ds.getCurrentDocument().getParagraphs()
                 .getLast()
                 .words()).containsExactly("“‘nested’”");
     }
@@ -389,8 +389,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
-        document.paragraphs.set(0, fixture.paragraph(bold + "'styled'"));
-        document.paragraphs.add(fixture
+        document.setParagraph(0, fixture.paragraph(bold + "'styled'"));
+        document.addParagraph(fixture
                 .paragraph("'raw'")
                 .withStyle("RAW"));
         document.setMark(new Position(0, 0, 0));
@@ -398,10 +398,10 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys("KEY_ESCAPE", "e", "q");
         fixture.run();
 
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly(bold + "‘styled’");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getLast()
                 .words()).containsExactly("'raw'");
         assertThat(document.getMark()).isNull();
@@ -410,16 +410,16 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.setMark(new Position(0, 0, 0));
         fixture.keys("KEY_ESCAPE", "e", "w");
         fixture.run();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly(bold + "'styled'");
 
         fixture.keys("KEY_^Z");
         fixture.run();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly(bold + "‘styled’");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getLast()
                 .words()).containsExactly("'raw'");
     }
@@ -431,8 +431,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
-        document.paragraphs.set(0, fixture.paragraph("A" + bold + "."));
-        document.paragraphs.add(fixture.paragraph("b’😀", "a.", "B‘😀"));
+        document.setParagraph(0, fixture.paragraph("A" + bold + "."));
+        document.addParagraph(fixture.paragraph("b’😀", "a.", "B‘😀"));
         fixture.keys("KEY_ESCAPE", "e", "f", "A. b'😀", "KEY_DOWN", "new  words", "KEY_RETURN");
         fixture.run();
 
@@ -445,8 +445,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Replace across the paragraph boundary and select the next match. */
         fixture.keys("KEY_^R");
         fixture.run();
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words())
                 .extracting(Word::getWordText)
@@ -535,12 +535,12 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(ds.findDocument("Second")).contains(ds.getCurrentDocument());
         assertThat(ds
                 .getDocuments()
-                .getFirst().paragraphs
+                .getFirst().getParagraphs()
                 .getFirst()
                 .words()).containsExactly("First", "", "heading");
         assertThat(ds
                 .getDocuments()
-                .getFirst().paragraphs
+                .getFirst().getParagraphs()
                 .getFirst()
                 .style()).isEqualTo("H1");
         assertThat(ds.getCurrentDocument().getCursor().offset()).isEqualTo(3);
@@ -564,7 +564,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(fixture.dialogues).isEmpty();
         assertThat(fixture.processor.getDocumentSet()).isSameAs(ds);
         assertThat(ds.getCurrentDocument().getName()).isEqualTo("notes.md");
-        assertThat(ds.getCurrentDocument().paragraphs
+        assertThat(ds.getCurrentDocument().getParagraphs()
                 .getLast()
                 .style()).isEqualTo("H1");
         assertThat(ds.isChanged()).isTrue();
@@ -586,7 +586,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
         ds.renameDocument(ds.getCurrentDocument(), "notes.wg");
-        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é<&"));
+        ds.getCurrentDocument().setParagraph(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é<&"));
         ds.getSettings().htmlexport.boldOn = "<strong>";
         ds.getSettings().htmlexport.boldOff = "</strong>";
         Path chosen = files
@@ -608,7 +608,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("one", "two", "three", "four", "five"));
+        ds.getCurrentDocument().setParagraph(0, fixture.paragraph("one", "two", "three", "four", "five"));
 
         /* Reject zero, then confirm a page size of two words. */
         fixture.keys("KEY_ESCAPE", "f", "t", "p", " ", "KEY_DOWN",
@@ -632,7 +632,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.UNDERLINE) + "hello"));
+        ds.getCurrentDocument().setParagraph(0, fixture.paragraph(Word.createStyleByte(Word.UNDERLINE) + "hello"));
         HtmlExportDocumentSetSettings settings = ds.getSettings().htmlexport;
         settings.boldOn = "<strong>";
 
@@ -665,7 +665,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("hello", "😀"));
+        ds.getCurrentDocument().setParagraph(0, fixture.paragraph("hello", "😀"));
         Path file = files
                 .newFile("notes.odt")
                 .toPath();
@@ -675,7 +675,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Import the exported file through the same application action as the menu. */
         ImportExportActions.ImportFileAction importer = Action.of(ImportExportActions.ImportFileAction.class);
         importer.execute(ImportExportActions.Format.ODT, file.toString());
-        assertThat(ds.getCurrentDocument().paragraphs
+        assertThat(ds.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .words()).containsExactly("hello", "😀");
         assertThat(ds.getCurrentDocument().getName()).isEqualTo("notes.odt");
@@ -775,7 +775,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         DocumentSet ds = fixture.processor.getDocumentSet();
         ds.setFilename("original.wg");
         ds.touch();
-        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("template", "text"));
+        ds.getCurrentDocument().setParagraph(0, fixture.paragraph("template", "text"));
 
         fixture.keys("KEY_ESCAPE", "f", "m", "example", "KEY_RETURN");
         fixture.run();
@@ -799,7 +799,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath();
         fixture.settings.directories.templates = directory.toString();
         DocumentSet template = new DocumentSet();
-        template.getCurrentDocument().paragraphs.set(0, fixture.paragraph("from", "template"));
+        template.getCurrentDocument().setParagraph(0, fixture.paragraph("from", "template"));
         DocumentSetSaver.saveTemplate(directory
                 .resolve("example.wg")
                 .toString(), template);
@@ -813,7 +813,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         DocumentSet ds = fixture.processor.getDocumentSet();
         assertThat(ds.getFilename()).isNull();
         assertThat(ds.isChanged()).isFalse();
-        assertThat(ds.getCurrentDocument().paragraphs
+        assertThat(ds.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .words()).containsExactly("from", "template");
         assertThat(original.isChanged()).isTrue();
@@ -829,7 +829,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .toPath();
         fixture.settings.directories.templates = directory.toString();
         DocumentSet template = new DocumentSet();
-        template.getCurrentDocument().paragraphs.set(0, fixture.paragraph("default", "text"));
+        template.getCurrentDocument().setParagraph(0, fixture.paragraph("default", "text"));
         Path filename = directory.resolve("default.wg");
         DocumentSetSaver.saveTemplate(filename.toString(), template);
 
@@ -837,7 +837,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
         DocumentSet ds = fixture.processor.getDocumentSet();
         assertThat(ds.getFilename()).isNull();
-        assertThat(ds.getCurrentDocument().paragraphs
+        assertThat(ds.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .words()).containsExactly("default", "text");
 
@@ -846,7 +846,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         action.execute();
         ds = fixture.processor.getDocumentSet();
         assertThat(ds.getFilename()).isNull();
-        assertThat(ds.getCurrentDocument().paragraphs
+        assertThat(ds.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .words()).containsExactly("");
     }
@@ -885,7 +885,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é"));
+        document.setParagraph(0, fixture.paragraph(Word.createStyleByte(Word.BOLD) + "é"));
         document.setCursor(document.getCursor().withOffset(2));
         fixture.keys("KEY_ESCAPE", "f", "g", "x", " ", "KEY_DOWN", " ", "KEY_DOWN", " ", "KEY_RETURN");
         fixture.run();
@@ -1090,7 +1090,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0,
+        document.setParagraph(0,
                 fixture
                         .paragraph("heading", "body")
                         .withStyle("H1"));
@@ -1099,16 +1099,16 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Action
                 .of(TypingActions.SplitCurrentParagraphAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("heading");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .style()).isEqualTo("H1");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getLast()
                 .words()).containsExactly("body");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getLast()
                 .style()).isEqualTo("P");
         assertThat(document.getCursor().paragraph()).isEqualTo(1);
@@ -1122,9 +1122,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("first"));
-        document.paragraphs.add(fixture.paragraph("second"));
-        document.paragraphs.add(fixture.paragraph("third"));
+        document.setParagraph(0, fixture.paragraph("first"));
+        document.addParagraph(fixture.paragraph("second"));
+        document.addParagraph(fixture.paragraph("third"));
         document.setMark(new Position(1, 0, 0));
         TypingActions.ChangeParagraphStyleAction action = Action.of(TypingActions.ChangeParagraphStyleAction.class);
 
@@ -1133,13 +1133,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(fixture.dialogues.getFirst()).startsWith("Unknown paragraph style");
         assertThat(document.getMark().paragraph()).isEqualTo(1);
         action.execute("LN");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .stream()
                 .map(paragraph -> paragraph.style())
                 .toList())
                 .containsExactly("LN", "LN", "P");
-        assertThat(document.paragraphs.get(0).number).isEqualTo(1);
-        assertThat(document.paragraphs.get(1).number).isEqualTo(2);
+        assertThat(document.getParagraphs().get(0).number).isEqualTo(1);
+        assertThat(document.getParagraphs().get(1).number).isEqualTo(2);
         assertThat(document.getMark()).isNull();
     }
 
@@ -1164,13 +1164,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
 
         /* Change the layout setting and verify that the already open document uses it. */
         Document document = processor.getCurrentDocument();
-        Paragraph paragraph = document.paragraphs.getFirst();
+        Paragraph paragraph = document.getParagraphs().getFirst();
         Paragraph.WrapData layout = document.wrapParagraph(0, processor.getDocumentStyles());
         assertThat(layout.getIndentOfLine(0)).isZero();
         assertThat(document.spaceAbove(0, processor.getDocumentStyles())).isEqualTo(1);
         fixture.settings.lookandfeel.denseparagraphs = true;
         processor.updateDocumentStyles();
-        assertThat(document.paragraphs.getFirst()).isSameAs(paragraph);
+        assertThat(document.getParagraphs().getFirst()).isSameAs(paragraph);
         assertThat(paragraph.style()).isEqualTo("P");
         assertThat(paragraph.words()).containsExactly("");
         assertThat(document.spaceAbove(0, processor.getDocumentStyles())).isEqualTo(0);
@@ -1186,14 +1186,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("ab"));
+        document.setParagraph(0, fixture.paragraph("ab"));
         document.setCursor(document.getCursor().withOffset(1));
         TypingActions.InsertStringIntoParagraphAction insert = Action.of(TypingActions.InsertStringIntoParagraphAction.class);
 
         insert.execute(" \t\n");
         assertThat(fixture.processor.getDocumentSet().isChanged()).isFalse();
         insert.execute(" \tfirst\n second  ");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("afirst", "secondb");
         assertThat(document.getCursor().word()).isEqualTo(1);
@@ -1208,35 +1208,35 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document document = fixture.processor.getCurrentDocument();
         TypingActions.DeleteSelectionOrPreviousCharAction previous = Action.of(TypingActions.DeleteSelectionOrPreviousCharAction.class);
         TypingActions.DeleteSelectionOrNextCharAction next = Action.of(TypingActions.DeleteSelectionOrNextCharAction.class);
-        document.paragraphs.set(0, fixture.paragraph("abc"));
+        document.setParagraph(0, fixture.paragraph("abc"));
         document.setMark(new Position(0, 0, 1));
         document.setCursor(document.getCursor().withOffset(2));
 
         /* This should delete the selection only. */
         previous.execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("ac");
 
         /* Doing it again will delete the remaining character. */
         previous.execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("c");
 
-        document.paragraphs.set(0, fixture.paragraph("abc"));
+        document.setParagraph(0, fixture.paragraph("abc"));
         document.setMark(new Position(0, 0, 2));
         document.setCursor(document.getCursor().withOffset(1));
 
         /* This should delete the selection only. */
         next.execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("ac");
 
         /* Doing it again will delete the remaining character. */
         next.execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("a");
     }
@@ -1249,16 +1249,16 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
         String italic = Word.createStyleByte(Word.ITALIC);
-        document.paragraphs.set(0, fixture.paragraph(bold + "abc", "discard"));
-        document.paragraphs.add(fixture.paragraph("discard"));
-        document.paragraphs.add(fixture.paragraph(italic + "xyz", "tail"));
+        document.setParagraph(0, fixture.paragraph(bold + "abc", "discard"));
+        document.addParagraph(fixture.paragraph("discard"));
+        document.addParagraph(fixture.paragraph(italic + "xyz", "tail"));
         document.setCursor(document.getCursor().withOffset(2));
         document.setMark(new Position(2, 0, 3));
 
         TypingActions.DeleteAction action = Action.of(TypingActions.DeleteAction.class);
         action.execute();
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly(bold + "a" + italic + "z", "tail");
         assertThat(document.getCursor().paragraph()).isEqualTo(0);
@@ -1278,8 +1278,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
         String secondStyle = "H1";
-        document.paragraphs.set(0, fixture.paragraph("before", bold + "a😀", "middle"));
-        document.paragraphs.add(fixture
+        document.setParagraph(0, fixture.paragraph("before", bold + "a😀", "middle"));
+        document.addParagraph(fixture
                 .paragraph("xyz", "after")
                 .withStyle(secondStyle));
         document.setCursor(new Position(document.getCursor().paragraph(), 1, 2));
@@ -1292,8 +1292,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(new String(fixture.clipboardContents.wordgrinderData(), java.nio.charset.StandardCharsets.UTF_8))
                 .startsWith(".documents.1.")
                 .contains("#1\nP " + bold + "😀 middle\nH1 xy\n.\n");
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()
                 .stream()
@@ -1304,14 +1304,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.clipboardContents = new Clipboard.Contents("ignored", fixture.clipboardContents.wordgrinderData());
         fixture.keys("KEY_^V");
         fixture.run();
-        assertThat(document.paragraphs).hasSize(2);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(2);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("before", bold + "a😀", "middle");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getLast()
                 .style()).isEqualTo(secondStyle);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getLast()
                 .words()).containsExactly("xyz", "after");
         assertThat(document.getCursor().paragraph()).isEqualTo(1);
@@ -1324,7 +1324,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("leftDELETEright"));
+        document.setParagraph(0, fixture.paragraph("leftDELETEright"));
         document.setCursor(document.getCursor().withOffset(10));
         document.setMark(new Position(0, 0, 4));
         fixture.clipboardContents = new Clipboard.Contents("one   two\r\n\r\n😀", null);
@@ -1332,14 +1332,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Use the Edit menu's Paste shortcut. */
         fixture.keys("KEY_^V");
         fixture.run();
-        assertThat(document.paragraphs).hasSize(3);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(3);
+        assertThat(document.getParagraphs()
                 .get(0)
                 .words()).containsExactly("leftone", "two");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(1)
                 .words()).containsExactly("");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(2)
                 .words()).containsExactly("😀right");
         assertThat(document.getCursor().offset()).isEqualTo(2);
@@ -1352,13 +1352,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("abc"));
+        document.setParagraph(0, fixture.paragraph("abc"));
         document.setMark(new Position(0, 0, 1));
         document.setCursor(document.getCursor().withOffset(2));
         fixture.keys("KEY_^C");
         fixture.run();
         assertThat(fixture.clipboardContents.text()).isEqualTo("b\n");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("abc");
         assertThat(document.getMark()).isNull();
@@ -1369,7 +1369,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.clipboardContents = new Clipboard.Contents(null, new byte[]{'!'});
         fixture.keys("KEY_^V");
         fixture.run();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("abc");
         assertThat(document.getMark().offset()).isEqualTo(1);
@@ -1386,8 +1386,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
 
         /* Undo the final insertion and the paragraph split. */
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("a");
         assertThat(document.getCursor().paragraph()).isZero();
@@ -1397,8 +1397,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Redo both changes and check that the restored layout has the current word count. */
         fixture.keys("KEY_^Y", "KEY_^Y");
         fixture.run();
-        assertThat(document.paragraphs).hasSize(2);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(2);
+        assertThat(document.getParagraphs()
                 .getLast()
                 .words()).containsExactly("b");
         assertThat(document.getCursor().paragraph()).isEqualTo(1);
@@ -1414,7 +1414,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         UndoAddon.CheckpointAction checkpoint = Action.of(UndoAddon.CheckpointAction.class);
-        document.paragraphs.set(0, fixture.paragraph("start"));
+        document.setParagraph(0, fixture.paragraph("start"));
         checkpoint.execute();
         document.setCursor(document.getCursor().withOffset(1));
         checkpoint.execute();
@@ -1441,7 +1441,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(() -> Action
                 .of(UndoAddon.RedoAction.class)
                 .execute());
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("xstart");
     }
@@ -1452,7 +1452,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("one", "discard", "three"));
+        document.setParagraph(0, fixture.paragraph("one", "discard", "three"));
         document.setMark(new Position(0, 1, 0));
         document.setCursor(new Position(document.getCursor().paragraph(), 2, 2));
 
@@ -1461,7 +1461,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Action
                 .of(TypingActions.TypeWhileSelectedAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("one", "discard", "three");
         assertThat(document.getMark().paragraph()).isEqualTo(0);
@@ -1470,7 +1470,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         document.setStickySelection(false);
         fixture.keys("X");
         fixture.run();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("one", "Xree");
         assertThat(document.getCursor().word()).isEqualTo(1);
@@ -1487,7 +1487,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         String italic = Word.createStyleByte(Word.ITALIC);
         String bold = Word.createStyleByte(Word.BOLD);
         String normal = Word.createStyleByte(0);
-        document.paragraphs.set(0, fixture.paragraph("a" + italic + "bc", "tail"));
+        document.setParagraph(0, fixture.paragraph("a" + italic + "bc", "tail"));
         document.setCursor(document.getCursor().withOffset(1));
         fixture.bus.fireAsyncEvent(RedrawEvent.INSTANCE);
         fixture.bus.flushAsyncEvents();
@@ -1499,7 +1499,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Action
                 .of(TypingActions.SplitCurrentWordAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words())
                 .containsExactly("a", bold + normal + italic + "bc", "tail");
@@ -1513,7 +1513,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Action
                 .of(TypingActions.InsertStringIntoWordAction.class)
                 .execute("😀");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("a", bold + "😀" + italic + "bc", "tail");
         assertThat(document.getCursor().offset()).isEqualTo(3);
@@ -1527,7 +1527,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph(
+        document.setParagraph(0, fixture.paragraph(
                 Word.createStyleByte(Word.BOLD) + "first" + Word.createStyleByte(0), "next"));
         TypingActions.SetStyleAction setStyle = Action.of(TypingActions.SetStyleAction.class);
 
@@ -1570,7 +1570,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs = List.of(fixture.paragraph("aa", "bb", "cc", "dd"));
+        document.setParagraphs(List.of(fixture.paragraph("aa", "bb", "cc", "dd")));
         fixture.settings.lookandfeel.enabled = true;
         fixture.settings.lookandfeel.maxwidth = 8;
         document.setCursor(new Position(document.getCursor().paragraph(), 1, 1));
@@ -1624,7 +1624,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         DocumentSet ds = fixture.processor.getDocumentSet();
         Document next = ds.addDocument("notes");
         next.setViewMode(ViewMode.PARAGRAPH_NUMBERS);
-        next.paragraphs.set(0, fixture.paragraph("one", "two"));
+        next.setParagraph(0, fixture.paragraph("one", "two"));
 
         DocumentSetActions.ChangeDocumentAction action = Action.of(DocumentSetActions.ChangeDocumentAction.class);
         action.execute("notes");
@@ -1642,12 +1642,12 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         /* Use a style with no inter-paragraph spacing to test adjacent screen rows. */
-        document.paragraphs = List.of(fixture
+        document.setParagraphs(List.of(fixture
                         .paragraph("ab")
                         .withStyle("PRE"),
                 fixture
                         .paragraph("cd")
-                        .withStyle("PRE"));
+                        .withStyle("PRE")));
         fixture.settings.lookandfeel.scrollmode = "Jump";
         fixture.settings.lookandfeel.terminators = true;
         document.redrawParagraph = 0;
@@ -1728,8 +1728,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Use the same document for the selection, list and name index. */
         assertThat(ds.getDocuments()).containsExactly(current);
         assertThat(ds.findDocument("main")).contains(current);
-        assertThat(current.paragraphs).hasSize(1);
-        assertThat(current.paragraphs
+        assertThat(current.getParagraphs()).hasSize(1);
+        assertThat(current.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("");
         new NavigationActions.GotoEndOfDocumentAction(fixture.processor, fixture.bus).execute();
@@ -1757,8 +1757,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("first", "😀z"));
-        document.paragraphs.add(fixture.paragraph("last"));
+        document.setParagraph(0, fixture.paragraph("first", "😀z"));
+        document.addParagraph(fixture.paragraph("last"));
         document.setCursor(new Position(document.getCursor().paragraph(), 1, document.getCursor().offset()));
 
         /* Moving back within the second word must stay in that word. */
@@ -1785,14 +1785,14 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         String bold = Word.createStyleByte(Word.BOLD);
-        document.paragraphs.set(0, fixture.paragraph(bold + "first"));
-        document.paragraphs.add(fixture.paragraph("second", "third"));
+        document.setParagraph(0, fixture.paragraph(bold + "first"));
+        document.addParagraph(fixture.paragraph("second", "third"));
         document.setCursor(document.getCursor().withOffset(bold.length() + "first".length()));
 
         /* Delete at the word end to merge it with the first word of the next paragraph. */
         new TypingActions.DeleteNextCharAction(fixture.processor, fixture.bus).execute();
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words())
                 .containsExactly(bold + "first" + Word.createStyleByte(0) + "second", "third");
@@ -1827,7 +1827,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.keys("x");
         fixture.run();
         assertThat(events).containsExactly("changed", "waiting", "idle", "x", "waiting");
-        assertThat(fixture.processor.getCurrentDocument().paragraphs
+        assertThat(fixture.processor.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .words())
                 .containsExactly("replacement");
@@ -1853,11 +1853,11 @@ public class WordProcessorTest extends WordProcessorTestSupport
         fixture.run();
         assertThat(typed).isEmpty();
         Document document = fixture.processor.getCurrentDocument();
-        assertThat(document.paragraphs).hasSize(2);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(2);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("", "");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getLast()
                 .words()).containsExactly(Word.createStyleByte(0));
         assertThat(document.getCursor().paragraph()).isEqualTo(1);
@@ -1895,7 +1895,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         for (int i = 1; i < 9; i++)
-            document.paragraphs.add(fixture.paragraph("text"));
+            document.addParagraph(fixture.paragraph("text"));
 
         /* Selecting the numbered margin reserves one digit for nine paragraphs. */
         fixture.keys("KEY_ESCAPE", "s", "m", "n");
@@ -1909,7 +1909,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         /* Splitting a paragraph grows the margin at the next redraw. */
         fixture.keys("KEY_RETURN");
         fixture.run();
-        assertThat(document.paragraphs).hasSize(10);
+        assertThat(document.getParagraphs()).hasSize(10);
         assertThat(document.getMargin()).isEqualTo(2);
         assertThat(document.wrapWidth).isEqualTo(72);
 
@@ -1968,7 +1968,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("abcd"));
+        document.setParagraph(0, fixture.paragraph("abcd"));
 
         fixture.keys("KEY_RIGHT", "KEY_RIGHT", "KEY_LEFT");
         fixture.run();
@@ -1983,7 +1983,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         DocumentSet ds = fixture.processor.getDocumentSet();
-        ds.getCurrentDocument().paragraphs.set(0, fixture.paragraph("abcd"));
+        ds.getCurrentDocument().setParagraph(0, fixture.paragraph("abcd"));
         ds.getMenu().accelerators.put("F7", "ZR");
         ds.getMenu().accelerators.put("ZR", "F7");
 
@@ -2172,7 +2172,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
         /* Non-sticky. */
-        document.paragraphs.set(0, fixture.paragraph("foo", "bar"));
+        document.setParagraph(0, fixture.paragraph("foo", "bar"));
         document.setCursor(document.getCursor().withOffset(3));
         Action
                 .of(ApplicationActions.SetMarkAction.class)
@@ -2221,11 +2221,11 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("The", "quick", "brown", "fox", "jumps"));
-        document.paragraphs.add(fixture
+        document.setParagraph(0, fixture.paragraph("The", "quick", "brown", "fox", "jumps"));
+        document.addParagraph(fixture
                 .paragraph("over", "the", "lazy")
                 .withStyle("RAW"));
-        document.paragraphs.add(fixture.paragraph("dog."));
+        document.addParagraph(fixture.paragraph("dog."));
         document.setMark(new Position(0, 0, 1));
         document.setCursor(new Position(2, document.getCursor().word(), 3));
 
@@ -2235,13 +2235,13 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document fragment = Injector
                 .create(DocumentClipboard.class)
                 .read();
-        assertThat(fragment.paragraphs)
+        assertThat(fragment.getParagraphs())
                 .extracting(Paragraph::style)
                 .containsExactly("P", "RAW", "P");
-        assertThat(fragment.paragraphs
+        assertThat(fragment.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("he", "quick", "brown", "fox", "jumps");
-        assertThat(fragment.paragraphs
+        assertThat(fragment.getParagraphs()
                 .getLast()
                 .words()).containsExactly("dog");
 
@@ -2252,16 +2252,16 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .of(ClipboardActions.PasteAction.class)
                 .execute();
 
-        assertThat(document.paragraphs)
+        assertThat(document.getParagraphs())
                 .extracting(Paragraph::style)
                 .containsExactly("P", "RAW", "P", "RAW", "P");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(2)
                 .words()).containsExactly("he", "quick", "brown", "fox", "jumps");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(3)
                 .words()).containsExactly("over", "the", "lazy");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getLast()
                 .words()).containsExactly("dogdog.");
     }
@@ -2272,8 +2272,8 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("WordOne", "WordTwo"));
-        document.paragraphs.add(fixture.paragraph("WordThree"));
+        document.setParagraph(0, fixture.paragraph("WordOne", "WordTwo"));
+        document.addParagraph(fixture.paragraph("WordThree"));
         FindActions.FindAction find = Action.of(FindActions.FindAction.class);
         FindActions.ReplaceThenFindAction replace = Action.of(FindActions.ReplaceThenFindAction.class);
 
@@ -2301,7 +2301,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
         assertThat(document.getCursor().paragraph()).isEqualTo(1);
         assertThat(document.getCursor().offset()).isEqualTo(4);
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(replace::execute);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("WordOne", "WordfredThree");
 
@@ -2310,7 +2310,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .execute();
         find.execute("fred", " ");
         assertThatExceptionOfType(FailedActionException.class).isThrownBy(replace::execute);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("WordOne", "Word", "Three");
     }
@@ -2325,11 +2325,11 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("Chapter", "ends", "here."));
-        document.paragraphs.add(fixture.paragraph("---"));
-        document.paragraphs.add(fixture.paragraph("New", "scene", "begins."));
-        document.paragraphs.add(fixture.paragraph("1.", "First", "reason"));
-        document.paragraphs.add(fixture.paragraph("+", "plus", "bullet"));
+        document.setParagraph(0, fixture.paragraph("Chapter", "ends", "here."));
+        document.addParagraph(fixture.paragraph("---"));
+        document.addParagraph(fixture.paragraph("New", "scene", "begins."));
+        document.addParagraph(fixture.paragraph("1.", "First", "reason"));
+        document.addParagraph(fixture.paragraph("+", "plus", "bullet"));
 
         /* The block markers must be escaped in the exported Markdown. */
         StringWriter output = new StringWriter();
@@ -2346,9 +2346,9 @@ public class WordProcessorTest extends WordProcessorTestSupport
         Document restored = new MarkdownImporter()
                 .importDocument(new ByteArrayInputStream(markdown.getBytes(StandardCharsets.UTF_8)));
         /* The Markdown importer prepends an empty leading paragraph, so skip it in the comparison. */
-        assertThat(restored.paragraphs).hasSize(6);
-        List<Paragraph> imported = restored.paragraphs.subList(1, 6);
-        assertThat(restored.paragraphs
+        assertThat(restored.getParagraphs()).hasSize(6);
+        List<Paragraph> imported = restored.getParagraphs().subList(1, 6);
+        assertThat(restored.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("");
         assertThat(imported)
@@ -2356,7 +2356,7 @@ public class WordProcessorTest extends WordProcessorTestSupport
                 .containsExactly("P", "P", "P", "P", "P");
         assertThat(imported)
                 .extracting(Paragraph::words)
-                .containsExactlyElementsOf(document.paragraphs
+                .containsExactlyElementsOf(document.getParagraphs()
                         .stream()
                         .map(Paragraph::words)
                         .toList());
@@ -2368,18 +2368,18 @@ public class WordProcessorTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0,
+        document.setParagraph(0,
                 fixture
                         .paragraph("First")
                         .withStyle("H1"));
-        document.paragraphs.add(fixture
+        document.addParagraph(fixture
                 .paragraph(Word.createStyleByte(Word.BOLD) + "Section")
                 .withStyle("H2"));
-        document.paragraphs.add(fixture.paragraph("Body text"));
-        document.paragraphs.add(fixture
+        document.addParagraph(fixture.paragraph("Body text"));
+        document.addParagraph(fixture
                 .paragraph("Second")
                 .withStyle("H1"));
-        document.paragraphs.add(fixture
+        document.addParagraph(fixture
                 .paragraph("Next", "section")
                 .withStyle("H2"));
         document.setCursor(new Position(2, document.getCursor().word(), 2));

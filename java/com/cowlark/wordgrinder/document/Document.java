@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -17,7 +19,7 @@ import static java.lang.Math.max;
  */
 public class Document
 {
-    @Dumpable public List<Paragraph> paragraphs = new ArrayList<>();
+    @Dumpable private final List<Paragraph> paragraphs = new ArrayList<>();
     @Dumpable @Getter private String name;
     @Dumpable("wordcount") @Getter private int wordCount;
     @Dumpable("viewmode") @Getter @Setter private ViewMode viewMode = ViewMode.HIDDEN;
@@ -29,6 +31,9 @@ public class Document
     @Dumpable(value = "mp", oneOffset = true) private int markParagraph = -1;
     @Dumpable(value = "mw", oneOffset = true) private int markWord = -1;
     @Dumpable(value = "mo", oneOffset = true) private int markOffset = -1;
+
+    /* Keep a live, read-only view of the document's paragraphs. */
+    private final List<Paragraph> paragraphView = Collections.unmodifiableList(paragraphs);
 
     /* Share the normal paragraph style among newly created documents. */
     private static final DocumentStyle DEFAULT_STYLE =
@@ -72,6 +77,68 @@ public class Document
     {
         Preconditions.checkNotNull(name);
         this.name = name;
+    }
+
+    /* Return the paragraphs in document order. */
+    public List<Paragraph> getParagraphs()
+    {
+        return paragraphView;
+    }
+
+    /* Add a paragraph at the end of the document. */
+    public void addParagraph(Paragraph paragraph)
+    {
+        paragraphs.add(paragraph);
+    }
+
+    /* Insert a paragraph before the given index. */
+    public void insertParagraph(int index, Paragraph paragraph)
+    {
+        paragraphs.add(index, paragraph);
+    }
+
+    /* Append a group of paragraphs in order. */
+    public void addParagraphs(Collection<? extends Paragraph> additions)
+    {
+        paragraphs.addAll(additions);
+    }
+
+    /* Insert a group of paragraphs before the given index. */
+    public void insertParagraph(int index, Collection<? extends Paragraph> additions)
+    {
+        paragraphs.addAll(index, additions);
+    }
+
+    /* Replace the paragraph at the given index. */
+    public void setParagraph(int index, Paragraph paragraph)
+    {
+        paragraphs.set(index, paragraph);
+    }
+
+    /* Replace the contents, allowing the input to be a view of this document. */
+    public void setParagraphs(Collection<? extends Paragraph> replacement)
+    {
+        List<Paragraph> copy = new ArrayList<>(replacement);
+        paragraphs.clear();
+        paragraphs.addAll(copy);
+    }
+
+    /* Remove one paragraph at the given index. */
+    public void removeParagraph(int index)
+    {
+        paragraphs.remove(index);
+    }
+
+    /* Remove the paragraphs in the given half-open range. */
+    public void removeParagraphs(int start, int end)
+    {
+        paragraphs.subList(start, end).clear();
+    }
+
+    /* Clear the document before filling it with new paragraphs. */
+    public void clearParagraphs()
+    {
+        paragraphs.clear();
     }
 
     /* Read the cursor as a single position. */

@@ -47,7 +47,7 @@ public final class DebugAddon
                     .get()
                     .getCurrentDocument();
             Position cursor = document.getCursor();
-            ImmutableList<String> words = document.paragraphs
+            ImmutableList<String> words = document.getParagraphs()
                     .get(cursor.paragraph())
                     .words();
             String word = words.get(cursor.word());
@@ -55,7 +55,7 @@ public final class DebugAddon
             {
                 /* Show the editor's zero-based cursor coordinates and UTF-16 word length. */
                 String location = cursor.paragraph() + "." + cursor.word()
-                        + "." + cursor.offset() + " / " + document.paragraphs.size()
+                        + "." + cursor.offset() + " / " + document.getParagraphs().size()
                         + "." + words.size() + "." + word.length();
                 event.fields.add(new BuildStatusBarEvent.Field(50, location));
             }

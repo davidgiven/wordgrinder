@@ -26,24 +26,24 @@ public class SimpleEditingTest extends WordProcessorTestSupport
         Action
                 .of(InsertStringIntoParagraphAction.class)
                 .execute("foo");
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foo");
         Action
                 .of(DeletePreviousCharAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("fo");
         Action
                 .of(InsertStringIntoParagraphAction.class)
                 .execute("o bar");
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foo", "bar");
         Action
@@ -52,11 +52,11 @@ public class SimpleEditingTest extends WordProcessorTestSupport
         Action
                 .of(DeletePreviousCharAction.class)
                 .execute();
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foobar");
         assertThat(document.getCursor().paragraph()).isEqualTo(0);
@@ -65,8 +65,8 @@ public class SimpleEditingTest extends WordProcessorTestSupport
         Action
                 .of(SplitCurrentWordAction.class)
                 .execute();
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foo", "\u0010bar");
         Action
@@ -78,11 +78,11 @@ public class SimpleEditingTest extends WordProcessorTestSupport
         Action
                 .of(SplitCurrentParagraphAction.class)
                 .execute();
-        assertThat(document.paragraphs).hasSize(2);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(2);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foo");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(1)
                 .words()).containsExactly("\u0010bar");
         Action
@@ -96,7 +96,7 @@ public class SimpleEditingTest extends WordProcessorTestSupport
                 .execute();
         assertThat(document.getCursor().word()).isEqualTo(0);
         assertThat(document.getCursor().offset()).isEqualTo(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(1)
                 .words()).containsExactly("o");
     }

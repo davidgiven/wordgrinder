@@ -28,19 +28,19 @@ public class WeirdnessDeleteWordTest extends WordProcessorTestSupport
         Action
                 .of(InsertStringIntoParagraphAction.class)
                 .execute("foo bar baz");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foo", "bar", "baz");
         Action
                 .of(DeleteWordLeftOfCursorAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foo", "bar", "");
         Action
                 .of(DeletePreviousCharAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foo", "bar");
         Action
@@ -49,19 +49,19 @@ public class WeirdnessDeleteWordTest extends WordProcessorTestSupport
         Action
                 .of(DeleteWordLeftOfCursorAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foo", "r");
         Action
                 .of(DeletePreviousCharAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foor");
         Action
                 .of(DeleteWordAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("");
     }

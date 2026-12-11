@@ -25,7 +25,7 @@ public class WeirdnessStyledClipboardTest extends WordProcessorTestSupport
         String word = italic + "→Edit→Fnord" + label;
         assertThat(Word.deleteFromWord(word, 2, word.length())).isEqualTo(italic + "→");
 
-        document.paragraphs.set(0, fixture.paragraph("Word", italic + label, "Word"));
+        document.setParagraph(0, fixture.paragraph("Word", italic + label, "Word"));
         document.setMark(new Position(0, 1, 0));
         document.setCursor(new Position(document.getCursor().paragraph(), 1, label.length() + 1));
         Action
@@ -33,13 +33,13 @@ public class WeirdnessStyledClipboardTest extends WordProcessorTestSupport
                 .execute();
 
         DocumentClipboard clipboard = Injector.create(DocumentClipboard.class);
-        assertThat(clipboard.read().paragraphs
+        assertThat(clipboard.read().getParagraphs()
                 .getFirst()
                 .words()).containsExactly(italic + label);
         Action
                 .of(PasteAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("Word", italic + label + label, "Word");
 
@@ -48,7 +48,7 @@ public class WeirdnessStyledClipboardTest extends WordProcessorTestSupport
         Action
                 .of(CopyAction.class)
                 .execute();
-        assertThat(clipboard.read().paragraphs
+        assertThat(clipboard.read().getParagraphs()
                 .getFirst()
                 .words()).containsExactly(italic + "→");
     }

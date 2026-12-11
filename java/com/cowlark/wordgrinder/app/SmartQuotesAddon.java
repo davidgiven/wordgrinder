@@ -41,7 +41,7 @@ public final class SmartQuotesAddon
 
             /* Opening quotes and inline style controls can precede another opening quote. */
             Document document = ds.getCurrentDocument();
-            Paragraph paragraph = document.paragraphs.get(document.getCursor().paragraph());
+            Paragraph paragraph = document.getParagraphs().get(document.getCursor().paragraph());
             if (settings.notinraw && paragraph
                     .style()
                     .equals("RAW"))
@@ -146,7 +146,7 @@ public final class SmartQuotesAddon
             for (int p = start.paragraph(); p <= end.paragraph(); p++)
             {
                 /* Skip raw paragraphs when requested and convert only the selected portions. */
-                Paragraph paragraph = document.paragraphs.get(p);
+                Paragraph paragraph = document.getParagraphs().get(p);
                 if (settings.notinraw && paragraph
                         .style()
                         .equals("RAW"))
@@ -176,7 +176,7 @@ public final class SmartQuotesAddon
                     }
                 }
                 if (!words.equals(paragraph.words()))
-                    document.paragraphs.set(p, paragraph.withWords(words));
+                    document.setParagraph(p, paragraph.withWords(words));
             }
 
             /* Leave the cursor at the end of the converted text, as after Lua's paste. */

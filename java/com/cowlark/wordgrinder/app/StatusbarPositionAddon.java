@@ -23,10 +23,10 @@ public final class StatusbarPositionAddon
                     .get()
                     .getCurrentDocument();
             int index = document.getCursor().paragraph();
-            String style = document.paragraphs
+            String style = document.getParagraphs()
                     .get(index)
                     .style();
-            String position = style + ": " + (index + 1) + "/" + document.paragraphs.size();
+            String position = style + ": " + (index + 1) + "/" + document.getParagraphs().size();
             event.fields.add(new BuildStatusBarEvent.Field(100, position));
         });
     }

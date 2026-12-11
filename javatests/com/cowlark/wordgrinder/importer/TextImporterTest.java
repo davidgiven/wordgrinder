@@ -14,16 +14,16 @@ public final class TextImporterTest extends ImporterTestFixture
     public void importsPlainParagraphs() throws IOException
     {
         Document document = new TextImporter().importDocument(utf8("one  two\r\n\r\n😀\u0018three\n"));
-        assertThat(document.paragraphs)
+        assertThat(document.getParagraphs())
                 .extracting(Paragraph::style)
                 .containsExactly("P", "P", "P");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(0)
                 .words()).containsExactly("one", "two");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(1)
                 .words()).containsExactly("");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(2)
                 .words()).containsExactly("😀three");
     }
@@ -33,8 +33,8 @@ public final class TextImporterTest extends ImporterTestFixture
     public void importsTheFinalLineWithoutATerminator() throws IOException
     {
         Document document = new TextImporter().importDocument(utf8("no trailing newline"));
-        assertThat(document.paragraphs).hasSize(1);
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()).hasSize(1);
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("no", "trailing", "newline");
     }

@@ -151,15 +151,15 @@ public final class ScrapbookAddon
 
             /* Append an optional heading and paste the fragment into a plain paragraph. */
             if (heading != null)
-                scrapbook.paragraphs.add(heading);
-            scrapbook.paragraphs.add(fragment.paragraphs
+                scrapbook.addParagraph(heading);
+            scrapbook.addParagraph(fragment.getParagraphs()
                     .getFirst()
                     .withStyle("P"));
-            scrapbook.paragraphs.addAll(fragment.paragraphs.subList(1, fragment.paragraphs.size()));
-            ImmutableList<String> lastWords = scrapbook.paragraphs
+            scrapbook.addParagraphs(fragment.getParagraphs().subList(1, fragment.getParagraphs().size()));
+            ImmutableList<String> lastWords = scrapbook.getParagraphs()
                     .getLast()
                     .words();
-            scrapbook.setCursor(new Position(scrapbook.paragraphs.size() - 1, lastWords.size() - 1, lastWords
+            scrapbook.setCursor(new Position(scrapbook.getParagraphs().size() - 1, lastWords.size() - 1, lastWords
                     .getLast()
                     .length()));
             unsetMark(scrapbook);

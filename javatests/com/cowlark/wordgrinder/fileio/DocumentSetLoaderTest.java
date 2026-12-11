@@ -79,7 +79,7 @@ public final class DocumentSetLoaderTest
         assertThat(ds.getCurrentDocument()).isSameAs(ds
                 .getDocuments()
                 .getFirst());
-        Paragraph heading = ds.getCurrentDocument().paragraphs.getFirst();
+        Paragraph heading = ds.getCurrentDocument().getParagraphs().getFirst();
         assertThat(heading.style()).isEqualTo("H1");
         assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
         assertThat(ds
@@ -106,7 +106,7 @@ public final class DocumentSetLoaderTest
         DocumentSet ds = loadOriginalReadme("0.2");
         assertThat(ds.getFileFormat()).isEqualTo(2);
         assertThat(ds.isStatusBar()).isFalse();
-        assertThat(ds.getClipboard().paragraphs
+        assertThat(ds.getClipboard().getParagraphs()
                 .getFirst()
                 .words()).startsWith("the", "results", "can");
     }
@@ -132,7 +132,7 @@ public final class DocumentSetLoaderTest
         assertThat(ds.getCurrentDocument()).isSameAs(ds
                 .getDocuments()
                 .getFirst());
-        Paragraph heading = ds.getCurrentDocument().paragraphs.getFirst();
+        Paragraph heading = ds.getCurrentDocument().getParagraphs().getFirst();
         assertThat(heading.style()).isEqualTo("H1");
         assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
         return ds;
@@ -156,7 +156,7 @@ public final class DocumentSetLoaderTest
                     .get(1).getName())
                     .as("WordGrinder %s", version)
                     .isEqualTo("Unicode test document");
-            Paragraph heading = ds.getCurrentDocument().paragraphs.getFirst();
+            Paragraph heading = ds.getCurrentDocument().getParagraphs().getFirst();
             assertThat(heading.style())
                     .as("WordGrinder %s", version)
                     .isEqualTo("H1");
@@ -182,7 +182,7 @@ public final class DocumentSetLoaderTest
             assertThat(ds.getDocuments())
                     .as("WordGrinder %s", version)
                     .contains(ds.getCurrentDocument());
-            assertThat(ds.getCurrentDocument().paragraphs).isNotEmpty();
+            assertThat(ds.getCurrentDocument().getParagraphs()).isNotEmpty();
         }
     }
 
@@ -235,7 +235,7 @@ public final class DocumentSetLoaderTest
         assertThat(ds.getFileFormat()).isEqualTo(6);
         assertThat(ds.getCurrentDocument().getCursor().paragraph()).isEqualTo(3);
         assertThat(ds.getCurrentDocument().getWordCount()).isEqualTo(41);
-        assertThat(ds.getClipboard().paragraphs
+        assertThat(ds.getClipboard().getParagraphs()
                 .getFirst()
                 .words()
                 .getFirst()).isEqualTo("\"Please");
@@ -272,7 +272,7 @@ public final class DocumentSetLoaderTest
 
         /* The style byte and the supplementary character both count towards the saved offset. */
         String styled = Word.createStyleByte(Word.BOLD) + "😀a";
-        selected.paragraphs.set(0,
+        selected.setParagraph(0,
                 Paragraph
                         .builder()
                         .setDocumentStyle("Custom")
@@ -306,10 +306,10 @@ public final class DocumentSetLoaderTest
                 .getDocuments()
                 .get(1));
         assertThat(loaded.findDocument("Second")).contains(loaded.getCurrentDocument());
-        assertThat(loaded.getCurrentDocument().paragraphs
+        assertThat(loaded.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .style()).isEqualTo("Custom");
-        assertThat(loaded.getCurrentDocument().paragraphs
+        assertThat(loaded.getCurrentDocument().getParagraphs()
                 .getFirst()
                 .words()).containsExactly(styled, "", "tail");
         assertThat(loaded.getCurrentDocument().getViewMode()).isSameAs(Document.ViewMode.WORD_COUNTS);
@@ -329,7 +329,7 @@ public final class DocumentSetLoaderTest
     public void leavesPreviousFileIntactWhenEncodingFails() throws IOException
     {
         DocumentSet ds = new DocumentSet();
-        ds.getCurrentDocument().paragraphs.set(0,
+        ds.getCurrentDocument().setParagraph(0,
                 Paragraph
                         .builder()
                         .setDocumentStyle("P")

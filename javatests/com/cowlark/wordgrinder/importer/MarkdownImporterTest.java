@@ -37,10 +37,10 @@ public final class MarkdownImporterTest extends ImporterTestFixture
                 
                 Final.
                 """));
-        assertThat(document.paragraphs)
+        assertThat(document.getParagraphs())
                 .extracting(Paragraph::style)
                 .containsExactly("P", "H4", "P", "Q", "LB", "LN", "PRE", "PRE", "PRE", "RAW", "P", "P");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(2)
                 .words()).containsExactly(
                 Word.createStyleByte(Word.BOLD) + "bold",
@@ -48,13 +48,13 @@ public final class MarkdownImporterTest extends ImporterTestFixture
                 "and", Word.createStyleByte(Word.UNDERLINE) + "underline", "with",
                 Word.createStyleByte(Word.UNDERLINE) + "code",
                 Word.createStyleByte(Word.UNDERLINE) + "here", "&", "link.");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(6)
                 .words()).containsExactly("two", "", "spaces");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(7)
                 .words()).containsExactly("");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(9)
                 .toString()).isEqualTo("<div>raw HTML</div>");
     }

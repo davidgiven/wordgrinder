@@ -186,7 +186,7 @@ public final class SpellcheckerAddon
         if (document == null)
         {
             document = ds.addDocument(USER_DICTIONARY_NAME);
-            document.paragraphs.set(0,
+            document.setParagraph(0,
                     Paragraph
                             .builder()
                             .setDocumentStyle("P")
@@ -211,7 +211,7 @@ public final class SpellcheckerAddon
         if (userWords == null || document != userDocument || userQuotes == null || !userQuotes.matches(quotes))
         {
             HashSet<String> words = new HashSet<String>();
-            for (Paragraph paragraph : document.paragraphs)
+            for (Paragraph paragraph : document.getParagraphs())
             {
                 if (paragraph
                         .style()
@@ -305,7 +305,7 @@ public final class SpellcheckerAddon
             /* Append one verbatim paragraph and invalidate the cached lookup. */
             Document dictionary = addon.userDictionaryDocument(ds);
             undo.checkpoint(dictionary);
-            dictionary.paragraphs.add(Paragraph
+            dictionary.addParagraph(Paragraph
                     .builder()
                     .setDocumentStyle("V")
                     .setWords(text)
@@ -342,12 +342,12 @@ public final class SpellcheckerAddon
             Position cursor = document.getCursor();
             int p = mark != null ? mark.paragraph() : cursor.paragraph();
             int w = mark != null ? mark.word() + 1 : cursor.word();
-            if (w >= document.paragraphs
+            if (w >= document.getParagraphs()
                     .get(p)
                     .words()
                     .size())
             {
-                p = (p + 1) % document.paragraphs.size();
+                p = (p + 1) % document.getParagraphs().size();
                 w = 0;
             }
             int startParagraph = p;
@@ -355,7 +355,7 @@ public final class SpellcheckerAddon
             do
             {
                 /* Use the layout's sentence starts, just as live highlighting does. */
-                Paragraph paragraph = document.paragraphs.get(p);
+                Paragraph paragraph = document.getParagraphs().get(p);
                 ImmutableList<String> words = paragraph.words();
                 Paragraph.WrapData layout = document.wrapParagraph(p, wordProcessor.getDocumentStyles());
                 while (w < words.size())
@@ -376,7 +376,7 @@ public final class SpellcheckerAddon
                     if (p == startParagraph && w == startWord)
                         throw new FailedActionException("No misspelt words found.");
                 }
-                p = (p + 1) % document.paragraphs.size();
+                p = (p + 1) % document.getParagraphs().size();
                 w = 0;
             } while (p != startParagraph || startWord != 0);
             throw new FailedActionException("No misspelt words found.");

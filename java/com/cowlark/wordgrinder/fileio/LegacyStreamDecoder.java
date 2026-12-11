@@ -103,7 +103,7 @@ abstract class LegacyStreamDecoder
 
         /* Old paragraphs refer to a style table; only its name is needed now. */
         if (saved.get(1) != null)
-            document.paragraphs.clear();
+            document.clearParagraphs();
         for (int index = 1; saved.get(index) != null; index++)
         {
             Table paragraph = table(saved.get(index), TableKind.PARAGRAPH);
@@ -113,7 +113,7 @@ abstract class LegacyStreamDecoder
             ArrayList<String> words = new ArrayList<String>();
             for (int word = 1; paragraph.get(word) != null; word++)
                 words.add(string(paragraph.get(word)));
-            document.paragraphs.add(DocumentSetLoader.paragraph(string(style), words));
+            document.addParagraph(DocumentSetLoader.paragraph(string(style), words));
         }
         DocumentSetLoader.finishDocument(document);
     }

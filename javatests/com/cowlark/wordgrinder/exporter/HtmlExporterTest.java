@@ -56,18 +56,18 @@ public final class HtmlExporterTest
         String underline = Word.createStyleByte(Word.UNDERLINE);
         String boldItalic = Word.createStyleByte(Word.BOLD | Word.ITALIC);
         Document document = Document.createDetached("<Title & text>");
-        document.paragraphs.clear();
-        document.paragraphs.add(paragraph("H1", "A&B"));
-        document.paragraphs.add(paragraph("P", underline + "first", "second", boldItalic + "<third>"));
-        document.paragraphs.add(paragraph("LB", "bullet"));
-        document.paragraphs.add(paragraph("L", "no", "bullet"));
-        document.paragraphs.add(paragraph("LN", "numbered"));
-        document.paragraphs.add(paragraph("LN", "again"));
-        document.paragraphs.add(paragraph("PRE", "  one"));
-        document.paragraphs.add(paragraph("PRE", ""));
-        document.paragraphs.add(paragraph("PRE", "two"));
-        document.paragraphs.add(paragraph("RAW", "<hr/>"));
-        document.paragraphs.add(paragraph("P", ""));
+        document.clearParagraphs();
+        document.addParagraph(paragraph("H1", "A&B"));
+        document.addParagraph(paragraph("P", underline + "first", "second", boldItalic + "<third>"));
+        document.addParagraph(paragraph("LB", "bullet"));
+        document.addParagraph(paragraph("L", "no", "bullet"));
+        document.addParagraph(paragraph("LN", "numbered"));
+        document.addParagraph(paragraph("LN", "again"));
+        document.addParagraph(paragraph("PRE", "  one"));
+        document.addParagraph(paragraph("PRE", ""));
+        document.addParagraph(paragraph("PRE", "two"));
+        document.addParagraph(paragraph("RAW", "<hr/>"));
+        document.addParagraph(paragraph("P", ""));
 
         /* Use Lua's settings keys to replace one pair of inline tags. */
         Map<String, DocumentStyle> styles = Map.of(
@@ -126,8 +126,8 @@ public final class HtmlExporterTest
         Injector.bindInstance(DocumentStylesSupplier.class, styles::get);
         HtmlExporter exporter = Injector.create(HtmlExporter.class);
         Document document = Document.createDetached("test");
-        document.paragraphs.set(0, paragraph("LN", "first"));
-        document.paragraphs.add(paragraph("LN", "second"));
+        document.setParagraph(0, paragraph("LN", "first"));
+        document.addParagraph(paragraph("LN", "second"));
 
         /* Install the numbered style after constructing the exporter. */
         styles.set(Map.of("LN",

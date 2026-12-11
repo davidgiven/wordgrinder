@@ -231,7 +231,7 @@ public class MainTest
 
         /* Select the named document even when the file's current document is different. */
         Document other = ds.addDocument("Other");
-        other.paragraphs.set(0,
+        other.setParagraph(0,
                 Paragraph
                         .builder()
                         .setDocumentStyle("P")

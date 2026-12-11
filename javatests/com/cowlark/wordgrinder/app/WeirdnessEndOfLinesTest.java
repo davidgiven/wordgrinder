@@ -23,7 +23,7 @@ public class WeirdnessEndOfLinesTest extends WordProcessorTestSupport
                 .of(InsertStringIntoParagraphAction.class)
                 .execute("can change the font (the default one is pretty ugly; I recommend Consolas)"
                         + " and switch in and out of full-screen mode.");
-        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.getParagraphs()).hasSize(1);
 
         /* Stay on the final wrapped line before going to its end. */
         Action
@@ -32,7 +32,7 @@ public class WeirdnessEndOfLinesTest extends WordProcessorTestSupport
         Action
                 .of(InsertStringIntoParagraphAction.class)
                 .execute("!");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("can", "change", "the", "font",
                 "(the", "default", "one", "is", "pretty", "ugly;", "I", "recommend", "Consolas)",

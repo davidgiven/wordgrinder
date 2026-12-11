@@ -21,11 +21,11 @@ public class WeirdnessMissingClipboardTest extends WordProcessorTestSupport
     {
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("The", "quick", "brown", "fox", "jumps"));
-        document.paragraphs.add(fixture
+        document.setParagraph(0, fixture.paragraph("The", "quick", "brown", "fox", "jumps"));
+        document.addParagraph(fixture
                 .paragraph("over", "the", "lazy")
                 .withStyle("RAW"));
-        document.paragraphs.add(fixture.paragraph("dog."));
+        document.addParagraph(fixture.paragraph("dog."));
         document.setMark(new Position(0, 0, 1));
         document.setCursor(new Position(2, document.getCursor().word(), 3));
         Action
@@ -33,7 +33,7 @@ public class WeirdnessMissingClipboardTest extends WordProcessorTestSupport
                 .execute();
 
         DocumentClipboard clipboard = Injector.create(DocumentClipboard.class);
-        assertThat(clipboard.read().paragraphs).hasSize(3);
+        assertThat(clipboard.read().getParagraphs()).hasSize(3);
 
         String filename = files
                 .getRoot()
@@ -47,7 +47,7 @@ public class WeirdnessMissingClipboardTest extends WordProcessorTestSupport
                 .of(LoadDocumentSetAction.class)
                 .execute(filename);
 
-        assertThat(clipboard.read().paragraphs)
+        assertThat(clipboard.read().getParagraphs())
                 .extracting(Paragraph::style)
                 .containsExactly("P", "RAW", "P");
     }

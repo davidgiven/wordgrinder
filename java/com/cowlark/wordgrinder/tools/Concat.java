@@ -76,7 +76,7 @@ public final class Concat
         /* Append paragraphs in document order after the new document's initial blank paragraph. */
         for (Document document : originals)
         {
-            all.paragraphs.addAll(document.paragraphs);
+            all.addParagraphs(document.getParagraphs());
             set.removeDocument(document);
         }
         all.recountWords();

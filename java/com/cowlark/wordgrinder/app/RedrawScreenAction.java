@@ -185,7 +185,7 @@ public class RedrawScreenAction implements VoidAction
             }
 
             /* Find out the offset of the paragraph at the middle of the screen. */
-            anchor = min(anchor, document.paragraphs.size() - 1);
+            anchor = min(anchor, document.getParagraphs().size() - 1);
             int middle = max(0, height / 2 - 1);
             int anchorY = middle - lineOfWord(layout(anchor), anchorWord);
             WrapData cursorLayout = layout(cursorParagraph);
@@ -208,7 +208,7 @@ public class RedrawScreenAction implements VoidAction
             document.redrawWord = anchorWord;
 
             /* Position the cursor. */
-            Paragraph paragraph = document.paragraphs.get(cursorParagraph);
+            Paragraph paragraph = document.getParagraphs().get(cursorParagraph);
             int cursorX = textX + cursorLayout.getIndentOfLine(cursorLine);
             if (!paragraph
                     .words()
@@ -253,7 +253,7 @@ public class RedrawScreenAction implements VoidAction
 
             /* Draw forwards. */
             y = anchorY;
-            for (int p = anchor; p < document.paragraphs.size() && y < height; p++)
+            for (int p = anchor; p < document.getParagraphs().size() && y < height; p++)
             {
                 WrapData layout = layout(p);
                 drawParagraph(p, layout, y, false);
@@ -296,7 +296,7 @@ public class RedrawScreenAction implements VoidAction
         /* Draw visible lines in the requested direction, leaving clipped rows untouched. */
         private void drawParagraph(int index, WrapData layout, int y, boolean backwards)
         {
-            Paragraph paragraph = document.paragraphs.get(index);
+            Paragraph paragraph = document.getParagraphs().get(index);
             DocumentStyle style = document.styleAt(index, styles);
             int first = max(0, -y);
             int last = min(lineCount(layout), height - y) - 1;

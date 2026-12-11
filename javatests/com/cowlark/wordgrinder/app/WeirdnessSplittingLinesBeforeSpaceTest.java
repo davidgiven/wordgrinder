@@ -53,10 +53,10 @@ public class WeirdnessSplittingLinesBeforeSpaceTest extends WordProcessorTestSup
         Action
                 .of(DeletePreviousCharAction.class)
                 .execute();
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .getFirst()
                 .words()).containsExactly("foo");
-        assertThat(document.paragraphs
+        assertThat(document.getParagraphs()
                 .get(1)
                 .words()).containsExactly("bar");
         assertThat(document.getCursor())

@@ -24,14 +24,14 @@ public class WeirdnessStrayControlCharInExportTest extends WordProcessorTestSupp
         /* And now do an end-to-end test of the exporter framework which was provoking it. */
         Fixture fixture = new Fixture();
         Document document = fixture.processor.getCurrentDocument();
-        document.paragraphs.set(0, fixture.paragraph("one"));
+        document.setParagraph(0, fixture.paragraph("one"));
 
         /* This can actually happen by the right sequence of user operations,
          * but it's a bit brittle and I want to be absolutely sure it happens
          * for the test case.
          */
-        document.paragraphs.add(fixture.paragraph(control));
-        document.paragraphs.add(fixture.paragraph("two"));
+        document.addParagraph(fixture.paragraph(control));
+        document.addParagraph(fixture.paragraph("two"));
 
         List<String> events = new ArrayList<>();
         AbstractCallbackExporter exporter = new AbstractCallbackExporter(fixture.processor::getDocumentStyles)

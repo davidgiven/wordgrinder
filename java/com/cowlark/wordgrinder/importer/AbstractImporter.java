@@ -24,8 +24,8 @@ public abstract class AbstractImporter implements Importer
         read(input, new ImportState(document));
 
         /* Remove the initial blank paragraph if anything was imported. */
-        if (document.paragraphs.size() > 1)
-            document.paragraphs.removeFirst();
+        if (document.getParagraphs().size() > 1)
+            document.removeParagraph(0);
         document.recountWords();
         return document;
     }
@@ -118,7 +118,7 @@ public abstract class AbstractImporter implements Importer
             flushWord(false);
             if (!words.isEmpty())
             {
-                document.paragraphs.add(Paragraph
+                document.addParagraph(Paragraph
                         .builder()
                         .setDocumentStyle(style)
                         .setWords(words)

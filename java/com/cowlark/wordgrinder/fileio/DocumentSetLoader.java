@@ -116,14 +116,14 @@ public final class DocumentSetLoader
      */
     private static int utf16Offset(Document document, int paragraph, int word, int offset) throws IOException
     {
-        if (paragraph < 0 || paragraph >= document.paragraphs.size()
-                || word < 0 || word >= document.paragraphs
+        if (paragraph < 0 || paragraph >= document.getParagraphs().size()
+                || word < 0 || word >= document.getParagraphs()
                 .get(paragraph)
                 .words()
                 .size() || offset < 0)
             throw new IOException("Invalid cursor or mark position.");
 
-        String text = document.paragraphs
+        String text = document.getParagraphs()
                 .get(paragraph)
                 .words()
                 .get(word);

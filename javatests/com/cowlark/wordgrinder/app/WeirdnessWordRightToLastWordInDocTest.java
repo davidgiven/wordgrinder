@@ -25,7 +25,7 @@ public class WeirdnessWordRightToLastWordInDocTest extends WordProcessorTestSupp
         Action
                 .of(InsertStringIntoParagraphAction.class)
                 .execute("foo bar baz");
-        assertThat(document.paragraphs).hasSize(1);
+        assertThat(document.getParagraphs()).hasSize(1);
         Action
                 .of(GotoBeginningOfLineAction.class)
                 .execute();
