@@ -9,11 +9,11 @@ import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.utils.Injector;
-import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -36,17 +36,19 @@ public final class Paragraph implements Iterable<String>
     /* Cache the list number assigned by the document. */
     @Getter @Setter private int number;
     /* Paragraph content and style remain fixed after construction. */
-    @Getter private ImmutableList<String> words;
-    @Getter private String style;
+    @Getter private final ImmutableList<String> words;
+    @Getter private final String style;
     private @Nullable WrapData wrapData;
 
-    /* Receive the collaborators shared by layout and rendering. */
-    @Inject
-    public Paragraph(Screen screen, WordRenderer wordRenderer, EventBus eventBus)
+    /* Initialise immutable content and the collaborators used for layout and rendering. */
+    private Paragraph(Screen screen, WordRenderer wordRenderer, EventBus eventBus,
+            String style, ImmutableList<String> words)
     {
         this.screen = screen;
         this.wordRenderer = wordRenderer;
         this.eventBus = eventBus;
+        this.style = style;
+        this.words = words;
     }
 
     /**
@@ -65,18 +67,11 @@ public final class Paragraph implements Iterable<String>
         return offset;
     }
 
-    /* Initialise the paragraph's immutable content before returning it to the caller. */
-    private void setContent(String style, ImmutableList<String> words)
-    {
-        this.style = style;
-        this.words = words;
-    }
-
     /**
      * Iterates over the words in order. The iterator does not support removal.
      */
     @Override
-    public Iterator<String> iterator()
+    public @NonNull Iterator<String> iterator()
     {
         /* Match Lua's iteration over words without including paragraph metadata. */
         return words.iterator();
@@ -97,9 +92,7 @@ public final class Paragraph implements Iterable<String>
     public Paragraph withWords(Iterable<String> replacement)
     {
         /* Rebuild the paragraph so its cached layout is recalculated for the new text. */
-        Paragraph paragraph = new Paragraph(screen, wordRenderer, eventBus);
-        paragraph.setContent(style, ImmutableList.copyOf(replacement));
-        return paragraph;
+        return new Paragraph(screen, wordRenderer, eventBus, style, ImmutableList.copyOf(replacement));
     }
 
     /**
@@ -107,8 +100,7 @@ public final class Paragraph implements Iterable<String>
      */
     public Paragraph withStyle(String replacement)
     {
-        Paragraph paragraph = new Paragraph(screen, wordRenderer, eventBus);
-        paragraph.setContent(replacement, words);
+        Paragraph paragraph = new Paragraph(screen, wordRenderer, eventBus, replacement, words);
         paragraph.setNumber(number);
         return paragraph;
     }
@@ -399,10 +391,10 @@ public final class Paragraph implements Iterable<String>
             if (documentStyle == null)
                 throw new IllegalStateException(
                         "Set the document style before building a " + "paragraph");
-            /* Each build receives its own content and layout cache. */
-            Paragraph paragraph = Injector.createFresh(Paragraph.class);
-            paragraph.setContent(documentStyle, words);
-            return paragraph;
+
+            /* Share the injected collaborators while giving each paragraph its own layout cache. */
+            return new Paragraph(Injector.create(Screen.class), Injector.create(WordRenderer.class),
+                    Injector.create(EventBus.class), documentStyle, words);
         }
     }
 
