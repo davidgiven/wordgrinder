@@ -42,12 +42,12 @@ public class WeirdnessDeletionWithMultipleSpacesTest extends WordProcessorTestSu
         assertThat(document.getCursor().offset()).isEqualTo(1);
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("foo", "", "\u0010bar");
+                .getWords()).containsExactly("foo", "", "\u0010bar");
         Action
                 .of(DeletePreviousCharAction.class)
                 .execute();
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("foo", "bar");
+                .getWords()).containsExactly("foo", "bar");
     }
 }

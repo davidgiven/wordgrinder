@@ -73,11 +73,11 @@ final class StreamtEncoder
     {
         for (Paragraph paragraph : document.getParagraphs())
         {
-            String style = paragraph.style();
+            String style = paragraph.getStyle();
             if (style.isEmpty() || style.equals("."))
                 throw new IOException("Invalid paragraph style in streamt: " + style);
             writeToken(writer, style);
-            for (String word : paragraph.words())
+            for (String word : paragraph.getWords())
             {
                 writer.write(' ');
                 writeToken(writer, word);
@@ -102,12 +102,12 @@ final class StreamtEncoder
         if (paragraph < 0 || paragraph >= document.getParagraphs().size()
                 || word < 0 || word >= document.getParagraphs()
                 .get(paragraph)
-                .words()
+                .getWords()
                 .size() || offset < 0)
             throw new IllegalArgumentException("Invalid cursor or mark position.");
         String text = document.getParagraphs()
                 .get(paragraph)
-                .words()
+                .getWords()
                 .get(word);
         if (offset > text.length() || (offset < text.length() && Character.isLowSurrogate(text.charAt(offset))))
             throw new IllegalArgumentException("Invalid UTF-16 cursor or mark offset.");

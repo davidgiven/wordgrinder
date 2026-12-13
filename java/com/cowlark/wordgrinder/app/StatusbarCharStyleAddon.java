@@ -36,7 +36,7 @@ public final class StatusbarCharStyleAddon
     {
         ImmutableList<String> words = document.getParagraphs()
                 .get(document.getCursor().paragraph())
-                .words();
+                .getWords();
         int word = document.getCursor().word();
         int offset = document.getCursor().offset();
         if (words.isEmpty() || (word == 0 && offset == 0))

@@ -50,7 +50,7 @@ public class WeirdnessStrayControlCharInExportTest extends WordProcessorTestSupp
                     @Override
                     public void paragraphStart(Paragraph paragraph)
                     {
-                        events.add("start " + paragraph.style());
+                        events.add("start " + paragraph.getStyle());
                     }
 
                     @Override
@@ -62,7 +62,7 @@ public class WeirdnessStrayControlCharInExportTest extends WordProcessorTestSupp
                     @Override
                     public void paragraphEnd(Paragraph paragraph)
                     {
-                        events.add("end " + paragraph.style());
+                        events.add("end " + paragraph.getStyle());
                     }
 
                     @Override

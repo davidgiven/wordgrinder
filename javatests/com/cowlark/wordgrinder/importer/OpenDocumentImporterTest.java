@@ -61,11 +61,11 @@ public final class OpenDocumentImporterTest extends ImporterTestFixture
         Importer importer = new OpenDocumentImporter();
         Document document = importer.importDocument(new ByteArrayInputStream(archive.toByteArray()));
         assertThat(document.getParagraphs())
-                .extracting(Paragraph::style)
+                .extracting(Paragraph::getStyle)
                 .containsExactly("H4", "Q", "LN");
         assertThat(document.getParagraphs()
                 .get(1)
-                .words()).containsExactly(
+                .getWords()).containsExactly(
                 Word.createStyleByte(Word.ITALIC | Word.BOLD) + "bold", "plain", "&", "😀");
     }
 
@@ -78,14 +78,14 @@ public final class OpenDocumentImporterTest extends ImporterTestFixture
             assertThat(input).isNotNull();
             Document document = new OpenDocumentImporter().importDocument(input);
             assertThat(document.getParagraphs())
-                    .extracting(Paragraph::style)
+                    .extracting(Paragraph::getStyle)
                     .contains("H1", "LB", "LN", "P");
             assertThat(document.getParagraphs()
                     .getFirst()
-                    .words()).containsExactly("Heading", "1");
+                    .getWords()).containsExactly("Heading", "1");
             assertThat(document.getParagraphs()
                     .get(1)
-                    .words()).anySatisfy(word -> {
+                    .getWords()).anySatisfy(word -> {
                 assertThat(Word.getWordText(word)).isEqualTo("bolditalicunderline");
                 assertThat(Word.getStyleFromWord(word, 1)).isEqualTo(Word.BOLD | Word.ITALIC | Word.UNDERLINE);
             });

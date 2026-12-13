@@ -15,17 +15,17 @@ public final class TextImporterTest extends ImporterTestFixture
     {
         Document document = new TextImporter().importDocument(utf8("one  two\r\n\r\n😀\u0018three\n"));
         assertThat(document.getParagraphs())
-                .extracting(Paragraph::style)
+                .extracting(Paragraph::getStyle)
                 .containsExactly("P", "P", "P");
         assertThat(document.getParagraphs()
                 .get(0)
-                .words()).containsExactly("one", "two");
+                .getWords()).containsExactly("one", "two");
         assertThat(document.getParagraphs()
                 .get(1)
-                .words()).containsExactly("");
+                .getWords()).containsExactly("");
         assertThat(document.getParagraphs()
                 .get(2)
-                .words()).containsExactly("😀three");
+                .getWords()).containsExactly("😀three");
     }
 
     /* A final input line without a newline still contributes a paragraph. */
@@ -36,6 +36,6 @@ public final class TextImporterTest extends ImporterTestFixture
         assertThat(document.getParagraphs()).hasSize(1);
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("no", "trailing", "newline");
+                .getWords()).containsExactly("no", "trailing", "newline");
     }
 }

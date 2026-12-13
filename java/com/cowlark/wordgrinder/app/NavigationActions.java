@@ -400,7 +400,7 @@ public class NavigationActions
                     .words()
                     .get(index);
             String word = paragraph
-                    .words()
+                    .getWords()
                     .get(wordIndex);
             int remaining = max(0,
                     column - layout
@@ -463,7 +463,7 @@ public class NavigationActions
             if (!moveParagraph(document, forward ? 1 : -1))
             {
                 if (forward && !paragraph(document)
-                        .words()
+                        .getWords()
                         .isEmpty())
                     endOfParagraph(document);
                 else
@@ -473,7 +473,7 @@ public class NavigationActions
                 return;
             }
             if (!forward && !paragraph(document)
-                    .words()
+                    .getWords()
                     .isEmpty())
                 endOfParagraph(document);
             gotoX(document, x);
@@ -491,7 +491,7 @@ public class NavigationActions
             Paragraph.WrapData layout = document.wrapParagraph(document.getCursor().paragraph(),
                     wordProcessor.getDocumentStyles());
             int x = cursorX(document, layout, layout.lineOfWord(document.getCursor().word()));
-            int lastWord = document.getParagraphs().get(paragraph).words().size() - 1;
+            int lastWord = document.getParagraphs().get(paragraph).getWords().size() - 1;
             document.setCursor(new Position(paragraph, clamp(lastWord, 0, word), 0));
             gotoX(document, x);
         }
@@ -533,7 +533,7 @@ public class NavigationActions
             Document document = getCurrentDocument();
             if (position.paragraph() >= document.getParagraphs().size())
                 throw new FailedActionException();
-            int lastWord = document.getParagraphs().get(position.paragraph()).words().size() - 1;
+            int lastWord = document.getParagraphs().get(position.paragraph()).getWords().size() - 1;
             document.setCursor(new Position(position.paragraph(), clamp(lastWord, 0, position.word()), 0));
             gotoX(document, x - position.x());
         }

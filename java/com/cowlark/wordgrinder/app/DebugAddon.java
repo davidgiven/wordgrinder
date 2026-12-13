@@ -49,7 +49,7 @@ public final class DebugAddon
             Position cursor = document.getCursor();
             ImmutableList<String> words = document.getParagraphs()
                     .get(cursor.paragraph())
-                    .words();
+                    .getWords();
             String word = words.get(cursor.word());
             if (settings.location)
             {

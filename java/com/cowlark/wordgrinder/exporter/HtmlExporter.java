@@ -99,7 +99,7 @@ public final class HtmlExporter extends AbstractCallbackExporter
         public void paragraphStart(Paragraph paragraph) throws IOException
         {
             /* Consecutive preformatted paragraphs share a single pre element. */
-            String next = element(paragraph.style());
+            String next = element(paragraph.getStyle());
             if ("pre".equals(previousElement) && next.equals("pre"))
             {
                 writer.write('\n');
@@ -110,10 +110,10 @@ public final class HtmlExporter extends AbstractCallbackExporter
             /* The three list styles share a list and differ only in their item markup. */
             if (next.equals("li") && !"li".equals(previousElement))
                 writer.write("<ul>\n");
-            switch (paragraph.style())
+            switch (paragraph.getStyle())
             {
                 case "L" -> writer.write("<li style=\"list-style-type: none;\">");
-                case "LN" -> writer.write("<li style=\"list-style-type: decimal;\" value=" + paragraph.number + ">");
+                case "LN" -> writer.write("<li style=\"list-style-type: decimal;\" value=" + paragraph.getNumber() + ">");
                 default ->
                 {
                     if (!next.isEmpty())

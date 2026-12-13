@@ -77,7 +77,7 @@ public final class LatexExporter extends AbstractCallbackExporter
             @Override
             public void paragraphStart(Paragraph paragraph) throws IOException
             {
-                writer.write(switch (paragraph.style())
+                writer.write(switch (paragraph.getStyle())
                 {
                     case "H1" -> "\\section{";
                     case "H2" -> "\\subsection{";
@@ -95,7 +95,7 @@ public final class LatexExporter extends AbstractCallbackExporter
             @Override
             public void paragraphEnd(Paragraph paragraph) throws IOException
             {
-                writer.write(switch (paragraph.style())
+                writer.write(switch (paragraph.getStyle())
                 {
                     case "H1", "H2", "H3", "H4", "L", "LB", "LN" -> "}\n";
                     case "Q", "V" -> "\n\\end{quotation}\n";

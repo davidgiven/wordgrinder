@@ -34,7 +34,7 @@ public class WeirdnessEndOfLinesTest extends WordProcessorTestSupport
                 .execute("!");
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("can", "change", "the", "font",
+                .getWords()).containsExactly("can", "change", "the", "font",
                 "(the", "default", "one", "is", "pretty", "ugly;", "I", "recommend", "Consolas)",
                 "and", "switch", "in", "and", "out", "of", "full-screen", "mode.!");
     }

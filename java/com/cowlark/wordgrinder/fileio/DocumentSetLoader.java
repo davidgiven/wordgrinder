@@ -119,13 +119,13 @@ public final class DocumentSetLoader
         if (paragraph < 0 || paragraph >= document.getParagraphs().size()
                 || word < 0 || word >= document.getParagraphs()
                 .get(paragraph)
-                .words()
+                .getWords()
                 .size() || offset < 0)
             throw new IOException("Invalid cursor or mark position.");
 
         String text = document.getParagraphs()
                 .get(paragraph)
-                .words()
+                .getWords()
                 .get(word);
         int index = 0;
         while (offset > 0 && index < text.length())

@@ -48,7 +48,7 @@ public final class GotoAddon
         for (int index = 0; index < document.getParagraphs().size(); index++)
         {
             Paragraph paragraph = document.getParagraphs().get(index);
-            String style = paragraph.style();
+            String style = paragraph.getStyle();
             if (style.length() != 2 || style.charAt(0) != 'H')
                 continue;
             int level = style.charAt(1) - '1';
@@ -63,7 +63,7 @@ public final class GotoAddon
                 label
                         .append(levelCounts[count])
                         .append('.');
-            for (String word : paragraph.words())
+            for (String word : paragraph.getWords())
                 label
                         .append(' ')
                         .append(Word.getWordText(word));

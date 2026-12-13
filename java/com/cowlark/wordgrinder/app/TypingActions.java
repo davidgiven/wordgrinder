@@ -57,10 +57,10 @@ public final class TypingActions
                 return false;
 
             Paragraph paragraph = paragraph(document);
-            ArrayList<String> words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.getWords());
             words.addAll(document.getParagraphs()
                     .get(index + 1)
-                    .words());
+                    .getWords());
             document.setParagraph(index, paragraph.withWords(words));
             document.removeParagraph(index + 1);
             textChanged();
@@ -72,7 +72,7 @@ public final class TypingActions
         {
             Paragraph paragraph = paragraph(document);
             if (document.getCursor().word() + 1 == paragraph
-                    .words()
+                    .getWords()
                     .size())
             {
                 if (!joinParagraph(document))
@@ -82,22 +82,22 @@ public final class TypingActions
 
             int index = document.getCursor().word();
             if (index + 1 >= paragraph
-                    .words()
+                    .getWords()
                     .size())
                 return false;
             Word.InsertResult joined = Word.insertIntoWord(
                     paragraph
-                            .words()
+                            .getWords()
                             .get(index + 1),
                     paragraph
-                            .words()
+                            .getWords()
                             .get(index),
                     0,
                     0);
             if (joined.endOffset() < 0)
                 return false;
 
-            ArrayList<String> words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.getWords());
             words.set(index, joined.word());
             words.remove(index + 1);
             document.setParagraph(document.getCursor().paragraph(), paragraph.withWords(words));
@@ -111,7 +111,7 @@ public final class TypingActions
         {
             Paragraph paragraph = paragraph(document);
             int index = document.getCursor().word();
-            ArrayList<String> words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.getWords());
             words.set(index, Word.deleteFromWord(words.get(index), start, end));
             document.setParagraph(document.getCursor().paragraph(), paragraph.withWords(words));
             textChanged();
@@ -153,7 +153,7 @@ public final class TypingActions
                 throw new FailedActionException();
 
             /* Replace the word and leave the cursor just after the inserted text. */
-            ArrayList<String> words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.getWords());
             words.set(document.getCursor().word(), inserted.word());
             document.setParagraph(document.getCursor().paragraph(), paragraph.withWords(words));
             document.setCursor(document.getCursor().withOffset(inserted.endOffset()));
@@ -229,7 +229,7 @@ public final class TypingActions
             }
 
             /* Place the cursor between the prime and unprime codes, ready for typing. */
-            ArrayList<String> words = new ArrayList<>(paragraph.words());
+            ArrayList<String> words = new ArrayList<>(paragraph.getWords());
             Position cursor = document.getCursor();
             words.set(cursor.word(), left);
             words.add(cursor.word() + 1, right);
@@ -422,7 +422,7 @@ public final class TypingActions
             Document document = getCurrentDocument();
             Paragraph paragraph = paragraph(document);
             if (!paragraph
-                    .words()
+                    .getWords()
                     .isEmpty() && (document.getCursor().word() == 0 || document.getCursor().offset() > 0))
             {
                 /* At the beginning of a paragraph, split to give the new empty paragraph a word.
@@ -438,7 +438,7 @@ public final class TypingActions
             DocumentStyle style = document.styleAt(index, styles);
             String nextStyle = style.nextStyle();
             if (nextStyle == null || !styles.containsKey(nextStyle))
-                nextStyle = paragraph.style();
+                nextStyle = paragraph.getStyle();
             ImmutableList<String> left = paragraph.sub(0, word);
             ImmutableList<String> right = paragraph.sub(word);
             Paragraph first = paragraph.withWords(left.isEmpty() ? List.of("") : left);
@@ -485,7 +485,7 @@ public final class TypingActions
             for (int p = first.paragraph(); p <= last.paragraph(); p++)
             {
                 Paragraph paragraph = document.getParagraphs().get(p);
-                ArrayList<String> words = new ArrayList<>(paragraph.words());
+                ArrayList<String> words = new ArrayList<>(paragraph.getWords());
                 int start = p == first.paragraph() ? first.word() : 0;
                 int end = p == last.paragraph() ? last.word() : words.size() - 1;
                 for (int w = start; w <= end; w++)
@@ -630,11 +630,11 @@ public final class TypingActions
             Paragraph first = document.getParagraphs().get(start.paragraph());
             Paragraph last = document.getParagraphs().get(end.paragraph());
             String firstWord = first
-                    .words()
+                    .getWords()
                     .get(start.word());
             String left = Word.deleteFromWord(firstWord, start.offset(), firstWord.length());
             String right = Word.deleteFromWord(last
-                    .words()
+                    .getWords()
                     .get(end.word()), 0, end.offset());
             ArrayList<String> words = new ArrayList<>(first.sub(0, start.word()));
 

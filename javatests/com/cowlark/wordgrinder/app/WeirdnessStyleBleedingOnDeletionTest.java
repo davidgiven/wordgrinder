@@ -37,7 +37,7 @@ public class WeirdnessStyleBleedingOnDeletionTest extends WordProcessorTestSuppo
                 .execute("bar");
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("\u0011foo\u0010bar");
+                .getWords()).containsExactly("\u0011foo\u0010bar");
         Action
                 .of(GotoBeginningOfParagraphAction.class)
                 .execute();
@@ -57,6 +57,6 @@ public class WeirdnessStyleBleedingOnDeletionTest extends WordProcessorTestSuppo
                 .execute();
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("\u0011foo\u0010ar");
+                .getWords()).containsExactly("\u0011foo\u0010ar");
     }
 }

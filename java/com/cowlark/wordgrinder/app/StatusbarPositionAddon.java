@@ -25,7 +25,7 @@ public final class StatusbarPositionAddon
             int index = document.getCursor().paragraph();
             String style = document.getParagraphs()
                     .get(index)
-                    .style();
+                    .getStyle();
             String position = style + ": " + (index + 1) + "/" + document.getParagraphs().size();
             event.fields.add(new BuildStatusBarEvent.Field(100, position));
         });

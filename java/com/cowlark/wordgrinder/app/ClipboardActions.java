@@ -59,10 +59,10 @@ public final class ClipboardActions
                 Paragraph paragraph = document.getParagraphs().get(index);
                 int first = index == start.paragraph() ? start.word() : 0;
                 int last = index == end.paragraph() ? end.word() : paragraph
-                        .words()
+                        .getWords()
                         .size() - 1;
                 ArrayList<String> words = new ArrayList<>(paragraph
-                        .words()
+                        .getWords()
                         .subList(first, last + 1));
 
                 /* Trim the boundary words, retaining the style in effect at the start. */
@@ -161,7 +161,7 @@ public final class ClipboardActions
             Paragraph first = buffer.getParagraphs().getFirst();
             words.add(Word
                     .insertIntoWord(first
-                            .words()
+                            .getWords()
                             .getFirst(), left, 0, 0)
                     .word());
             words.addAll(first.sub(1));
@@ -174,7 +174,7 @@ public final class ClipboardActions
                 pasted.add(destination.withWords(words));
                 pasted.addAll(buffer.getParagraphs().subList(1, buffer.getParagraphs().size() - 1));
                 last = buffer.getParagraphs().getLast();
-                words = new ArrayList<>(last.words());
+                words = new ArrayList<>(last.getWords());
             }
 
             /* Splice the surviving text onto the final word and leave the cursor at the join. */

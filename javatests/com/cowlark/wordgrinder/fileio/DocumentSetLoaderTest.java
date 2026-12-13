@@ -81,8 +81,8 @@ public final class DocumentSetLoaderTest
                 .getDocuments()
                 .getFirst());
         Paragraph heading = ds.getCurrentDocument().getParagraphs().getFirst();
-        assertThat(heading.style()).isEqualTo("H1");
-        assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
+        assertThat(heading.getStyle()).isEqualTo("H1");
+        assertThat(heading.getWords()).containsExactly("Welcome", "to", "WordGrinder");
         assertThat(ds
                 .getDocuments()
                 .get(1).getCursor().paragraph()).isEqualTo(51);
@@ -109,7 +109,7 @@ public final class DocumentSetLoaderTest
         assertThat(ds.isStatusBar()).isFalse();
         assertThat(ds.getClipboard().getParagraphs()
                 .getFirst()
-                .words()).startsWith("the", "results", "can");
+                .getWords()).startsWith("the", "results", "can");
     }
 
     /* Version 0.3.3 stores multiple documents and uses cached words and styles. */
@@ -134,8 +134,8 @@ public final class DocumentSetLoaderTest
                 .getDocuments()
                 .getFirst());
         Paragraph heading = ds.getCurrentDocument().getParagraphs().getFirst();
-        assertThat(heading.style()).isEqualTo("H1");
-        assertThat(heading.words()).containsExactly("Welcome", "to", "WordGrinder");
+        assertThat(heading.getStyle()).isEqualTo("H1");
+        assertThat(heading.getWords()).containsExactly("Welcome", "to", "WordGrinder");
         return ds;
     }
 
@@ -158,11 +158,11 @@ public final class DocumentSetLoaderTest
                     .as("WordGrinder %s", version)
                     .isEqualTo("Unicode test document");
             Paragraph heading = ds.getCurrentDocument().getParagraphs().getFirst();
-            assertThat(heading.style())
+            assertThat(heading.getStyle())
                     .as("WordGrinder %s", version)
                     .isEqualTo("H1");
             List<String> words = heading
-                    .words()
+                    .getWords()
                     .stream()
                     .map(Word::getWordText)
                     .toList();
@@ -238,7 +238,7 @@ public final class DocumentSetLoaderTest
         assertThat(ds.getCurrentDocument().getWordCount()).isEqualTo(41);
         assertThat(ds.getClipboard().getParagraphs()
                 .getFirst()
-                .words()
+                .getWords()
                 .getFirst()).isEqualTo("\"Please");
     }
 
@@ -309,10 +309,10 @@ public final class DocumentSetLoaderTest
         assertThat(loaded.findDocument("Second")).contains(loaded.getCurrentDocument());
         assertThat(loaded.getCurrentDocument().getParagraphs()
                 .getFirst()
-                .style()).isEqualTo("Custom");
+                .getStyle()).isEqualTo("Custom");
         assertThat(loaded.getCurrentDocument().getParagraphs()
                 .getFirst()
-                .words()).containsExactly(styled, "", "tail");
+                .getWords()).containsExactly(styled, "", "tail");
         assertThat(loaded.getCurrentDocument().getViewMode()).isSameAs(Document.ViewMode.WORD_COUNTS);
         assertThat(loaded.getCurrentDocument().getCursor().offset()).isEqualTo(3);
         assertThat(loaded.getCurrentDocument().getMark().offset()).isEqualTo(1);

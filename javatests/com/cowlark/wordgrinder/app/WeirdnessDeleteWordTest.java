@@ -30,19 +30,19 @@ public class WeirdnessDeleteWordTest extends WordProcessorTestSupport
                 .execute("foo bar baz");
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("foo", "bar", "baz");
+                .getWords()).containsExactly("foo", "bar", "baz");
         Action
                 .of(DeleteWordLeftOfCursorAction.class)
                 .execute();
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("foo", "bar", "");
+                .getWords()).containsExactly("foo", "bar", "");
         Action
                 .of(DeletePreviousCharAction.class)
                 .execute();
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("foo", "bar");
+                .getWords()).containsExactly("foo", "bar");
         Action
                 .of(GotoPreviousCharWAction.class)
                 .execute();
@@ -51,18 +51,18 @@ public class WeirdnessDeleteWordTest extends WordProcessorTestSupport
                 .execute();
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("foo", "r");
+                .getWords()).containsExactly("foo", "r");
         Action
                 .of(DeletePreviousCharAction.class)
                 .execute();
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("foor");
+                .getWords()).containsExactly("foor");
         Action
                 .of(DeleteWordAction.class)
                 .execute();
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("");
+                .getWords()).containsExactly("");
     }
 }

@@ -48,7 +48,7 @@ public class WeirdnessMissingClipboardTest extends WordProcessorTestSupport
                 .execute(filename);
 
         assertThat(clipboard.read().getParagraphs())
-                .extracting(Paragraph::style)
+                .extracting(Paragraph::getStyle)
                 .containsExactly("P", "RAW", "P");
     }
 }

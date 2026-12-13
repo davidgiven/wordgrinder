@@ -178,7 +178,7 @@ public class Document
     /* Preserve the saved style name even when the editor has no definition for it. */
     private static DocumentStyle resolveStyle(Paragraph paragraph, Map<String, DocumentStyle> styles)
     {
-        DocumentStyle style = styles.get(paragraph.style());
+        DocumentStyle style = styles.get(paragraph.getStyle());
         return style != null ? style : styles.getOrDefault(DEFAULT_STYLE.name(), DEFAULT_STYLE);
     }
 
@@ -245,7 +245,7 @@ public class Document
         int count = 0;
         for (Paragraph paragraph : paragraphs)
             count += paragraph
-                    .words()
+                    .getWords()
                     .size();
         wordCount = count;
     }
@@ -261,11 +261,11 @@ public class Document
         for (Paragraph paragraph : paragraphs)
         {
             count += paragraph
-                    .words()
+                    .getWords()
                     .size();
             DocumentStyle style = resolveStyle(paragraph, styles);
             if (style.numbered())
-                paragraph.number = nextNumber++;
+                paragraph.setNumber(nextNumber++);
             else if (!style.list())
                 nextNumber = 1;
         }

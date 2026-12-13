@@ -26,11 +26,11 @@ public final class HtmlImporterTest extends ImporterTestFixture
                 </BODY></html>
                 """));
         assertThat(document.getParagraphs())
-                .extracting(Paragraph::style)
+                .extracting(Paragraph::getStyle)
                 .containsExactly("P", "H1", "LB", "LN", "PRE", "PRE", "PRE");
         ImmutableList<String> words = document.getParagraphs()
                 .getFirst()
-                .words();
+                .getWords();
         assertThat(words).containsExactly("four",
                 Word.createStyleByte(Word.BOLD) + "bold"
                         + Word.createStyleByte(Word.BOLD | Word.ITALIC) + "italic"
@@ -38,13 +38,13 @@ public final class HtmlImporterTest extends ImporterTestFixture
                 "&", "😀", "é");
         assertThat(document.getParagraphs()
                 .get(4)
-                .words()).containsExactly("one", "", "two");
+                .getWords()).containsExactly("one", "", "two");
         assertThat(document.getParagraphs()
                 .get(5)
-                .words()).containsExactly("three");
+                .getWords()).containsExactly("three");
         assertThat(document.getParagraphs()
                 .get(6)
-                .words()).containsExactly("four");
+                .getWords()).containsExactly("four");
     }
 
     /* A trailing literal ampersand is retained and style state resets between imports. */
@@ -55,11 +55,11 @@ public final class HtmlImporterTest extends ImporterTestFixture
         Document first = importer.importDocument(utf8("<body><b>last &"));
         assertThat(first.getParagraphs()
                 .getFirst()
-                .words()).containsExactly(Word.createStyleByte(Word.BOLD) + "last",
+                .getWords()).containsExactly(Word.createStyleByte(Word.BOLD) + "last",
                 Word.createStyleByte(Word.BOLD) + "&");
         Document second = importer.importDocument(utf8("<body>plain"));
         assertThat(second.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("plain");
+                .getWords()).containsExactly("plain");
     }
 }

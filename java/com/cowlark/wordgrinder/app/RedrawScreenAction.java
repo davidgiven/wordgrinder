@@ -211,11 +211,11 @@ public class RedrawScreenAction implements VoidAction
             Paragraph paragraph = document.getParagraphs().get(cursorParagraph);
             int cursorX = textX + cursorLayout.getIndentOfLine(cursorLine);
             if (!paragraph
-                    .words()
+                    .getWords()
                     .isEmpty())
             {
                 String word = paragraph
-                        .words()
+                        .getWords()
                         .get(cursorWord);
                 cursorX += cursorLayout
                         .xs()
@@ -335,10 +335,10 @@ public class RedrawScreenAction implements VoidAction
         {
             String label = switch (document.getViewMode())
             {
-                case PARAGRAPH_STYLES -> paragraph.style();
+                case PARAGRAPH_STYLES -> paragraph.getStyle();
                 case PARAGRAPH_NUMBERS -> Integer.toString(index + 1);
                 case WORD_COUNTS -> Integer.toString(paragraph
-                        .words()
+                        .getWords()
                         .size());
                 case HIDDEN -> "";
             };
@@ -351,7 +351,7 @@ public class RedrawScreenAction implements VoidAction
 
             String bullet = style.bullet();
             if (bullet == null && style.numbered())
-                bullet = paragraph.number + ".";
+                bullet = paragraph.getNumber() + ".";
             if (bullet != null)
             {
                 int width = screen.getStringWidth(bullet) + 1;

@@ -31,7 +31,7 @@ public class WeirdnessStylingUnicodeTest extends WordProcessorTestSupport
                 .execute("b");
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("1\u001823←→4\u001056");
+                .getWords()).containsExactly("1\u001823←→4\u001056");
 
         document.setMark(new Position(0, 0, 9));
         document.setCursor(document.getCursor().withOffset(3));
@@ -40,7 +40,7 @@ public class WeirdnessStylingUnicodeTest extends WordProcessorTestSupport
                 .execute("u");
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("1\u00182\u001a3←→4\u00125\u00106");
+                .getWords()).containsExactly("1\u00182\u001a3←→4\u00125\u00106");
 
         Action
                 .of(GotoBeginningOfParagraphAction.class)
@@ -59,6 +59,6 @@ public class WeirdnessStylingUnicodeTest extends WordProcessorTestSupport
         assertThat(document.getCursor().offset()).isEqualTo(13);
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("\u00111\u00192\u001b3←→4\u00135\u00116");
+                .getWords()).containsExactly("\u00111\u00192\u001b3←→4\u00135\u00116");
     }
 }

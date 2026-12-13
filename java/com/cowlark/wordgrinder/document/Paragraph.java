@@ -12,6 +12,8 @@ import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
+import lombok.Getter;
+import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -32,10 +34,10 @@ public final class Paragraph implements Iterable<String>
     private final WordRenderer wordRenderer;
     private final EventBus eventBus;
     /* Cache the list number assigned by the document. */
-    public int number;
+    @Getter @Setter private int number;
     /* Paragraph content and style remain fixed after construction. */
-    private ImmutableList<String> words;
-    private String style;
+    @Getter private ImmutableList<String> words;
+    @Getter private String style;
     private @Nullable WrapData wrapData;
 
     /* Receive the collaborators shared by layout and rendering. */
@@ -68,22 +70,6 @@ public final class Paragraph implements Iterable<String>
     {
         this.style = style;
         this.words = words;
-    }
-
-    /**
-     * Returns the immutable words in document order.
-     */
-    public ImmutableList<String> words()
-    {
-        return words;
-    }
-
-    /**
-     * Returns the paragraph style name.
-     */
-    public String style()
-    {
-        return style;
     }
 
     /**
@@ -123,7 +109,7 @@ public final class Paragraph implements Iterable<String>
     {
         Paragraph paragraph = new Paragraph(screen, wordRenderer, eventBus);
         paragraph.setContent(replacement, words);
-        paragraph.number = number;
+        paragraph.setNumber(number);
         return paragraph;
     }
 

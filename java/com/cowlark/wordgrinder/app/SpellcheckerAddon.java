@@ -214,12 +214,12 @@ public final class SpellcheckerAddon
             for (Paragraph paragraph : document.getParagraphs())
             {
                 if (paragraph
-                        .style()
+                        .getStyle()
                         .equals("V") && !paragraph
-                        .words()
+                        .getWords()
                         .isEmpty())
                     words.add(simpleText(paragraph
-                            .words()
+                            .getWords()
                             .getFirst(), quotes));
             }
             userDocument = document;
@@ -344,7 +344,7 @@ public final class SpellcheckerAddon
             int w = mark != null ? mark.word() + 1 : cursor.word();
             if (w >= document.getParagraphs()
                     .get(p)
-                    .words()
+                    .getWords()
                     .size())
             {
                 p = (p + 1) % document.getParagraphs().size();
@@ -356,7 +356,7 @@ public final class SpellcheckerAddon
             {
                 /* Use the layout's sentence starts, just as live highlighting does. */
                 Paragraph paragraph = document.getParagraphs().get(p);
-                ImmutableList<String> words = paragraph.words();
+                ImmutableList<String> words = paragraph.getWords();
                 Paragraph.WrapData layout = document.wrapParagraph(p, wordProcessor.getDocumentStyles());
                 while (w < words.size())
                 {

@@ -30,7 +30,7 @@ public class InsertSpaceWithStyleHintTest extends WordProcessorTestSupport
                 .execute("foo");
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("\u0018foo");
+                .getWords()).containsExactly("\u0018foo");
         Action
                 .of(SetStyleAction.class)
                 .execute("b");
@@ -42,7 +42,7 @@ public class InsertSpaceWithStyleHintTest extends WordProcessorTestSupport
                 .execute("bar");
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("\u0018foo", "bar");
+                .getWords()).containsExactly("\u0018foo", "bar");
         Action
                 .of(SetStyleAction.class)
                 .execute("b");
@@ -62,6 +62,6 @@ public class InsertSpaceWithStyleHintTest extends WordProcessorTestSupport
                 .execute("baz");
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("\u0018foo", "bar", "baz");
+                .getWords()).containsExactly("\u0018foo", "bar", "baz");
     }
 }

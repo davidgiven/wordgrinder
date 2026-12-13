@@ -29,9 +29,9 @@ public abstract class AbstractCallbackExporter implements Exporter
     private static void exportWords(Paragraph paragraph, Callbacks callbacks) throws IOException
     {
         if (paragraph
-                .words()
+                .getWords()
                 .size() == 1 && paragraph
-                .words()
+                .getWords()
                 .getFirst()
                 .isEmpty())
         {
@@ -40,17 +40,17 @@ public abstract class AbstractCallbackExporter implements Exporter
         }
 
         boolean raw = paragraph
-                .style()
+                .getStyle()
                 .equals("RAW");
         int previousStyle = 0;
         for (int index = 0;
                 index < paragraph
-                        .words()
+                        .getWords()
                         .size();
                 index++)
         {
             List<Word.StyledRun> runs = Word.parseWord(paragraph
-                    .words()
+                    .getWords()
                     .get(index), 0);
             boolean wordBreak = index > 0;
             if (runs.isEmpty())
@@ -142,7 +142,7 @@ public abstract class AbstractCallbackExporter implements Exporter
             }
             if (listStyle == null && listItem)
             {
-                listStyle = paragraph.style();
+                listStyle = paragraph.getStyle();
                 callbacks.listStart(listStyle);
             }
 

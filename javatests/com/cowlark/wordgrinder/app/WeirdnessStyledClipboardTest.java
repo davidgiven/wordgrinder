@@ -35,13 +35,13 @@ public class WeirdnessStyledClipboardTest extends WordProcessorTestSupport
         DocumentClipboard clipboard = Injector.create(DocumentClipboard.class);
         assertThat(clipboard.read().getParagraphs()
                 .getFirst()
-                .words()).containsExactly(italic + label);
+                .getWords()).containsExactly(italic + label);
         Action
                 .of(PasteAction.class)
                 .execute();
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("Word", italic + label + label, "Word");
+                .getWords()).containsExactly("Word", italic + label + label, "Word");
 
         document.setMark(new Position(0, 1, 5));
         document.setCursor(document.getCursor().withOffset(6));
@@ -50,6 +50,6 @@ public class WeirdnessStyledClipboardTest extends WordProcessorTestSupport
                 .execute();
         assertThat(clipboard.read().getParagraphs()
                 .getFirst()
-                .words()).containsExactly(italic + "→");
+                .getWords()).containsExactly(italic + "→");
     }
 }

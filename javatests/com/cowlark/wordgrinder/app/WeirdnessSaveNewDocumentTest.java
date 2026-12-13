@@ -44,14 +44,14 @@ public class WeirdnessSaveNewDocumentTest extends WordProcessorTestSupport
                 .of(ChangeDocumentAction.class)
                 .execute("main");
         Paragraph main = fixture.processor.getCurrentDocument().getParagraphs().getFirst();
-        assertThat(main.words()).containsExactly("fnord");
-        assertThat(main.style()).isEqualTo("P");
+        assertThat(main.getWords()).containsExactly("fnord");
+        assertThat(main.getStyle()).isEqualTo("P");
 
         Action
                 .of(ChangeDocumentAction.class)
                 .execute("other");
         Paragraph other = fixture.processor.getCurrentDocument().getParagraphs().getFirst();
-        assertThat(other.words()).containsExactly("blarg");
-        assertThat(other.style()).isEqualTo("P");
+        assertThat(other.getWords()).containsExactly("blarg");
+        assertThat(other.getStyle()).isEqualTo("P");
     }
 }

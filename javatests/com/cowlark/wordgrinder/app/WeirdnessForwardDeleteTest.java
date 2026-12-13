@@ -34,10 +34,10 @@ public class WeirdnessForwardDeleteTest extends WordProcessorTestSupport
                 .execute();
         assertThat(document.getParagraphs()
                 .get(0)
-                .style()).isEqualTo("P");
+                .getStyle()).isEqualTo("P");
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("bcd");
+                .getWords()).containsExactly("bcd");
         assertThat(document.getCursor())
                 .isEqualTo(new Position(0, 0, 0));
     }

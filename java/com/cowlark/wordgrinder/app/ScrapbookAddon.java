@@ -158,7 +158,7 @@ public final class ScrapbookAddon
             scrapbook.addParagraphs(fragment.getParagraphs().subList(1, fragment.getParagraphs().size()));
             ImmutableList<String> lastWords = scrapbook.getParagraphs()
                     .getLast()
-                    .words();
+                    .getWords();
             scrapbook.setCursor(new Position(scrapbook.getParagraphs().size() - 1, lastWords.size() - 1, lastWords
                     .getLast()
                     .length()));

@@ -51,7 +51,7 @@ public abstract class AbstractEditorAction implements Action
     protected static String word(Document document)
     {
         return paragraph(document)
-                .words()
+                .getWords()
                 .get(document.getCursor().word());
     }
 
@@ -59,7 +59,7 @@ public abstract class AbstractEditorAction implements Action
     protected static void endOfParagraph(Document document)
     {
         int paragraph = document.getCursor().paragraph();
-        List<String> words = document.getParagraphs().get(paragraph).words();
+        List<String> words = document.getParagraphs().get(paragraph).getWords();
         int lastWord = words.size() - 1;
         document.setCursor(new Position(paragraph, lastWord, words.get(lastWord).length()));
     }
@@ -137,7 +137,7 @@ public abstract class AbstractEditorAction implements Action
         {
             Position cursor = document.getCursor();
             moved = cursor.word() + 1 < paragraph(document)
-                    .words()
+                    .getWords()
                     .size();
             if (moved)
             {

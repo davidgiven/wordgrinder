@@ -39,7 +39,7 @@ abstract class OutlineCallbacks implements AbstractCallbackExporter.Callbacks
     public final void paragraphStart(Paragraph paragraph) throws IOException
     {
         /* Merge consecutive preformatted paragraphs into one block. */
-        String style = paragraph.style();
+        String style = paragraph.getStyle();
         if (!style.equals("PRE") || !previousStyle.equals("PRE"))
         {
             writer.write(paragraphSuffix(previousStyle));

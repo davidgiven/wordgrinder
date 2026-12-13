@@ -45,6 +45,6 @@ public class WeirdnessReplacingWordsTest extends WordProcessorTestSupport
                 .execute();
         assertThat(document.getParagraphs()
                 .getFirst()
-                .words()).containsExactly("foo", "", "baz");
+                .getWords()).containsExactly("foo", "", "baz");
     }
 }

@@ -77,7 +77,7 @@ public final class RtfExporter extends AbstractCallbackExporter
             public void paragraphStart(Paragraph paragraph) throws IOException
             {
                 /* Raw paragraphs supply their own RTF. Others use the stylesheet above. */
-                String style = paragraph.style();
+                String style = paragraph.getStyle();
                 if (style.equals("RAW"))
                     return;
                 int number = switch (style)
@@ -99,14 +99,14 @@ public final class RtfExporter extends AbstractCallbackExporter
                     writer.write("\\ls1");
                 writer.write(' ');
                 if (style.equals("LN"))
-                    writer.write(paragraph.number + ".\\tab ");
+                    writer.write(paragraph.getNumber() + ".\\tab ");
             }
 
             @Override
             public void paragraphEnd(Paragraph paragraph) throws IOException
             {
                 writer.write(paragraph
-                        .style()
+                        .getStyle()
                         .equals("RAW") ? "\n" : "\\par}\n");
             }
 

@@ -50,13 +50,13 @@ public final class TroffExporter extends AbstractCallbackExporter
             {
                 /* Keep adjacent preformatted paragraphs in the same display. */
                 boolean nextPreformatted = paragraph
-                        .style()
+                        .getStyle()
                         .equals("PRE");
                 if (!preformatted || !nextPreformatted)
                 {
                     if (preformatted)
                         writer.write(".DE\n");
-                    writer.write(switch (paragraph.style())
+                    writer.write(switch (paragraph.getStyle())
                     {
                         case "H1" -> ".NH 1";
                         case "H2" -> ".NH 2";
@@ -64,7 +64,7 @@ public final class TroffExporter extends AbstractCallbackExporter
                         case "H4" -> ".NH 4";
                         case "L" -> ".IP \"\" 3";
                         case "LB" -> ".IP \\[bu] 3";
-                        case "LN" -> ".IP " + paragraph.number + ". 3";
+                        case "LN" -> ".IP " + paragraph.getNumber() + ". 3";
                         case "Q", "V" -> ".IP";
                         case "RAW" -> "";
                         case "PRE" -> ".LD 1";

@@ -149,7 +149,7 @@ public class ParagraphRenderTest
                         new Glyph(10, 2, 'A', Word.UNDERLINE),
                         new Glyph(12, 2, 'B', Word.UNDERLINE),
                         new Glyph(14, 2, 'c', 0));
-        assertThat(paragraph.words()).containsExactly("a", "b", "c");
+        assertThat(paragraph.getWords()).containsExactly("a", "b", "c");
         assertThat(paragraph.wrap(80, false)).isSameAs(layout);
     }
 

@@ -133,11 +133,11 @@ public final class ParagraphTest
 
         /* Verify the visible list numbers and the total across all paragraphs. */
         document.renumber(Map.of(numbered.name(), numbered, bulleted.name(), bulleted));
-        assertThat(first.number).isEqualTo(1);
-        assertThat(bullet.number).isEqualTo(0);
-        assertThat(second.number).isEqualTo(2);
-        assertThat(plain.number).isEqualTo(0);
-        assertThat(restarted.number).isEqualTo(1);
+        assertThat(first.getNumber()).isEqualTo(1);
+        assertThat(bullet.getNumber()).isEqualTo(0);
+        assertThat(second.getNumber()).isEqualTo(2);
+        assertThat(plain.getNumber()).isEqualTo(0);
+        assertThat(restarted.getNumber()).isEqualTo(1);
         assertThat(document.getWordCount()).isEqualTo(6);
     }
 
@@ -150,8 +150,8 @@ public final class ParagraphTest
                 .setDocumentStyle("P")
                 .setWords(input)
                 .build();
-        assertThat(paragraph.style()).isEqualTo("P");
-        assertThat(paragraph.words()).containsExactly("one", "two");
+        assertThat(paragraph.getStyle()).isEqualTo("P");
+        assertThat(paragraph.getWords()).containsExactly("one", "two");
 
         /* Iteration yields the immutable snapshot in order. */
         List<String> iterated = new ArrayList<>();
@@ -162,8 +162,8 @@ public final class ParagraphTest
                 .setDocumentStyle("P")
                 .setWords("one", "two")
                 .build()
-                .words())
-                .isEqualTo(paragraph.words());
+                .getWords())
+                .isEqualTo(paragraph.getWords());
     }
 
     @Test
@@ -177,7 +177,7 @@ public final class ParagraphTest
                 .setWords(input);
         input.set(0, "changed");
         Paragraph original = builder.build();
-        assertThat(original.words()).containsExactly("original");
+        assertThat(original.getWords()).containsExactly("original");
 
         /* Reconfiguring the builder must not alter a paragraph or its cached layout. */
         Paragraph.WrapData layout = original.wrap(20, false);
@@ -187,10 +187,10 @@ public final class ParagraphTest
                         .setDocumentStyle(replacementStyle)
                         .setWords("replacement")
                         .build();
-        assertThat(original.style()).isEqualTo(originalStyle);
-        assertThat(replacement.style()).isEqualTo(replacementStyle);
-        assertThat(original.words()).containsExactly("original");
-        assertThat(replacement.words()).containsExactly("replacement");
+        assertThat(original.getStyle()).isEqualTo(originalStyle);
+        assertThat(replacement.getStyle()).isEqualTo(replacementStyle);
+        assertThat(original.getWords()).containsExactly("original");
+        assertThat(replacement.getWords()).containsExactly("replacement");
         assertThat(original.wrap(20, false)).isSameAs(layout);
     }
 
@@ -203,7 +203,7 @@ public final class ParagraphTest
         assertThat(builder
                 .setDocumentStyle("P")
                 .build()
-                .words()).isEmpty();
+                .getWords()).isEmpty();
     }
 
     @Test
@@ -214,7 +214,7 @@ public final class ParagraphTest
                 .setDocumentStyle("P")
                 .setText(" \t\u0018Héllo\n😀\r\nworld\u00a0joined\tform\ffeed  ")
                 .build();
-        assertThat(paragraph.words()).containsExactly("\u0018Héllo", "😀", "world\u00a0joined", "form\ffeed");
+        assertThat(paragraph.getWords()).containsExactly("\u0018Héllo", "😀", "world\u00a0joined", "form\ffeed");
     }
 
     @Test
@@ -228,22 +228,22 @@ public final class ParagraphTest
         assertThat(builder
                 .setText("one two")
                 .build()
-                .words()).containsExactly("one", "two");
+                .getWords()).containsExactly("one", "two");
         assertThat(builder
                 .setWords("explicit")
                 .build()
-                .words()).containsExactly("explicit");
-        assertThat(original.words()).containsExactly("original");
+                .getWords()).containsExactly("explicit");
+        assertThat(original.getWords()).containsExactly("original");
 
         /* Unlike an omitted word list, empty text deliberately contains one empty word. */
         assertThat(builder
                 .setText("")
                 .build()
-                .words()).containsExactly("");
+                .getWords()).containsExactly("");
         assertThat(builder
                 .setText(" \t\r\n")
                 .build()
-                .words()).containsExactly("");
+                .getWords()).containsExactly("");
     }
 
     @Test
@@ -255,21 +255,21 @@ public final class ParagraphTest
                 .setWords("first", "second")
                 .build();
         Paragraph copy = original.copy();
-        assertThat(copy.style()).isEqualTo(original.style());
-        assertThat(copy.words()).isEqualTo(original.words());
-        assertThat(copy.number).isEqualTo(0);
+        assertThat(copy.getStyle()).isEqualTo(original.getStyle());
+        assertThat(copy.getWords()).isEqualTo(original.getWords());
+        assertThat(copy.getNumber()).isEqualTo(0);
 
         /* Both instances reject edits through the List interface. */
-        List<String> copiedWords = copy.words();
-        List<String> originalWords = original.words();
+        List<String> copiedWords = copy.getWords();
+        List<String> originalWords = original.getWords();
         assertThatExceptionOfType(UnsupportedOperationException.class)
                 .isThrownBy(() -> copiedWords.set(0, "changed"));
         assertThatExceptionOfType(UnsupportedOperationException.class)
                 .isThrownBy(() -> originalWords.add("changed"));
         assertThat(original
-                .words()
+                .getWords()
                 .get(0)).isEqualTo("first");
-        assertThat(original.style()).isEqualTo("P");
+        assertThat(original.getStyle()).isEqualTo("P");
     }
 
     @Test
@@ -282,10 +282,10 @@ public final class ParagraphTest
                 .setWords(input)
                 .build();
         input[0] = "changed";
-        assertThat(paragraph.words()).containsExactly("first", "second");
+        assertThat(paragraph.getWords()).containsExactly("first", "second");
 
         /* Public list access, sublists, and iteration must all reject mutation. */
-        List<String> words = paragraph.words();
+        List<String> words = paragraph.getWords();
         assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(words::clear);
         assertThatExceptionOfType(UnsupportedOperationException.class)
                 .isThrownBy(() -> words

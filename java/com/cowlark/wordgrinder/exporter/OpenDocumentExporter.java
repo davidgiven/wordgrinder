@@ -198,7 +198,7 @@ public final class OpenDocumentExporter extends AbstractCallbackExporter
             public void paragraphStart(Paragraph paragraph) throws IOException
             {
                 writer.write('\n');
-                String style = paragraph.style();
+                String style = paragraph.getStyle();
                 switch (style)
                 {
                     case "H1", "H2", "H3", "H4" ->
@@ -206,7 +206,7 @@ public final class OpenDocumentExporter extends AbstractCallbackExporter
                     case "L", "LB", "LN" ->
                     {
                         /* Only numbered list items have an explicit start value. */
-                        String start = style.equals("LN") ? " text:start-value=\"" + paragraph.number + "\"" : "";
+                        String start = style.equals("LN") ? " text:start-value=\"" + paragraph.getNumber() + "\"" : "";
                         writer.write("<text:list text:style-name=\"" + style + "\"><text:list-item" + start
                                 + "><text:p text:style-name=\"P\">");
                     }
@@ -221,7 +221,7 @@ public final class OpenDocumentExporter extends AbstractCallbackExporter
             @Override
             public void paragraphEnd(Paragraph paragraph) throws IOException
             {
-                writer.write(switch (paragraph.style())
+                writer.write(switch (paragraph.getStyle())
                 {
                     case "H1", "H2", "H3", "H4" -> "</text:h>";
                     case "L", "LB", "LN" -> "</text:p></text:list-item></text:list>";

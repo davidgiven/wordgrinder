@@ -121,7 +121,7 @@ public final class FindActions
             int word = position.word() + 1;
             if (word < document.getParagraphs()
                     .get(paragraph)
-                    .words()
+                    .getWords()
                     .size())
                 return new Position(paragraph, word, 0);
             if (paragraph + 1 < document.getParagraphs().size())
@@ -133,7 +133,7 @@ public final class FindActions
         {
             return document.getParagraphs()
                     .get(position.paragraph())
-                    .words()
+                    .getWords()
                     .get(position.word());
         }
 

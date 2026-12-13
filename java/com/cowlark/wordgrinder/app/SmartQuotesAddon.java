@@ -43,11 +43,11 @@ public final class SmartQuotesAddon
             Document document = ds.getCurrentDocument();
             Paragraph paragraph = document.getParagraphs().get(document.getCursor().paragraph());
             if (settings.notinraw && paragraph
-                    .style()
+                    .getStyle()
                     .equals("RAW"))
                 return;
             String word = paragraph
-                    .words()
+                    .getWords()
                     .get(document.getCursor().word());
             boolean opening = openingPrefixLength(word.substring(0, document.getCursor().offset()), settings)
                     == document.getCursor().offset();
@@ -148,14 +148,14 @@ public final class SmartQuotesAddon
                 /* Skip raw paragraphs when requested and convert only the selected portions. */
                 Paragraph paragraph = document.getParagraphs().get(p);
                 if (settings.notinraw && paragraph
-                        .style()
+                        .getStyle()
                         .equals("RAW"))
                     continue;
                 int first = p == start.paragraph() ? start.word() : 0;
                 int last = p == end.paragraph() ? end.word() : paragraph
-                        .words()
+                        .getWords()
                         .size() - 1;
-                ArrayList<String> words = new ArrayList<>(paragraph.words());
+                ArrayList<String> words = new ArrayList<>(paragraph.getWords());
                 for (int w = first; w <= last; w++)
                 {
                     String word = words.get(w);
@@ -175,7 +175,7 @@ public final class SmartQuotesAddon
                             endOffset = from + converted.length();
                     }
                 }
-                if (!words.equals(paragraph.words()))
+                if (!words.equals(paragraph.getWords()))
                     document.setParagraph(p, paragraph.withWords(words));
             }
 
