@@ -64,8 +64,8 @@ public final class MenuTree
         settings.accelerators.clear();
         for (Item item : items.values())
         {
-            if (item.accelerator() != null)
-                bind(settings, item.id(), acceleratorKey(item.accelerator()));
+            if (item.getAccelerator() != null)
+                bind(settings, item.getId(), acceleratorKey(item.getAccelerator()));
         }
     }
 
@@ -83,10 +83,10 @@ public final class MenuTree
             return;
         for (Item item : menu.items())
         {
-            if (item.id() != null && items.putIfAbsent(item.id(), item) != null)
-                throw new IllegalArgumentException("Duplicate menu ID " + item.id());
-            if (item.submenu() != null)
-                indexItems(item.submenu(), items, visited);
+            if (item.getId() != null && items.putIfAbsent(item.getId(), item) != null)
+                throw new IllegalArgumentException("Duplicate menu ID " + item.getId());
+            if (item.getSubmenu() != null)
+                indexItems(item.getSubmenu(), items, visited);
         }
     }
 
@@ -154,9 +154,9 @@ public final class MenuTree
             return () -> {
                 throw new FailedActionException("Menu item with ID " + id + " not found.");
             };
-        if (item.action() != null)
-            return item.action();
-        Menu submenu = item.submenu();
+        if (item.getAction() != null)
+            return item.getAction();
+        Menu submenu = item.getSubmenu();
         if (submenu == null)
             return null;
         return () -> activate(root, submenu, settings, redraw, message);
@@ -301,8 +301,8 @@ public final class MenuTree
             /* Only commands and submenu entries consume a selection. */
             if (item == null || item.isSeparator())
                 return;
-            VoidAction action = item.action();
-            Menu submenu = item.submenu();
+            VoidAction action = item.getAction();
+            Menu submenu = item.getSubmenu();
             if (action != null)
                 execute(action);
             else if (submenu != null)
@@ -327,7 +327,7 @@ public final class MenuTree
         void removeBinding(Frame frame)
         {
             Item item = frame.selectedItem();
-            if (item != null && item.id() != null && unbind(settings, item.id()))
+            if (item != null && item.getId() != null && unbind(settings, item.getId()))
             {
                 eventBus.fireEvent(new ChangedEvent());
                 redrawStack();
@@ -338,7 +338,7 @@ public final class MenuTree
         {
             /* Rebinding applies to the selected item and only accepts native special keys. */
             Item item = frame.selectedItem();
-            if (item == null || item.id() == null)
+            if (item == null || item.getId() == null)
                 return;
             ui.drawStatusLine("Press new accelerator key for menu item.");
             if (screen.getEvent() instanceof KeyInputEvent input)
@@ -357,7 +357,7 @@ public final class MenuTree
                         message.accept("Sorry, " + accelerator + " is already bound elsewhere.");
                     else
                     {
-                        bind(settings, item.id(), accelerator);
+                        bind(settings, item.getId(), accelerator);
                         eventBus.fireEvent(new ChangedEvent());
                     }
                 }
@@ -411,7 +411,7 @@ public final class MenuTree
             int acceleratorWidth = 0;
             for (Item item : items)
             {
-                String key = settings.accelerators.get(item.id());
+                String key = settings.accelerators.get(item.getId());
                 if (key != null)
                     acceleratorWidth = max(acceleratorWidth, screen.getStringWidth(key) + 1);
             }
@@ -453,15 +453,15 @@ public final class MenuTree
             }
             else if (frame.width >= 4)
             {
-                screen.write(frame.x + 4, y, screen.getBoundedString(item.label(),
+                screen.write(frame.x + 4, y, screen.getBoundedString(item.getLabel(),
                         max(0, frame.width - 3 - acceleratorWidth)));
                 screen.setBold();
                 screen.setBright();
-                String key = settings.accelerators.get(item.id());
+                String key = settings.accelerators.get(item.getId());
                 if (key != null && screen.getStringWidth(key) < frame.width - 2)
                     screen.write(frame.x + frame.width - screen.getStringWidth(key), y, key);
-                if (item.menuKey() != null)
-                    screen.write(frame.x + 2, y, item.menuKey());
+                if (item.getMenuKey() != null)
+                    screen.write(frame.x + 2, y, item.getMenuKey());
             }
             screen.setNormal();
         }

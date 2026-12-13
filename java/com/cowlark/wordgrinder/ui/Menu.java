@@ -3,6 +3,7 @@ package com.cowlark.wordgrinder.ui;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
+import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -49,10 +50,10 @@ public final class Menu
         Set<String> ids = new HashSet<>();
         for (Item item : replacement)
         {
-            if (item.menuKey() != null && keys.putIfAbsent(item.menuKey(), item) != null)
-                throw new IllegalArgumentException("Duplicate menu action key " + item.menuKey());
-            if (item.id() != null && !ids.add(item.id()))
-                throw new IllegalArgumentException("Duplicate menu ID " + item.id());
+            if (item.getMenuKey() != null && keys.putIfAbsent(item.getMenuKey(), item) != null)
+                throw new IllegalArgumentException("Duplicate menu action key " + item.getMenuKey());
+            if (item.getId() != null && !ids.add(item.getId()))
+                throw new IllegalArgumentException("Duplicate menu ID " + item.getId());
         }
 
         /* Publish the new contents once all entries have passed validation. */
@@ -92,7 +93,7 @@ public final class Menu
     {
         int width = screen.getStringWidth(label);
         for (Item item : items)
-            width = max(width, screen.getStringWidth(item.label()));
+            width = max(width, screen.getStringWidth(item.getLabel()));
         return width;
     }
 
@@ -104,12 +105,12 @@ public final class Menu
         /* The separator has no key, identifier or behaviour. */
         public static final Item SEPARATOR = new Item("-", null, null, null, null, null);
 
-        private final String label;
-        private final @Nullable String id;
-        private final @Nullable String menuKey;
-        private final @Nullable String accelerator;
-        private final @Nullable VoidAction action;
-        private final @Nullable Menu submenu;
+        @Getter private final String label;
+        @Getter private final @Nullable String id;
+        @Getter private final @Nullable String menuKey;
+        @Getter private final @Nullable String accelerator;
+        @Getter private final @Nullable VoidAction action;
+        @Getter private final @Nullable Menu submenu;
 
         /* Store the completed entry as an immutable value. */
         private Item(String label, @Nullable String id, @Nullable String menuKey,
@@ -145,37 +146,6 @@ public final class Menu
 
             /* Store the validated fields in the completed entry. */
             return new Item(label, id, key, accelerator, action, submenu);
-        }
-
-        /* Expose the entry's display and activation properties. */
-        public String label()
-        {
-            return label;
-        }
-
-        public @Nullable String id()
-        {
-            return id;
-        }
-
-        public @Nullable String menuKey()
-        {
-            return menuKey;
-        }
-
-        public @Nullable String accelerator()
-        {
-            return accelerator;
-        }
-
-        public @Nullable VoidAction action()
-        {
-            return action;
-        }
-
-        public @Nullable Menu submenu()
-        {
-            return submenu;
         }
 
         /**
