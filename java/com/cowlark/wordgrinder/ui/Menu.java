@@ -128,9 +128,11 @@ public final class Menu
          */
         public static Builder builder(String id, String label)
         {
-            return new Builder()
-                    .setId(Preconditions.checkNotNull(id, "A menu item requires an ID"))
-                    .setLabel(Preconditions.checkNotNull(label, "A menu item requires a label"));
+            Preconditions.checkNotNull(id, "A menu item requires an ID");
+            Preconditions.checkNotNull(label, "A menu item requires a label");
+
+            /* Seed the builder with the supplied identifier and label. */
+            return new Builder().setId(id).setLabel(label);
         }
 
         /* Build regular entries while allowing the separator to use the constructor directly. */
@@ -138,9 +140,11 @@ public final class Menu
         private static Item create(String id, String label, @Nullable String key,
                 @Nullable String accelerator, @Nullable VoidAction action, @Nullable Menu submenu)
         {
-            return new Item(Preconditions.checkNotNull(label, "A menu item requires a label"),
-                    Preconditions.checkNotNull(id, "A menu item requires an ID"),
-                    key, accelerator, action, submenu);
+            Preconditions.checkNotNull(label, "A menu item requires a label");
+            Preconditions.checkNotNull(id, "A menu item requires an ID");
+
+            /* Store the validated fields in the completed entry. */
+            return new Item(label, id, key, accelerator, action, submenu);
         }
 
         /* Expose the entry's display and activation properties. */

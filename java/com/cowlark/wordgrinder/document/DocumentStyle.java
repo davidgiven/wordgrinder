@@ -35,6 +35,12 @@ public record DocumentStyle(String desc, String name, int above, int below,
                             boolean list, @Nullable Integer firstIndent,
                             boolean numbered, @Nullable String nextStyle, int cstyle)
 {
+    public DocumentStyle
+    {
+        Preconditions.checkNotNull(desc, "A document style requires a description");
+        Preconditions.checkNotNull(name, "A document style requires a name");
+    }
+
     /* Precompute the Lua heading markup once when constructing a named style. */
     @lombok.Builder(builderClassName = "Builder", builderMethodName = "", setterPrefix = "set")
     public DocumentStyle(
@@ -50,8 +56,8 @@ public record DocumentStyle(String desc, String name, int above, int below,
             @Nullable String nextStyle)
     {
         this(
-                Preconditions.checkNotNull(desc, "A document style requires a description"),
-                Preconditions.checkNotNull(name, "A document style requires a name"),
+                desc,
+                name,
                 above,
                 below,
                 indent,
@@ -66,7 +72,7 @@ public record DocumentStyle(String desc, String name, int above, int below,
                     case "H2" -> DPY_BRIGHT | DPY_BOLD | DPY_UNDERLINE;
                     case "H3" -> DPY_ITALIC | DPY_BRIGHT | DPY_BOLD;
                     case "H4" -> DPY_BRIGHT | DPY_BOLD;
-                    default -> 0;
+                    case null, default -> 0;
                 });
     }
 
@@ -75,8 +81,10 @@ public record DocumentStyle(String desc, String name, int above, int below,
      */
     public static Builder builder(String description, String name)
     {
-        return new Builder()
-                .setDesc(Preconditions.checkNotNull(description, "A document style requires a description"))
-                .setName(Preconditions.checkNotNull(name, "A document style requires a name"));
+        Preconditions.checkNotNull(description, "A document style requires a description");
+        Preconditions.checkNotNull(name, "A document style requires a name");
+
+        /* Seed the builder with the supplied description and name. */
+        return new Builder().setDesc(description).setName(name);
     }
 }
