@@ -128,7 +128,19 @@ public final class Menu
          */
         public static Builder builder(String id, String label)
         {
-            return new Builder(id, label);
+            return new Builder()
+                    .setId(Preconditions.checkNotNull(id, "A menu item requires an ID"))
+                    .setLabel(Preconditions.checkNotNull(label, "A menu item requires a label"));
+        }
+
+        /* Build regular entries while allowing the separator to use the constructor directly. */
+        @lombok.Builder(builderClassName = "Builder", builderMethodName = "", setterPrefix = "set")
+        private static Item create(String id, String label, @Nullable String key,
+                @Nullable String accelerator, @Nullable VoidAction action, @Nullable Menu submenu)
+        {
+            return new Item(Preconditions.checkNotNull(label, "A menu item requires a label"),
+                    Preconditions.checkNotNull(id, "A menu item requires an ID"),
+                    key, accelerator, action, submenu);
         }
 
         /* Expose the entry's display and activation properties. */
@@ -172,38 +184,6 @@ public final class Menu
 
         public static final class Builder
         {
-            /* Store the required fields and any optional activation behaviour. */
-            private final String id;
-            private final String label;
-            private @Nullable String menuKey;
-            private @Nullable String accelerator;
-            private @Nullable VoidAction action;
-            private @Nullable Menu submenu;
-
-            private Builder(String id, String label)
-            {
-                this.id = Preconditions.checkNotNull(id, "A menu item requires an ID");
-                this.label = Preconditions.checkNotNull(label, "A menu item requires a label");
-            }
-
-            /**
-             * Sets the menu-local key, or clears it when key is null.
-             */
-            public Builder setKey(@Nullable String key)
-            {
-                menuKey = key;
-                return this;
-            }
-
-            /**
-             * Sets the default accelerator.
-             */
-            public Builder setAccelerator(String accelerator)
-            {
-                this.accelerator = accelerator;
-                return this;
-            }
-
             /**
              * Sets the action invoked when the item is selected.
              */
@@ -224,14 +204,6 @@ public final class Menu
                     throw new IllegalStateException("A menu item cannot have both an action and a submenu");
                 this.submenu = submenu;
                 return this;
-            }
-
-            /**
-             * Creates an item with the current builder values.
-             */
-            public Item build()
-            {
-                return new Item(label, id, menuKey, accelerator, action, submenu);
             }
         }
     }

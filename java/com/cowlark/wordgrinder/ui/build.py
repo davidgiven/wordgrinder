@@ -12,6 +12,11 @@ javalibrary(
 
 javalibrary(
     name="ui",
+    compiledeps=["third_party+org_projectlombok_lombok"],
+    processors={
+        "lombok.launch.AnnotationProcessorHider$AnnotationProcessor":
+            "third_party+org_projectlombok_lombok",
+    },
     srcitems={
         f"com/cowlark/wordgrinder/ui/{f}": f"./{f}"
         for f in [

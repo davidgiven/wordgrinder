@@ -316,27 +316,25 @@ public final class Paragraph implements Iterable<String>
         return String.join(" ", text);
     }
 
+    /* Validate the style and resolve shared rendering collaborators for each build. */
+    @lombok.Builder(builderClassName = "Builder", builderMethodName = "", setterPrefix = "set")
+    private static Paragraph create(@Nullable String documentStyle, ImmutableList<String> words)
+    {
+        if (documentStyle == null)
+            throw new IllegalStateException("Set the document style before building a paragraph");
+
+        /* Give each paragraph its own layout cache. */
+        return new Paragraph(Injector.create(Screen.class), Injector.create(WordRenderer.class),
+                Injector.create(EventBus.class), documentStyle, words);
+    }
+
     /**
      * Configures immutable paragraph content while retaining the injected collaborators.
      */
     public static final class Builder
     {
-        /* Resolve collaborators from the injector; require a style before building. */
-        private @Nullable String documentStyle;
+        /* Start with empty immutable content and snapshot any replacement words. */
         private ImmutableList<String> words = ImmutableList.of();
-
-        private Builder()
-        {
-        }
-
-        /**
-         * Sets the paragraph's document style name.
-         */
-        public Builder setDocumentStyle(String documentStyle)
-        {
-            this.documentStyle = documentStyle;
-            return this;
-        }
 
         /**
          * Captures an immutable snapshot of the supplied styled words.
@@ -381,20 +379,6 @@ public final class Paragraph implements Iterable<String>
             /* Lua represents empty or whitespace-only text as a single empty word. */
             ImmutableList<String> content = words.build();
             return setWords(content.isEmpty() ? ImmutableList.of("") : content);
-        }
-
-        /**
-         * Builds an independent paragraph; the builder can subsequently be reused.
-         */
-        public Paragraph build()
-        {
-            if (documentStyle == null)
-                throw new IllegalStateException(
-                        "Set the document style before building a " + "paragraph");
-
-            /* Share the injected collaborators while giving each paragraph its own layout cache. */
-            return new Paragraph(Injector.create(Screen.class), Injector.create(WordRenderer.class),
-                    Injector.create(EventBus.class), documentStyle, words);
         }
     }
 
