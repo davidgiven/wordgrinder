@@ -37,7 +37,8 @@ jobs:
 
     - name: run
       run: |
-        wsl sh -c 'make -C wordgrinder BUILDTYPE=windows -j$(nproc) +all debian-distr'
+        $env:WSLENV = "$($env:WSLENV):RUNNER_TEMP"
+        wsl sh -c 'WORDGRINDER_PROBE_TMPDIR=$(wslpath -u "$RUNNER_TEMP") && export WORDGRINDER_PROBE_TMPDIR && make -C wordgrinder BUILDTYPE=windows -j$(nproc) +all debian-distr'
 
     - name: tag
       uses: EndBug/latest-tag@latest

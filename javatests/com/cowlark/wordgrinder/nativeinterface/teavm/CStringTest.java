@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -17,7 +18,11 @@ public class CStringTest
     @Test
     public void stringsAndNativeCallersPreserveUtf8AndBufferLifetimes() throws Exception
     {
-        Path executable = Files.createTempFile("wordgrinder-cstring-", ".exe");
+        /* The Windows CI runner supplies a mounted directory for WSL interop. */
+        String tempDirectory = System.getenv("WORDGRINDER_PROBE_TMPDIR");
+        Path executable = tempDirectory == null
+                ? Files.createTempFile("wordgrinder-cstring-", ".exe")
+                : Files.createTempFile(Path.of(tempDirectory), "wordgrinder-cstring-", ".exe");
         try
         {
             try (InputStream resource = CStringTest.class.getResourceAsStream("/cstring-probe"))
@@ -25,7 +30,7 @@ public class CStringTest
                 assertThat(resource)
                         .as("Native probe resource")
                         .isNotNull();
-                Files.copy(resource, executable, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(resource, executable, REPLACE_EXISTING);
             }
             assertThat(executable
                     .toFile()
@@ -42,7 +47,7 @@ public class CStringTest
                         .as("Native probe timed out")
                         .isTrue();
                 assertThat(process.exitValue())
-                        .as("Native probe failed")
+                        .as("Native probe failed (%s)", executable)
                         .isEqualTo(0);
             }
             finally
