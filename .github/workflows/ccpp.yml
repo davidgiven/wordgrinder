@@ -82,8 +82,9 @@ jobs:
 
     - name: run
       run: |
-        $env:WSLENV = "$($env:WSLENV):RUNNER_TEMP"
-        wsl sh -c 'WORDGRINDER_PROBE_TMPDIR=$(wslpath -u "$RUNNER_TEMP") && export WORDGRINDER_PROBE_TMPDIR && make -C wordgrinder BUILDTYPE=windows -j$(nproc)'
+        $env:WORDGRINDER_PROBE_TMPDIR = $env:RUNNER_TEMP
+        $env:WSLENV = "$($env:WSLENV):WORDGRINDER_PROBE_TMPDIR/pw"
+        wsl sh -c 'make -C wordgrinder BUILDTYPE=windows -j$(nproc)'
 
     - name: zip
       run: |
