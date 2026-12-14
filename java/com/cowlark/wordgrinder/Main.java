@@ -48,6 +48,7 @@ public class Main
     /* The entry point chooses the backend; application logic receives its interface. */
     public static void main(String[] args) throws IOException
     {
+        SystemImpl.redirectStandardError();
         Display display = new DisplayImpl();
         Injector.bindInstance(Clipboard.class, new ClipboardImpl());
         Injector.bindInstance(Display.class, display);

@@ -14,6 +14,7 @@ javalibrary(
     deps=[
         "java/com/cowlark/wordgrinder/fileio+stream-codecs",
         "java/com/cowlark/wordgrinder/nativeinterface/teavm",
+        "java/com/cowlark/wordgrinder/utils",
     ],
 )
 

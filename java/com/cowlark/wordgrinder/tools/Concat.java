@@ -12,6 +12,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.teavm.DisplayImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.ScreenImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.SystemImpl;
+import com.cowlark.wordgrinder.utils.CommandLineException;
 import com.cowlark.wordgrinder.utils.Injector;
 import java.io.IOException;
 import java.util.List;
@@ -25,25 +26,30 @@ public final class Concat
 
     public static void main(String[] args)
     {
+        SystemImpl.redirectStandardError();
+
         /* Supply the document model's rendering collaborators without starting the display. */
         Display display = new DisplayImpl();
         Injector.bindInstance(Display.class, display);
         Injector.bindInstance(Screen.class, new ScreenImpl(display));
 
-        /* Use the native runtime to report a failing exit status to the shell. */
-        int status = run(args);
-        if (status != 0)
-            new SystemImpl().exit(status);
+        /* Report command-line errors to stderr and return a failing status to the shell. */
+        try
+        {
+            run(args);
+        }
+        catch (CommandLineException e)
+        {
+            System.err.println(e.getMessage());
+            new SystemImpl().exit(1);
+        }
     }
 
-    private static int run(String[] args)
+    private static void run(String[] args)
     {
         /* Take the input and output paths from the first two arguments, as in concat.lua. */
         if (args.length < 2)
-        {
-            System.out.println("Syntax: concat <inputfile.wg> <outputfile.wg>");
-            return 1;
-        }
+            throw new CommandLineException("Syntax: concat <inputfile.wg> <outputfile.wg>");
 
         /* Read the complete set before changing any documents or touching the destination. */
         String input = args[0];
@@ -56,16 +62,12 @@ public final class Concat
         }
         catch (IOException e)
         {
-            System.out.println("Failed to load document: " + e.getMessage());
-            return 1;
+            throw new CommandLineException("Failed to load document: " + e.getMessage(), e);
         }
         if (set
                 .findDocument("all")
                 .isPresent())
-        {
-            System.out.println("The input file already has a subdocument called 'all'.");
-            return 1;
-        }
+            throw new CommandLineException("The input file already has a subdocument called 'all'.");
 
         /* Keep the set's metadata and select its sole replacement document. */
         List<Document> originals = List.copyOf(set.getDocuments());
@@ -89,9 +91,7 @@ public final class Concat
         }
         catch (IOException e)
         {
-            System.out.println("Failed to save new document: " + e.getMessage());
-            return 1;
+            throw new CommandLineException("Failed to save new document: " + e.getMessage(), e);
         }
-        return 0;
     }
 }
