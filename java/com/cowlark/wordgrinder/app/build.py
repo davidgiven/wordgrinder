@@ -12,6 +12,7 @@ javalibrary(
             "AutosaveAddon.java",
             "ClipboardActions.java",
             "CommandLineConversion.java",
+            "CommandLineException.java",
             "DebugAddon.java",
             "DirectoriesAddon.java",
             "DocumentSetActions.java",

@@ -5,6 +5,7 @@
 
 package com.cowlark.wordgrinder.document;
 
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -241,18 +242,17 @@ public final class Word
     {
         if (offset < 0 || offset > word.length())
             throw new IndexOutOfBoundsException("word offset: " + offset);
-        if (offset > 0 && offset < word.length() &&
+        Preconditions.checkArgument(!(offset > 0 && offset < word.length() &&
                 Character.isHighSurrogate(word.charAt(offset - 1)) &&
-                Character.isLowSurrogate(word.charAt(offset)))
-            throw new IllegalArgumentException("offset splits a surrogate pair: " + offset);
+                Character.isLowSurrogate(word.charAt(offset))),
+                "offset splits a surrogate pair: %s", offset);
     }
 
     private static void checkRange(String word, int start, int end)
     {
         checkOffset(word, start);
         checkOffset(word, end);
-        if (start > end)
-            throw new IllegalArgumentException("range starts after its end");
+        Preconditions.checkArgument(start <= end, "range starts after its end");
     }
 
     /**

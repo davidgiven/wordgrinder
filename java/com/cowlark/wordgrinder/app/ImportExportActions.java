@@ -28,6 +28,7 @@ import com.cowlark.wordgrinder.ui.FailedActionException;
 import com.cowlark.wordgrinder.ui.FileBrowser;
 import com.cowlark.wordgrinder.ui.Ui;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.InputStream;
@@ -72,8 +73,7 @@ public final class ImportExportActions
         /* Read a file without changing the active document set. */
         Document read(Path path) throws IOException
         {
-            if (importer == null)
-                throw new IllegalArgumentException("No importer for " + extension);
+            Preconditions.checkArgument(importer != null, "No importer for %s", extension);
             try (InputStream input = Files.newInputStream(path))
             {
                 return importer

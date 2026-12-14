@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.eventbus.DrawWordEvent;
 import com.cowlark.wordgrinder.eventbus.EventBus;
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.utils.Injector;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import lombok.Getter;
@@ -218,8 +219,7 @@ public final class Paragraph implements Iterable<String>
     {
         /* Rendering requires the cached positions and sentence markers from wrapping. */
         WrapData layout = wrapData;
-        if (layout == null)
-            throw new IllegalStateException("Wrap the paragraph before rendering it");
+        Preconditions.checkState(layout != null, "Wrap the paragraph before rendering it");
         int oldStyle = 0;
 
         /* Use paragraph-relative word indices even when rendering a later wrapped line. */
@@ -320,8 +320,7 @@ public final class Paragraph implements Iterable<String>
     @lombok.Builder(builderClassName = "Builder", builderMethodName = "", setterPrefix = "set")
     private static Paragraph create(@Nullable String documentStyle, ImmutableList<String> words)
     {
-        if (documentStyle == null)
-            throw new IllegalStateException("Set the document style before building a paragraph");
+        Preconditions.checkState(documentStyle != null, "Set the document style before building a paragraph");
 
         /* Give each paragraph its own layout cache. */
         return new Paragraph(Injector.create(Screen.class), Injector.create(WordRenderer.class),

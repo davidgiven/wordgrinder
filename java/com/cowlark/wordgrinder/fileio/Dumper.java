@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.fileio;
 
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 import java.io.PrintWriter;
 import java.lang.reflect.Array;
@@ -29,8 +30,8 @@ public class Dumper
         {
             for (int dot = path.lastIndexOf('.'); dot > 0; dot = path.lastIndexOf('.', dot - 1))
             {
-                if (values.containsKey(path.substring(0, dot)))
-                    throw new IllegalArgumentException("Conflicting dump path " + path);
+                Preconditions.checkArgument(!values.containsKey(path.substring(0, dot)),
+                        "Conflicting dump path %s", path);
             }
         }
         for (Map.Entry<String, String> entry : values.entrySet())
@@ -78,9 +79,9 @@ public class Dumper
             case Number number ->
             {
                 /* The dump format supports signed integers up to 64 bits. */
-                if (!(number instanceof Byte || number instanceof Short
-                        || number instanceof Integer || number instanceof Long))
-                    throw new IllegalArgumentException("Expected an integer at " + path);
+                Preconditions.checkArgument(number instanceof Byte || number instanceof Short
+                        || number instanceof Integer || number instanceof Long,
+                        "Expected an integer at %s", path);
                 writeValue(path, Long.toString(number.longValue()), values);
                 return;
             }
@@ -89,8 +90,8 @@ public class Dumper
             }
         }
 
-        if (active.put(value, true) != null)
-            throw new IllegalArgumentException("Cyclic reference at " + path);
+        Preconditions.checkArgument(!active.containsKey(value), "Cyclic reference at %s", path);
+        active.put(value, true);
         try
         {
             switch (value)
@@ -203,8 +204,8 @@ public class Dumper
 
     private void writeValue(String path, String value, Map<String, String> values)
     {
-        if (values.putIfAbsent(path, value) != null)
-            throw new IllegalArgumentException("Duplicate dump path " + path);
+        Preconditions.checkArgument(!values.containsKey(path), "Duplicate dump path %s", path);
+        values.put(path, value);
     }
 
     /**

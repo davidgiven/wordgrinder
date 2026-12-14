@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.teavm;
 
+import com.google.common.base.Preconditions;
 import org.teavm.backend.c.CTarget;
 import org.teavm.backend.c.generate.CNameProvider;
 import org.teavm.backend.c.generate.SimpleFileNameProvider;
@@ -19,8 +20,7 @@ public final class TeaVMCDriver
 {
     public static void main(String[] args) throws IOException
     {
-        if (args.length < 2)
-            throw new IllegalArgumentException("Usage: TeaVMCDriver <main class> <shard>...");
+        Preconditions.checkArgument(args.length >= 2, "Usage: TeaVMCDriver <main class> <shard>...");
 
         /* Configure the C backend with the existing optimisation level. */
         CTarget target = new CTarget(new CNameProvider());

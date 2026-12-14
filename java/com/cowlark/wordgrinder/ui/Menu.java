@@ -50,10 +50,22 @@ public final class Menu
         Set<String> ids = new HashSet<>();
         for (Item item : replacement)
         {
-            if (item.getMenuKey() != null && keys.putIfAbsent(item.getMenuKey(), item) != null)
-                throw new IllegalArgumentException("Duplicate menu action key " + item.getMenuKey());
-            if (item.getId() != null && !ids.add(item.getId()))
-                throw new IllegalArgumentException("Duplicate menu ID " + item.getId());
+            String key = item.getMenuKey();
+            if (key != null)
+            {
+                Preconditions.checkArgument(!keys.containsKey(key), "Duplicate menu action key %s", key);
+
+                keys.put(key, item);
+            }
+
+            /* Track identifiers separately from menu-local keys. */
+            String id = item.getId();
+            if (id != null)
+            {
+                Preconditions.checkArgument(!ids.contains(id), "Duplicate menu ID %s", id);
+
+                ids.add(id);
+            }
         }
 
         /* Publish the new contents once all entries have passed validation. */
@@ -147,8 +159,8 @@ public final class Menu
              */
             public Builder setAction(VoidAction action)
             {
-                if (submenu != null)
-                    throw new IllegalStateException("A menu item cannot have both an action and a submenu");
+                Preconditions.checkState(submenu == null, "A menu item cannot have both an action and a submenu");
+
                 this.action = action;
                 return this;
             }
@@ -158,8 +170,8 @@ public final class Menu
              */
             public Builder setSubmenu(Menu submenu)
             {
-                if (action != null)
-                    throw new IllegalStateException("A menu item cannot have both an action and a submenu");
+                Preconditions.checkState(action == null, "A menu item cannot have both an action and a submenu");
+
                 this.submenu = submenu;
                 return this;
             }

@@ -1,6 +1,7 @@
 package com.cowlark.wordgrinder;
 
 import com.cowlark.wordgrinder.app.CommandLineConversion;
+import com.cowlark.wordgrinder.app.CommandLineException;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.app.impl.WordProcessorImpl;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
@@ -18,6 +19,7 @@ import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableList;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 
 import static java.lang.System.err;
@@ -105,7 +107,7 @@ public class Main
         }
         catch (IOException e)
         {
-            throw new IllegalArgumentException(e.getMessage(), e);
+            throw new CommandLineException(e.getMessage(), e);
         }
         requestExit();
         return args.size();
@@ -123,16 +125,20 @@ public class Main
     private void checkStartupFile()
     {
         if (startupFilename != null || openRecent)
-            throw new IllegalArgumentException("you may only specify one filename");
+            throw new CommandLineException("you may only specify one filename");
     }
 
     private int doFilename(ImmutableList<String> args)
     {
         checkStartupFile();
-        startupFilename = Path
-                .of(args.getFirst())
-                .toAbsolutePath()
-                .toString();
+        try
+        {
+            startupFilename = Path.of(args.getFirst()).toAbsolutePath().toString();
+        }
+        catch (InvalidPathException e)
+        {
+            throw new CommandLineException(e.getMessage(), e);
+        }
         return 1;
     }
 
@@ -160,7 +166,7 @@ public class Main
     private void requireArguments(ImmutableList<String> args, int count, String message)
     {
         if (args.size() < count)
-            throw new IllegalArgumentException(message);
+            throw new CommandLineException(message);
     }
 
     /* Register command-line options and aliases before processing the input. */
@@ -180,7 +186,7 @@ public class Main
                 .onOption("no-ncurses-colour", this::doNothing)
                 .onFilenames(this::doFilename)
                 .onUnknownOption(option -> {
-                    throw new IllegalArgumentException(
+                    throw new CommandLineException(
                             "unrecognised option '" + option + "' --- try --help for help");
                 })
                 .parse(args);
@@ -188,27 +194,17 @@ public class Main
 
     public void run(String[] args) throws IOException
     {
-        /* Command-line exits and errors must complete before initialising the display. */
-        try
-        {
-            parseArguments(ImmutableList.copyOf(args));
-        }
-        catch (IllegalArgumentException e)
-        {
-            err.println("wordgrinder: " + e.getMessage());
-            system.exit(1);
-            return;
-        }
-        if (exitRequested)
-            return;
-
-        /* Load the saved preferences before constructing the editor. */
+        /* Handle command-line requests and explicit settings errors before starting the display. */
         GlobalSettings settings;
         try
         {
+            parseArguments(ImmutableList.copyOf(args));
+            if (exitRequested)
+                return;
+
             settings = loadSettings();
         }
-        catch (IOException | IllegalArgumentException e)
+        catch (CommandLineException e)
         {
             err.println("wordgrinder: " + e.getMessage());
             system.exit(1);
@@ -250,7 +246,7 @@ public class Main
     }
 
     /* Both interactive startup and headless conversion use the saved preferences. */
-    private GlobalSettings loadSettings() throws IOException
+    private GlobalSettings loadSettings()
     {
         String configDirectory = system.getConfigDirectory();
         if (configFile != null)
@@ -261,7 +257,7 @@ public class Main
             }
             catch (IOException | IllegalArgumentException e)
             {
-                throw new IOException("Could not load settings from '" + configFile + "': " + e.getMessage(), e);
+                throw new CommandLineException("Could not load settings from '" + configFile + "': " + e.getMessage(), e);
             }
         }
 

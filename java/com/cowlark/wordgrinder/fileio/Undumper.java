@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.fileio;
 
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -45,14 +46,13 @@ public class Undumper
             {
                 /* Reject an unescaped quote within the string. */
                 char c = raw.charAt(i);
-                if (c == '"')
-                    throw new IllegalArgumentException("Unescaped quote in " + raw);
+                Preconditions.checkArgument(c != '"', "Unescaped quote in %s", raw);
 
                 /* Decode escapes, leaving ordinary characters unchanged. */
                 if (c == '\\')
                 {
-                    if (++i >= raw.length() - 1)
-                        throw new IllegalArgumentException("Unterminated escape in " + raw);
+                    i++;
+                    Preconditions.checkArgument(i < raw.length() - 1, "Unterminated escape in %s", raw);
                     c = switch (raw.charAt(i))
                     {
                         case 'n' -> '\n';
@@ -68,8 +68,7 @@ public class Undumper
         }
 
         /* Parse signed decimal integers without narrowing to the destination type yet. */
-        if (!raw.matches("-?[0-9]+"))
-            throw new IllegalArgumentException("Invalid dump value " + raw);
+        Preconditions.checkArgument(raw.matches("-?[0-9]+"), "Invalid dump value %s", raw);
         return Long.parseLong(raw);
     }
 
@@ -80,8 +79,7 @@ public class Undumper
 
         /* Populate the caller's object; replacing the root would lose the result. */
         Object result = read(root, object.getClass(), object, "", null);
-        if (result != object)
-            throw new IllegalArgumentException("The root object cannot be replaced");
+        Preconditions.checkArgument(result == object, "The root object cannot be replaced");
     }
 
     private Node readInput(BufferedReader input) throws IOException
@@ -95,12 +93,10 @@ public class Undumper
             /* Separate each property path from its serialised value. */
             lineNumber++;
             int separator = line.indexOf(": ");
-            if (separator < 0)
-                throw new IllegalArgumentException("Malformed dump line " + lineNumber);
+            Preconditions.checkArgument(separator >= 0, "Malformed dump line %s", lineNumber);
             String path = line.substring(0, separator);
             String raw = line.substring(separator + 2);
-            if (!path.startsWith("."))
-                throw new IllegalArgumentException("Invalid dump path " + path);
+            Preconditions.checkArgument(path.startsWith("."), "Invalid dump path %s", path);
             parse(raw);
 
             /* Build the nested property tree, rejecting scalar/container conflicts. */
@@ -109,12 +105,12 @@ public class Undumper
                     .substring(1)
                     .split("\\.", -1))
             {
-                if (part.isEmpty() || part.indexOf(':') >= 0 || node.raw != null)
-                    throw new IllegalArgumentException("Conflicting dump path " + path);
+                Preconditions.checkArgument(!part.isEmpty() && part.indexOf(':') < 0 && node.raw == null,
+                        "Conflicting dump path %s", path);
                 node = node.children.computeIfAbsent(part, key -> new Node());
             }
-            if (node.raw != null || !node.children.isEmpty())
-                throw new IllegalArgumentException("Duplicate or conflicting dump path " + path);
+            Preconditions.checkArgument(node.raw == null && node.children.isEmpty(),
+                    "Duplicate or conflicting dump path %s", path);
             node.raw = raw;
         }
 
@@ -267,9 +263,8 @@ public class Undumper
                 field.setAccessible(true);
                 Object old = field.get(target);
                 boolean isFinal = Modifier.isFinal(field.getModifiers());
-                if (entry.getValue().raw != null && isFinal)
-                    throw new IllegalArgumentException(
-                            "Cannot assign final dump field " + childPath);
+                Preconditions.checkArgument(entry.getValue().raw == null || !isFinal,
+                        "Cannot assign final dump field %s", childPath);
                 /* Convert on the file side of the integral range check. */
                 Node child = entry.getValue();
                 Object value;
@@ -277,17 +272,14 @@ public class Undumper
                         .getAnnotation(Dumpable.class)
                         .oneOffset())
                 {
-                    if (child.raw == null)
-                        throw new IllegalArgumentException("Expected an integer value at " + childPath);
+                    Preconditions.checkArgument(child.raw != null, "Expected an integer value at %s", childPath);
                     value = convert(child.raw, field.getType(), childPath, true);
                 }
                 else
                     value = read(child, field.getGenericType(), old, childPath, remaining);
                 if (value != old)
                 {
-                    if (isFinal)
-                        throw new IllegalArgumentException(
-                                "Cannot replace final dump field " + childPath);
+                    Preconditions.checkArgument(!isFinal, "Cannot replace final dump field %s", childPath);
                     field.set(target, value);
                 }
             }
@@ -325,8 +317,7 @@ public class Undumper
         /* Store unknown leaves relative to their owner's path, without parsing again. */
         if (node.raw != null)
         {
-            if (remaining == null)
-                throw new IllegalArgumentException("Unmapped dump path " + path);
+            Preconditions.checkArgument(remaining != null, "Unmapped dump path %s", path);
             remaining
                     .values()
                     .put(path.substring(remaining
@@ -363,10 +354,8 @@ public class Undumper
     {
         /* Reject zero, negative indices, and noncanonical spellings such as 01. */
         int index = Integer.parseInt(key);
-        if (index < 1 || !Integer
-                .toString(index)
-                .equals(key))
-            throw new IllegalArgumentException("Invalid one-based dump index " + key);
+        Preconditions.checkArgument(index >= 1 && Integer.toString(index).equals(key),
+                "Invalid one-based dump index %s", key);
         return index - 1;
     }
 
@@ -397,8 +386,7 @@ public class Undumper
             long number = parsed;
             if (oneOffset)
             {
-                if (number == Long.MIN_VALUE)
-                    throw new IllegalArgumentException("Number out of range at " + path);
+                Preconditions.checkArgument(number != Long.MIN_VALUE, "Number out of range at %s", path);
                 number--;
             }
 
@@ -409,21 +397,21 @@ public class Undumper
             /* Narrow only when the integer fits the destination type exactly. */
             if (type == byte.class || type == Byte.class)
             {
-                if (number >= Byte.MIN_VALUE && number <= Byte.MAX_VALUE)
-                    return (byte) number;
-                throw new IllegalArgumentException("Number out of range at " + path);
+                Preconditions.checkArgument(number >= Byte.MIN_VALUE && number <= Byte.MAX_VALUE,
+                        "Number out of range at %s", path);
+                return (byte) number;
             }
             if (type == short.class || type == Short.class)
             {
-                if (number >= Short.MIN_VALUE && number <= Short.MAX_VALUE)
-                    return (short) number;
-                throw new IllegalArgumentException("Number out of range at " + path);
+                Preconditions.checkArgument(number >= Short.MIN_VALUE && number <= Short.MAX_VALUE,
+                        "Number out of range at %s", path);
+                return (short) number;
             }
             if (type == int.class || type == Integer.class)
             {
-                if (number >= Integer.MIN_VALUE && number <= Integer.MAX_VALUE)
-                    return (int) number;
-                throw new IllegalArgumentException("Number out of range at " + path);
+                Preconditions.checkArgument(number >= Integer.MIN_VALUE && number <= Integer.MAX_VALUE,
+                        "Number out of range at %s", path);
+                return (int) number;
             }
             if (type == long.class || type == Long.class || type == Number.class)
                 return number;

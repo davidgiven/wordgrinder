@@ -5,6 +5,7 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import com.google.common.base.Preconditions;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,8 +48,7 @@ public abstract class Widget<T extends Widget<T>>
      */
     protected final Screen getScreen()
     {
-        if (screen == null)
-            throw new IllegalStateException("Add the widget to a form before drawing it");
+        Preconditions.checkState(screen != null, "Add the widget to a form before drawing it");
         return screen;
     }
 

@@ -11,6 +11,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.ui.Widget.Action;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -109,8 +110,7 @@ public final class Form
      */
     public Form setFocus(Widget<?> widget)
     {
-        if (!widgets.contains(widget))
-            throw new IllegalArgumentException("The focused widget must belong to the form");
+        Preconditions.checkArgument(widgets.contains(widget), "The focused widget must belong to the form");
         focus = widget;
         return this;
     }

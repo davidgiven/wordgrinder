@@ -4,6 +4,7 @@
 
 package com.cowlark.wordgrinder.utils;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import java.util.HashMap;
 import java.util.Map;
@@ -119,8 +120,7 @@ public final class ArgumentParser
                 consumed = filenameCallback.applyAsInt(prepend(option, remaining)) - 1L;
 
             /* Callback counts refer to arguments after the option token, excluding attachments. */
-            if (consumed < 0)
-                throw new IllegalArgumentException("malformed argument");
+            Preconditions.checkArgument(consumed >= 0, "malformed argument");
             position += (int) min(consumed, argv.size() - position);
         }
     }

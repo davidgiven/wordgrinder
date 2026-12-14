@@ -8,6 +8,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.ui.Menu.Item;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -83,8 +84,13 @@ public final class MenuTree
             return;
         for (Item item : menu.getItems())
         {
-            if (item.getId() != null && items.putIfAbsent(item.getId(), item) != null)
-                throw new IllegalArgumentException("Duplicate menu ID " + item.getId());
+            String id = item.getId();
+            if (id != null)
+            {
+                Preconditions.checkArgument(!items.containsKey(id), "Duplicate menu ID %s", id);
+
+                items.put(id, item);
+            }
             if (item.getSubmenu() != null)
                 indexItems(item.getSubmenu(), items, visited);
         }

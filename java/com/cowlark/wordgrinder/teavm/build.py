@@ -1,6 +1,8 @@
 from build.ab import simplerule
 from build.java import javalibrary
 
+from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
+
 # This extension runs inside the compiler, not inside the application.
 javalibrary(
     name="classes",
@@ -47,7 +49,7 @@ javalibrary(
             "ShardedCOutput.java",
         ]
     },
-    deps=[
+    deps=GUAVA_DEPS + [
         "third_party+org_teavm_teavm_core",
         "third_party+org_teavm_teavm_tooling",
     ],

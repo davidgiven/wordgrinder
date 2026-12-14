@@ -14,6 +14,7 @@ import com.cowlark.wordgrinder.settings.GlobalSettings;
 import com.google.common.collect.ImmutableMap;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Locale;
 
@@ -34,7 +35,7 @@ public final class CommandLineConversion
         Filename input = Filename.parse(source);
         Filename output = Filename.parse(destination);
         if (output.document() != null)
-            throw new IllegalArgumentException("you cannot specify a document name for the output file");
+            throw new CommandLineException("you cannot specify a document name for the output file");
         Format importer = input
                 .extension()
                 .equals(".wg") ? null : format(input.extension(), true);
@@ -50,13 +51,13 @@ public final class CommandLineConversion
                     .path()
                     .toString());
             if (ds.getFileFormat() > BuildInfo.FILE_FORMAT)
-                throw new IOException("This document belongs to a newer version of WordGrinder.");
+                throw new CommandLineException("This document belongs to a newer version of WordGrinder.");
             FileActions.upgradeDocumentSet(ds);
             if (input.document() != null)
             {
                 ds.setCurrentDocument(ds
                         .findDocument(input.document())
-                        .orElseThrow(() -> new IllegalArgumentException("no such document '" + input.document() + "'")));
+                        .orElseThrow(() -> new CommandLineException("no such document '" + input.document() + "'")));
             }
         }
         else
@@ -92,7 +93,7 @@ public final class CommandLineConversion
         for (Format format : Format.values())
             if (extension.equals(format.extension) && (!importing || format.importer != null))
                 return format;
-        throw new IllegalArgumentException("don't know how to " + (importing ? "import" : "export")
+        throw new CommandLineException("don't know how to " + (importing ? "import" : "export")
                 + " extension '" + extension.substring(1) + "'");
     }
 
@@ -107,12 +108,17 @@ public final class CommandLineConversion
             int leaf = max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
             int dot = filename.lastIndexOf('.');
             if (dot <= leaf || dot == filename.length() - 1)
-                throw new IllegalArgumentException("unable to parse filename '" + argument + "'");
-            return new Filename(Path.of(filename),
-                    filename
-                            .substring(dot)
-                            .toLowerCase(Locale.ROOT),
-                    document);
+                throw new CommandLineException("unable to parse filename '" + argument + "'");
+
+            /* Report invalid platform paths as command-line errors. */
+            try
+            {
+                return new Filename(Path.of(filename), filename.substring(dot).toLowerCase(Locale.ROOT), document);
+            }
+            catch (InvalidPathException e)
+            {
+                throw new CommandLineException(e.getMessage(), e);
+            }
         }
     }
 }

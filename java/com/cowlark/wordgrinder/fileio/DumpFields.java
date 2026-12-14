@@ -1,5 +1,6 @@
 package com.cowlark.wordgrinder.fileio;
 
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -40,14 +41,12 @@ final class DumpFields
         {
             if (enumValue((Enum<?>) constant, path) == number)
             {
-                if (result != null)
-                    throw new IllegalArgumentException("Duplicate enum number at " + path + ": " + number);
+                Preconditions.checkArgument(result == null, "Duplicate enum number at " + path + ": " + number);
                 result = constant;
             }
         }
 
-        if (result == null)
-            throw new IllegalArgumentException("Unknown enum number at " + path + ": " + number);
+        Preconditions.checkArgument(result != null, "Unknown enum number at " + path + ": " + number);
         return result;
     }
 
@@ -63,15 +62,15 @@ final class DumpFields
                         Modifier.isStatic(field.getModifiers()))
                     continue;
                 /* Offset conversion applies only to primitive int fields. */
-                if (annotation.oneOffset() && field.getType() != int.class)
-                    throw new IllegalArgumentException("@Dumpable(oneOffset = true) requires an int field: " + field);
+                Preconditions.checkArgument(!annotation.oneOffset() || field.getType() == int.class,
+                        "@Dumpable(oneOffset = true) requires an int field: %s", field);
 
                 String name = annotation
                         .value()
                         .isEmpty() ? field.getName() : annotation.value();
-                if (fields.put(name, field) != null)
-                    throw new IllegalArgumentException(
-                            "Duplicate dump field " + name + " in " + type.getName());
+                Preconditions.checkArgument(!fields.containsKey(name),
+                        "Duplicate dump field %s in %s", name, type.getName());
+                fields.put(name, field);
             }
         }
         return fields;
@@ -86,11 +85,10 @@ final class DumpFields
             {
                 if (field.getAnnotation(RemainingDumpables.class) == null)
                     continue;
-                if (Modifier.isStatic(field.getModifiers()) ||
+                Preconditions.checkArgument(!(Modifier.isStatic(field.getModifiers()) ||
                         !Map.class.isAssignableFrom(field.getType()) ||
-                        field.getAnnotation(Dumpable.class) != null || result != null)
-                    throw new IllegalArgumentException(
-                            "Invalid @RemainingDumpables field " + field);
+                        field.getAnnotation(Dumpable.class) != null || result != null),
+                        "Invalid @RemainingDumpables field %s", field);
                 if (!(field.getGenericType() instanceof ParameterizedType typeArguments) ||
                         typeArguments.getActualTypeArguments().length != 2 ||
                         typeArguments.getActualTypeArguments()[0] != String.class ||

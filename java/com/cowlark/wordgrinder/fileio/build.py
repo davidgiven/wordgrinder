@@ -1,5 +1,7 @@
 from build.java import javalibrary
 
+from java.com.cowlark.wordgrinder.build import GUAVA_DEPS
+
 javalibrary(
     name="fileio",
     srcitems={
@@ -15,7 +17,7 @@ javalibrary(
             "Undumper.java",
         ]
     },
-    deps=["third_party+org_jspecify_jspecify"],
+    deps=GUAVA_DEPS + ["third_party+org_jspecify_jspecify"],
 )
 
 

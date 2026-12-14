@@ -11,6 +11,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import lombok.Getter;
 import lombok.Setter;
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 
 import static java.lang.Math.min;
@@ -110,8 +111,7 @@ public final class Ui
     {
         /* Resolve the theme before changing the current palette. */
         Palette selected = Palette.getTheme(name);
-        if (selected == null)
-            throw new IllegalArgumentException("Unknown theme: " + name);
+        Preconditions.checkArgument(selected != null, "Unknown theme: %s", name);
         setPalette(selected);
     }
 
