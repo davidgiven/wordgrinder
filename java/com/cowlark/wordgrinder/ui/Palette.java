@@ -8,6 +8,8 @@ import com.cowlark.wordgrinder.nativeinterface.Colour;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import org.jspecify.annotations.Nullable;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
@@ -18,7 +20,7 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 public abstract class Palette
 {
     /* Retain each theme's immutable name and colour definitions. */
-    private final String name;
+    @Accessors(makeFinal = true) @Getter private final String name;
     private final ImmutableMap<String, Colour> colours;
 
     protected Palette(String name, ImmutableMap<String, Colour> colours)
@@ -41,14 +43,6 @@ public abstract class Palette
     public static @Nullable Palette getTheme(String name)
     {
         return Registry.PALETTES.get(name);
-    }
-
-    /**
-     * Returns the palette name.
-     */
-    public final String getName()
-    {
-        return name;
     }
 
     /**

@@ -9,6 +9,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
+import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
 import static java.lang.Math.min;
@@ -23,10 +24,10 @@ public final class Ui
     public static final double BLINK_OFF_TIME = 0.53;
 
     /* Draw and read input through the supplied screen backend. */
-    private final Screen screen;
+    @Getter private final Screen screen;
     /* Retain the UI-wide quit flag and the selected theme. */
-    private boolean quitting;
-    private Palette palette = new DarkPalette();
+    @Getter private boolean quitting;
+    @Getter private Palette palette = new DarkPalette();
 
     @Inject
     public Ui(Screen screen)
@@ -83,14 +84,6 @@ public final class Ui
     }
 
     /**
-     * Returns the injected screen shared by forms and their widgets.
-     */
-    public Screen getScreen()
-    {
-        return screen;
-    }
-
-    /**
      * Requests that all modal form loops using this UI stop.
      */
     public void requestQuit()
@@ -104,22 +97,6 @@ public final class Ui
     public void cancelQuit()
     {
         quitting = false;
-    }
-
-    /**
-     * Reports whether the application has requested shutdown.
-     */
-    public boolean isQuitting()
-    {
-        return quitting;
-    }
-
-    /**
-     * Returns the selected palette.
-     */
-    public Palette getPalette()
-    {
-        return palette;
     }
 
     /**

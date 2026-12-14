@@ -19,8 +19,8 @@ import static java.lang.Math.max;
 public final class Menu
 {
     /* Keep the contents replaceable so existing submenu links survive a rebuild. */
-    private String label;
-    private List<Item> items;
+    @Getter private String label;
+    @Getter private List<Item> items;
     private Map<String, Item> menuKeys;
 
     /**
@@ -60,22 +60,6 @@ public final class Menu
         this.label = label;
         this.items = replacement;
         this.menuKeys = keys;
-    }
-
-    /**
-     * Returns the title displayed above the entries.
-     */
-    public String label()
-    {
-        return label;
-    }
-
-    /**
-     * Returns the entries in display order, including separators.
-     */
-    public List<Item> items()
-    {
-        return items;
     }
 
     /**

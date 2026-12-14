@@ -81,7 +81,7 @@ public final class MenuTree
     {
         if (!visited.add(menu))
             return;
-        for (Item item : menu.items())
+        for (Item item : menu.getItems())
         {
             if (item.getId() != null && items.putIfAbsent(item.getId(), item) != null)
                 throw new IllegalArgumentException("Duplicate menu ID " + item.getId());
@@ -181,9 +181,9 @@ public final class MenuTree
         @Nullable Item selectedItem()
         {
             return selected < menu
-                    .items()
+                    .getItems()
                     .size() ? menu
-                    .items()
+                    .getItems()
                     .get(selected) : null;
         }
     }
@@ -280,7 +280,7 @@ public final class MenuTree
             frame.selected = clamp(frame.selected + delta, 0,
                     max(0,
                             frame.menu
-                                    .items()
+                                    .getItems()
                                     .size() - 1));
         }
 
@@ -291,7 +291,7 @@ public final class MenuTree
             frame.top = clamp(frame.top + delta,
                     0,
                     frame.menu
-                            .items()
+                            .getItems()
                             .size() - frame.rows);
             frame.selected = clamp(frame.selected, frame.top, frame.top + frame.rows - 1);
         }
@@ -398,7 +398,7 @@ public final class MenuTree
                 frame.rows = 0;
                 return;
             }
-            List<Item> items = frame.menu.items();
+            List<Item> items = frame.menu.getItems();
             frame.x = clamp(size[0] - 8, 0, depth * 4);
             frame.y = clamp(size[1] - 4, 0, depth * 2);
             frame.rows = min(items.size(), size[1] - frame.y - 3);
@@ -418,7 +418,7 @@ public final class MenuTree
             frame.width = min(size[0] - frame.x - 2,
                     frame.menu.maxWidth(screen) + 4 + acceleratorWidth);
             ui.setColour("ControlFG", "ControlBG");
-            ui.drawTitledBox(frame.x, frame.y, frame.width, frame.rows, frame.menu.label());
+            ui.drawTitledBox(frame.x, frame.y, frame.width, frame.rows, frame.menu.getLabel());
 
             /* Draw the scroll indicator and each visible item. */
             if (frame.rows > 0 && frame.rows < items.size())
