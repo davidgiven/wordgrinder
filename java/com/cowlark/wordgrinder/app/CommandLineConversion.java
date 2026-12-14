@@ -11,6 +11,7 @@ import com.cowlark.wordgrinder.document.DocumentStyle;
 import com.cowlark.wordgrinder.fileio.DocumentSetLoader;
 import com.cowlark.wordgrinder.fileio.DocumentSetSaver;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
+import com.cowlark.wordgrinder.utils.CommandLineException;
 import com.google.common.collect.ImmutableMap;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;

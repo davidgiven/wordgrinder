@@ -1,4 +1,4 @@
-package com.cowlark.wordgrinder.app;
+package com.cowlark.wordgrinder.utils;
 
 import java.security.InvalidParameterException;
 

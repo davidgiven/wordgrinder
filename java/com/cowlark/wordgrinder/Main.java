@@ -1,7 +1,6 @@
 package com.cowlark.wordgrinder;
 
 import com.cowlark.wordgrinder.app.CommandLineConversion;
-import com.cowlark.wordgrinder.app.CommandLineException;
 import com.cowlark.wordgrinder.app.WordProcessor;
 import com.cowlark.wordgrinder.app.impl.WordProcessorImpl;
 import com.cowlark.wordgrinder.nativeinterface.Clipboard;
@@ -14,6 +13,7 @@ import com.cowlark.wordgrinder.nativeinterface.teavm.ScreenImpl;
 import com.cowlark.wordgrinder.nativeinterface.teavm.SystemImpl;
 import com.cowlark.wordgrinder.settings.GlobalSettings;
 import com.cowlark.wordgrinder.utils.ArgumentParser;
+import com.cowlark.wordgrinder.utils.CommandLineException;
 import com.cowlark.wordgrinder.utils.Injector;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import com.google.common.collect.ImmutableList;

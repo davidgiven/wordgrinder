@@ -4,7 +4,6 @@
 
 package com.cowlark.wordgrinder.utils;
 
-import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,7 +21,7 @@ public final class ArgumentParser
     private final Map<String, ToIntFunction<ImmutableList<String>>> callbacks = new HashMap<>();
     private ToIntFunction<ImmutableList<String>> filenameCallback = args -> 1;
     private Consumer<String> unknownCallback = option -> {
-        throw new IllegalArgumentException("Unknown option: " + option);
+        throw new CommandLineException("Unknown option: " + option);
     };
 
     private ArgumentParser()
@@ -84,7 +83,7 @@ public final class ArgumentParser
      * arguments, so those callbacks must consume at least one argument.
      * <p>
      * Unknown options call unknownCallback with their name and stop parsing, leaving the
-     * input unchanged. A negative consumption count throws IllegalArgumentException
+     * input unchanged. A negative consumption count throws CommandLineException
      * (the Lua CLIError equivalent). Excess consumption stops at the end of the input.
      */
     public void parse(ImmutableList<String> argv)
@@ -120,7 +119,8 @@ public final class ArgumentParser
                 consumed = filenameCallback.applyAsInt(prepend(option, remaining)) - 1L;
 
             /* Callback counts refer to arguments after the option token, excluding attachments. */
-            Preconditions.checkArgument(consumed >= 0, "malformed argument");
+            if (consumed < 0)
+                throw new CommandLineException("malformed argument");
             position += (int) min(consumed, argv.size() - position);
         }
     }

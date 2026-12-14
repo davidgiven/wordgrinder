@@ -121,6 +121,15 @@ public class ArgumentParserTest
         }
     }
 
+    /* The default unknown-option handler reports a command-line error. */
+    @Test
+    public void rejectsUnknownOptionsByDefault()
+    {
+        assertThatExceptionOfType(CommandLineException.class)
+                .isThrownBy(() -> ArgumentParser.builder().parse(ImmutableList.of("--unknown")))
+                .withMessage("Unknown option: unknown");
+    }
+
     /* Negative counts, and zero counts for implicitly supplied arguments, are malformed. */
     @Test
     public void rejectsMalformedConsumptionCounts()
@@ -130,7 +139,7 @@ public class ArgumentParserTest
         for (String option : List.of("--bad", "-pattached", "filename", "-mattached"))
         {
             ImmutableList<String> argv = ImmutableList.of(option, "remaining");
-            assertThatExceptionOfType(IllegalArgumentException.class)
+            assertThatExceptionOfType(CommandLineException.class)
                     .isThrownBy(() -> parser(callbacks)
                             .onFilenames(args -> 0)
                             .onUnknownOption(unknown -> fail("Unexpected unknown option"))
@@ -195,7 +204,7 @@ public class ArgumentParserTest
         parser.parse(ImmutableList.of("-s", "first"));
         parser.parse(ImmutableList.of("second", "-s"));
         assertThat(log).containsExactly("s", "first", "second", "s");
-        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ArgumentParser
+        assertThatExceptionOfType(CommandLineException.class).isThrownBy(() -> ArgumentParser
                 .builder()
                 .parse(ImmutableList.of("-s")));
     }
