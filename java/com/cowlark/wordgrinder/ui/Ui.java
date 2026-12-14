@@ -10,6 +10,7 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.utils.Injector.Inject;
 import lombok.Getter;
+import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
 import static java.lang.Math.min;
@@ -27,7 +28,10 @@ public final class Ui
     @Getter private final Screen screen;
     /* Retain the UI-wide quit flag and the selected theme. */
     @Getter private boolean quitting;
-    @Getter private Palette palette = new DarkPalette();
+    /**
+     * Selects the palette used by subsequent colour lookups.
+     */
+    @Setter @Getter private Palette palette = new DarkPalette();
 
     @Inject
     public Ui(Screen screen)
@@ -97,14 +101,6 @@ public final class Ui
     public void cancelQuit()
     {
         quitting = false;
-    }
-
-    /**
-     * Selects the palette used by subsequent colour lookups.
-     */
-    public void setPalette(Palette palette)
-    {
-        this.palette = palette;
     }
 
     /**

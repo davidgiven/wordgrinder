@@ -17,8 +17,7 @@ public class WidgetTest
     /* Dispatch through the public binding map just as a form runner would. */
     private static Widget.Action press(Widget<?> widget, String key)
     {
-        return widget.keybindings
-                .get(key)
+        return widget.getKeybinding(key)
                 .apply(key);
     }
 
@@ -27,24 +26,24 @@ public class WidgetTest
     public void editsSupplementaryCharacters()
     {
         Field field = new Field();
-        field.value = "a😀b";
+        field.setValue("a😀b");
         field.init();
         press(field, "KEY_LEFT");
-        assertThat(field.cursor).isEqualTo(3);
+        assertThat(field.getCursor()).isEqualTo(3);
         press(field, "KEY_LEFT");
-        assertThat(field.cursor).isEqualTo(1);
+        assertThat(field.getCursor()).isEqualTo(1);
         press(field, "KEY_RIGHT");
-        assertThat(field.cursor).isEqualTo(3);
+        assertThat(field.getCursor()).isEqualTo(3);
         press(field, "KEY_BACKSPACE");
-        assertThat(field.value).isEqualTo("ab");
-        assertThat(field.cursor).isEqualTo(1);
+        assertThat(field.getValue()).isEqualTo("ab");
+        assertThat(field.getCursor()).isEqualTo(1);
         field.key(new Screen.KeyInputEvent("😀"));
-        assertThat(field.value).isEqualTo("a😀b");
-        assertThat(field.cursor).isEqualTo(3);
+        assertThat(field.getValue()).isEqualTo("a😀b");
+        assertThat(field.getCursor()).isEqualTo(3);
         press(field, "KEY_LEFT");
         press(field, "KEY_DELETE");
-        assertThat(field.value).isEqualTo("ab");
-        assertThat(field.cursor).isEqualTo(1);
+        assertThat(field.getValue()).isEqualTo("ab");
+        assertThat(field.getCursor()).isEqualTo(1);
         assertThat(field.changes).isEqualTo(3);
     }
 
@@ -53,27 +52,27 @@ public class WidgetTest
     public void handlesTransientTextAndSymbolicKeys()
     {
         Field field = new Field();
-        field.value = "initial";
-        field.transientValue = true;
+        field.setValue("initial");
+        field.setTransientValue(true);
         field.init();
         field.init();
-        assertThat(field.cursor).isEqualTo(7);
+        assertThat(field.getCursor()).isEqualTo(7);
         field.key(new Screen.KeyInputEvent("KEY_UNKNOWN"));
-        assertThat(field.transientValue).isTrue();
+        assertThat(field.isTransientValue()).isTrue();
         field.key(new Screen.KeyInputEvent("😀"));
-        assertThat(field.value).isEqualTo("😀");
-        assertThat(field.cursor).isEqualTo(2);
-        assertThat(field.transientValue).isFalse();
-        field.transientValue = true;
+        assertThat(field.getValue()).isEqualTo("😀");
+        assertThat(field.getCursor()).isEqualTo(2);
+        assertThat(field.isTransientValue()).isFalse();
+        field.setTransientValue(true);
         press(field, "KEY_HOME");
-        assertThat(field.transientValue).isFalse();
-        assertThat(field.value).isEqualTo("😀");
+        assertThat(field.isTransientValue()).isFalse();
+        assertThat(field.getValue()).isEqualTo("😀");
         press(field, "KEY_END");
-        assertThat(field.cursor).isEqualTo(2);
+        assertThat(field.getCursor()).isEqualTo(2);
         press(field, "KEY_^U");
-        assertThat(field.value).isEqualTo("");
-        assertThat(field.offset).isEqualTo(0);
-        assertThat(field.cursor).isEqualTo(0);
+        assertThat(field.getValue()).isEqualTo("");
+        assertThat(field.getOffset()).isEqualTo(0);
+        assertThat(field.getCursor()).isEqualTo(0);
         assertThat(field.changes).isEqualTo(2);
     }
 
@@ -100,11 +99,11 @@ public class WidgetTest
         Checkbox first = new Checkbox();
         Checkbox second = new Checkbox();
         assertThat(press(first, " ")).isEqualTo(Widget.Action.NOP);
-        assertThat(first.value).isTrue();
-        assertThat(second.value).isFalse();
+        assertThat(first.isValue()).isTrue();
+        assertThat(second.isValue()).isFalse();
         assertThat(first.changes).isEqualTo(1);
         press(first, " ");
-        assertThat(first.value).isFalse();
+        assertThat(first.isValue()).isFalse();
     }
 
     /* Toggle arrows stop at the ends, while space wraps around. */
@@ -118,14 +117,14 @@ public class WidgetTest
             {
             }
         };
-        toggle.values = List.of("one", "two");
+        toggle.setValues(List.of("one", "two"));
         press(toggle, "KEY_LEFT");
-        assertThat(toggle.value).isEqualTo(0);
+        assertThat(toggle.getValue()).isEqualTo(0);
         press(toggle, "KEY_RIGHT");
         press(toggle, "KEY_RIGHT");
-        assertThat(toggle.value).isEqualTo(1);
+        assertThat(toggle.getValue()).isEqualTo(1);
         press(toggle, " ");
-        assertThat(toggle.value).isEqualTo(0);
+        assertThat(toggle.getValue()).isEqualTo(0);
     }
 
     /* Browser navigation propagates the change hook's command and clamps pages. */
@@ -150,28 +149,28 @@ public class WidgetTest
             }
         }
         Browser browser = new Browser();
-        browser.realheight = 4;
+        browser.setRealheight(4);
         ImmutableList.Builder<BrowserWidget.Item<String>> items = ImmutableList.<BrowserWidget.Item<String>>builder();
         for (int i = 0; i < 10; i++)
             items.add(itemOf("" + i, "item", null));
         browser.setData(items.build());
         assertThat(press(browser, "KEY_UP")).isEqualTo(Widget.Action.NOP);
         assertThat(press(browser, "KEY_DOWN")).isEqualTo(Widget.Action.CONFIRM);
-        assertThat(browser.cursor).isEqualTo(1);
+        assertThat(browser.getCursor()).isEqualTo(1);
         assertThat(browser.getSelectedItem()).isEqualTo(itemOf("1", "item", null));
-        assertThat(browser.offset).isEqualTo(0);
+        assertThat(browser.getOffset()).isEqualTo(0);
         press(browser, "KEY_PGDN");
-        assertThat(browser.cursor).isEqualTo(3);
-        assertThat(browser.offset).isEqualTo(1);
+        assertThat(browser.getCursor()).isEqualTo(3);
+        assertThat(browser.getOffset()).isEqualTo(1);
         for (int i = 0; i < 10; i++)
             press(browser, "KEY_PGDN");
-        assertThat(browser.cursor).isEqualTo(9);
-        assertThat(browser.offset).isEqualTo(7);
+        assertThat(browser.getCursor()).isEqualTo(9);
+        assertThat(browser.getOffset()).isEqualTo(7);
         int changes = browser.changes;
         assertThat(press(browser, "KEY_DOWN")).isEqualTo(Widget.Action.NOP);
         assertThat(browser.changes).isEqualTo(changes);
         press(browser, "KEY_PGUP");
-        assertThat(browser.cursor).isEqualTo(7);
+        assertThat(browser.getCursor()).isEqualTo(7);
     }
 
     /* Empty lists remain stable under every navigation binding. */
@@ -187,10 +186,10 @@ public class WidgetTest
             }
         };
         browser.setData();
-        browser.realheight = 6;
+        browser.setRealheight(6);
         for (String key : List.of("KEY_UP", "KEY_DOWN", "KEY_PGUP", "KEY_PGDN"))
             assertThat(press(browser, key)).isEqualTo(Widget.Action.NOP);
-        assertThat(browser.cursor).isEqualTo(0);
+        assertThat(browser.getCursor()).isEqualTo(0);
         assertThat(browser.getSelectedItem()).isNull();
     }
 

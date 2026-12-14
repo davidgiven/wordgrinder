@@ -85,7 +85,7 @@ public final class StatusbarPageCountAddon
                 int wordsPerPage;
                 try
                 {
-                    wordsPerPage = Integer.parseInt(count.value.strip());
+                    wordsPerPage = Integer.parseInt(count.getValue().strip());
                 }
                 catch (NumberFormatException e)
                 {
@@ -99,7 +99,7 @@ public final class StatusbarPageCountAddon
                 }
 
                 /* Store the confirmed values and repaint the status bar. */
-                settings.enabled = enabled.value;
+                settings.enabled = enabled.isValue();
                 settings.wordsperpage = wordsPerPage;
                 ds.touch();
                 queueAsyncRedraw();

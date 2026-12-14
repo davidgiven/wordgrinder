@@ -5,6 +5,9 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,12 +20,12 @@ import java.util.function.Function;
 public abstract class Widget<T extends Widget<T>>
 {
     /* Bind handlers to this instance, independently of its overridable methods. */
-    public final Map<String, Function<String, Action>> keybindings = new HashMap<>();
+    private final Map<String, Function<String, Action>> keybindings = new HashMap<>();
     /* Keep requested bounds separate from the bounds assigned by the form. */
-    public int x1, y1, x2, y2;
-    public int realx1, realy1, realx2, realy2, realwidth, realheight;
-    public boolean focusable;
-    public boolean focus;
+    @Getter private int x1, y1, x2, y2;
+    @Getter @Setter(AccessLevel.PACKAGE) private int realx1, realy1, realx2, realy2, realwidth, realheight;
+    @Getter private boolean focusable;
+    @Getter @Setter(AccessLevel.PACKAGE) private boolean focus;
     /* The owning form attaches its screen when this widget is added. */
     private @Nullable Screen screen;
 
@@ -112,6 +115,12 @@ public abstract class Widget<T extends Widget<T>>
     {
         keybindings.put(key, action);
         return self();
+    }
+
+    /* Look up the handler registered for a widget key. */
+    final @Nullable Function<String, Action> getKeybinding(String key)
+    {
+        return keybindings.get(key);
     }
 
     /* Supply defaults for the optional Lua widget hooks. */

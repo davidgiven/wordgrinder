@@ -77,9 +77,9 @@ public class WrappedLabelWidgetTest
         Drawing drawing = new Drawing();
         WrappedLabelWidget label =
                 drawing.label(" \tThe quick\nbrown\rfox jumps over the lazy dog.  ", 20);
-        label.realx1 = 5;
-        label.realy1 = 7;
-        assertThat(label.focusable).isFalse();
+        label.setRealx1(5);
+        label.setRealy1(7);
+        assertThat(label.isFocusable()).isFalse();
         assertThat(label.calculateHeight()).isEqualTo(3);
         assertThat(drawing.glyphs).isEmpty();
         label.draw();
@@ -116,7 +116,7 @@ public class WrappedLabelWidgetTest
         assertThat(drawing.row(0, 0)).isEqualTo("Hi.");
         assertThat(drawing.row(1, 0)).isEqualTo("there");
         assertThat(drawing.row(2, 0)).isEqualTo("friend");
-        label.realwidth = 30;
+        label.setRealwidth(30);
         assertThat(label.calculateHeight()).isEqualTo(1);
         label.setValue("replacement");
         drawing.glyphs.clear();
@@ -155,8 +155,8 @@ public class WrappedLabelWidgetTest
                 .add(label)
                 .run())
                 .isFalse();
-        assertThat(label.realwidth).isEqualTo(20);
-        assertThat(label.realheight).isEqualTo(3);
+        assertThat(label.getRealwidth()).isEqualTo(20);
+        assertThat(label.getRealheight()).isEqualTo(3);
         assertThat(drawing.row(10, 30)).isEqualTo("The quick brown");
         assertThat(drawing.row(11, 30)).isEqualTo("fox jumps over the");
         assertThat(drawing.row(12, 30)).isEqualTo("lazy dog.");
@@ -226,7 +226,7 @@ public class WrappedLabelWidgetTest
             new Ui(screen)
                     .newForm()
                     .add(label);
-            label.realwidth = width;
+            label.setRealwidth(width);
             return label;
         }
 

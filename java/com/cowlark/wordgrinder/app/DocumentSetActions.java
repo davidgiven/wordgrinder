@@ -72,7 +72,7 @@ public final class DocumentSetActions
                 .add(field)
                 .run();
         AbstractEditorAction.queueAsyncRedraw(eventBus);
-        return confirmed ? field.value : null;
+        return confirmed ? field.getValue() : null;
     }
 
     /* Represent Cmd.ChangeDocument from navigate.lua. */

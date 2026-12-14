@@ -281,13 +281,13 @@ public final class SmartQuotesAddon
                 throw new FailedActionException();
 
             /* Save the settings and invalidate the search patterns that use quote equivalents. */
-            settings.singlequotes = single.value;
-            settings.doublequotes = doubles.value;
-            settings.leftsingle = leftSingle.value;
-            settings.rightsingle = rightSingle.value;
-            settings.leftdouble = leftDouble.value;
-            settings.rightdouble = rightDouble.value;
-            settings.notinraw = raw.value;
+            settings.singlequotes = single.isValue();
+            settings.doublequotes = doubles.isValue();
+            settings.leftsingle = leftSingle.getValue();
+            settings.rightsingle = rightSingle.getValue();
+            settings.leftdouble = leftDouble.getValue();
+            settings.rightdouble = rightDouble.getValue();
+            settings.notinraw = raw.isValue();
             ds.setFindPatterns(null);
             ds.touch();
         }

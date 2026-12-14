@@ -276,7 +276,7 @@ public final class ScrapbookAddon
                 public void draw()
                 {
                     super.draw();
-                    preview.setValue("(Example timestamp: " + addon.makeTimestamp(value, name) + ")");
+                    preview.setValue("(Example timestamp: " + addon.makeTimestamp(getValue(), name) + ")");
                     preview.draw();
                 }
             }
@@ -302,15 +302,15 @@ public final class ScrapbookAddon
             /* Validate edits before storing them in the document set. */
             while (form.run())
             {
-                String error = validationError(destination.value, pattern.value);
+                String error = validationError(destination.getValue(), pattern.getValue());
                 if (error != null)
                 {
                     ui.showModalMessage("Parameter error", error, this::redrawNow);
                     continue;
                 }
-                settings.document = destination.value;
-                settings.timestamp = timestamp.value;
-                settings.pattern = pattern.value;
+                settings.document = destination.getValue();
+                settings.timestamp = timestamp.isValue();
+                settings.pattern = pattern.getValue();
                 ds.touch();
                 queueAsyncRedraw();
                 return;

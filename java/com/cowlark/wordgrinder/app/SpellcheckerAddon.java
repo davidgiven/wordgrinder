@@ -419,9 +419,9 @@ public final class SpellcheckerAddon
                 throw new FailedActionException();
 
             /* Apply and persist the confirmed settings with the document set. */
-            settings.enabled = enabled.value;
-            settings.usesystemdictionary = system.value;
-            settings.useuserdictionary = user.value;
+            settings.enabled = enabled.isValue();
+            settings.usesystemdictionary = system.isValue();
+            settings.useuserdictionary = user.isValue();
             ds.touch();
         }
     }

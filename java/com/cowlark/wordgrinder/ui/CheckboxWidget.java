@@ -5,20 +5,30 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
  * A boolean choice toggled with the space key.
  */
+@Accessors(chain = true)
 public class CheckboxWidget extends Widget<CheckboxWidget>
 {
     /* Store the selected value and its descriptive label. */
-    public boolean value;
-    public String label = "Checkbox";
+    /**
+     * Sets the checked state.
+     */
+    @Getter @Setter private boolean value;
+    /**
+     * Sets the descriptive label.
+     */
+    @Setter private String label = "Checkbox";
     /* Install this widget's keybindings. */
     public CheckboxWidget()
     {
-        focusable = true;
-        keybindings.put(
+        setFocusable(true);
+        setKeybinding(
                 " ", key -> {
                     value = !value;
                     changed();
@@ -38,24 +48,6 @@ public class CheckboxWidget extends Widget<CheckboxWidget>
                 .setValue(value);
     }
 
-    /**
-     * Sets the checked state.
-     */
-    public CheckboxWidget setValue(boolean value)
-    {
-        this.value = value;
-        return self();
-    }
-
-    /**
-     * Sets the descriptive label.
-     */
-    public CheckboxWidget setLabel(String label)
-    {
-        this.label = label;
-        return self();
-    }
-
     /* Highlight the choice and place the cursor when focused. */
     @Override
     public void draw()
@@ -64,11 +56,11 @@ public class CheckboxWidget extends Widget<CheckboxWidget>
         Screen screen = getScreen();
 
         /* Render the widget using its resolved bounds. */
-        screen.write(realx1, realy1, screen.getBoundedString(label, realwidth - 10));
+        screen.write(getRealx1(), getRealy1(), screen.getBoundedString(label, getRealwidth() - 10));
         screen.setBright();
-        screen.write(realx2 - 10, realy1, value ? "> YES" : "> NO ");
+        screen.write(getRealx2() - 10, getRealy1(), value ? "> YES" : "> NO ");
         screen.setNormal();
-        if (focus)
-            screen.gotoXY(realx2 - 10, realy1);
+        if (isFocus())
+            screen.gotoXY(getRealx2() - 10, getRealy1());
     }
 }

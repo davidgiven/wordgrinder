@@ -5,32 +5,23 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.document.Paragraph;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
  * A label laid out and drawn as an ordinary paragraph, without DrawWord events.
  */
+@Accessors(chain = true)
 public class WrappedLabelWidget extends Widget<WrappedLabelWidget>
 {
-    public String value = "";
-    public boolean fullStopSpaces;
-
     /**
      * Sets the text to wrap, preserving any embedded word styles.
      */
-    public WrappedLabelWidget setValue(String value)
-    {
-        this.value = value;
-        return self();
-    }
-
+    @Setter private String value = "";
     /**
      * Selects double spacing after full stops without consulting document preferences.
      */
-    public WrappedLabelWidget setFullStopSpaces(boolean fullStopSpaces)
-    {
-        this.fullStopSpaces = fullStopSpaces;
-        return self();
-    }
+    @Setter private boolean fullStopSpaces;
 
     /* Build the ordinary paragraph shared by height calculation and drawing. */
     private Paragraph paragraph()
@@ -47,7 +38,7 @@ public class WrappedLabelWidget extends Widget<WrappedLabelWidget>
     public int calculateHeight()
     {
         return paragraph()
-                .wrap(realwidth, fullStopSpaces)
+                .wrap(getRealwidth(), fullStopSpaces)
                 .lines()
                 .size();
     }
@@ -57,7 +48,7 @@ public class WrappedLabelWidget extends Widget<WrappedLabelWidget>
     public void draw()
     {
         Paragraph paragraph = paragraph();
-        Paragraph.WrapData layout = paragraph.wrap(realwidth, fullStopSpaces);
+        Paragraph.WrapData layout = paragraph.wrap(getRealwidth(), fullStopSpaces);
         for (int line = 0;
                 line < layout
                         .lines()
@@ -65,6 +56,6 @@ public class WrappedLabelWidget extends Widget<WrappedLabelWidget>
                 line++)
             paragraph.renderLine(layout
                     .lines()
-                    .get(line), realx1, realy1 + line, false, 0);
+                    .get(line), getRealx1(), getRealy1() + line, false, 0);
     }
 }

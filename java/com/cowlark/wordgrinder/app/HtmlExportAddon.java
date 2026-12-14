@@ -66,12 +66,12 @@ public final class HtmlExportAddon
         boolean confirmed = form.run();
         if (confirmed)
         {
-            settings.underlineOn = underlineOn.value;
-            settings.underlineOff = underlineOff.value;
-            settings.italicOn = italicOn.value;
-            settings.italicOff = italicOff.value;
-            settings.boldOn = boldOn.value;
-            settings.boldOff = boldOff.value;
+            settings.underlineOn = underlineOn.getValue();
+            settings.underlineOff = underlineOff.getValue();
+            settings.italicOn = italicOn.getValue();
+            settings.italicOff = italicOff.getValue();
+            settings.boldOn = boldOn.getValue();
+            settings.boldOff = boldOff.getValue();
             ds.touch();
         }
         AbstractEditorAction.queueAsyncRedraw(eventBus);

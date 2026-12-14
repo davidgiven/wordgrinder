@@ -93,13 +93,13 @@ public class FormTest
         assertThat(form.run()).isTrue();
         assertThat(backdrop[0]).isEqualTo(1);
         assertThat(widget.draws).isEqualTo(1);
-        assertThat(widget.focus).isTrue();
-        assertThat(widget.realx1).isEqualTo(31);
-        assertThat(widget.realy1).isEqualTo(10);
-        assertThat(widget.realx2).isEqualTo(49);
-        assertThat(widget.realy2).isEqualTo(14);
-        assertThat(widget.realwidth).isEqualTo(18);
-        assertThat(widget.realheight).isEqualTo(4);
+        assertThat(widget.isFocus()).isTrue();
+        assertThat(widget.getRealx1()).isEqualTo(31);
+        assertThat(widget.getRealy1()).isEqualTo(10);
+        assertThat(widget.getRealx2()).isEqualTo(49);
+        assertThat(widget.getRealy2()).isEqualTo(14);
+        assertThat(widget.getRealwidth()).isEqualTo(18);
+        assertThat(widget.getRealheight()).isEqualTo(4);
         assertThat(screen.writes).contains("36,8:Example");
         assertThat(screen.writes).contains("37,15:<Help>");
         assertThat(screen.foreground).isEqualTo(new Colour(1, 1, 1));
@@ -121,10 +121,10 @@ public class FormTest
                 .add(widget)
                 .run()).isFalse();
         assertThat(widget.widths).containsExactly(66, 83);
-        assertThat(widget.realx1).isEqualTo(8);
-        assertThat(widget.realy1).isEqualTo(3);
-        assertThat(widget.realx2).isEqualTo(91);
-        assertThat(widget.realy2).isEqualTo(26);
+        assertThat(widget.getRealx1()).isEqualTo(8);
+        assertThat(widget.getRealy1()).isEqualTo(3);
+        assertThat(widget.getRealx2()).isEqualTo(91);
+        assertThat(widget.getRealy2()).isEqualTo(26);
         assertThat(widget.initialisations).isEqualTo(2);
     }
 
@@ -139,7 +139,7 @@ public class FormTest
             @Override
             public int calculateHeight()
             {
-                measuredWidths.add(realwidth);
+                measuredWidths.add(getRealwidth());
                 return 3;
             }
         };
@@ -164,9 +164,9 @@ public class FormTest
                 .run())
                 .isTrue();
         assertThat(measuredWidths).containsExactly(18, 18);
-        assertThat(widget.realy1).isEqualTo(10);
-        assertThat(widget.realy2).isEqualTo(13);
-        assertThat(widget.realheight).isEqualTo(3);
+        assertThat(widget.getRealy1()).isEqualTo(10);
+        assertThat(widget.getRealy2()).isEqualTo(13);
+        assertThat(widget.getRealheight()).isEqualTo(3);
         assertThat(screen.periods).isEmpty();
     }
 
@@ -179,7 +179,7 @@ public class FormTest
         Probe first = new Probe(true);
         Probe second = new Probe(true);
         List<String> bindings = new ArrayList<>();
-        first.keybindings.put(
+        first.setKeybinding(
                 "KEY_UP", key -> {
                     bindings.add("widget");
                     return Action.NOP;
@@ -205,8 +205,8 @@ public class FormTest
                 .isTrue();
         assertThat(bindings).containsExactly("widget", "form");
         assertThat(first.keys).containsExactly("x");
-        assertThat(first.focus).isTrue();
-        assertThat(second.focus).isFalse();
+        assertThat(first.isFocus()).isTrue();
+        assertThat(second.isFocus()).isFalse();
     }
 
     /* Default navigation wraps, skips passive widgets and updates focus on redraw. */
@@ -258,7 +258,7 @@ public class FormTest
                     .on(key, Action.CONFIRM)
                     .run()).isFalse();
             Probe widget = new Probe(true);
-            widget.keybindings.put(key, ignored -> Action.CONFIRM);
+            widget.setKeybinding(key, ignored -> Action.CONFIRM);
             screen.events.add(new KeyInputEvent(key));
             assertThat(new Form(new Ui(screen))
                     .add(widget)
@@ -272,12 +272,12 @@ public class FormTest
     {
         TestScreen screen = TestScreen.create();
         Probe first = new Probe(true);
-        first.x2 = 3;
-        first.y2 = 2;
+        first.setX2(3);
+        first.setY2(2);
         Probe second = new Probe(true);
-        second.x1 = 5;
-        second.x2 = 8;
-        second.y2 = 2;
+        second.setX1(5);
+        second.setX2(8);
+        second.setY2(2);
         screen.events.add(new MouseInputEvent(38, 11, true, true));
         screen.events.add(new KeyInputEvent("KEY_RETURN"));
         assertThat(new Form(new Ui(screen))
@@ -302,7 +302,7 @@ public class FormTest
             public Action mouse(MouseInputEvent event)
             {
                 assertThat(event.b()).isFalse();
-                assertThat(focus).isFalse();
+                assertThat(isFocus()).isFalse();
                 return Action.CONFIRM;
             }
         };
@@ -355,11 +355,11 @@ public class FormTest
                 .on("KEY_RETURN", Action.CONFIRM)
                 .run())
                 .isTrue();
-        assertThat(field.value).isEqualTo("A😀");
-        assertThat(field.cursor).isEqualTo(1);
-        assertThat(checkbox.value).isTrue();
-        assertThat(field.focus).isTrue();
-        assertThat(checkbox.focus).isFalse();
+        assertThat(field.getValue()).isEqualTo("A😀");
+        assertThat(field.getCursor()).isEqualTo(1);
+        assertThat(checkbox.isValue()).isTrue();
+        assertThat(field.isFocus()).isTrue();
+        assertThat(checkbox.isFocus()).isFalse();
     }
 
     /* Fluent base and concrete setters compose before Form.add supplies the shared screen. */
@@ -423,12 +423,12 @@ public class FormTest
                 .isTrue();
         assertThat(screen.writes).contains("21,6:Fluent");
         assertThat(screen.writes).contains("21,8:" + "─".repeat(38));
-        assertThat(checkbox.value).isTrue();
-        assertThat(toggle.value).isEqualTo(1);
-        assertThat(field.value).isEqualTo("x");
-        assertThat(field.transientValue).isFalse();
-        assertThat(browser.cursor).isEqualTo(1);
-        assertThat(browser.focus).isTrue();
+        assertThat(checkbox.isValue()).isTrue();
+        assertThat(toggle.getValue()).isEqualTo(1);
+        assertThat(field.getValue()).isEqualTo("x");
+        assertThat(field.isTransientValue()).isFalse();
+        assertThat(browser.getCursor()).isEqualTo(1);
+        assertThat(browser.isFocus()).isTrue();
     }
 
     /* Explicit focus is honoured, and a system quit is shared by all forms on the UI. */
@@ -447,8 +447,8 @@ public class FormTest
                 .on("KEY_QUIT", Action.CONFIRM)
                 .run())
                 .isFalse();
-        assertThat(first.focus).isFalse();
-        assertThat(second.focus).isTrue();
+        assertThat(first.isFocus()).isFalse();
+        assertThat(second.isFocus()).isTrue();
         assertThat(ui.isQuitting()).isTrue();
         assertThat(new Form(ui).run()).isFalse();
         ui.cancelQuit();
@@ -482,8 +482,8 @@ public class FormTest
         public void draw()
         {
             draws++;
-            focusHistory.add(focus);
-            widths.add(realwidth);
+            focusHistory.add(isFocus());
+            widths.add(getRealwidth());
         }
 
         @Override

@@ -73,6 +73,7 @@ public final class Browser
             @Override
             public Action changed()
             {
+                String value = getValue();
                 if (value.isEmpty())
                     return Action.NOP;
                 for (int index = 0; index < items.size(); index++)
@@ -130,8 +131,7 @@ public final class Browser
             form.on(key, (dialogue, pressed) -> {
                 if (items.isEmpty())
                     return Action.NOP;
-                Action action = browser.keybindings
-                        .get(pressed)
+                Action action = browser.getKeybinding(pressed)
                         .apply(pressed);
                 @Nullable Item<String> selected = browser.getSelectedItem();
                 if (selected == null)
@@ -151,7 +151,7 @@ public final class Browser
         for (String key : List.of("KEY_TAB", "KEY_^I"))
         {
             form.on(key, (dialogue, pressed) -> {
-                String value = autocomplete(directory, text.value, text.realx1 - 1, text.realx2 - 1, text.realy1);
+                String value = autocomplete(directory, text.getValue(), text.getRealx1() - 1, text.getRealx2() - 1, text.getRealy1());
                 text
                         .setValue(value)
                         .setCursor(value.length())
@@ -166,7 +166,7 @@ public final class Browser
         boolean confirmed = form.run();
         if (redraw != null)
             redraw.run();
-        return confirmed ? text.value : null;
+        return confirmed ? text.getValue() : null;
     }
 
     /* Complete a filename relative to its typed directory, or to the current directory. */

@@ -147,9 +147,9 @@ public final class DebugAddon
             /* Apply the confirmed options and persist them for the next run. */
             if (confirmed)
             {
-                debug.memory = memory.value;
-                debug.location = location.value;
-                debug.currentword = currentWord.value;
+                debug.memory = memory.isValue();
+                debug.location = location.isValue();
+                debug.currentword = currentWord.isValue();
                 try
                 {
                     settings.saveGlobalSettings(system.getConfigDirectory());

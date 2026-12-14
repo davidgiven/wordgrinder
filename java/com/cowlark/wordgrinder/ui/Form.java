@@ -9,6 +9,8 @@ import com.cowlark.wordgrinder.nativeinterface.Screen.InputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.KeyInputEvent;
 import com.cowlark.wordgrinder.nativeinterface.Screen.MouseInputEvent;
 import com.cowlark.wordgrinder.ui.Widget.Action;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,6 +24,7 @@ import java.util.function.Function;
  * Build with new Form(ui).setTitle("Title").add(widget).on("KEY_RETURN", Action.CONFIRM).run().
  * Coordinates are relative to the form; negative bounds count back from its size.
  */
+@Accessors(chain = true)
 public final class Form
 {
     /* Keep the UI and its screen together with the widgets and form-level bindings. */
@@ -31,14 +34,26 @@ public final class Form
     private final Map<String, BiFunction<Form, String, Action>> actions = new HashMap<>();
 
     /* Missing dimensions select the Lua 'large' size; focus is selected on first draw. */
-    private String title = "";
+    /**
+     * Sets the title drawn on the top border.
+     */
+    @Setter private String title = "";
     private @Nullable Integer width;
     private @Nullable Integer height;
-    private boolean stretchy;
+    /**
+     * Adds the calculated height of the first widget spanning positive to negative rows.
+     */
+    @Setter private boolean stretchy;
     private boolean transientDisplay;
     private @Nullable Widget<?> focus;
-    private @Nullable Runnable redraw;
-    private @Nullable String helpText;
+    /**
+     * Supplies the backdrop redraw operation, called before laying out the form.
+     */
+    @Setter private @Nullable Runnable redraw;
+    /**
+     * Draws optional help text beneath the widgets, inside an extra row of the box.
+     */
+    @Setter private @Nullable String helpText;
 
     /* Obtain the same injected screen used by the UI drawing helpers. */
     public Form(Ui ui)
@@ -60,15 +75,6 @@ public final class Form
     {
         widget.attachScreen(screen);
         widgets.add(widget);
-        return this;
-    }
-
-    /**
-     * Sets the title drawn on the top border.
-     */
-    public Form setTitle(String title)
-    {
-        this.title = title;
         return this;
     }
 
@@ -96,33 +102,6 @@ public final class Form
     public Form setSize(int width, int height)
     {
         return setWidth(width).setHeight(height);
-    }
-
-    /**
-     * Adds the calculated height of the first widget spanning positive to negative rows.
-     */
-    public Form setStretchy(boolean stretchy)
-    {
-        this.stretchy = stretchy;
-        return this;
-    }
-
-    /**
-     * Draws optional help text beneath the widgets, inside an extra row of the box.
-     */
-    public Form setHelpText(@Nullable String helpText)
-    {
-        this.helpText = helpText;
-        return this;
-    }
-
-    /**
-     * Supplies the backdrop redraw operation, called before laying out the form.
-     */
-    public Form setRedraw(Runnable redraw)
-    {
-        this.redraw = redraw;
-        return this;
     }
 
     /**
@@ -222,7 +201,7 @@ public final class Form
         {
             for (Widget<?> widget : widgets)
             {
-                if (widget.focusable)
+                if (widget.isFocusable())
                 {
                     focus = widget;
                     break;
@@ -241,11 +220,11 @@ public final class Form
         {
             for (Widget<?> widget : widgets)
             {
-                if (widget.y1 > 0 && widget.y2 < 0)
+                if (widget.getY1() > 0 && widget.getY2() < 0)
                 {
-                    widget.realx1 = resolveSize(widget.x1, realwidth);
-                    widget.realx2 = resolveSize(widget.x2, realwidth);
-                    widget.realwidth = widget.realx2 - widget.realx1;
+                    widget.setRealx1(resolveSize(widget.getX1(), realwidth));
+                    widget.setRealx2(resolveSize(widget.getX2(), realwidth));
+                    widget.setRealwidth(widget.getRealx2() - widget.getRealx1());
                     realheight += widget.calculateHeight();
                     break;
                 }
@@ -257,12 +236,12 @@ public final class Form
         int realy = Math.floorDiv(screenSize[1] - realheight, 2);
         for (Widget<?> widget : widgets)
         {
-            widget.realx1 = resolveSize(widget.x1, realwidth) + realx;
-            widget.realy1 = resolveSize(widget.y1, realheight) + realy;
-            widget.realx2 = resolveSize(widget.x2, realwidth) + realx;
-            widget.realy2 = resolveSize(widget.y2, realheight) + realy;
-            widget.realwidth = widget.realx2 - widget.realx1;
-            widget.realheight = widget.realy2 - widget.realy1;
+            widget.setRealx1(resolveSize(widget.getX1(), realwidth) + realx);
+            widget.setRealy1(resolveSize(widget.getY1(), realheight) + realy);
+            widget.setRealx2(resolveSize(widget.getX2(), realwidth) + realx);
+            widget.setRealy2(resolveSize(widget.getY2(), realheight) + realy);
+            widget.setRealwidth(widget.getRealx2() - widget.getRealx1());
+            widget.setRealheight(widget.getRealy2() - widget.getRealy1());
         }
 
         /* Draw the frame, optional help row and all widgets in the control colours. */
@@ -278,7 +257,7 @@ public final class Form
         screen.gotoXY(screenSize[0] - 1, screenSize[1] - 1);
         for (Widget<?> widget : widgets)
         {
-            widget.focus = widget == focus;
+            widget.setFocus(widget == focus);
             widget.draw();
         }
         transientDisplay = false;
@@ -290,7 +269,7 @@ public final class Form
         String key = event.key();
         if (focus != null)
         {
-            Function<String, Action> binding = focus.keybindings.get(key);
+            Function<String, Action> binding = focus.getKeybinding(key);
             if (binding != null)
                 return binding.apply(key);
         }
@@ -315,7 +294,7 @@ public final class Form
         for (int step = 1; step < widgets.size(); step++)
         {
             Widget<?> widget = widgets.get(Math.floorMod(start + direction * step, widgets.size()));
-            if (widget.focusable)
+            if (widget.isFocusable())
             {
                 focus = widget;
                 return Action.REDRAW;
@@ -329,11 +308,11 @@ public final class Form
     {
         for (Widget<?> widget : widgets)
         {
-            if (event.x() >= widget.realx1 && event.x() <= widget.realx2 &&
-                    event.y() >= widget.realy1 && event.y() <= widget.realy2)
+            if (event.x() >= widget.getRealx1() && event.x() <= widget.getRealx2() &&
+                    event.y() >= widget.getRealy1() && event.y() <= widget.getRealy2())
             {
                 Action action = null;
-                if (event.b() && widget.focusable)
+                if (event.b() && widget.isFocusable())
                 {
                     focus = widget;
                     action = widget.click(event);

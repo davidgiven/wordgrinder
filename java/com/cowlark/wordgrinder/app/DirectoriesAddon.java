@@ -76,17 +76,17 @@ public final class DirectoriesAddon
         /* Keep the dialogue open until both directories are usable or the user cancels. */
         while (form.run())
         {
-            if (templates.value.isEmpty())
+            if (templates.getValue().isEmpty())
             {
                 showError("Parameter error", "The templates directory cannot be empty.");
                 continue;
             }
-            String autosaveDirectory = autosaves.value.isEmpty() ? null : autosaves.value;
-            if (!checkDirectory(templates.value) || (autosaveDirectory != null && !checkDirectory(autosaveDirectory)))
+            String autosaveDirectory = autosaves.getValue().isEmpty() ? null : autosaves.getValue();
+            if (!checkDirectory(templates.getValue()) || (autosaveDirectory != null && !checkDirectory(autosaveDirectory)))
                 continue;
 
             /* Apply validated settings and save them for the next run. */
-            directories.templates = templates.value;
+            directories.templates = templates.getValue();
             directories.autosaves = autosaveDirectory;
             try
             {

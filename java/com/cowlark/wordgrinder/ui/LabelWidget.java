@@ -5,32 +5,23 @@
 package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
  * A single line of aligned text.
  */
+@Accessors(chain = true)
 public class LabelWidget extends Widget<LabelWidget>
 {
-    public Alignment align = Alignment.CENTRE;
-    public String value = "";
-
     /**
      * Sets the text alignment.
      */
-    public LabelWidget setAlign(Alignment align)
-    {
-        this.align = align;
-        return self();
-    }
-
+    @Setter private Alignment align = Alignment.CENTRE;
     /**
      * Sets the displayed text.
      */
-    public LabelWidget setValue(String value)
-    {
-        this.value = value;
-        return self();
-    }
+    @Setter private String value = "";
 
     /* Clear the field before drawing its aligned contents. */
     @Override
@@ -43,11 +34,11 @@ public class LabelWidget extends Widget<LabelWidget>
         int offset = switch (align)
         {
             case LEFT -> 0;
-            case RIGHT -> realwidth - screen.getStringWidth(value);
-            case CENTRE -> Math.floorDiv(realwidth - screen.getStringWidth(value), 2);
+            case RIGHT -> getRealwidth() - screen.getStringWidth(value);
+            case CENTRE -> Math.floorDiv(getRealwidth() - screen.getStringWidth(value), 2);
         };
-        screen.write(realx1, realy1, " ".repeat(realwidth));
-        screen.write(realx1 + offset, realy1, value);
+        screen.write(getRealx1(), getRealy1(), " ".repeat(getRealwidth()));
+        screen.write(getRealx1() + offset, getRealy1(), value);
     }
 
     /* Labels default to centred text. */

@@ -129,9 +129,9 @@ public final class GuiAddon
         /* Keep the dialogue open after an invalid parameter, as in Lua. */
         while (form.run())
         {
-            int windowWidth = parseNumber(width.value);
-            int windowHeight = parseNumber(height.value);
-            int fontSize = parseNumber(size.value);
+            int windowWidth = parseNumber(width.getValue());
+            int windowHeight = parseNumber(height.getValue());
+            int fontSize = parseNumber(size.getValue());
             if (windowWidth < 50)
                 ui.showModalMessage("Invalid parameter", "Invalid window width", redraw);
             else if (windowHeight < 50)
@@ -144,10 +144,10 @@ public final class GuiAddon
                 gui.window_width = windowWidth;
                 gui.window_height = windowHeight;
                 gui.font_size = fontSize;
-                gui.font_regular = regular.value;
-                gui.font_italic = italic.value;
-                gui.font_bold = bold.value;
-                gui.font_bolditalic = boldItalic.value;
+                gui.font_regular = regular.getValue();
+                gui.font_italic = italic.getValue();
+                gui.font_bold = bold.getValue();
+                gui.font_bolditalic = boldItalic.getValue();
 
                 /* Restart the display and synchronise before reading the new viewport. */
                 screen.deinitScreen();

@@ -211,14 +211,14 @@ public final class AutosaveAddon
                     {
                         String filename = recoveryPath(Path
                                 .of(ds.getFilename())
-                                .toAbsolutePath(), globalSettings.directories.autosaves, value).toString();
+                                .toAbsolutePath(), globalSettings.directories.autosaves, getValue()).toString();
                         /* Keep the filename end visible when the directory path is long. */
                         Screen screen = getScreen();
                         int width = screen.getStringWidth(filename);
-                        if (width > preview.realwidth)
+                        if (width > preview.getRealwidth())
                         {
-                            String ellipsis = ".".repeat(min(3, preview.realwidth));
-                            int available = preview.realwidth - ellipsis.length();
+                            String ellipsis = ".".repeat(min(3, preview.getRealwidth()));
+                            int available = preview.getRealwidth() - ellipsis.length();
                             int start = 0;
                             while (width > available && start < filename.length())
                             {
@@ -265,18 +265,18 @@ public final class AutosaveAddon
             /* Validate the interval and filename substitutions before saving the settings. */
             while (form.run())
             {
-                int minutes = parsePeriod(period.value);
-                String error = minutes <= 0 ? "The period must be a positive whole number." : pattern.value.isEmpty() ? "The filename pattern cannot be empty." : !VALID_PATTERN
-                        .matcher(pattern.value)
+                int minutes = parsePeriod(period.getValue());
+                String error = minutes <= 0 ? "The period must be a positive whole number." : pattern.getValue().isEmpty() ? "The filename pattern cannot be empty." : !VALID_PATTERN
+                        .matcher(pattern.getValue())
                         .matches() ? "The filename pattern can only contain %%, %F or %T fields." : null;
                 if (error != null)
                 {
                     ui.showModalMessage("Parameter error", error, this::redrawNow);
                     continue;
                 }
-                settings.enabled = enabled.value;
+                settings.enabled = enabled.isValue();
                 settings.period = minutes;
-                settings.pattern = pattern.value;
+                settings.pattern = pattern.getValue();
                 settings.lastsaved = null;
                 ds.touch();
                 announce(wordProcessor, settings);

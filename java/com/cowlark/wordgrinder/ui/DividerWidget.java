@@ -19,6 +19,6 @@ public class DividerWidget extends Widget<DividerWidget>
         Screen screen = getScreen();
 
         /* Render the widget using its resolved bounds. */
-        screen.write(realx1, realy1, "─".repeat(realwidth));
+        screen.write(getRealx1(), getRealy1(), "─".repeat(getRealwidth()));
     }
 }

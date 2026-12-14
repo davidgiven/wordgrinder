@@ -119,7 +119,7 @@ public final class LookAndFeelAddon
         /* Reopen the dialogue on an invalid width, retaining the user's other edits. */
         while (dialogue.run())
         {
-            int maximumWidth = parseWidth(width.value);
+            int maximumWidth = parseWidth(width.getValue());
             if (maximumWidth < 20)
             {
                 showError("Parameter error", "The maximum width must be a valid number that's at least 20.");
@@ -127,13 +127,13 @@ public final class LookAndFeelAddon
             }
 
             /* Commit the validated settings together. */
-            settings.enabled = enabled.value;
+            settings.enabled = enabled.isValue();
             settings.maxwidth = maximumWidth;
-            settings.terminators = terminators.value;
-            settings.denseparagraphs = dense.value;
-            settings.fullstopspaces = spaces.value;
-            settings.palette = themes.get(palette.value);
-            settings.scrollmode = SCROLL_MODES.get(scrollMode.value);
+            settings.terminators = terminators.isValue();
+            settings.denseparagraphs = dense.isValue();
+            settings.fullstopspaces = spaces.isValue();
+            settings.palette = themes.get(palette.getValue());
+            settings.scrollmode = SCROLL_MODES.get(scrollMode.getValue());
             return true;
         }
         return false;

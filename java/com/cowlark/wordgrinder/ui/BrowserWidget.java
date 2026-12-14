@@ -6,6 +6,10 @@ package com.cowlark.wordgrinder.ui;
 
 import com.cowlark.wordgrinder.nativeinterface.Screen;
 import com.google.common.collect.ImmutableList;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 import org.jspecify.annotations.Nullable;
 
 import static java.lang.Math.max;
@@ -14,23 +18,36 @@ import static java.lang.Math.min;
 /**
  * A scrollable list; cursor and offset are zero-based item indices.
  */
+@Accessors(chain = true)
 public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
 {
-    public ImmutableList<Item<T>> data = ImmutableList.of();
-    public String label = "";
-    public int cursor;
-    public int offset = -1;
+    /**
+     * Sets the browser items.
+     */
+    @Setter private ImmutableList<Item<T>> data = ImmutableList.of();
+    /**
+     * Sets the descriptive label.
+     */
+    @Setter private String label = "";
+    /**
+     * Sets the zero-based selected item.
+     */
+    @Getter @Setter private int cursor;
+    /**
+     * Sets the zero-based first visible item; -1 centres the initial selection.
+     */
+    @Getter @Setter private int offset = -1;
 
     /* Notify subclasses only when the selected item changes. */
     public BrowserWidget()
     {
-        focusable = true;
-        keybindings.put("KEY_UP", key -> moveTo(max(0, cursor - 1)));
-        keybindings.put("KEY_DOWN", key -> moveTo(max(0, min(data.size() - 1, cursor + 1))));
-        keybindings.put("KEY_PGUP", key -> moveTo(max(0, cursor - realheight / 2)));
-        keybindings.put(
+        setFocusable(true);
+        setKeybinding("KEY_UP", key -> moveTo(max(0, cursor - 1)));
+        setKeybinding("KEY_DOWN", key -> moveTo(max(0, min(data.size() - 1, cursor + 1))));
+        setKeybinding("KEY_PGUP", key -> moveTo(max(0, cursor - getRealheight() / 2)));
+        setKeybinding(
                 "KEY_PGDN",
-                key -> moveTo(max(0, min(data.size() - 1, cursor + realheight / 2))));
+                key -> moveTo(max(0, min(data.size() - 1, cursor + getRealheight() / 2))));
     }
 
     /* Create an item with typed data, a display label and an optional key. */
@@ -40,18 +57,10 @@ public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
     }
 
     /**
-     * Sets the browser items.
-     */
-    public BrowserWidget<T> setData(ImmutableList<Item<T>> data)
-    {
-        this.data = data;
-        return self();
-    }
-
-    /**
      * Sets the browser items from individual arguments.
      */
     @SafeVarargs
+    @Tolerate
     public final BrowserWidget<T> setData(Item<T>... data)
     {
         this.data = ImmutableList.copyOf(data);
@@ -64,33 +73,6 @@ public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
     public @Nullable Item<T> getSelectedItem()
     {
         return cursor >= 0 && cursor < data.size() ? data.get(cursor) : null;
-    }
-
-    /**
-     * Sets the descriptive label.
-     */
-    public BrowserWidget<T> setLabel(String label)
-    {
-        this.label = label;
-        return self();
-    }
-
-    /**
-     * Sets the zero-based selected item.
-     */
-    public BrowserWidget<T> setCursor(int cursor)
-    {
-        this.cursor = cursor;
-        return self();
-    }
-
-    /**
-     * Sets the zero-based first visible item; -1 centres the initial selection.
-     */
-    public BrowserWidget<T> setOffset(int offset)
-    {
-        this.offset = offset;
-        return self();
     }
 
     /* Return the change hook's command to the caller, as in Lua. */
@@ -107,10 +89,10 @@ public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
     protected void adjustOffset()
     {
         if (offset == -1)
-            offset = cursor - realheight / 2;
+            offset = cursor - getRealheight() / 2;
         offset = min(offset, cursor);
-        offset = max(offset, cursor - (realheight - 2));
-        offset = min(offset, data.size() - (realheight - 2) - 1);
+        offset = max(offset, cursor - (getRealheight() - 2));
+        offset = min(offset, data.size() - (getRealheight() - 2) - 1);
         offset = max(offset, 0);
     }
 
@@ -122,10 +104,10 @@ public class BrowserWidget<T> extends Widget<BrowserWidget<T>>
         Screen screen = getScreen();
 
         /* Render the widget using its resolved bounds. */
-        int x = realx1;
-        int y = realy1;
-        int w = realwidth;
-        int h = realheight;
+        int x = getRealx1();
+        int y = getRealy1();
+        int w = getRealwidth();
+        int h = getRealheight();
         boolean unicode = screen.useUnicode();
         String border = (unicode ? "─" : "-").repeat(w - 2);
         screen.setBright();

@@ -67,7 +67,7 @@ public final class FindActions
             queueAsyncRedraw();
             if (!confirmed)
                 throw new FailedActionException();
-            execute(find.value, replace.value);
+            execute(find.getValue(), replace.getValue());
         }
 
         public void execute(String findText, String replaceText) throws FailedActionException
