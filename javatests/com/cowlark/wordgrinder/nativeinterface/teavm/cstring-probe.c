@@ -8,6 +8,7 @@
 #include <assert.h>
 #include <string.h>
 #include <locale.h>
+#include <stdio.h>
 #include <stdlib.h>
 #if defined(_WIN32) || defined(WIN32)
 #include <windows.h>
@@ -16,6 +17,7 @@
 /* Initialise the probe inside the child process, including when launched across WSL. */
 void wg_cstring_test_init(void) {
 #ifdef _WIN32
+    fputs("Native string probe started.\n", stderr);
     assert(_putenv("WINDOWS_EXE=not-the-executable") == 0);
 #else
     assert(setenv("WINDOWS_EXE", "not-the-executable", 1) == 0);

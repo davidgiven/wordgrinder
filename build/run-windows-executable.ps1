@@ -12,6 +12,7 @@ $tempDirectory = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToStrin
 try {
     $copy = Join-Path $tempDirectory $executable.Name
     Copy-Item -LiteralPath $executable.FullName -Destination $copy
+    [Console]::Error.WriteLine("Launching $copy")
 
     # Escape arguments for the Windows executable, including empty strings and quotes.
     $arguments = for ($index = 1; $index -lt $args.Count; $index++) {
@@ -28,6 +29,9 @@ try {
     try {
         $process.WaitForExit()
         $status = $process.ExitCode
+        if ($status -ne 0) {
+            [Console]::Error.WriteLine("Executable exited with status $status (0x{0:X8})." -f $status)
+        }
     }
     finally {
         $process.Dispose()

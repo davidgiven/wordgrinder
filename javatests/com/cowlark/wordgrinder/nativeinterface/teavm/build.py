@@ -78,10 +78,15 @@ if IS_WINDOWS:
         commands=[
             'probe="$[ins[0]]"\n'
             'launcher="$[ins[1]]"\n'
+            'stage="translating Windows paths"\n'
+            "trap 'status=$?; if [ \"$status\" -ne 0 ]; then "
+            'printf "Native probe failed while %s (status %s).\\n" "$stage" "$status" >&2; '
+            "fi' EXIT\n"
             'if command -v wslpath >/dev/null 2>&1; then\n'
             '    probe=`wslpath -aw "$probe"`\n'
             '    launcher=`wslpath -aw "$launcher"`\n'
             'fi\n'
+            'stage="running PowerShell for $probe"\n'
             'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass '
             '-File "$launcher" "$probe"'
         ],
