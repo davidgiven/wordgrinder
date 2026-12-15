@@ -18,11 +18,7 @@ public class CStringTest
     @Test
     public void stringsAndNativeCallersPreserveUtf8AndBufferLifetimes() throws Exception
     {
-        /* The Windows CI runner supplies a mounted directory for WSL interop. */
-        String tempDirectory = System.getenv("WORDGRINDER_PROBE_TMPDIR");
-        Path executable = tempDirectory == null
-                ? Files.createTempFile("wordgrinder-cstring-", ".exe")
-                : Files.createTempFile(Path.of(tempDirectory), "wordgrinder-cstring-", ".exe");
+        Path executable = Files.createTempFile("wordgrinder-cstring-", ".exe");
         try
         {
             try (InputStream resource = CStringTest.class.getResourceAsStream("/cstring-probe"))

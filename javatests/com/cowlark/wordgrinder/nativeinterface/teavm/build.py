@@ -2,6 +2,8 @@ from build.ab import simplerule
 from build.c import cprogram, cxxfile
 from build.java import javalibrary, javaprogram
 from build.junit4 import junit4
+from build.utils import test
+from config import IS_WINDOWS
 
 from java.com.cowlark.wordgrinder.build import (
     TEAVM_DRIVER_DEPS,
@@ -69,12 +71,28 @@ probe = cprogram(
     ldflags=["-lm"],
 )
 
-junit4(
-    name="cstring-test",
-    srcitems={
-        f"com/cowlark/wordgrinder/nativeinterface/teavm/{f}": f"./{f}"
-        for f in ["CStringTest.java"]
-    },
-    dataitems={"cstring-probe": probe},
-    deps=ASSERTJ_DEPS,
-)
+if IS_WINDOWS:
+    test(
+        name="cstring-test",
+        ins=[probe, "build/run-windows-executable.ps1"],
+        commands=[
+            'probe="$[ins[0]]"\n'
+            'launcher="$[ins[1]]"\n'
+            'if command -v wslpath >/dev/null 2>&1; then\n'
+            '    probe=`wslpath -aw "$probe"`\n'
+            '    launcher=`wslpath -aw "$launcher"`\n'
+            'fi\n'
+            'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass '
+            '-File "$launcher" "$probe"'
+        ],
+    )
+else:
+    junit4(
+        name="cstring-test",
+        srcitems={
+            f"com/cowlark/wordgrinder/nativeinterface/teavm/{f}": f"./{f}"
+            for f in ["CStringTest.java"]
+        },
+        dataitems={"cstring-probe": probe},
+        deps=ASSERTJ_DEPS,
+    )

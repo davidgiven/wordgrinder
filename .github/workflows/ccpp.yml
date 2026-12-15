@@ -82,21 +82,14 @@ jobs:
 
     - name: run
       run: |
-        $env:WORDGRINDER_PROBE_TMPDIR = $env:RUNNER_TEMP
-        $env:WSLENV = "$($env:WSLENV):WORDGRINDER_PROBE_TMPDIR/p"
-        $probeTemp = wsl --exec printenv WORDGRINDER_PROBE_TMPDIR
-        if ($LASTEXITCODE -ne 0 -or -not $probeTemp) {
-          throw "WSL did not receive the Windows runner temp directory."
-        }
-        wsl --exec test -d "$probeTemp"
-        if ($LASTEXITCODE -ne 0) {
-          throw "Windows runner temp directory is unavailable in WSL: $probeTemp"
-        }
         $jobs = wsl --exec nproc
         if ($LASTEXITCODE -ne 0) {
           exit $LASTEXITCODE
         }
         wsl --exec make -C wordgrinder BUILDTYPE=windows "-j$jobs"
+        if ($LASTEXITCODE -ne 0) {
+          exit $LASTEXITCODE
+        }
 
     - name: zip
       run: |
