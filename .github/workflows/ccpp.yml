@@ -83,8 +83,13 @@ jobs:
     - name: run
       run: |
         $env:WORDGRINDER_PROBE_TMPDIR = $env:RUNNER_TEMP
-        $env:WSLENV = "$($env:WSLENV):WORDGRINDER_PROBE_TMPDIR/pw"
-        wsl sh -c 'make -C wordgrinder BUILDTYPE=windows -j$(nproc)'
+        $env:WSLENV = "$($env:WSLENV):WORDGRINDER_PROBE_TMPDIR/p"
+        wsl sh -c '
+          if ! test -d "$WORDGRINDER_PROBE_TMPDIR"; then
+            echo "Windows runner temp directory is unavailable in WSL: $WORDGRINDER_PROBE_TMPDIR" >&2
+            exit 1
+          fi
+          make -C wordgrinder BUILDTYPE=windows -j$(nproc)'
 
     - name: zip
       run: |
