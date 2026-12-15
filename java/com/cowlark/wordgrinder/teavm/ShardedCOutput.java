@@ -248,6 +248,16 @@ final class ShardedCOutput implements BuildTarget
                         #include <stdalign.h>
                     #elif defined(__GNUC__) || defined(__APPLE__)""");
 
+        /* Packed class pointers discard three bits. Align every dynamic array class, including on 32-bit targets. */
+        if (source.equals(Path.of("arrayclass.c")))
+            text = text
+                    .replace("static TEAVM_OBJECT_CLASS teavm_dynamicClassPool[",
+                            "static struct { alignas(8) TEAVM_OBJECT_CLASS entry; } teavm_dynamicClassPool[")
+                    .replace("&teavm_dynamicClassPool[teavm_dynamicClassPoolSize++]",
+                            "&teavm_dynamicClassPool[teavm_dynamicClassPoolSize++].entry")
+                    .replace("&teavm_dynamicClassPool[index].parent",
+                            "&teavm_dynamicClassPool[index].entry.parent");
+
         /* Use the MinGW compiler intrinsic in the Windows exception path. */
         if (source.equals(Path.of("exceptions.h")))
             text = text.replace("#define TEAVM_UNREACHABLE __assume(0);", """
