@@ -97,7 +97,12 @@ def mavenjar(self, name, artifact, repo="https://repo.maven.apache.org/maven2"):
         replaces=self,
         ins=[],
         outs=[f"={localname}"],
-        commands=["curl --location -s -S -o $[outs[0]] " + path],
+        commands=[
+            "curl --fail --location --retry 3 --silent --show-error "
+            "-o $[outs[0]].part " + quote(path),
+            "$(JAR) tf $[outs[0]].part > /dev/null",
+            "mv $[outs[0]].part $[outs[0]]",
+        ],
         label="MAVENDOWNLOAD",
         args={"caller_deps": [self]},
     )
